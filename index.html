@@ -171,10 +171,17 @@
   .login-panel{max-width:520px;margin:10px auto 0;background:rgba(255,255,255,.95);}
   .login-title{font-family:"Baloo 2",inherit;font-size:34px;font-weight:800;margin:0 0 4px;text-align:center;}
   .login-sub{font-weight:800;color:#54617f;text-align:center;margin:0 0 18px;line-height:1.5;}
-  .login-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
-  .login-tab{background:#eef3fb;border:3px solid var(--ink);border-radius:999px;padding:10px 8px;
-    font-size:19px;font-weight:900;box-shadow:0 4px 0 rgba(37,48,77,.55);}
-  .login-tab[aria-pressed="true"]{background:var(--sun);}
+  .login-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}
+  .login-tab{background:#eef3fb;border:3px solid var(--ink);border-radius:999px;padding:15px 8px;
+    font-size:22px;font-weight:900;color:#54617f;box-shadow:0 4px 0 rgba(37,48,77,.55);cursor:pointer;}
+  .login-tab[aria-pressed="true"]{background:var(--sun);color:var(--ink);
+    box-shadow:0 5px 0 rgba(37,48,77,.9);}
+  .login-hint{display:block;margin-top:6px;font-size:14px;font-weight:800;color:#54617f;line-height:1.45;}
+  .login-switch{display:block;width:100%;margin-top:14px;background:var(--sun);
+    border:3px solid var(--ink);border-radius:999px;padding:14px 10px;
+    font:inherit;font-size:20px;font-weight:900;color:var(--ink);
+    box-shadow:0 5px 0 rgba(37,48,77,.9);cursor:pointer;}
+  .login-switch:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(37,48,77,.9);}
   .login-field{display:block;margin-bottom:14px;font-weight:900;font-size:17px;}
   .login-field .zh{color:#54617f;font-size:14px;margin-left:6px;}
   .login-field input{display:block;width:100%;margin-top:6px;padding:13px 16px;font:inherit;font-size:20px;
@@ -4237,8 +4244,23 @@
     renderLogin();
   }
 
-  /* login / register screen (grown-ups; small Chinese hints here only) */
+  /* login / register screen (grown-ups; small Chinese hints here only).
+     Anyone can register free: big obvious tabs + a prominent switch
+     button, Chinese usernames welcome, friendly bilingual errors.
+     Typed input survives switching between the two tabs. */
   var loginMode = "login";
+  var loginDraft = {user:"", pass:""};
+  function saveLoginDraft(){
+    var u = $("loginUser"), p = $("loginPass");
+    if(u) loginDraft.user = u.value;
+    if(p) loginDraft.pass = p.value;
+  }
+  function switchLoginMode(mode){
+    if(loginMode === mode) return;
+    saveLoginDraft();
+    loginMode = mode;
+    renderLogin();
+  }
   function renderLogin(message){
     clearFlow(); cancelSpeech(); releaseMic();
     state.inWarmup = false; state.inReview = false;
@@ -4252,7 +4274,8 @@
       + (isLogin ? "Welcome back! 👋" : "Create an account 🌟") + "</h2>"
       + '<p class="login-sub">' + (isLogin
           ? "Log in so Sunny remembers your mistake words. 登录后错词本保存在云端。"
-          : "Make an account for your child. 为孩子创建一个账号，错词本保存在云端。")
+          : "Anyone can register free! Make an account for your child.<br>"
+            + "任何人都可以免费注册，为孩子创建一个账号，错词本保存在云端。")
       + "</p>"
       + '<div class="login-tabs" role="group" aria-label="Log in or register">'
       + '<button type="button" class="login-tab" id="tabLogin" aria-pressed="'
@@ -4263,26 +4286,42 @@
       + '<form id="loginForm" novalidate>'
       + '<label class="login-field">Username<span class="zh">用户名</span>'
       + '<input id="loginUser" name="username" type="text" autocomplete="username"'
-      + ' autocapitalize="none" autocorrect="off" spellcheck="false"'
-      + ' placeholder="e.g. emma2020"></label>'
+      + ' autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32"'
+      + ' value="' + esc(loginDraft.user) + '"'
+      + ' placeholder="e.g. 小明 or emma2020">'
+      + (isLogin ? "" :
+          '<span class="login-hint">2–32 characters: Chinese, letters, numbers, _ or -.'
+          + " 可以用中文、英文、数字、_ 或 -，2–32 个字符。</span>")
+      + "</label>"
       + '<label class="login-field">Password<span class="zh">密码</span>'
       + '<input id="loginPass" name="password" type="password" autocomplete="'
       + (isLogin ? "current-password" : "new-password")
-      + '" placeholder="••••••••"></label>'
+      + '" value="' + esc(loginDraft.pass) + '" placeholder="••••••••">'
+      + (isLogin ? "" :
+          '<span class="login-hint">At least 4 characters. 密码至少 4 位。</span>')
+      + "</label>"
       + '<div class="login-error' + (message ? " show" : "")
       + '" id="loginError" role="alert">' + esc(message || "") + "</div>"
       + '<button type="submit" class="btn teal login-submit" id="loginSubmit">'
       + (isLogin ? "Log in 登录 ▶" : "Register 注册 ▶") + "</button>"
       + "</form>"
+      + '<button type="button" class="login-switch" id="loginSwitch">'
+      + (isLogin
+          ? "🌟 New here? Create account 注册新账号（免费）"
+          : "Already have an account? Log in 已有账号，去登录")
+      + "</button>"
       + '<p class="login-note">Each child has their own account, so mistake '
       + "words stay separate and follow them on any device.<br>"
       + "每个孩子一个账号，换设备登录同一账号，错词都在。</p>"
       + "</section>";
     $("tabLogin").addEventListener("click", function(){
-      if(loginMode !== "login"){ loginMode = "login"; renderLogin(); }
+      switchLoginMode("login");
     });
     $("tabRegister").addEventListener("click", function(){
-      if(loginMode !== "register"){ loginMode = "register"; renderLogin(); }
+      switchLoginMode("register");
+    });
+    $("loginSwitch").addEventListener("click", function(){
+      switchLoginMode(isLogin ? "register" : "login");
     });
     $("loginForm").addEventListener("submit", function(ev){
       ev.preventDefault();
@@ -4295,13 +4334,27 @@
         btn.textContent = loginMode === "login"
           ? "Log in 登录 ▶" : "Register 注册 ▶";
       }
-      if(!username || !password){
-        fail("Please type a username and a password. 请输入用户名和密码。");
+      if(!username){
+        fail("Please type a username. 请输入用户名。");
         return;
       }
-      if(loginMode === "register" && password.length < 4){
-        fail("Password is a bit short — use at least 4 characters. 密码至少 4 位。");
+      if(!password){
+        fail("Please type a password. 请输入密码。");
         return;
+      }
+      if(loginMode === "register"){
+        var nameLen = Array.from(username).length;
+        if(nameLen < 2 || nameLen > 32
+            || !/^[\p{L}\p{N}_-]+$/u.test(username)){
+          fail("Username needs 2–32 characters: Chinese, letters, numbers, "
+            + "_ or -. 用户名需 2–32 个字符，可用中文、英文、数字、_ 或 -。");
+          return;
+        }
+        if(password.length < 4){
+          fail("Password is a bit short — use at least 4 characters. "
+            + "密码太短啦，至少 4 位。");
+          return;
+        }
       }
       btn.disabled = true; btn.textContent = "Please wait… 请稍等…";
       errBox.classList.remove("show");
@@ -4313,24 +4366,39 @@
             fail("Something went wrong. Please try again. 出了点问题，请重试。");
             return;
           }
+          /* registered or logged in: straight to the home screen */
           setAuth(data.token, data.username || username);
+          loginDraft = {user:"", pass:""};
           dbgLog("logged in as " + auth.username);
           renderHome();
           loadMistakesFromCloud();
         })
         .catch(function(err){
           var status = err && err.status;
-          if(status === 409)
-            fail("That username is already taken. Try logging in instead. "
-              + "用户名已被注册，请直接登录。");
+          var serverMsg = String((err && err.message) || "").toLowerCase();
+          if(status === 409 || /taken|exists|already/.test(serverMsg))
+            fail("That username is already taken — pick another one, or tap "
+              + "“Log in 登录” above if it's yours. "
+              + "这个用户名已被注册，换一个试试；如果是你的账号，点上面「登录」。");
+          else if(status === 404 || /not found|no such|不存在/.test(serverMsg))
+            fail("No account with that username yet. Tap “Register 注册” "
+              + "above to create one free! "
+              + "还没有这个账号，点上面「注册」免费创建一个吧！");
           else if(status === 401)
-            fail("Wrong username or password. 用户名或密码不对，请检查。");
-          else if(status === 400)
-            fail("Please check the username and password and try again. "
-              + "请检查用户名和密码后重试。");
+            fail("Wrong password — please check and try again. "
+              + "密码不对，请检查后再试一次。");
+          else if(status === 400 && /password/.test(serverMsg))
+            fail("Password is a bit short — use at least 4 characters. "
+              + "密码太短啦，至少 4 位。");
+          else if(status === 400 && /user/.test(serverMsg))
+            fail("Username needs 2–32 characters: Chinese, letters, numbers, "
+              + "_ or -. 用户名需 2–32 个字符，可用中文、英文、数字、_ 或 -。");
+          else if(status)
+            fail("Something went wrong. Please check and try again. "
+              + "出了点问题，请检查后重试。");
           else
             fail("Can't reach the server. Check the internet and try again. "
-              + "网络连接失败，请重试。");
+              + "网络连接失败，请检查网络后重试。");
         });
     });
   }
