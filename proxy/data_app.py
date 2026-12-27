@@ -95,8 +95,8 @@ def register():
     if oss_get_json(f"users/{u}.json"):
         return jsonify({"error": "username already exists"}), 409
     salt = os.urandom(8).hex()
-    oss_put_json(f"users/{u}.json", {"salt": salt, "hash": hash_pw(p, salt), "created": int(time.time())})
-    return jsonify({"token": make_token(u), "username": u})
+    oss_put_json(f"users/{u}.json", {"salt": salt, "hash": hash_pw(p, salt), "created": int(time.time()), "status": "pending"})
+    return jsonify({"pending": True, "username": u})
 
 @app.route("/login", methods=["POST"])
 def login():
@@ -105,6 +105,8 @@ def login():
     rec = oss_get_json(f"users/{u}.json") if valid_username(u) else None
     if not rec or not hmac.compare_digest(rec["hash"], hash_pw(p, rec["salt"])):
         return jsonify({"error": "wrong username or password"}), 401
+    if rec.get("status") == "pending":
+        return jsonify({"error": "pending approval", "pending": True}), 403
     return jsonify({"token": make_token(u), "username": u})
 
 def auth_user():
@@ -130,6 +132,62 @@ def save_mistakes():
         return jsonify({"error": "bad data"}), 400
     oss_put_json(f"mistakes/{u}.json", {"mistakes": mistakes, "updated": int(time.time())})
     return jsonify({"ok": True, "count": len(mistakes)})
+
+ADMIN_SECRET = os.environ.get("ADMIN_SECRET", "")
+
+def admin_ok():
+    return ADMIN_SECRET and hmac.compare_digest(request.headers.get("X-Admin-Secret", ""), ADMIN_SECRET)
+
+@app.route("/admin/pending", methods=["GET"])
+def admin_pending():
+    if not admin_ok():
+        return jsonify({"error": "forbidden"}), 403
+    # list users/ prefix via OSS ListObjects
+    import xml.etree.ElementTree as ET
+    date = formatdate(usegmt=True)
+    token = os.environ.get("ALIBABA_CLOUD_SECURITY_TOKEN", "")
+    canon = f"x-oss-security-token:{token}\n" if token else ""
+    sts = f"GET\n\n\n{date}\n{canon}/{BUCKET}/"
+    sig = base64.b64encode(hmac.new(AK_SECRET.encode(), sts.encode(), hashlib.sha1).digest()).decode()
+    req = urllib.request.Request(f"https://{BUCKET}.{ENDPOINT}/?prefix=users/", method="GET")
+    req.add_header("Date", date)
+    req.add_header("Authorization", f"OSS {AK_ID}:{sig}")
+    if token:
+        req.add_header("x-oss-security-token", token)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            status, data = r.status, r.read()
+    except urllib.error.HTTPError as e:
+        status, data = e.code, e.read()
+    names = []
+    if status == 200:
+        root = ET.fromstring(data.decode())
+        ns = {"o": "http://doc.oss-cn-hangzhou.aliyuncs.com"}
+        for el in root.iter():
+            if el.tag.endswith("Key") and el.text and el.text.startswith("users/"):
+                names.append(el.text[6:-5])
+    pending, approved = [], []
+    for n in names:
+        rec = oss_get_json(f"users/{n}.json") or {}
+        item = {"username": n, "created": rec.get("created")}
+        (pending if rec.get("status") == "pending" else approved).append(item)
+    return jsonify({"pending": pending, "approved": approved})
+
+@app.route("/admin/approve", methods=["POST"])
+def admin_approve():
+    if not admin_ok():
+        return jsonify({"error": "forbidden"}), 403
+    d = request.get_json(force=True, silent=True) or {}
+    u = (d.get("username") or "").strip()
+    rec = oss_get_json(f"users/{u}.json") if valid_username(u) else None
+    if not rec:
+        return jsonify({"error": "no such user"}), 404
+    if d.get("reject"):
+        oss_request("DELETE", f"users/{u}.json")
+        return jsonify({"ok": True, "rejected": u})
+    rec["status"] = "approved"
+    oss_put_json(f"users/{u}.json", rec)
+    return jsonify({"ok": True, "approved": u})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=9000)
