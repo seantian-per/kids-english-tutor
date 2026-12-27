@@ -95,25 +95,41 @@ def synthesize():
     if voice not in ("Jennifer", "Cherry", "Elias", "Serena"):
         voice = "Jennifer"
     body = json.dumps({
-        "model": "qwen3-tts-flash",
+        "model": "qwen3-tts-instruct-flash",
         "input": {"text": text, "voice": voice, "language_type": "English"},
+        "parameters": {
+            "instructions": "Speak like a warm, friendly real teacher sitting next to a young child: natural human intonation with gentle ups and downs, clear and unhurried, smiling and encouraging, with natural pauses. Never robotic, never flat, never like a newsreader or advertisement.",
+            "optimize_instructions": True,
+        },
     }).encode("utf-8")
-    req = urllib.request.Request(
-        "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
-        data=body, headers={
-            "Authorization": f"Bearer {API_KEY}",
-            "Content-Type": "application/json",
-        })
-    try:
+    def call(body_bytes):
+        req = urllib.request.Request(
+            "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+            data=body_bytes, headers={
+                "Authorization": f"Bearer {API_KEY}",
+                "Content-Type": "application/json",
+            })
         with urllib.request.urlopen(req, timeout=60) as r:
-            data = json.loads(r.read().decode("utf-8"))
-    except Exception as e:
-        detail = ""
+            return json.loads(r.read().decode("utf-8"))
+
+    try:
+        data = call(body)
+        if not (data.get("output") or {}).get("audio", {}).get("url"):
+            raise ValueError("no audio url")
+    except Exception:
+        plain = json.dumps({
+            "model": "qwen3-tts-flash",
+            "input": {"text": text, "voice": voice, "language_type": "English"},
+        }).encode("utf-8")
         try:
-            detail = e.read().decode("utf-8", "ignore")[:500]
-        except Exception:
-            pass
-        return jsonify({"error": f"tts upstream failed: {e}", "detail": detail}), 502
+            data = call(plain)
+        except Exception as e:
+            detail = ""
+            try:
+                detail = e.read().decode("utf-8", "ignore")[:500]
+            except Exception:
+                pass
+            return jsonify({"error": f"tts upstream failed: {e}", "detail": detail}), 502
     try:
         url = data["output"]["audio"]["url"]
     except Exception:
