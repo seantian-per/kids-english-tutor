@@ -645,10 +645,14 @@
   <div class="topbar">
     <span class="pill" id="starPill" aria-label="Stars you earned"><span class="star-ico" aria-hidden="true">⭐</span><span id="starCount">0</span></span>
     <div class="spacer"></div>
-    <div class="voice-toggle" role="group" aria-label="Voice accent">
-      <span class="voice-label" aria-hidden="true">Voice</span>
-      <button type="button" id="voiceGB" aria-pressed="true">🇬🇧 British</button>
-      <button type="button" id="voiceUS" aria-pressed="false">🇺🇸 American</button>
+    <div class="voice-toggle" role="group"
+      aria-label="Backup voice accent (only used if the Jennifer cloud voice is unavailable)"
+      title="Sunny normally speaks with the Jennifer cloud voice. These buttons only choose the backup voice used if the cloud voice can't load.">
+      <span class="voice-label" aria-hidden="true">Backup voice</span>
+      <button type="button" id="voiceGB" aria-pressed="true"
+        title="Backup voice: British (only if the cloud voice is unavailable)">🇬🇧 British</button>
+      <button type="button" id="voiceUS" aria-pressed="false"
+        title="Backup voice: American (only if the cloud voice is unavailable)">🇺🇸 American</button>
     </div>
     <button class="icon-btn" id="homeBtn" type="button" aria-label="Go home">🏠 <span>Home</span></button>
     <button class="icon-btn" id="soundBtn" type="button" aria-label="Turn sound off" aria-pressed="true">🔊</button>
@@ -10308,7 +10312,8 @@
 
   /* ---------- parent debug line (mic diagnostics, not child-facing) ---------- */
   var dbgEvents = [], dbgPerm = "checking…", dbgAsr = "idle",
-      dbgHeard = "—", dbgError = "none yet";
+      dbgHeard = "—", dbgError = "none yet",
+      dbgVoice = "cloud Jennifer (ready)";
   function dbgRender(){
     var el = $("parentDebug"); if(!el) return;
     el.textContent =
@@ -10317,6 +10322,7 @@
       + " · 页面 page: " + window.location.protocol
       + " · secure context: " + (window.isSecureContext ? "yes" : "no")
       + " · 识别 ASR: " + dbgAsr
+      + " · 语音 Voice: " + dbgVoice
       + "\n最近听到 Last heard: " + dbgHeard
       + " · 最近错误 Last error: " + dbgError
       + (dbgEvents.length ? "\n" + dbgEvents.join("\n") : "");
@@ -10344,7 +10350,7 @@
       dbgPerm = "unknown (" + ((e && e.name) || "query failed") + ")"; dbgRender();
     }
   }
-  dbgLog("page loaded — server ASR via Aliyun proxy"
+  dbgLog("page loaded — server ASR + cloud TTS (Jennifer) via Aliyun proxy"
     + ", getUserMedia " + ((navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
         ? "available" : "unavailable"));
   dbgLog("browser: " + navigator.userAgent.slice(0,140));
@@ -10354,7 +10360,7 @@
      Played loud (the old 0.05 gain was barely audible on tablet
      speakers), through a compressor so overlapping tones can
      never clip or distort. */
-  var audioCtx = null, masterOut = null;
+  var audioCtx = null, masterOut = null, ttsGain = null;
   function ensureAudio(){
     try{
       if(!audioCtx){
@@ -10372,6 +10378,14 @@
         comp.release.value = 0.18;
         masterOut.connect(comp);
         comp.connect(audioCtx.destination);
+      }
+      if(audioCtx && masterOut && !ttsGain){
+        /* Jennifer cloud voice: about 1.6x (+4dB) into the
+           compressor, so she is clearly louder than the old
+           browser voice and can never clip or distort */
+        ttsGain = audioCtx.createGain();
+        ttsGain.gain.value = 1.6;
+        ttsGain.connect(masterOut);
       }
       if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     }catch(e){}
@@ -10397,14 +10411,41 @@
   function sillySound(){ tone(380,920,0.28,"triangle",0.42,0); tone(920,520,0.24,"triangle",0.42,0.27); }
   function ding(){ tone(1046,1568,0.22,"sine",0.45,0); }
 
-  /* ---------- speech out (with a completion callback, so listening
-       only starts after Sunny has finished talking) ---------- */
-  var voice = null, voicesReady = false, pendingSpeak = null;
+  /* ---------- speech out: Jennifer cloud voice, browser fallback ----------
+     Sunny speaks with the cloud TTS voice Jennifer (via the same
+     Aliyun proxy as ASR): POST {text} -> {url} of a WAV, played
+     through WebAudio at 1.6x gain into the compressor so she is
+     clearly louder than the old tablet voice. The existing speech
+     rates map to playbackRate with pitch preserved, so slow model
+     lines stay slow and titles/intros stay brisk. Identical text
+     reuses the in-memory cached audio (model repetitions are
+     instant and not re-billed), and the next model line is
+     prefetched while the child is speaking. If the cloud voice
+     fails or times out (offline, proxy down), that line falls back
+     automatically to the browser speechSynthesis voice — the
+     British/American toggle only chooses that backup voice.
+     speak() resolves via onDone when playback ends and supports
+     the same cancellation as before: a new speak() or
+     cancelSpeech() interrupts cloud audio, fallback speech and
+     any in-flight fetch result, so Skip, phase changes and idle
+     prompts never overlap or get stuck. Listening only starts
+     after Sunny has finished talking. */
+  var voice = null, voicesReady = false;
   var speakSeq = 0, speaking = false;
+  var TTS_ENDPOINT =
+    "https://kids-asr-proxy-jmqlrygivg.cn-hangzhou.fcapp.run/tts";
+  var TTS_TIMEOUT_MS = 8000;
+  var ttsCache = {}, ttsCacheOrder = [], ttsRetryAt = 0;
+  var currentTtsAudio = null;
   function accentLang(){ return state.accent === "US" ? "en-US" : "en-GB"; }
-  /* Ordered loudest/clearest first: the Google and Microsoft
-     natural voices carry much further on tablet speakers than the
-     older built-in system voices. */
+  function setDbgVoice(v){
+    if(dbgVoice === v) return;
+    dbgVoice = v;
+    dbgLog("voice: " + v); /* parent debug notes cloud vs fallback */
+  }
+  /* Backup-voice choice, loudest/clearest first: the Google and
+     Microsoft natural voices carry much further on tablet speakers
+     than the older built-in system voices. */
   var PREFERRED_VOICES = {
     GB: ["Google UK English Female","Microsoft Sonia","Microsoft Libby",
          "Microsoft Maisie","Microsoft Ryan","Kate","Serena",
@@ -10444,22 +10485,207 @@
   }
   if("speechSynthesis" in window){
     pickVoice();
-    window.speechSynthesis.onvoiceschanged = function(){
-      pickVoice();
-      if(pendingSpeak){ var p = pendingSpeak; pendingSpeak = null; speak(p.text, p.rate, p.onDone); }
-    };
-    /* Some browsers never fire voiceschanged; don't hold speech forever. */
-    setTimeout(function(){
-      if(!voicesReady){ voicesReady = true; pickVoice(); }
-      if(pendingSpeak){ var p = pendingSpeak; pendingSpeak = null; speak(p.text, p.rate, p.onDone); }
-    }, 900);
+    window.speechSynthesis.onvoiceschanged = pickVoice;
   }
+  window.addEventListener("online", function(){ ttsRetryAt = 0; });
+
+  /* --- cloud TTS fetch + in-memory cache, keyed by exact text --- */
+  function trimTtsCache(){
+    while(ttsCacheOrder.length > 90){
+      var key = ttsCacheOrder[0], entry = ttsCache[key];
+      if(entry && (!entry.url
+          || (entry.audio && entry.audio === currentTtsAudio))) break;
+      ttsCacheOrder.shift();
+      if(entry){
+        delete ttsCache[key];
+        if(entry.audio){
+          try{
+            entry.audio.pause();
+            entry.audio.removeAttribute("src");
+            entry.audio.load();
+          }catch(e){}
+        }
+        if(entry.source){ try{ entry.source.disconnect(); }catch(e){} }
+      }
+    }
+  }
+  function fetchTTS(text){
+    var entry = ttsCache[text];
+    if(entry) return entry.promise; /* repeat: instant, not re-billed */
+    if(Date.now() < ttsRetryAt)
+      return Promise.reject(new Error("cloud TTS cooling down"));
+    if(!window.fetch)
+      return Promise.reject(new Error("fetch unavailable"));
+    entry = {url:null, audio:null, source:null, promise:null};
+    ttsCache[text] = entry;
+    ttsCacheOrder.push(text);
+    trimTtsCache();
+    var ctrl = (typeof AbortController !== "undefined")
+      ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){
+      try{ ctrl.abort(); }catch(e){}
+    }, TTS_TIMEOUT_MS) : null;
+    entry.promise = fetch(TTS_ENDPOINT, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({text:text}),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){
+      if(!r.ok) throw new Error("TTS HTTP " + r.status);
+      return r.json();
+    }).then(function(d){
+      if(timer) clearTimeout(timer);
+      if(!d || !d.url || !/^https:\/\//.test(d.url))
+        throw new Error("TTS returned no audio URL");
+      entry.url = d.url;
+      return entry;
+    }).catch(function(err){
+      if(timer) clearTimeout(timer);
+      /* Failures are not cached, so a later line can retry the
+         cloud; but cool down briefly so an offline tablet falls
+         back instantly instead of stalling on every line. */
+      if(ttsCache[text] === entry){
+        delete ttsCache[text];
+        var i = ttsCacheOrder.indexOf(text);
+        if(i > -1) ttsCacheOrder.splice(i, 1);
+      }
+      ttsRetryAt = Date.now() + 15000;
+      throw err;
+    });
+    return entry.promise;
+  }
+  /* One media element per cached line, routed once through the
+     1.6x gain + compressor. The WAV host sends CORS *, so the
+     cross-origin element stays audible through WebAudio. */
+  function ttsAudioFor(entry){
+    if(entry.audio) return entry.audio;
+    var audio = new Audio();
+    audio.crossOrigin = "anonymous";
+    audio.preload = "auto";
+    audio.src = entry.url;
+    entry.audio = audio;
+    ensureAudio();
+    if(audioCtx && ttsGain && audioCtx.createMediaElementSource){
+      try{
+        entry.source = audioCtx.createMediaElementSource(audio);
+        entry.source.connect(ttsGain);
+      }catch(e){ entry.source = null; }
+    }
+    return audio;
+  }
+  /* Warm the cache (fetch + preload) without playing: used for the
+     next model line while the child is speaking. Items may be
+     strings, {t} segments, or arrays of segments. */
+  function prefetchTTS(items){
+    if(!state.soundOn || !items) return;
+    (Array.isArray(items) ? items : [items]).forEach(function(item){
+      var texts = Array.isArray(item)
+        ? item.map(function(s){ return s && s.t; })
+        : [item && typeof item === "object" ? item.t : item];
+      texts.forEach(function(t){
+        if(t && String(t).trim())
+          fetchTTS(String(t))
+            .then(function(entry){ ttsAudioFor(entry); })
+            .catch(function(){});
+      });
+    });
+  }
+  function stopCloudAudio(){
+    if(currentTtsAudio){
+      try{ currentTtsAudio.pause(); }catch(e){}
+      currentTtsAudio = null;
+    }
+  }
+  function playCloudSegment(text, segRate, seq, next, fallback){
+    fetchTTS(text).then(function(entry){
+      if(seq !== speakSeq) return; /* cancelled while fetching */
+      ensureAudio();
+      var audio = ttsAudioFor(entry);
+      var settled = false, safety = null;
+      function finish(ok){
+        if(settled) return;
+        settled = true;
+        if(safety) clearTimeout(safety);
+        /* Superseded: the newer speak() owns this element now,
+           so leave its handlers and playback alone. */
+        if(seq !== speakSeq) return;
+        if(currentTtsAudio === audio) currentTtsAudio = null;
+        audio.onended = null; audio.onerror = null;
+        if(ok) next(); else fallback();
+      }
+      currentTtsAudio = audio;
+      audio.onended = function(){ finish(true); };
+      audio.onerror = function(){ finish(false); };
+      var rate = Math.max(0.5, Math.min(1.05, segRate || 0.7));
+      try{
+        audio.preservesPitch = true;
+        audio.webkitPreservesPitch = true;
+        audio.mozPreservesPitch = true;
+        audio.defaultPlaybackRate = rate;
+        audio.playbackRate = rate;
+        audio.volume = 1.0;
+        if(audio.readyState > 0) audio.currentTime = 0;
+      }catch(e){}
+      /* safety net: a lost 'ended' must never stall the lesson */
+      safety = setTimeout(function(){
+        try{ audio.pause(); }catch(e){}
+        finish(true);
+      }, 5000 + text.length * (190 / rate));
+      function start(){
+        if(settled || seq !== speakSeq) return;
+        var p;
+        try{ p = audio.play(); }catch(e){ finish(false); return; }
+        if(p && p.then){
+          p.then(function(){
+            if(!settled && seq === speakSeq) setDbgVoice("cloud Jennifer");
+          }, function(){ finish(false); });
+        }else setDbgVoice("cloud Jennifer");
+      }
+      /* media routed through a suspended context would play
+         silently, so give resume() a brief chance first */
+      if(audioCtx && audioCtx.state === "suspended" && audioCtx.resume){
+        var started = false;
+        var go = function(){ if(!started){ started = true; start(); } };
+        try{ audioCtx.resume().then(go, go); }catch(e){ go(); }
+        setTimeout(go, 700);
+      }else start();
+    }).catch(function(){
+      if(seq !== speakSeq) return;
+      fallback(); /* cloud failed/timed out: browser voice, same line */
+    });
+  }
+  function playFallbackSegment(text, segRate, seq, next, reason){
+    setDbgVoice(reason || ("fallback browser voice " + accentLang()
+      + " (cloud unavailable)"));
+    if(!("speechSynthesis" in window)){
+      setTimeout(next, 380); /* flow keeps moving even with no voice */
+      return;
+    }
+    if(!voice) pickVoice();
+    var advanced = false;
+    function go(){ if(advanced) return; advanced = true; next(); }
+    try{
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = accentLang();
+      u.volume = 1.0;        /* full volume — Sunny was too quiet */
+      u.rate = segRate;      /* slow, clear teaching pace for models */
+      u.pitch = 1.03;        /* near-natural pitch — high pitch sounds robotic */
+      if(voice) u.voice = voice;
+      u.onend = go;
+      u.onerror = go;
+      window.speechSynthesis.speak(u);
+      /* safety net: some browsers drop onend — never stall the lesson */
+      setTimeout(go, 2200 + text.length * (150 / segRate));
+    }catch(e){ go(); }
+  }
+
   /* Lesson titles and phase introductions are read a bit faster
      than the slow model pace the child repeats after. speak() also
      accepts an array of {t, r} segments so one prompt can do both:
-     brisk intro first, then the slow model repetitions. */
+     brisk intro first, then the slow model repetitions.
+     opts.forceFallback previews the backup voice (accent toggle). */
   var INTRO_RATE = 0.9;
-  function speak(text, rate, onDone){
+  function speak(text, rate, onDone, opts){
     var segs = Array.isArray(text)
       ? text.filter(function(s){ return s && s.t; })
       : [{t:text, r:rate}];
@@ -10476,46 +10702,56 @@
       sunny.classList.remove("talking");
       if(onDone) onDone();
     }
-    if(!state.soundOn || !("speechSynthesis" in window)){
+    /* interrupt whatever Sunny was saying, cloud or fallback */
+    stopCloudAudio();
+    if("speechSynthesis" in window){
+      try{ window.speechSynthesis.cancel(); }catch(e){}
+    }
+    if(!state.soundOn){
       speaking = true;
       setTimeout(done, 380); /* flow keeps moving even with sound off */
       return;
     }
-    if(!voicesReady && !(window.speechSynthesis.getVoices() || []).length){
-      pendingSpeak = {text:text, rate:rate, onDone:onDone};
-      return;
+    speaking = true;
+    sunny.classList.add("talking");
+    var forceFallback = !!(opts && opts.forceFallback);
+    if(!forceFallback){
+      /* Fetch every segment up front (brisk intro + slow model in
+         parallel) so there is no gap between segments; repeats
+         and prefetched lines resolve from cache instantly. */
+      segs.forEach(function(seg){
+        if(seg.t && String(seg.t).trim())
+          fetchTTS(String(seg.t)).catch(function(){});
+      });
     }
-    if(!voice) pickVoice();
-    try{
-      window.speechSynthesis.cancel();
-      speaking = true;
-      sunny.classList.add("talking");
-      (function play(i){
-        if(finished || seq !== speakSeq) return;
-        if(i >= segs.length){ done(); return; }
-        var seg = segs[i], segRate = seg.r || rate || 0.7, advanced = false;
-        function next(){
-          if(advanced || finished || seq !== speakSeq) return;
-          advanced = true; play(i + 1);
-        }
-        var u = new SpeechSynthesisUtterance(seg.t);
-        u.lang = accentLang();
-        u.volume = 1.0;        /* full volume — Sunny was too quiet */
-        u.rate = segRate;      /* slow, clear teaching pace for models */
-        u.pitch = 1.03;          /* near-natural pitch — high pitch sounds robotic */
-        if(voice) u.voice = voice;
-        u.onend = next;
-        u.onerror = next;
-        window.speechSynthesis.speak(u);
-        /* safety net: some browsers drop onend — never stall the lesson */
-        setTimeout(next, 2200 + seg.t.length * (150 / segRate));
-      })(0);
-    }catch(e){ done(); }
+    (function play(i){
+      if(finished || seq !== speakSeq) return;
+      if(i >= segs.length){ done(); return; }
+      var seg = segs[i], segRate = seg.r || rate || 0.7, advanced = false;
+      function next(){
+        if(advanced || finished || seq !== speakSeq) return;
+        advanced = true; play(i + 1);
+      }
+      if(!seg.t || !String(seg.t).trim()){ next(); return; }
+      if(forceFallback){
+        playFallbackSegment(seg.t, segRate, seq, next,
+          "fallback browser voice " + accentLang()
+            + " (backup-voice preview)");
+      }else{
+        playCloudSegment(seg.t, segRate, seq, next, function(){
+          if(finished || seq !== speakSeq) return;
+          playFallbackSegment(seg.t, segRate, seq, next);
+        });
+      }
+    })(0);
   }
   function cancelSpeech(){
-    speakSeq++; pendingSpeak = null; speaking = false;
+    speakSeq++; speaking = false;
     sunny.classList.remove("talking");
-    if("speechSynthesis" in window){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+    stopCloudAudio();
+    if("speechSynthesis" in window){
+      try{ window.speechSynthesis.cancel(); }catch(e){}
+    }
   }
   function setBubble(title, text){
     if(title !== null) $("bubbleTitle").textContent = title;
@@ -11124,6 +11360,14 @@
       if(state.await !== cfg || cfg.done) return;
       sunny.classList.remove("attract","attract-bounce","attract-spin");
       if(state.micBlocked){ blockedUI(); return; }
+      /* while the child is speaking, warm the next model line so
+         it plays instantly (and is not re-billed) when we get there */
+      if(cfg.prefetchTexts){
+        try{
+          prefetchTTS(typeof cfg.prefetchTexts === "function"
+            ? cfg.prefetchTexts() : cfg.prefetchTexts);
+        }catch(e){}
+      }
       setListen("listening", "🎤", cfg.listenText);
       var delay = cfg.nextIdleDelay || 6000;
       cfg.nextIdleDelay = 6000;
@@ -11958,7 +12202,10 @@
       + 'Please allow the microphone — short voice clips are sent to a speech-recognition service so Sunny can hear answers. '
       + 'Sunny only moves on when she hears it said well enough; '
       + 'if recognition gets stuck, tap the small Skip ⏭ button in the bottom corner (or press and hold •••). '
+      + 'Sunny speaks with Jennifer, a cloud voice with standard pronunciation; '
+      + 'the British/American buttons at the top only choose the backup voice used if the cloud voice cannot load. '
       + 'If Sunny sounds quiet, tap “🔊 Test sound 测试声音” at the top of this page and turn the tablet media volume up. '
+      + 'Sunny 现在用云端语音 Jennifer 发音；顶部的英式/美式按钮只是云端语音加载不了时的备用语音。'
       + '声音偏小时，点页面上方的“测试声音”，并把平板媒体音量调大。</p>';
     Array.prototype.forEach.call(main.querySelectorAll("[data-lesson]"), function(btn){
       btn.addEventListener("click", function(){ startLesson(parseInt(btn.getAttribute("data-lesson"),10)); });
@@ -11976,8 +12223,9 @@
       });
     });
     bindMistakeSection();
-    /* parent volume check: chime + a sample line, both at full
-       volume, so grown-ups can set the tablet media volume */
+    /* parent volume check: chime + a sample line in the Jennifer
+       cloud voice at full volume, so grown-ups can set the tablet
+       media volume (and hear whether the cloud voice loads) */
     var testSoundBtn = $("testSoundBtn");
     if(testSoundBtn) testSoundBtn.addEventListener("click", function(){
       ensureAudio();
@@ -11989,6 +12237,7 @@
         sb.setAttribute("aria-label", "Turn sound off");
       }
       chime();
+      ttsRetryAt = 0; /* test button always retries the cloud voice */
       setTimeout(function(){
         speak("Hello! I'm Sunny! Can you hear me clearly? "
           + "Let's learn English together!", 0.85);
@@ -12292,6 +12541,40 @@
         return mw + ". " + w.blend + " " + mw + ".";
       return mw + ". " + mw + ".";
     }
+    /* the prompt after this step, built exactly as renderItem /
+       renderReview will speak it, for prefetching while the child
+       is answering this step */
+    var idxAt = warm ? state.warmupIdx : state.itemIdx;
+    function modelTextFor(st, wordObj){
+      var t = st === "word" ? wordObj.word
+        : st === "phrase" ? phraseOf(wordObj) : wordObj.sentence;
+      var tSay = /[.!?]$/.test(t) ? t : t + ".";
+      return st === "word"
+        ? "Listen! " + wordObj.word + "! " + wordObj.word + "! "
+          + wordObj.word + "! Now you say: " + wordObj.word + "!"
+        : "Listen! " + tSay + " " + tSay + " " + tSay
+          + " Now you! Say it!";
+    }
+    function nextPromptSegs(){
+      if(stage === "word")
+        return [{t:"Now a phrase! ", r:INTRO_RATE},
+                {t:modelTextFor("phrase", w), r:0.68}];
+      if(stage === "phrase")
+        return [{t:"Now the whole sentence! ", r:INTRO_RATE},
+                {t:modelTextFor("sentence", w), r:0.68}];
+      var items = warm ? state.warmupItems : L.words;
+      if(idxAt < items.length - 1)
+        return [{t:(warm ? "Another tricky word! " : "New word! "),
+                 r:INTRO_RATE},
+                {t:modelTextFor("word", items[idxAt+1]), r:0.66}];
+      if(warm)
+        return [{t:L.intro + " ", r:INTRO_RATE},
+                {t:modelTextFor("word", L.words[0]), r:0.66}];
+      return [{t:"Review time! Let's read all " + L.words.length
+                 + " sentences again! Sentence 1. Listen: ",
+               r:INTRO_RATE},
+              {t:L.words[0].sentence + " Now you read it!", r:0.68}];
+    }
     /* title / phase introduction, read briskly before the slow model */
     var intro = (first && stage === "word"
         ? (warm ? "First, let's practise your tricky words! "
@@ -12305,6 +12588,7 @@
         : stage === "phrase" ? "I'm listening… say the phrase!"
         : "I'm listening… say the sentence!",
       modelSpeak: model,
+      prefetchTexts: nextPromptSegs,
       mistakeWord: {w:w, hl: w.hl || (warm ? null : L.hl),
         lessonId: warm ? (w._lessonId || L.id) : L.id,
         lessonTitle: warm ? (w._lessonTitle || L.title) : L.title},
@@ -12555,6 +12839,22 @@
           + "Listen: " + model
       : layer === "phraseUp" ? "Great word! Now the phrase. Listen: " + model
         : "Lovely! Now the whole sentence. Listen: " + model;
+    var reviewIdxAt = state.reviewIdx;
+    function nextReviewSegs(){
+      if(layer === "word")
+        return ["Great word! Now the phrase. Listen: "
+          + phraseSay + " " + phraseSay + " Your turn! Say the phrase!"];
+      if(layer === "phraseUp")
+        return ["Lovely! Now the whole sentence. Listen: "
+          + w.sentence + " Now you read it all!"];
+      if((layer === "read" || layer === "retry" || layer === "sentenceUp")
+          && reviewIdxAt < L.words.length - 1)
+        return [{t:"Sentence " + (reviewIdxAt+2) + ". Listen: ",
+                 r:INTRO_RATE},
+                {t:L.words[reviewIdxAt+1].sentence
+                   + " Now you read it!", r:0.68}];
+      return [];
+    }
     function goLayer(next, why){
       dbgLog("review " + (state.reviewIdx+1) + "/" + L.words.length
         + ": " + layer + " -> " + next + " (" + why + ")");
@@ -12568,6 +12868,7 @@
           ? "I'm listening… say the phrase!"
           : "I'm listening… read the sentence!",
       modelSpeak: model,
+      prefetchTexts: nextReviewSegs,
       mistakeWord: {w:w, hl: w.hl || L.hl, lessonId:L.id, lessonTitle:L.title},
       /* brisk phase intro, then the slow sentence model; the
          correction layers below keep their slow pace throughout */
@@ -12968,6 +13269,10 @@
     var cfg = {
       listenText: "I'm listening… say your answer!",
       promptSpeak: t.prompt || ("Let's talk! " + t.q),
+      prefetchTexts: function(){
+        var nt = L.talk[state.talkIdx+1];
+        return nt ? [nt.prompt || ("Let's talk! " + nt.q)] : [];
+      },
       check: function(alts){
         if(t.answer){
           if(heardWord(alts, t.answer)) return {ok:true, opt:correctOpt};
@@ -13088,6 +13393,16 @@
         + target.sentence + " " + target.sentence
         + " Now you! Say it! Or tap " + tapLabel + "!",
       promptRate: 0.68,
+      prefetchTexts: function(){
+        var ni = state.gameRounds[state.gameIdx+1];
+        if(ni === undefined) return [];
+        var nt = L.words[ni];
+        return [(L.gamePrompt ? fill(L.gamePrompt, nt.word) + " " : "Listen! ")
+          + nt.sentence + " " + nt.sentence
+          + " Now you! Say it! Or tap "
+          + (L.gameTap ? fill(L.gameTap, nt.word)
+             : "the " + nt.word + faceSuffix + " picture") + "!"];
+      },
       check: function(alts){
         var missed = missedKeys(alts, target);
         if(!missed.length) return {ok:true};
@@ -13305,10 +13620,12 @@
     state.accent = accent;
     try{ window.localStorage.setItem("sunny-voice-accent", accent); }catch(e){}
     voice = null; pickVoice(); paintVoiceToggle();
+    /* preview the backup voice this toggle selects — Sunny's
+       normal voice is the Jennifer cloud voice either way */
     speak(accent === "GB"
       ? "Hello! I'm Sunny. Let's learn English together!"
       : "Hi! I'm Sunny. Let's learn English together!",
-      0.72, function(){ resumeFlow(true); });
+      0.72, function(){ resumeFlow(true); }, {forceFallback:true});
   }
   $("voiceGB").addEventListener("click", function(){ setAccent("GB"); });
   $("voiceUS").addEventListener("click", function(){ setAccent("US"); });
