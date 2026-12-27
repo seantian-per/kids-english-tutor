@@ -554,6 +554,41 @@
   .clear-mistakes:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(37,48,77,.9);}
   .clear-mistakes.confirm{background:var(--coral);color:#fff;}
 
+  /* parent-visible star record on the home screen (stars by date) */
+  .panel.star-panel{background:rgba(255,246,216,.94);}
+  .star-panel .group-ico{background:#ffe3a3;}
+  .home-stars{display:inline-flex;align-items:center;gap:8px;background:#fff6d8;
+    border:3px solid var(--ink);border-radius:999px;padding:6px 16px;
+    font-weight:900;font-size:16px;box-shadow:0 3px 0 rgba(37,48,77,.55);
+    white-space:nowrap;}
+  .star-list{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .star-panel.open .star-list{display:grid;}
+  .star-panel.open .group-chev{transform:rotate(180deg);}
+  .star-panel:not(.open) .group-head{margin-bottom:0;}
+  .star-row{display:flex;align-items:center;gap:12px;background:#fff;
+    border:3px solid var(--ink);border-radius:20px;padding:9px 16px;
+    box-shadow:0 4px 0 rgba(37,48,77,.55);min-width:0;}
+  .star-row.today{background:#fff6d8;}
+  .star-row .s-date{flex:1 1 auto;min-width:0;font-family:"Baloo 2",inherit;
+    font-size:20px;font-weight:800;line-height:1.2;}
+  .star-row .s-week{font-family:"Nunito",inherit;font-weight:800;
+    color:#54617f;font-size:14px;margin-left:8px;white-space:nowrap;}
+  .star-row .s-today-tag{background:var(--coral);color:#fff;border-radius:999px;
+    padding:2px 10px;font-family:"Nunito",inherit;font-size:13px;
+    font-weight:900;margin-left:8px;white-space:nowrap;}
+  .star-row .s-count{flex:none;background:#fff6d8;border:3px solid var(--ink);
+    border-radius:999px;padding:4px 13px;font-weight:900;font-size:16px;
+    white-space:nowrap;}
+  .star-row.zero .s-count{background:#eef3fb;color:#8a96b3;}
+  .star-foot{grid-column:1/-1;display:flex;align-items:center;gap:12px;
+    flex-wrap:wrap;margin-top:2px;}
+  .star-note{flex:1 1 260px;font-weight:800;color:#54617f;font-size:15px;
+    line-height:1.45;margin:0;}
+  @media (max-width:720px){
+    .star-list{grid-template-columns:1fr;}
+    .home-stars{font-size:15px;padding:5px 13px;}
+  }
+
   /* ---------- compact one-screen lesson layout ----------
      During a lesson (body.in-lesson, set by setPhase) the whole
      view is sized to the viewport: a slim top bar, Sunny and the
@@ -852,7 +887,9 @@
     {id:"raz-n", short:"RAZ-N", title:"RAZ-N", ico:"🐘",
      sub:"Level N stories — longer sentences still, with elephants, pirates and coral reefs!"},
     {id:"raz-o", short:"RAZ-O", title:"RAZ-O", ico:"🐋",
-     sub:"Level O stories — longer sentences still, with whales, heroes and mysterious Mars!"}
+     sub:"Level O stories — longer sentences still, with whales, heroes and mysterious Mars!"},
+    {id:"raz-p", short:"RAZ-P", title:"RAZ-P", ico:"🐼",
+     sub:"Level P stories — longer sentences still, with pandas, magnets and the World Cup!"}
   ];
   var LESSONS = [
     {
@@ -15204,6 +15241,864 @@
         {word:"dawn", ipa:"/dɔːn/", pic:"🌅", sentence:"At dawn the whole wood wakes with birdsong, as if every tree had joined a choir.", blend:"dawn…", hint:"Dawn dawn dawn!"}
       ],
       talk:[{"q": "What blinks its lantern at dusk?", "pic": "🌳", "answer": "firefly", "prompt": "Look! What blinks its lantern at dusk?", "hint": "A tiny flying light…", "options": [{"pic": "✨", "text": "A firefly.", "keys": ["firefly", "fireflies"]}, {"pic": "🦉", "text": "An owl.", "keys": ["owl"]}, {"pic": "🦌", "text": "A deer.", "keys": ["deer"]}], "reply": "Yes! A firefly!"}, {"q": "What would you listen for in the woods?", "pic": "🌳", "prompt": "Now you! What would you listen for in the woods?", "options": [{"pic": "🐦", "text": "Birdsong!", "keys": ["birdsong", "birds", "bird"], "after": "Tweet tweet tweet!"}, {"pic": "🏞️", "text": "The stream!", "keys": ["stream", "water"], "after": "Trickle trickle!"}, {"pic": "🦉", "text": "An owl hooting!", "keys": ["owl", "hoot"], "after": "Hoot hoot!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"a-golden-tragedy-p", kind:"sentence", group:"raz-p", num:1, title:"A Golden Tragedy", ico:"👑",
+      intro:"Level P, lesson one! A Golden Tragedy! A greedy king wishes that everything he touches would turn to shining gold, until he learns what really matters! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"greedy", ipa:"/ˈɡriː.di/", pic:"🤑", sentence:"The greedy king already owned chests of jewels, yet he still dreamed of owning even more gold.", blend:"gree… dy…", hint:"Greedy greedy greedy!"},
+        {word:"wish", ipa:"/wɪʃ/", pic:"🌠", sentence:"When a stranger offered him one wish, the king answered at once without stopping to think carefully.", blend:"wish…", hint:"Wish wish wish!"},
+        {word:"touch", ipa:"/tʌtʃ/", pic:"👆", sentence:"From that moment, everything the king chose to touch would turn into solid, shining gold.", blend:"touch…", hint:"Touch touch touch!"},
+        {word:"golden", ipa:"/ˈɡəʊl.dən/", pic:"✨", sentence:"He laughed with delight as his chair, his cup and even his roses became golden statues.", blend:"gol… den…", hint:"Golden golden golden!"},
+        {word:"feast", ipa:"/fiːst/", pic:"🍗", sentence:"But at the royal feast, every bite he lifted to his mouth hardened into metal before he could eat.", blend:"feast…", hint:"Feast feast feast!"},
+        {word:"daughter", ipa:"/ˈdɔː.tə/", pic:"👧", sentence:"Worst of all, when his daughter ran to hug him, she froze into a golden figure in his arms.", blend:"daugh… ter…", hint:"Daughter daughter daughter!"},
+        {word:"regret", ipa:"/rɪˈɡret/", pic:"😢", sentence:"Filled with regret, the king begged the stranger to take the terrible gift away again.", blend:"re… gret…", hint:"Regret regret regret!"},
+        {word:"river", ipa:"/ˈrɪv.ə/", pic:"🏞️", sentence:"The stranger told him to wash his hands in the river, where the golden magic would flow away.", blend:"riv… er…", hint:"River river river!"},
+        {word:"treasure", ipa:"/ˈtreʒ.ə/", pic:"💎", sentence:"After that day, the king understood that his family was a greater treasure than any pile of gold.", blend:"trea… sure…", hint:"Treasure treasure treasure!"},
+        {word:"lesson", ipa:"/ˈles.ən/", pic:"📖", sentence:"His story teaches a lesson that children still remember: wanting too much can make you lose everything.", blend:"les… son…", hint:"Lesson lesson lesson!"}
+      ],
+      talk:[{"q": "What happened when the king touched his daughter?", "pic": "👑", "answer": "golden", "prompt": "Look! What happened when the king touched his daughter?", "hint": "She froze into a…", "options": [{"pic": "✨", "text": "She turned into a golden statue.", "keys": ["golden"]}, {"pic": "👑", "text": "She became a queen.", "keys": ["queen"]}, {"pic": "🦋", "text": "She turned into a butterfly.", "keys": ["butterfly"]}], "reply": "Yes! A golden statue!"}, {"q": "What treasure would you choose?", "pic": "👑", "prompt": "Now you! What treasure would you choose?", "options": [{"pic": "👨‍👩‍👧", "text": "My family!", "keys": ["family"], "after": "The best treasure of all!"}, {"pic": "📚", "text": "A library of stories!", "keys": ["library"], "after": "Stories are golden!"}, {"pic": "🐶", "text": "My dog!", "keys": ["dog"], "after": "A loyal treasure!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"a-late-night-chat-with-a-parakeet-p", kind:"sentence", group:"raz-p", num:2, title:"A Late Night Chat with a Parakeet", ico:"🦜",
+      intro:"Level P, lesson two! A Late Night Chat with a Parakeet! When everyone else is asleep, a chatty little parakeet starts a midnight conversation! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"parakeet", ipa:"/ˈpær.ə.kiːt/", pic:"🦜", sentence:"The little parakeet, whose feathers shone green and gold, loved copying every sound in the house.", blend:"pa… ra… keet…", hint:"Parakeet parakeet parakeet!"},
+        {word:"midnight", ipa:"/ˈmɪd.naɪt/", pic:"🕛", sentence:"At midnight, when the whole street was silent, a small voice suddenly whispered from the dark corner.", blend:"mid… night…", hint:"Midnight midnight midnight!"},
+        {word:"whisper", ipa:"/ˈwɪs.pə/", pic:"🤫", sentence:"Mia sat up in bed and heard the bird whisper her name, as clearly as a tiny person speaking.", blend:"whis… per…", hint:"Whisper whisper whisper!"},
+        {word:"feather", ipa:"/ˈfeð.ə/", pic:"🪶", sentence:"One soft feather drifted down through the moonlight and landed gently on her blanket.", blend:"fea… ther…", hint:"Feather feather feather!"},
+        {word:"cage", ipa:"/keɪdʒ/", pic:"🏠", sentence:"The cage door, which Mia was sure she had closed, stood wide open in the silvery light.", blend:"cage…", hint:"Cage cage cage!"},
+        {word:"chat", ipa:"/tʃæt/", pic:"💬", sentence:"Instead of flying away, the parakeet settled on her pillow for a long, friendly chat.", blend:"chat…", hint:"Chat chat chat!"},
+        {word:"secret", ipa:"/ˈsiː.krət/", pic:"🤐", sentence:"He told her a secret about the garden, where fireflies held dances when nobody was watching.", blend:"se… cret…", hint:"Secret secret secret!"},
+        {word:"moonlight", ipa:"/ˈmuːn.laɪt/", pic:"🌙", sentence:"In the moonlight, his feathers seemed to glow, and his bright eyes sparkled like tiny stars.", blend:"moon… light…", hint:"Moonlight moonlight moonlight!"},
+        {word:"sleepy", ipa:"/ˈsliː.pi/", pic:"🥱", sentence:"At last Mia grew sleepy, although she tried hard to keep her eyes open a little longer.", blend:"slee… py…", hint:"Sleepy sleepy sleepy!"},
+        {word:"dream", ipa:"/driːm/", pic:"💭", sentence:"When she woke, she wondered whether it had all been a dream, until she found the green feather.", blend:"dream…", hint:"Dream dream dream!"}
+      ],
+      talk:[{"q": "What did Mia find in the morning?", "pic": "🦜", "answer": "feather", "prompt": "Look! What did Mia find in the morning?", "hint": "A soft green…", "options": [{"pic": "🪶", "text": "A green feather.", "keys": ["feather"]}, {"pic": "🥚", "text": "A golden egg.", "keys": ["egg"]}, {"pic": "🔑", "text": "A tiny key.", "keys": ["key"]}], "reply": "Yes! The green feather!"}, {"q": "What would you chat about at midnight?", "pic": "🦜", "prompt": "Now you! What would you chat about at midnight?", "options": [{"pic": "🌻", "text": "The secret garden!", "keys": ["garden"], "after": "Firefly dances!"}, {"pic": "⭐", "text": "The stars!", "keys": ["stars"], "after": "Twinkle twinkle!"}, {"pic": "🍰", "text": "Cake!", "keys": ["cake"], "after": "Midnight snack!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"a-nation-on-wheels-p", kind:"sentence", group:"raz-p", num:3, title:"A Nation on Wheels", ico:"🚗",
+      intro:"Level P, lesson three! A Nation on Wheels! Cars changed how a whole country lived, worked and travelled from coast to coast! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"wheel", ipa:"/wiːl/", pic:"🛞", sentence:"The wheel, one of the oldest inventions, still carries almost everything people move today.", blend:"wheel…", hint:"Wheel wheel wheel!"},
+        {word:"automobile", ipa:"/ˈɔː.tə.mə.biːl/", pic:"🚗", sentence:"When the first automobile appeared, horses bolted in fright and crowds gathered to stare.", blend:"au… to… mo… bile…", hint:"Automobile automobile automobile!"},
+        {word:"factory", ipa:"/ˈfæk.tər.i/", pic:"🏭", sentence:"In a huge factory, workers built cars on moving lines so that each one cost less than before.", blend:"fac… to… ry…", hint:"Factory factory factory!"},
+        {word:"highway", ipa:"/ˈhaɪ.weɪ/", pic:"🛣️", sentence:"Each new highway was built across the country, linking small towns with great cities far away.", blend:"high… way…", hint:"Highway highway highway!"},
+        {word:"journey", ipa:"/ˈdʒɜː.ni/", pic:"🧭", sentence:"Families packed sandwiches and maps, then set off on a journey that once took weeks by horse.", blend:"jour… ney…", hint:"Journey journey journey!"},
+        {word:"traffic", ipa:"/ˈtræf.ɪk/", pic:"🚦", sentence:"As more people bought cars, traffic grew so heavy that cities needed lights and rules.", blend:"traf… fic…", hint:"Traffic traffic traffic!"},
+        {word:"engine", ipa:"/ˈen.dʒɪn/", pic:"⚙️", sentence:"A car engine burns fuel to push pistons, which turn the wheels and move the car forward.", blend:"en… gine…", hint:"Engine engine engine!"},
+        {word:"driver", ipa:"/ˈdraɪ.və/", pic:"🧑‍✈️", sentence:"Every driver must learn the rules of the road and watch carefully for people crossing.", blend:"dri… ver…", hint:"Driver driver driver!"},
+        {word:"electric", ipa:"/ɪˈlek.trɪk/", pic:"🔋", sentence:"Today, electric cars run quietly on batteries and produce no smoke from their exhausts.", blend:"e… lec… tric…", hint:"Electric electric electric!"},
+        {word:"future", ipa:"/ˈfjuː.tʃə/", pic:"🔮", sentence:"In the future, cars may drive themselves while passengers read, chat or simply watch the view.", blend:"fu… ture…", hint:"Future future future!"}
+      ],
+      talk:[{"q": "What links small towns with great cities?", "pic": "🚗", "answer": "highway", "prompt": "Look! What links small towns with great cities?", "hint": "Long roads called…", "options": [{"pic": "🛣️", "text": "Long highways.", "keys": ["highway", "highways"]}, {"pic": "🌉", "text": "Giant bridges.", "keys": ["bridges"]}, {"pic": "🚂", "text": "Underground trains.", "keys": ["trains"]}], "reply": "Yes! Highways!"}, {"q": "Where would you drive on a long journey?", "pic": "🚗", "prompt": "Now you! Where would you drive on a long journey?", "options": [{"pic": "🏖️", "text": "To the beach!", "keys": ["beach"], "after": "Sand and sea!"}, {"pic": "⛰️", "text": "To the mountains!", "keys": ["mountains"], "after": "Fresh mountain air!"}, {"pic": "🎡", "text": "To a fair!", "keys": ["fair"], "after": "Round and round!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"about-trees-p", kind:"sentence", group:"raz-p", num:4, title:"About Trees", ico:"🌳",
+      intro:"Level P, lesson four! About Trees! Trees are quiet giants that clean our air, shelter animals and outlive us all! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"trunk", ipa:"/trʌŋk/", pic:"🪵", sentence:"The trunk of an old oak can be so wide that four children holding hands cannot reach around it.", blend:"trunk…", hint:"Trunk trunk trunk!"},
+        {word:"bark", ipa:"/bɑːk/", pic:"🌳", sentence:"Thick bark protects the tree from insects, fire and the biting cold of winter nights.", blend:"bark…", hint:"Bark bark bark!"},
+        {word:"branch", ipa:"/brɑːntʃ/", pic:"🌿", sentence:"Every branch reaches toward the sunlight, spreading leaves like thousands of tiny green sails.", blend:"branch…", hint:"Branch branch branch!"},
+        {word:"root", ipa:"/ruːt/", pic:"🫚", sentence:"Underground, each root grips the soil and drink water that has soaked down after the rain.", blend:"root…", hint:"Root root root!"},
+        {word:"leaf", ipa:"/liːf/", pic:"🍃", sentence:"Each leaf uses sunlight to make food for the tree, releasing oxygen into the air for us.", blend:"leaf…", hint:"Leaf leaf leaf!"},
+        {word:"seed", ipa:"/siːd/", pic:"🌰", sentence:"An acorn is a seed with a packed lunch inside, ready to grow into a mighty oak one day.", blend:"seed…", hint:"Seed seed seed!"},
+        {word:"shade", ipa:"/ʃeɪd/", pic:"⛱️", sentence:"On hot afternoons, the shade beneath a great tree can feel ten degrees cooler than the street.", blend:"shade…", hint:"Shade shade shade!"},
+        {word:"shelter", ipa:"/ˈʃel.tə/", pic:"🦉", sentence:"Birds, squirrels and insects all find shelter among the branches, safe from wind and hunters.", blend:"shel… ter…", hint:"Shelter shelter shelter!"},
+        {word:"season", ipa:"/ˈsiː.zən/", pic:"🍂", sentence:"With every season the tree changes, from spring blossom to autumn leaves of red and gold.", blend:"sea… son…", hint:"Season season season!"},
+        {word:"ancient", ipa:"/ˈeɪn.ʃənt/", pic:"🏺", sentence:"Some ancient trees were already tall when castles were built, and they may live for centuries more.", blend:"an… cient…", hint:"Ancient ancient ancient!"}
+      ],
+      talk:[{"q": "What does each leaf release into the air?", "pic": "🌳", "answer": "leaf", "prompt": "Look! What does each leaf release into the air?", "hint": "Leaves make food and release…", "options": [{"pic": "🍃", "text": "Oxygen from every leaf.", "keys": ["leaf"]}, {"pic": "💨", "text": "Smoke.", "keys": ["smoke"]}, {"pic": "🌧️", "text": "Rain.", "keys": ["rain"]}], "reply": "Yes! Oxygen!"}, {"q": "What would you do under a great tree?", "pic": "🌳", "prompt": "Now you! What would you do under a great tree?", "options": [{"pic": "📖", "text": "Read in the shade!", "keys": ["shade"], "after": "Cool and quiet!"}, {"pic": "🧺", "text": "Have a picnic!", "keys": ["picnic"], "after": "Yum yum!"}, {"pic": "🪁", "text": "Fly a kite!", "keys": ["kite"], "after": "Up up up!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"acropolis-adventure-p", kind:"sentence", group:"raz-p", num:5, title:"Acropolis Adventure", ico:"🏛️",
+      intro:"Level P, lesson five! Acropolis Adventure! Climb the rocky hill of Athens, where marble temples have watched over the city for thousands of years! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"acropolis", ipa:"/əˈkrɒp.əl.ɪs/", pic:"🏛️", sentence:"The acropolis rises above Athens like a stone crown, visible from almost every street below.", blend:"a… cro… po… lis…", hint:"Acropolis acropolis acropolis!"},
+        {word:"temple", ipa:"/ˈtem.pəl/", pic:"🏺", sentence:"The greatest temple, the Parthenon, was built for Athena, the goddess who protected the city.", blend:"tem… ple…", hint:"Temple temple temple!"},
+        {word:"marble", ipa:"/ˈmɑː.bəl/", pic:"🤍", sentence:"Workers hauled blocks of white marble up the hill, although each block weighed as much as a car.", blend:"mar… ble…", hint:"Marble marble marble!"},
+        {word:"column", ipa:"/ˈkɒl.əm/", pic:"🏛️", sentence:"Every column was carved with gentle curves so that the temple would look perfectly straight.", blend:"co… lumn…", hint:"Column column column!"},
+        {word:"ancient", ipa:"/ˈeɪn.ʃənt/", pic:"📜", sentence:"In ancient times, citizens climbed the hill for festivals, bringing gifts and songs for the gods.", blend:"an… cient…", hint:"Ancient ancient ancient!"},
+        {word:"statue", ipa:"/ˈstætʃ.uː/", pic:"🗽", sentence:"A gigantic statue of Athena once stood inside, holding a spear that sailors could see from the sea.", blend:"sta… tue…", hint:"Statue statue statue!"},
+        {word:"olive", ipa:"/ˈɒl.ɪv/", pic:"🫒", sentence:"Legend says Athena gave the city an olive tree, whose fruit provided food, oil and wood.", blend:"o… live…", hint:"Olive olive olive!"},
+        {word:"ruin", ipa:"/ˈruː.ɪn/", pic:"🧱", sentence:"Although wars and earthquakes left it a ruin, people from every country still come to marvel at it.", blend:"ru… in…", hint:"Ruin ruin ruin!"},
+        {word:"view", ipa:"/vjuː/", pic:"🌇", sentence:"From the top, the view stretches across rooftops to the blue sea glittering in the distance.", blend:"view…", hint:"View view view!"},
+        {word:"history", ipa:"/ˈhɪs.tər.i/", pic:"📚", sentence:"Standing among those stones, you can feel history beneath your feet with every single step.", blend:"his… to… ry…", hint:"History history history!"}
+      ],
+      talk:[{"q": "What did Athena give the city, according to legend?", "pic": "🏛️", "answer": "olive", "prompt": "Look! What did Athena give the city, according to legend?", "hint": "A tree with small green fruit…", "options": [{"pic": "🫒", "text": "An olive tree.", "keys": ["olive"]}, {"pic": "🐴", "text": "A winged horse.", "keys": ["horse"]}, {"pic": "💎", "text": "A giant diamond.", "keys": ["diamond"]}], "reply": "Yes! An olive tree!"}, {"q": "What would you look at from the top?", "pic": "🏛️", "prompt": "Now you! What would you look at from the top?", "options": [{"pic": "🌊", "text": "The blue sea!", "keys": ["sea"], "after": "Glittering water!"}, {"pic": "🏙️", "text": "The rooftops!", "keys": ["rooftops"], "after": "So many houses!"}, {"pic": "🏛️", "text": "The temple!", "keys": ["temple"], "after": "Marble columns!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"art-around-us-p", kind:"sentence", group:"raz-p", num:6, title:"Art Around Us", ico:"🎨",
+      intro:"Level P, lesson six! Art Around Us! Art is not only in museums — it hides in streets, kitchens, gardens and the clothes we wear! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"artist", ipa:"/ˈɑː.tɪst/", pic:"🧑‍🎨", sentence:"An artist notices colours and shapes that other people walk past without ever seeing.", blend:"ar… tist…", hint:"Artist artist artist!"},
+        {word:"painting", ipa:"/ˈpeɪn.tɪŋ/", pic:"🖼️", sentence:"A painting can hold a whole story inside one quiet moment of light and colour.", blend:"pain… ting…", hint:"Painting painting painting!"},
+        {word:"sculpture", ipa:"/ˈskʌlp.tʃə/", pic:"🗿", sentence:"In the park, a sculpture of a dancing horse makes children stop, stare and smile.", blend:"sculp… ture…", hint:"Sculpture sculpture sculpture!"},
+        {word:"colour", ipa:"/ˈkʌl.ə/", pic:"🌈", sentence:"Colour changes how we feel: red excites us, while soft blue can make a room feel calm.", blend:"co… lour…", hint:"Colour colour colour!"},
+        {word:"pattern", ipa:"/ˈpæt.ən/", pic:"🔷", sentence:"The pattern on a rug repeats shapes and lines until they dance together like music.", blend:"pat… tern…", hint:"Pattern pattern pattern!"},
+        {word:"design", ipa:"/dɪˈzaɪn/", pic:"✏️", sentence:"Good design makes a chair comfortable, a bridge graceful and a teapot easy to pour.", blend:"de… sign…", hint:"Design design design!"},
+        {word:"mural", ipa:"/ˈmjʊə.rəl/", pic:"🧱", sentence:"A bright mural on the school wall turned a dull grey corner into everyone's favourite place.", blend:"mu… ral…", hint:"Mural mural mural!"},
+        {word:"craft", ipa:"/krɑːft/", pic:"🧶", sentence:"Grandma's craft of weaving blankets turns plain wool into warm pictures of stripes.", blend:"craft…", hint:"Craft craft craft!"},
+        {word:"imagine", ipa:"/ɪˈmædʒ.ɪn/", pic:"💭", sentence:"When you imagine something that does not exist yet, you have already begun to make art.", blend:"i… ma… gine…", hint:"Imagine imagine imagine!"},
+        {word:"create", ipa:"/kriˈeɪt/", pic:"✨", sentence:"Anyone can create art, because the only tools you truly need are curiosity and courage.", blend:"cre… ate…", hint:"Create create create!"}
+      ],
+      talk:[{"q": "What turned a dull grey corner into a favourite place?", "pic": "🎨", "answer": "mural", "prompt": "Look! What turned a dull grey corner into a favourite place?", "hint": "A bright picture on the wall…", "options": [{"pic": "🧱", "text": "A bright mural.", "keys": ["mural"]}, {"pic": "🌳", "text": "A tall tree.", "keys": ["tree"]}, {"pic": "🚗", "text": "A red car.", "keys": ["car"]}], "reply": "Yes! A mural!"}, {"q": "What art would you create?", "pic": "🎨", "prompt": "Now you! What art would you create?", "options": [{"pic": "🖼️", "text": "A painting!", "keys": ["painting"], "after": "Colours everywhere!"}, {"pic": "🗿", "text": "A sculpture!", "keys": ["sculpture"], "after": "Chisel chisel!"}, {"pic": "🧶", "text": "A woven blanket!", "keys": ["blanket"], "after": "Warm and stripy!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"beckys-puzzle-problem-p", kind:"sentence", group:"raz-p", num:7, title:"Becky's Puzzle Problem", ico:"🧩",
+      intro:"Level P, lesson seven! Becky's Puzzle Problem! Becky loves puzzles, but one tricky problem refuses to be solved — until she thinks differently! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"puzzle", ipa:"/ˈpʌz.əl/", pic:"🧩", sentence:"Becky finished every puzzle in the book, except one that had been defeating her all week.", blend:"puz… zle…", hint:"Puzzle puzzle puzzle!"},
+        {word:"problem", ipa:"/ˈprɒb.ləm/", pic:"🤔", sentence:"The problem asked how many squares hide inside a bigger square, including the sneaky tilted ones.", blend:"prob… lem…", hint:"Problem problem problem!"},
+        {word:"clue", ipa:"/kluː/", pic:"🔍", sentence:"She searched the page for a clue, hoping the picture might whisper where to begin.", blend:"clue…", hint:"Clue clue clue!"},
+        {word:"count", ipa:"/kaʊnt/", pic:"🔢", sentence:"First she tried to count the squares one by one, but she kept losing track halfway through.", blend:"count…", hint:"Count count count!"},
+        {word:"pattern", ipa:"/ˈpæt.ən/", pic:"🔷", sentence:"Then she noticed a pattern: the small squares, the medium squares and one enormous square.", blend:"pat… tern…", hint:"Pattern pattern pattern!"},
+        {word:"strategy", ipa:"/ˈstræt.ə.dʒi/", pic:"♟️", sentence:"A good strategy is to break a hard problem into smaller pieces that you can solve one at a time.", blend:"stra… te… gy…", hint:"Strategy strategy strategy!"},
+        {word:"mistake", ipa:"/mɪˈsteɪk/", pic:"❌", sentence:"Every mistake showed Becky a path that did not work, which brought her closer to the path that did.", blend:"mis… take…", hint:"Mistake mistake mistake!"},
+        {word:"patience", ipa:"/ˈpeɪ.ʃəns/", pic:"⏳", sentence:"Patience kept her going when the answer hid, because she knew puzzles reward people who persist.", blend:"pa… tience…", hint:"Patience patience patience!"},
+        {word:"solution", ipa:"/səˈluː.ʃən/", pic:"💡", sentence:"At last the solution appeared, so simple and neat that Becky laughed out loud with relief.", blend:"so… lu… tion…", hint:"Solution solution solution!"},
+        {word:"proud", ipa:"/praʊd/", pic:"🏆", sentence:"She felt proud, not because the puzzle was easy, but because she had refused to give up.", blend:"proud…", hint:"Proud proud proud!"}
+      ],
+      talk:[{"q": "What strategy helped Becky?", "pic": "🧩", "answer": "strategy", "prompt": "Look! What strategy helped Becky?", "hint": "She broke the problem into…", "options": [{"pic": "♟️", "text": "Smaller pieces, one at a time.", "keys": ["strategy", "smaller", "pieces"]}, {"pic": "🎲", "text": "Guessing randomly.", "keys": ["guessing"]}, {"pic": "🏃", "text": "Running away.", "keys": ["running"]}], "reply": "Yes! Smaller pieces!"}, {"q": "What puzzle would you try?", "pic": "🧩", "prompt": "Now you! What puzzle would you try?", "options": [{"pic": "🧩", "text": "A jigsaw puzzle!", "keys": ["jigsaw"], "after": "Piece by piece!"}, {"pic": "🔢", "text": "A number puzzle!", "keys": ["number"], "after": "Count count!"}, {"pic": "🗺️", "text": "A maze!", "keys": ["maze"], "after": "Which way now?"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"breeds-of-dogs-p", kind:"sentence", group:"raz-p", num:8, title:"Breeds of Dogs", ico:"🐕",
+      intro:"Level P, lesson eight! Breeds of Dogs! From tiny lap dogs to giant gentle guardians, every breed was shaped for a special job! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"breed", ipa:"/briːd/", pic:"🐕", sentence:"Each breed of dog was developed over centuries for a particular kind of work or companionship.", blend:"breed…", hint:"Breed breed breed!"},
+        {word:"shepherd", ipa:"/ˈʃep.əd/", pic:"🐑", sentence:"A shepherd dog rounds up sheep with its eyes, crouching low and staring until they obey.", blend:"shep… herd…", hint:"Shepherd shepherd shepherd!"},
+        {word:"hound", ipa:"/haʊnd/", pic:"👃", sentence:"A hound follows scents that are days old, tracking a trail invisible to human eyes.", blend:"hound…", hint:"Hound hound hound!"},
+        {word:"retriever", ipa:"/rɪˈtriː.və/", pic:"🦆", sentence:"The retriever swims out through cold water and brings back whatever its owner has dropped.", blend:"re… trie… ver…", hint:"Retriever retriever retriever!"},
+        {word:"terrier", ipa:"/ˈter.i.ə/", pic:"🐀", sentence:"A small terrier is brave and busy, originally bred to chase rats out of barns and stables.", blend:"ter… ri… er…", hint:"Terrier terrier terrier!"},
+        {word:"guardian", ipa:"/ˈɡɑː.di.ən/", pic:"🛡️", sentence:"Mountain guardian dogs sleep beside the flock, ready to face wolves in the darkness.", blend:"guar… di… an…", hint:"Guardian guardian guardian!"},
+        {word:"companion", ipa:"/kəmˈpæn.jən/", pic:"❤️", sentence:"For many people, a dog is a companion who listens without judging and celebrates every homecoming.", blend:"com… pa… ni… on…", hint:"Companion companion companion!"},
+        {word:"puppy", ipa:"/ˈpʌp.i/", pic:"🐶", sentence:"A puppy learns the rules of its new home by watching, copying and occasionally chewing shoes.", blend:"pup… py…", hint:"Puppy puppy puppy!"},
+        {word:"training", ipa:"/ˈtreɪ.nɪŋ/", pic:"🎾", sentence:"Kind training with rewards teaches a dog far faster than shouting ever could.", blend:"trai… ning…", hint:"Training training training!"},
+        {word:"loyal", ipa:"/ˈlɔɪ.əl/", pic:"🤝", sentence:"Dogs are famously loyal, waiting by the door for the person they love most in the world.", blend:"loy… al…", hint:"Loyal loyal loyal!"}
+      ],
+      talk:[{"q": "Which dog follows scents that are days old?", "pic": "🐕", "answer": "hound", "prompt": "Look! Which dog follows scents that are days old?", "hint": "Its nose does the work…", "options": [{"pic": "👃", "text": "A hound.", "keys": ["hound"]}, {"pic": "🐑", "text": "A shepherd dog.", "keys": ["shepherd"]}, {"pic": "🦆", "text": "A retriever.", "keys": ["retriever"]}], "reply": "Yes! A hound!"}, {"q": "Which dog would you choose?", "pic": "🐕", "prompt": "Now you! Which dog would you choose?", "options": [{"pic": "🐶", "text": "A puppy!", "keys": ["puppy"], "after": "So cuddly!"}, {"pic": "🦆", "text": "A retriever!", "keys": ["retriever"], "after": "Splash splash!"}, {"pic": "🐑", "text": "A shepherd dog!", "keys": ["shepherd"], "after": "Clever eyes!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"coyote-and-the-star-p", kind:"sentence", group:"raz-p", num:9, title:"Coyote and the Star", ico:"🐺",
+      intro:"Level P, lesson nine! Coyote and the Star! A lonely coyote howls at the brightest star, and the star answers in an unexpected way! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"coyote", ipa:"/kaɪˈəʊ.ti/", pic:"🐺", sentence:"The coyote trotted across the desert at dusk, when the rocks still held the day's warmth.", blend:"coy… o… te…", hint:"Coyote coyote coyote!"},
+        {word:"star", ipa:"/stɑː/", pic:"⭐", sentence:"One star shone brighter than all the others, as if it were winking at him personally.", blend:"star…", hint:"Star star star!"},
+        {word:"howl", ipa:"/haʊl/", pic:"🌕", sentence:"He lifted his nose and let out a long howl that rolled across the silent hills.", blend:"howl…", hint:"Howl howl howl!"},
+        {word:"lonely", ipa:"/ˈləʊn.li/", pic:"😔", sentence:"Although coyotes usually hunt alone, tonight he felt lonely under the enormous sky.", blend:"lone… ly…", hint:"Lonely lonely lonely!"},
+        {word:"desert", ipa:"/ˈdez.ət/", pic:"🏜️", sentence:"The desert at night is never truly empty: owls, mice and lizards are all quietly awake.", blend:"de… sert…", hint:"Desert desert desert!"},
+        {word:"cactus", ipa:"/ˈkæk.təs/", pic:"🌵", sentence:"Beside a tall cactus, he stopped and listened to the wind combing through the dry grass.", blend:"cac… tus…", hint:"Cactus cactus cactus!"},
+        {word:"wish", ipa:"/wɪʃ/", pic:"🌠", sentence:"He made a wish upon the star, asking for a friend who understood the language of the night.", blend:"wish…", hint:"Wish wish wish!"},
+        {word:"echo", ipa:"/ˈek.əʊ/", pic:"🔊", sentence:"Then an echo answered his howl, and another coyote stepped out from behind the rocks.", blend:"e… cho…", hint:"Echo echo echo!"},
+        {word:"friendship", ipa:"/ˈfrend.ʃɪp/", pic:"🤝", sentence:"Their friendship began with a song, two voices weaving together beneath the wheeling stars.", blend:"friend… ship…", hint:"Friendship friendship friendship!"},
+        {word:"dawn", ipa:"/dɔːn/", pic:"🌅", sentence:"By dawn they were hunting side by side, and the star faded, its work quietly done.", blend:"dawn…", hint:"Dawn dawn dawn!"}
+      ],
+      talk:[{"q": "What answered the coyote's howl?", "pic": "🐺", "answer": "echo", "prompt": "Look! What answered the coyote's howl?", "hint": "Another voice in the hills…", "options": [{"pic": "🔊", "text": "An echo, then another coyote.", "keys": ["echo"]}, {"pic": "🦉", "text": "An owl.", "keys": ["owl"]}, {"pic": "🌵", "text": "A cactus.", "keys": ["cactus"]}], "reply": "Yes! Another coyote!"}, {"q": "What would you wish upon a star?", "pic": "🐺", "prompt": "Now you! What would you wish upon a star?", "options": [{"pic": "🤝", "text": "A good friend!", "keys": ["friend"], "after": "Best wish ever!"}, {"pic": "🚀", "text": "A trip to the moon!", "keys": ["moon"], "after": "Zoom zoom!"}, {"pic": "🐶", "text": "A dog!", "keys": ["dog"], "after": "Woof woof!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"daniel-boone-p", kind:"sentence", group:"raz-p", num:10, title:"Daniel Boone", ico:"🪓",
+      intro:"Level P, lesson ten! Daniel Boone! Daniel Boone explored forests and mountains, opening a path for settlers heading west! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"frontier", ipa:"/ˈfrʌn.tɪə/", pic:"🌲", sentence:"The frontier was the edge of the settled land, where forests stretched farther than anyone had mapped.", blend:"fron… tier…", hint:"Frontier frontier frontier!"},
+        {word:"pioneer", ipa:"/ˌpaɪəˈnɪə/", pic:"🥾", sentence:"A pioneer like Daniel Boone travelled first, so that families could follow more safely later.", blend:"pi… o… neer…", hint:"Pioneer pioneer pioneer!"},
+        {word:"forest", ipa:"/ˈfɒr.ɪst/", pic:"🌳", sentence:"He learned the forest from childhood, reading animal tracks the way others read books.", blend:"fo… rest…", hint:"Forest forest forest!"},
+        {word:"hunt", ipa:"/hʌnt/", pic:"🦌", sentence:"Boone could hunt quietly for days, living on dried meat and whatever the woods provided.", blend:"hunt…", hint:"Hunt hunt hunt!"},
+        {word:"trail", ipa:"/treɪl/", pic:"👣", sentence:"He blazed a trail through a gap in the mountains, marking trees so wagons could find the way.", blend:"trail…", hint:"Trail trail trail!"},
+        {word:"mountain", ipa:"/ˈmaʊn.tɪn/", pic:"⛰️", sentence:"Beyond the mountain ridges lay Kentucky, a land of rich grass that hunters described with wonder.", blend:"moun… tain…", hint:"Mountain mountain mountain!"},
+        {word:"settler", ipa:"/ˈset.lə/", pic:"🏡", sentence:"Thousands of settler families followed his road west, building farms in the new country.", blend:"set… tler…", hint:"Settler settler settler!"},
+        {word:"danger", ipa:"/ˈdeɪn.dʒə/", pic:"⚠️", sentence:"Danger waited everywhere, from flooded rivers to bears, yet Boone stayed calm and observant.", blend:"dan… ger…", hint:"Danger danger danger!"},
+        {word:"courage", ipa:"/ˈkʌr.ɪdʒ/", pic:"🦁", sentence:"His courage was quiet rather than loud: he simply kept going when others turned back.", blend:"cou… rage…", hint:"Courage courage courage!"},
+        {word:"legend", ipa:"/ˈledʒ.ənd/", pic:"📖", sentence:"Stories turned Boone into a legend, although the real man was quieter than the tales suggest.", blend:"le… gend…", hint:"Legend legend legend!"}
+      ],
+      talk:[{"q": "How did Boone mark the trail for wagons?", "pic": "🪓", "answer": "trail", "prompt": "Look! How did Boone mark the trail for wagons?", "hint": "He marked the…", "options": [{"pic": "👣", "text": "He marked trees along the trail.", "keys": ["trail"]}, {"pic": "🪨", "text": "He stacked stones.", "keys": ["stones"]}, {"pic": "🔥", "text": "He lit fires.", "keys": ["fires"]}], "reply": "Yes! Marked trees!"}, {"q": "What would you pack for the frontier?", "pic": "🪓", "prompt": "Now you! What would you pack for the frontier?", "options": [{"pic": "🗺️", "text": "A map!", "keys": ["map"], "after": "Which way west?"}, {"pic": "🍞", "text": "Lots of food!", "keys": ["food"], "after": "Yum, journey snacks!"}, {"pic": "🔦", "text": "A lantern!", "keys": ["lantern"], "after": "Light the way!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"deep-inside-a-copper-mine-p", kind:"sentence", group:"raz-p", num:11, title:"Deep Inside a Copper Mine", ico:"⛏️",
+      intro:"Level P, lesson eleven! Deep Inside a Copper Mine! Far beneath the mountain, miners follow veins of copper through tunnels of stone! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"mine", ipa:"/maɪn/", pic:"⛏️", sentence:"A copper mine is a maze of tunnels dug deep inside the earth, following the metal wherever it hides.", blend:"mine…", hint:"Mine mine mine!"},
+        {word:"copper", ipa:"/ˈkɒp.ə/", pic:"🟠", sentence:"Copper carries electricity so well that wires in almost every home are made from it.", blend:"cop… per…", hint:"Copper copper copper!"},
+        {word:"tunnel", ipa:"/ˈtʌn.əl/", pic:"🚇", sentence:"Each tunnel is propped with steel and timber so that the mountain cannot squeeze it shut.", blend:"tun… nel…", hint:"Tunnel tunnel tunnel!"},
+        {word:"miner", ipa:"/ˈmaɪ.nə/", pic:"👷", sentence:"A miner wears a helmet with a lamp, because underground there is no daylight at all.", blend:"mi… ner…", hint:"Miner miner miner!"},
+        {word:"drill", ipa:"/drɪl/", pic:"🔩", sentence:"A powerful drill bites into the rock, making holes that are later filled for blasting.", blend:"drill…", hint:"Drill drill drill!"},
+        {word:"ore", ipa:"/ɔː/", pic:"🪨", sentence:"The broken ore is carried to the surface, where machines crush it and separate the copper.", blend:"ore…", hint:"Ore ore ore!"},
+        {word:"underground", ipa:"/ˌʌn.dəˈɡraʊnd/", pic:"⬇️", sentence:"Far underground, the air is warm and still, and every sound echoes strangely off the walls.", blend:"un… der… ground…", hint:"Underground underground underground!"},
+        {word:"elevator", ipa:"/ˈel.ɪ.veɪ.tə/", pic:"🛗", sentence:"A cage elevator drops the miners hundreds of metres in less than a minute.", blend:"e… le… va… tor…", hint:"Elevator elevator elevator!"},
+        {word:"safety", ipa:"/ˈseɪf.ti/", pic:"🦺", sentence:"Safety rules are strict underground, because one careless moment can endanger the whole team.", blend:"safe… ty…", hint:"Safety safety safety!"},
+        {word:"recycle", ipa:"/ˌriːˈsaɪ.kəl/", pic:"♻️", sentence:"When we recycle old copper wire, less new metal needs to be mined from the earth.", blend:"re… cy… cle…", hint:"Recycle recycle recycle!"}
+      ],
+      talk:[{"q": "Why is copper so useful in homes?", "pic": "⛏️", "answer": "copper", "prompt": "Look! Why is copper so useful in homes?", "hint": "It carries…", "options": [{"pic": "🟠", "text": "It carries electricity in wires.", "keys": ["copper"]}, {"pic": "💧", "text": "It carries water.", "keys": ["water"]}, {"pic": "🎵", "text": "It carries music.", "keys": ["music"]}], "reply": "Yes! Electricity!"}, {"q": "What would you wear underground?", "pic": "⛏️", "prompt": "Now you! What would you wear underground?", "options": [{"pic": "⛑️", "text": "A helmet with a lamp!", "keys": ["helmet"], "after": "Click, light on!"}, {"pic": "🧤", "text": "Strong gloves!", "keys": ["gloves"], "after": "Grip grip!"}, {"pic": "🥾", "text": "Heavy boots!", "keys": ["boots"], "after": "Stomp stomp!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"desert-people-p", kind:"sentence", group:"raz-p", num:12, title:"Desert People", ico:"🏜️",
+      intro:"Level P, lesson twelve! Desert People! In the hottest, driest places on Earth, people have learned to live wisely with very little water! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"desert", ipa:"/ˈdez.ət/", pic:"🏜️", sentence:"A desert receives so little rain that plants must store water or wait years between showers.", blend:"de… sert…", hint:"Desert desert desert!"},
+        {word:"oasis", ipa:"/əʊˈeɪ.sɪs/", pic:"🌴", sentence:"An oasis is a green island in the sand, where underground water rises to feed palms.", blend:"o… a… sis…", hint:"Oasis oasis oasis!"},
+        {word:"camel", ipa:"/ˈkæm.əl/", pic:"🐫", sentence:"A camel can travel for days without drinking, storing fat in its hump for energy.", blend:"ca… mel…", hint:"Camel camel camel!"},
+        {word:"dune", ipa:"/djuːn/", pic:"⏳", sentence:"Wind piles sand into a dune that slowly wanders across the desert like enormous slow waves.", blend:"dune…", hint:"Dune dune dune!"},
+        {word:"shade", ipa:"/ʃeɪd/", pic:"⛱️", sentence:"Wise travellers rest in the shade at noon, when the sun turns the sand into an oven.", blend:"shade…", hint:"Shade shade shade!"},
+        {word:"well", ipa:"/wel/", pic:"🪣", sentence:"Every village guards its well carefully, because water there is more precious than gold.", blend:"well…", hint:"Well well well!"},
+        {word:"nomad", ipa:"/ˈnəʊ.mæd/", pic:"⛺", sentence:"A nomad family moves with the seasons, following grass for their animals from place to place.", blend:"no… mad…", hint:"Nomad nomad nomad!"},
+        {word:"cactus", ipa:"/ˈkæk.təs/", pic:"🌵", sentence:"The cactus survives by keeping water inside its thick stem, behind a fence of spines.", blend:"cac… tus…", hint:"Cactus cactus cactus!"},
+        {word:"survive", ipa:"/səˈvaɪv/", pic:"💪", sentence:"To survive in the desert, people share knowledge passed down through many generations.", blend:"sur… vive…", hint:"Survive survive survive!"},
+        {word:"stars", ipa:"/stɑːz/", pic:"✨", sentence:"At night, desert travellers navigate by the stars, which shine brighter there than anywhere else.", blend:"stars…", hint:"Stars stars stars!"}
+      ],
+      talk:[{"q": "What is an oasis?", "pic": "🏜️", "answer": "oasis", "prompt": "Look! What is an oasis?", "hint": "A green island where…", "options": [{"pic": "🌴", "text": "Where water rises in the sand.", "keys": ["oasis", "water"]}, {"pic": "🏖️", "text": "A beach by the sea.", "keys": ["beach"]}, {"pic": "🏔️", "text": "A snowy mountain.", "keys": ["mountain"]}], "reply": "Yes! Water in the sand!"}, {"q": "How would you travel across a desert?", "pic": "🏜️", "prompt": "Now you! How would you travel across a desert?", "options": [{"pic": "🐫", "text": "On a camel!", "keys": ["camel"], "after": "Bump bump bump!"}, {"pic": "🚙", "text": "In a jeep!", "keys": ["jeep"], "after": "Vroom over dunes!"}, {"pic": "🥾", "text": "Walking at night!", "keys": ["walking"], "after": "Under the stars!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"dogs-at-work-p", kind:"sentence", group:"raz-p", num:13, title:"Dogs at Work", ico:"🦮",
+      intro:"Level P, lesson thirteen! Dogs at Work! Some dogs have important jobs: guiding, searching, guarding and even detecting illness! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"guide", ipa:"/ɡaɪd/", pic:"🦮", sentence:"A guide dog leads a blind person safely through traffic, stopping at every kerb and step.", blend:"guide…", hint:"Guide guide guide!"},
+        {word:"rescue", ipa:"/ˈres.kjuː/", pic:"🛟", sentence:"After an earthquake, rescue dogs sniff through rubble to find people trapped underneath.", blend:"res… cue…", hint:"Rescue rescue rescue!"},
+        {word:"sniff", ipa:"/snɪf/", pic:"👃", sentence:"A dog can sniff out scents a million times fainter than anything a human nose notices.", blend:"sniff…", hint:"Sniff sniff sniff!"},
+        {word:"police", ipa:"/pəˈliːs/", pic:"👮", sentence:"Police dogs track missing children and chase suspects, then go home to play like any pet.", blend:"po… lice…", hint:"Police police police!"},
+        {word:"herd", ipa:"/hɜːd/", pic:"🐑", sentence:"On farms, border collies herd sheep with astonishing speed, answering whistles from far away.", blend:"herd…", hint:"Herd herd herd!"},
+        {word:"therapy", ipa:"/ˈθer.ə.pi/", pic:"❤️", sentence:"A therapy dog visits hospitals, where stroking its fur helps patients feel calmer and braver.", blend:"the… ra… py…", hint:"Therapy therapy therapy!"},
+        {word:"train", ipa:"/treɪn/", pic:"🎾", sentence:"Handlers train working dogs for months, turning games into serious, life-saving skills.", blend:"train…", hint:"Train train train!"},
+        {word:"vest", ipa:"/vest/", pic:"🦺", sentence:"The bright vest tells everyone that this dog is working and should not be distracted.", blend:"vest…", hint:"Vest vest vest!"},
+        {word:"partner", ipa:"/ˈpɑːt.nə/", pic:"🤝", sentence:"A working dog is a true partner, trusted completely by the human whose life depends on it.", blend:"part… ner…", hint:"Partner partner partner!"},
+        {word:"retire", ipa:"/rɪˈtaɪə/", pic:"🛋️", sentence:"When working dogs retire, they usually stay with their handlers, enjoying long naps at last.", blend:"re… tire…", hint:"Retire retire retire!"}
+      ],
+      talk:[{"q": "What does the bright vest tell people?", "pic": "🦮", "answer": "vest", "prompt": "Look! What does the bright vest tell people?", "hint": "This dog is…", "options": [{"pic": "🦺", "text": "The dog is working; do not distract it.", "keys": ["vest"]}, {"pic": "🎉", "text": "It is the dog's birthday.", "keys": ["birthday"]}, {"pic": "🏊", "text": "The dog can swim.", "keys": ["swim"]}], "reply": "Yes! Working dog!"}, {"q": "Which dog job would you like to see?", "pic": "🦮", "prompt": "Now you! Which dog job would you like to see?", "options": [{"pic": "🛟", "text": "A rescue dog!", "keys": ["rescue"], "after": "Sniff sniff, found you!"}, {"pic": "🦮", "text": "A guide dog!", "keys": ["guide"], "after": "Safe steps!"}, {"pic": "🐑", "text": "A sheep dog!", "keys": ["sheep"], "after": "Round them up!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"fantastic-flying-machines-p", kind:"sentence", group:"raz-p", num:14, title:"Fantastic Flying Machines", ico:"✈️",
+      intro:"Level P, lesson fourteen! Fantastic Flying Machines! From flapping wings to jet engines, people dreamed of flying for thousands of years! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"machine", ipa:"/məˈʃiːn/", pic:"⚙️", sentence:"Every flying machine must solve the same problem: how to lift heavy bodies into thin air.", blend:"ma… chine…", hint:"Machine machine machine!"},
+        {word:"wing", ipa:"/wɪŋ/", pic:"🪽", sentence:"A wing is shaped so that air rushing over it lifts the aircraft upward as it speeds forward.", blend:"wing…", hint:"Wing wing wing!"},
+        {word:"inventor", ipa:"/ɪnˈven.tə/", pic:"💡", sentence:"An early inventor strapped on feathered wings and jumped off a tower, usually landing in haystacks.", blend:"in… ven… tor…", hint:"Inventor inventor inventor!"},
+        {word:"glider", ipa:"/ˈɡlaɪ.də/", pic:"🪂", sentence:"A glider has no engine at all, riding rising warm air the way eagles do.", blend:"gli… der…", hint:"Glider glider glider!"},
+        {word:"propeller", ipa:"/prəˈpel.ə/", pic:"🌀", sentence:"The first aeroplanes used a propeller to pull themselves through the air like a screw.", blend:"pro… pel… ler…", hint:"Propeller propeller propeller!"},
+        {word:"pilot", ipa:"/ˈpaɪ.lət/", pic:"🧑‍✈️", sentence:"A pilot reads instruments and weather, guiding hundreds of passengers safely across oceans.", blend:"pi… lot…", hint:"Pilot pilot pilot!"},
+        {word:"jet", ipa:"/dʒet/", pic:"✈️", sentence:"A jet engine squeezes air, burns fuel in it, and blasts it out behind to push the plane forward.", blend:"jet…", hint:"Jet jet jet!"},
+        {word:"helicopter", ipa:"/ˈhel.ɪ.kɒp.tə/", pic:"🚁", sentence:"A helicopter can hover in one place, which makes it perfect for rescuing people from rooftops.", blend:"he… li… cop… ter…", hint:"Helicopter helicopter helicopter!"},
+        {word:"balloon", ipa:"/bəˈluːn/", pic:"🎈", sentence:"A hot-air balloon rises because warm air inside it is lighter than the cool air outside.", blend:"ba… lloon…", hint:"Balloon balloon balloon!"},
+        {word:"soar", ipa:"/sɔː/", pic:"🦅", sentence:"To soar above the clouds, where the sun always shines, still feels like magic to most passengers.", blend:"soar…", hint:"Soar soar soar!"}
+      ],
+      talk:[{"q": "How does a hot-air balloon rise?", "pic": "✈️", "answer": "balloon", "prompt": "Look! How does a hot-air balloon rise?", "hint": "Warm air inside is…", "options": [{"pic": "🎈", "text": "Warm air is lighter than cool air.", "keys": ["balloon", "warm"]}, {"pic": "🪶", "text": "It is full of feathers.", "keys": ["feathers"]}, {"pic": "🧲", "text": "Magnets pull it up.", "keys": ["magnets"]}], "reply": "Yes! Warm air rises!"}, {"q": "Which flying machine would you ride?", "pic": "✈️", "prompt": "Now you! Which flying machine would you ride?", "options": [{"pic": "🚁", "text": "A helicopter!", "keys": ["helicopter"], "after": "Hover hover!"}, {"pic": "🎈", "text": "A hot-air balloon!", "keys": ["balloon"], "after": "Slow and dreamy!"}, {"pic": "✈️", "text": "A jet!", "keys": ["jet"], "after": "Fast fast fast!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"friends-around-the-world-p", kind:"sentence", group:"raz-p", num:15, title:"Friends Around the World", ico:"🌍",
+      intro:"Level P, lesson fifteen! Friends Around the World! Children everywhere laugh, play and learn — and friendship speaks every language! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"friend", ipa:"/frend/", pic:"🤝", sentence:"A friend is someone who celebrates your victories and sits beside you on difficult days.", blend:"friend…", hint:"Friend friend friend!"},
+        {word:"world", ipa:"/wɜːld/", pic:"🌍", sentence:"Around the world, children greet each other in hundreds of languages, but a smile needs no translation.", blend:"world…", hint:"World world world!"},
+        {word:"language", ipa:"/ˈlæŋ.ɡwɪdʒ/", pic:"🗣️", sentence:"Learning another language opens a door into how other people see and describe their world.", blend:"lan… guage…", hint:"Language language language!"},
+        {word:"custom", ipa:"/ˈkʌs.təm/", pic:"🎎", sentence:"Every country has its own custom for greeting, from bowing deeply to kissing both cheeks.", blend:"cus… tom…", hint:"Custom custom custom!"},
+        {word:"festival", ipa:"/ˈfes.tɪ.vəl/", pic:"🎉", sentence:"At a festival, streets fill with music, costumes and food that families prepare for weeks.", blend:"fes… ti… val…", hint:"Festival festival festival!"},
+        {word:"letter", ipa:"/ˈlet.ə/", pic:"✉️", sentence:"A letter from a pen friend far away can make an ordinary Tuesday feel like a holiday.", blend:"let… ter…", hint:"Letter letter letter!"},
+        {word:"share", ipa:"/ʃeə/", pic:"🤲", sentence:"Friends share games, secrets and snacks, and somehow everything tastes better when it is shared.", blend:"share…", hint:"Share share share!"},
+        {word:"kindness", ipa:"/ˈkaɪnd.nəs/", pic:"💛", sentence:"Kindness travels across borders easily: a helping hand means the same in every culture.", blend:"kind… ness…", hint:"Kindness kindness kindness!"},
+        {word:"different", ipa:"/ˈdɪf.ər.ənt/", pic:"🌈", sentence:"Being different is what makes friendship interesting, because each person brings new stories.", blend:"dif… fer… ent…", hint:"Different different different!"},
+        {word:"together", ipa:"/təˈɡeð.ə/", pic:"👫", sentence:"When children play together, they discover that laughter sounds identical in every language.", blend:"to… ge… ther…", hint:"Together together together!"}
+      ],
+      talk:[{"q": "What needs no translation anywhere in the world?", "pic": "🌍", "answer": "friend", "prompt": "Look! What needs no translation anywhere in the world?", "hint": "A friendly…", "options": [{"pic": "😊", "text": "A smile.", "keys": ["friend", "smile"]}, {"pic": "📖", "text": "A long book.", "keys": ["book"]}, {"pic": "🎵", "text": "A complicated song.", "keys": ["song"]}], "reply": "Yes! A smile!"}, {"q": "What would you send a faraway friend?", "pic": "🌍", "prompt": "Now you! What would you send a faraway friend?", "options": [{"pic": "✉️", "text": "A letter!", "keys": ["letter"], "after": "Dear friend…"}, {"pic": "🎨", "text": "A drawing!", "keys": ["drawing"], "after": "Colours and love!"}, {"pic": "🍪", "text": "Cookies!", "keys": ["cookies"], "after": "Sweet delivery!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"giant-pandas-p", kind:"sentence", group:"raz-p", num:16, title:"Giant Pandas", ico:"🐼",
+      intro:"Level P, lesson sixteen! Giant Pandas! Giant pandas munch bamboo in misty mountain forests — and the whole world adores them! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"panda", ipa:"/ˈpæn.də/", pic:"🐼", sentence:"The giant panda, with its black eye patches, looks like a teddy bear that grew enormous.", blend:"pan… da…", hint:"Panda panda panda!"},
+        {word:"bamboo", ipa:"/ˌbæmˈbuː/", pic:"🎋", sentence:"Bamboo makes up almost everything a panda eats, so it munches for up to fourteen hours a day.", blend:"bam… boo…", hint:"Bamboo bamboo bamboo!"},
+        {word:"forest", ipa:"/ˈfɒr.ɪst/", pic:"🌲", sentence:"The panda lives in a cool mountain forest where bamboo grows thick and mist hangs between the trees.", blend:"fo… rest…", hint:"Forest forest forest!"},
+        {word:"cub", ipa:"/kʌb/", pic:"🐾", sentence:"A newborn cub is pink, blind and smaller than a bar of soap, yet it will grow huge.", blend:"cub…", hint:"Cub cub cub!"},
+        {word:"climb", ipa:"/klaɪm/", pic:"🧗", sentence:"Although they look clumsy, pandas climb trees skilfully to escape danger or simply to nap.", blend:"climb…", hint:"Climb climb climb!"},
+        {word:"thumb", ipa:"/θʌm/", pic:"👍", sentence:"A panda has a special extra thumb, really a wrist bone, for gripping bamboo stems tightly.", blend:"thumb…", hint:"Thumb thumb thumb!"},
+        {word:"solitary", ipa:"/ˈsɒl.ɪ.tər.i/", pic:"🌿", sentence:"Adult pandas are solitary animals, meeting others only briefly and preferring their own company.", blend:"so… li… ta… ry…", hint:"Solitary solitary solitary!"},
+        {word:"endangered", ipa:"/ɪnˈdeɪn.dʒəd/", pic:"⚠️", sentence:"Pandas were endangered because their forests were cut down, leaving them nowhere to live.", blend:"en… dan… gered…", hint:"Endangered endangered endangered!"},
+        {word:"protect", ipa:"/prəˈtekt/", pic:"🛡️", sentence:"China created vast reserves to protect pandas, and their numbers are slowly rising again.", blend:"pro… tect…", hint:"Protect protect protect!"},
+        {word:"symbol", ipa:"/ˈsɪm.bəl/", pic:"🌍", sentence:"The panda became a symbol of wildlife protection recognised by children all over the world.", blend:"sym… bol…", hint:"Symbol symbol symbol!"}
+      ],
+      talk:[{"q": "What does a panda use its extra thumb for?", "pic": "🐼", "answer": "thumb", "prompt": "Look! What does a panda use its extra thumb for?", "hint": "Gripping…", "options": [{"pic": "👍", "text": "Gripping bamboo stems.", "keys": ["thumb"]}, {"pic": "✍️", "text": "Writing letters.", "keys": ["writing"]}, {"pic": "🎮", "text": "Playing games.", "keys": ["games"]}], "reply": "Yes! Gripping bamboo!"}, {"q": "What would you watch a panda do?", "pic": "🐼", "prompt": "Now you! What would you watch a panda do?", "options": [{"pic": "🧗", "text": "Climb a tree!", "keys": ["climb"], "after": "Up up, nap time!"}, {"pic": "🎋", "text": "Munch bamboo!", "keys": ["bamboo"], "after": "Crunch crunch!"}, {"pic": "🤸", "text": "Roll downhill!", "keys": ["roll"], "after": "Wheee!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"goldilocks-and-the-other-three-bears-p", kind:"sentence", group:"raz-p", num:17, title:"Goldilocks and the Other Three Bears", ico:"🐻",
+      intro:"Level P, lesson seventeen! Goldilocks and the Other Three Bears! What if Goldilocks visited a different bear family — one with very modern problems? Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"porridge", ipa:"/ˈpɒr.ɪdʒ/", pic:"🥣", sentence:"The other three bears ate porridge with blueberries, because plain porridge bored them terribly.", blend:"por… ridge…", hint:"Porridge porridge porridge!"},
+        {word:"cottage", ipa:"/ˈkɒt.ɪdʒ/", pic:"🏡", sentence:"Their cottage had solar panels on the roof and a vegetable garden behind a white fence.", blend:"cot… tage…", hint:"Cottage cottage cottage!"},
+        {word:"curious", ipa:"/ˈkjʊə.ri.əs/", pic:"👀", sentence:"Goldilocks, who was curious about everything, peeked through the window before knocking politely.", blend:"cu… ri… ous…", hint:"Curious curious curious!"},
+        {word:"chair", ipa:"/tʃeə/", pic:"🪑", sentence:"Baby Bear's chair was exactly her size, which is why it broke with such a disappointing crack.", blend:"chair…", hint:"Chair chair chair!"},
+        {word:"blanket", ipa:"/ˈblæŋ.kɪt/", pic:"🛏️", sentence:"Upstairs she found three beds, and the smallest blanket smelled of honey and pine needles.", blend:"blan… ket…", hint:"Blanket blanket blanket!"},
+        {word:"apologise", ipa:"/əˈpɒl.ə.dʒaɪz/", pic:"🙏", sentence:"This time, instead of running away, Goldilocks stayed to apologise for entering without permission.", blend:"a… po… lo… gise…", hint:"Apologise apologise apologise!"},
+        {word:"forgive", ipa:"/fəˈɡɪv/", pic:"💛", sentence:"The bears decided to forgive her, because saying sorry bravely is harder than running away.", blend:"for… give…", hint:"Forgive forgive forgive!"},
+        {word:"repair", ipa:"/rɪˈpeə/", pic:"🔨", sentence:"Together they chose to repair the little chair, with Goldilocks holding the nails very carefully.", blend:"re… pair…", hint:"Repair repair repair!"},
+        {word:"picnic", ipa:"/ˈpɪk.nɪk/", pic:"🧺", sentence:"By afternoon they were sharing a picnic, and Baby Bear showed her how to find wild strawberries.", blend:"pic… nic…", hint:"Picnic picnic picnic!"},
+        {word:"manners", ipa:"/ˈmæn.əz/", pic:"🎩", sentence:"Good manners, Goldilocks learned, mean knocking first and asking before you taste anything.", blend:"man… ners…", hint:"Manners manners manners!"}
+      ],
+      talk:[{"q": "What did Goldilocks do differently this time?", "pic": "🐻", "answer": "apologise", "prompt": "Look! What did Goldilocks do differently this time?", "hint": "Instead of running, she stayed to…", "options": [{"pic": "🙏", "text": "She stayed to apologise.", "keys": ["apologise", "apologize", "sorry"]}, {"pic": "🏃", "text": "She ran faster.", "keys": ["ran"]}, {"pic": "😴", "text": "She slept longer.", "keys": ["slept"]}], "reply": "Yes! She apologised!"}, {"q": "What would you share at a bear picnic?", "pic": "🐻", "prompt": "Now you! What would you share at a bear picnic?", "options": [{"pic": "🍓", "text": "Strawberries!", "keys": ["strawberries"], "after": "Sweet and red!"}, {"pic": "🍯", "text": "Honey!", "keys": ["honey"], "after": "Bear favourite!"}, {"pic": "🥪", "text": "Sandwiches!", "keys": ["sandwiches"], "after": "Yum yum!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"goldilocks-and-the-three-bears-p", kind:"sentence", group:"raz-p", num:18, title:"Goldilocks and the Three Bears", ico:"🐻",
+      intro:"Level P, lesson eighteen! Goldilocks and the Three Bears! A girl with golden curls, three bowls of porridge, and one very surprising nap! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"golden", ipa:"/ˈɡəʊl.dən/", pic:"👱‍♀️", sentence:"Goldilocks had golden curls that bounced as she wandered through the forest one morning.", blend:"gol… den…", hint:"Golden golden golden!"},
+        {word:"forest", ipa:"/ˈfɒr.ɪst/", pic:"🌲", sentence:"Deep in the forest stood a cottage where three bears lived, each with their own chair and bowl.", blend:"fo… rest…", hint:"Forest forest forest!"},
+        {word:"porridge", ipa:"/ˈpɒr.ɪdʒ/", pic:"🥣", sentence:"The bears left their porridge to cool while they walked, never imagining a visitor would arrive.", blend:"por… ridge…", hint:"Porridge porridge porridge!"},
+        {word:"taste", ipa:"/teɪst/", pic:"👅", sentence:"She decided to taste each bowl, finding one too hot, one too cold, and one just right.", blend:"taste…", hint:"Taste taste taste!"},
+        {word:"chair", ipa:"/tʃeə/", pic:"🪑", sentence:"The smallest chair felt just right too, until it collapsed beneath her with a splintery crash.", blend:"chair…", hint:"Chair chair chair!"},
+        {word:"upstairs", ipa:"/ˌʌpˈsteəz/", pic:"🪜", sentence:"Feeling sleepy, she climbed upstairs and tried every bed in the bears' cosy bedroom.", blend:"up… stairs…", hint:"Upstairs upstairs upstairs!"},
+        {word:"asleep", ipa:"/əˈsliːp/", pic:"😴", sentence:"In Baby Bear's bed she fell fast asleep, wrapped in a blanket that smelled of honey.", blend:"a… sleep…", hint:"Asleep asleep asleep!"},
+        {word:"growl", ipa:"/ɡraʊl/", pic:"🐻", sentence:"Father Bear's growl shook the cottage when he saw his empty bowl and broken furniture.", blend:"growl…", hint:"Growl growl growl!"},
+        {word:"frightened", ipa:"/ˈfraɪ.tənd/", pic:"😱", sentence:"Goldilocks woke frightened, leapt from the bed, and ran all the way home without stopping.", blend:"frigh… tened…", hint:"Frightened frightened frightened!"},
+        {word:"permission", ipa:"/pəˈmɪʃ.ən/", pic:"✋", sentence:"She never entered anyone's home without permission again, however delicious it smelled inside.", blend:"per… mis… sion…", hint:"Permission permission permission!"}
+      ],
+      talk:[{"q": "Which bowl was just right?", "pic": "🐻", "answer": "porridge", "prompt": "Look! Which bowl was just right?", "hint": "Not hot, not cold…", "options": [{"pic": "🥣", "text": "Baby Bear's porridge.", "keys": ["porridge"]}, {"pic": "🐻", "text": "Father Bear's porridge.", "keys": ["father"]}, {"pic": "👩", "text": "Mother Bear's porridge.", "keys": ["mother"]}], "reply": "Yes! Baby Bear's!"}, {"q": "What would you do at a cottage door?", "pic": "🐻", "prompt": "Now you! What would you do at a cottage door?", "options": [{"pic": "✋", "text": "Knock and wait!", "keys": ["knock"], "after": "Knock knock knock!"}, {"pic": "👋", "text": "Call hello!", "keys": ["hello"], "after": "Hello, anyone home?"}, {"pic": "🏃", "text": "Run away!", "keys": ["run"], "after": "Too scary!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"helen-keller-p", kind:"sentence", group:"raz-p", num:19, title:"Helen Keller", ico:"🌸",
+      intro:"Level P, lesson nineteen! Helen Keller! Helen Keller could neither see nor hear, yet she learned to read, write and inspire the world! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"blind", ipa:"/blaɪnd/", pic:"🕶️", sentence:"An illness as a baby left Helen blind, so the world reached her only through touch and smell.", blend:"blind…", hint:"Blind blind blind!"},
+        {word:"deaf", ipa:"/def/", pic:"👂", sentence:"She was also deaf, which meant that words, music and her mother's voice were silent to her.", blend:"deaf…", hint:"Deaf deaf deaf!"},
+        {word:"teacher", ipa:"/ˈtiː.tʃə/", pic:"👩‍🏫", sentence:"Her teacher, Anne Sullivan, arrived when Helen was seven and refused to give up on her.", blend:"tea… cher…", hint:"Teacher teacher teacher!"},
+        {word:"finger", ipa:"/ˈfɪŋ.ɡə/", pic:"☝️", sentence:"Anne spelled words into Helen's hand, finger by finger, although Helen did not understand at first.", blend:"fin… ger…", hint:"Finger finger finger!"},
+        {word:"water", ipa:"/ˈwɔː.tə/", pic:"💧", sentence:"At the pump, cool water poured over one hand while Anne spelled W-A-T-E-R into the other.", blend:"wa… ter…", hint:"Water water water!"},
+        {word:"understand", ipa:"/ˌʌn.dəˈstænd/", pic:"💡", sentence:"Suddenly Helen began to understand that everything had a name, and she demanded to learn them all.", blend:"un… der… stand…", hint:"Understand understand understand!"},
+        {word:"braille", ipa:"/breɪl/", pic:"📖", sentence:"She learned braille, reading books with her fingertips faster than many people read with eyes.", blend:"braille…", hint:"Braille braille braille!"},
+        {word:"university", ipa:"/ˌjuː.nɪˈvɜː.sə.ti/", pic:"🎓", sentence:"Helen graduated from university, the first deafblind person ever to earn such a degree.", blend:"u… ni… ver… si… ty…", hint:"University university university!"},
+        {word:"speech", ipa:"/spiːtʃ/", pic:"🎤", sentence:"She even learned to give a speech, practising sounds she could feel but never hear.", blend:"speech…", hint:"Speech speech speech!"},
+        {word:"courage", ipa:"/ˈkʌr.ɪdʒ/", pic:"🦁", sentence:"Her courage showed the world that a disability is not the same as an inability to shine.", blend:"cou… rage…", hint:"Courage courage courage!"}
+      ],
+      talk:[{"q": "Where did Helen suddenly understand words?", "pic": "🌸", "answer": "water", "prompt": "Look! Where did Helen suddenly understand words?", "hint": "At the pump, with…", "options": [{"pic": "💧", "text": "Water pouring over her hand.", "keys": ["water"]}, {"pic": "🌳", "text": "Under a tree.", "keys": ["tree"]}, {"pic": "🏫", "text": "In a classroom.", "keys": ["classroom"]}], "reply": "Yes! At the water pump!"}, {"q": "What word would you spell into a hand?", "pic": "🌸", "prompt": "Now you! What word would you spell into a hand?", "options": [{"pic": "❤️", "text": "Love!", "keys": ["love"], "after": "L-O-V-E!"}, {"pic": "☀️", "text": "Sun!", "keys": ["sun"], "after": "S-U-N!"}, {"pic": "🐶", "text": "Dog!", "keys": ["dog"], "after": "D-O-G!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"history-to-chew-on-p", kind:"sentence", group:"raz-p", num:20, title:"History to Chew On", ico:"🍞",
+      intro:"Level P, lesson twenty! History to Chew On! The foods on your plate travelled through history — some were once worth more than gold! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"history", ipa:"/ˈhɪs.tər.i/", pic:"📜", sentence:"The history of food is the history of people, because eating together built every civilisation.", blend:"his… to… ry…", hint:"History history history!"},
+        {word:"spice", ipa:"/spaɪs/", pic:"🌶️", sentence:"Long ago, a single spice like pepper could cost more than a house in some European cities.", blend:"spice…", hint:"Spice spice spice!"},
+        {word:"salt", ipa:"/sɔːlt/", pic:"🧂", sentence:"Roman soldiers were sometimes paid in salt, which is where the word salary comes from.", blend:"salt…", hint:"Salt salt salt!"},
+        {word:"chew", ipa:"/tʃuː/", pic:"🦷", sentence:"People once had to chew tough dried meat for hours, before cooking made food soft and safe.", blend:"chew…", hint:"Chew chew chew!"},
+        {word:"bread", ipa:"/bred/", pic:"🍞", sentence:"Bread began when someone left wet grain in the sun and discovered it puffed up deliciously.", blend:"bread…", hint:"Bread bread bread!"},
+        {word:"chocolate", ipa:"/ˈtʃɒk.lət/", pic:"🍫", sentence:"Chocolate was once a bitter drink for kings, sweetened only centuries later with sugar.", blend:"cho… co… late…", hint:"Chocolate chocolate chocolate!"},
+        {word:"potato", ipa:"/pəˈteɪ.təʊ/", pic:"🥔", sentence:"The potato crossed the ocean from South America and quietly fed half of Europe.", blend:"po… ta… to…", hint:"Potato potato potato!"},
+        {word:"feast", ipa:"/fiːst/", pic:"🍗", sentence:"At a medieval feast, swans and peacocks were served with their feathers put back on for show.", blend:"feast…", hint:"Feast feast feast!"},
+        {word:"recipe", ipa:"/ˈres.ɪ.pi/", pic:"📖", sentence:"An old recipe is like a letter from the past, telling us exactly what grandmothers cooked.", blend:"re… ci… pe…", hint:"Recipe recipe recipe!"},
+        {word:"flavour", ipa:"/ˈfleɪ.və/", pic:"👅", sentence:"Every flavour on your plate arrived through trade, travel, farming and a little luck.", blend:"fla… vour…", hint:"Flavour flavour flavour!"}
+      ],
+      talk:[{"q": "What were Roman soldiers sometimes paid in?", "pic": "🍞", "answer": "salt", "prompt": "Look! What were Roman soldiers sometimes paid in?", "hint": "White crystals for food…", "options": [{"pic": "🧂", "text": "Salt.", "keys": ["salt"]}, {"pic": "🍫", "text": "Chocolate.", "keys": ["chocolate"]}, {"pic": "🥔", "text": "Potatoes.", "keys": ["potatoes"]}], "reply": "Yes! Salt!"}, {"q": "What historical food would you taste?", "pic": "🍞", "prompt": "Now you! What historical food would you taste?", "options": [{"pic": "🍫", "text": "King's chocolate drink!", "keys": ["chocolate"], "after": "Bitter or sweet?"}, {"pic": "🍞", "text": "Ancient bread!", "keys": ["bread"], "after": "Warm and crusty!"}, {"pic": "🍗", "text": "A medieval feast!", "keys": ["feast"], "after": "Fit for a king!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"i-am-the-hope-diamond-p", kind:"sentence", group:"raz-p", num:21, title:"I Am the Hope Diamond", ico:"💎",
+      intro:"Level P, lesson twenty-one! I Am the Hope Diamond! I am a famous blue diamond, and my journey across centuries is full of kings and mysteries! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"diamond", ipa:"/ˈdaɪə.mənd/", pic:"💎", sentence:"I am a diamond so blue that people say I hold a piece of the evening sky inside me.", blend:"di… a… mond…", hint:"Diamond diamond diamond!"},
+        {word:"jewel", ipa:"/ˈdʒuː.əl/", pic:"👑", sentence:"Kings and queens wore me as their finest jewel, although some whispered that I brought bad luck.", blend:"je… wel…", hint:"Jewel jewel jewel!"},
+        {word:"mine", ipa:"/maɪn/", pic:"⛏️", sentence:"I was dug from a mine in India centuries ago, sparkling even in the dusty darkness.", blend:"mine…", hint:"Mine mine mine!"},
+        {word:"crown", ipa:"/kraʊn/", pic:"👑", sentence:"Set into a crown, I glittered above a king's forehead while crowds bowed below him.", blend:"crown…", hint:"Crown crown crown!"},
+        {word:"museum", ipa:"/mjuˈziː.əm/", pic:"🏛️", sentence:"Today I rest in a museum, where millions of visitors press close to admire my blue fire.", blend:"mu… se… um…", hint:"Museum museum museum!"},
+        {word:"sparkle", ipa:"/ˈspɑː.kəl/", pic:"✨", sentence:"Under the lights I sparkle with every colour, although my heart stays deep, mysterious blue.", blend:"spar… kle…", hint:"Sparkle sparkle sparkle!"},
+        {word:"valuable", ipa:"/ˈvæl.jə.bəl/", pic:"💰", sentence:"I am one of the most valuable gems on Earth, yet my true worth is the stories I carry.", blend:"va… lu… a… ble…", hint:"Valuable valuable valuable!"},
+        {word:"mystery", ipa:"/ˈmɪs.tər.i/", pic:"🔮", sentence:"The mystery of my supposed curse made me famous, even though scientists call it pure imagination.", blend:"mys… te… ry…", hint:"Mystery mystery mystery!"},
+        {word:"journey", ipa:"/ˈdʒɜː.ni/", pic:"🧭", sentence:"My journey crossed oceans and empires, passing through hands both royal and ordinary.", blend:"jour… ney…", hint:"Journey journey journey!"},
+        {word:"treasure", ipa:"/ˈtreʒ.ə/", pic:"🏴‍☠️", sentence:"Now I am a treasure for everyone, because anyone may visit and wonder at me for free.", blend:"trea… sure…", hint:"Treasure treasure treasure!"}
+      ],
+      talk:[{"q": "Where does the Hope Diamond rest today?", "pic": "💎", "answer": "museum", "prompt": "Look! Where does the Hope Diamond rest today?", "hint": "Millions visit it in a…", "options": [{"pic": "🏛️", "text": "In a museum.", "keys": ["museum"]}, {"pic": "👑", "text": "On a crown.", "keys": ["crown"]}, {"pic": "⛏️", "text": "In a mine.", "keys": ["mine"]}], "reply": "Yes! A museum!"}, {"q": "What gem would you love to see?", "pic": "💎", "prompt": "Now you! What gem would you love to see?", "options": [{"pic": "💎", "text": "A blue diamond!", "keys": ["diamond"], "after": "Sparkle sparkle!"}, {"pic": "❤️", "text": "A red ruby!", "keys": ["ruby"], "after": "Glowing red!"}, {"pic": "💚", "text": "A green emerald!", "keys": ["emerald"], "after": "Forest green!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"inside-the-beast-p", kind:"sentence", group:"raz-p", num:22, title:"Inside the Beast", ico:"🐴",
+      intro:"Level P, lesson twenty-two! Inside the Beast! Soldiers hid inside a giant wooden horse, waiting in darkness for the perfect moment! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"beast", ipa:"/biːst/", pic:"🐴", sentence:"The enormous wooden beast stood outside the city gates, taller than the walls themselves.", blend:"beast…", hint:"Beast beast beast!"},
+        {word:"wooden", ipa:"/ˈwʊd.ən/", pic:"🪵", sentence:"Its wooden sides were smooth and polished, hiding a hollow belly that nobody suspected.", blend:"woo… den…", hint:"Wooden wooden wooden!"},
+        {word:"soldier", ipa:"/ˈsəʊl.dʒə/", pic:"⚔️", sentence:"Inside, each soldier held his breath, because one cough could betray them all.", blend:"sol… dier…", hint:"Soldier soldier soldier!"},
+        {word:"hide", ipa:"/haɪd/", pic:"🫣", sentence:"They had to hide in cramped darkness while the city celebrated what it thought was victory.", blend:"hide…", hint:"Hide hide hide!"},
+        {word:"gate", ipa:"/ɡeɪt/", pic:"🚪", sentence:"The citizens dragged the horse through the gate, although it barely fitted between the towers.", blend:"gate…", hint:"Gate gate gate!"},
+        {word:"gift", ipa:"/ɡɪft/", pic:"🎁", sentence:"Everyone believed the horse was a gift left behind by enemies who had finally sailed away.", blend:"gift…", hint:"Gift gift gift!"},
+        {word:"darkness", ipa:"/ˈdɑːk.nəs/", pic:"🌑", sentence:"In the darkness inside, the soldiers counted the hours by the muffled sounds of feasting.", blend:"dark… ness…", hint:"Darkness darkness darkness!"},
+        {word:"signal", ipa:"/ˈsɪɡ.nəl/", pic:"🔥", sentence:"They waited for the signal, a flashing light from the ships that had secretly returned.", blend:"sig… nal…", hint:"Signal signal signal!"},
+        {word:"trapdoor", ipa:"/ˈtræp.dɔː/", pic:"🚪", sentence:"At midnight the trapdoor opened, and silent figures climbed down into the sleeping city.", blend:"trap… door…", hint:"Trapdoor trapdoor trapdoor!"},
+        {word:"trick", ipa:"/trɪk/", pic:"🎭", sentence:"The trick succeeded because cleverness sometimes defeats walls that armies cannot break.", blend:"trick…", hint:"Trick trick trick!"}
+      ],
+      talk:[{"q": "Where did the soldiers hide?", "pic": "🐴", "answer": "beast", "prompt": "Look! Where did the soldiers hide?", "hint": "Inside the wooden…", "options": [{"pic": "🐴", "text": "Inside the wooden beast.", "keys": ["beast"]}, {"pic": "⛺", "text": "Inside a tent.", "keys": ["tent"]}, {"pic": "🌲", "text": "Inside the forest.", "keys": ["forest"]}], "reply": "Yes! Inside the horse!"}, {"q": "What would you hide inside?", "pic": "🐴", "prompt": "Now you! What would you hide inside?", "options": [{"pic": "🏰", "text": "A cardboard castle!", "keys": ["castle"], "after": "Secret door!"}, {"pic": "📦", "text": "A giant box!", "keys": ["box"], "after": "Peekaboo!"}, {"pic": "🌳", "text": "A hollow tree!", "keys": ["tree"], "after": "Leafy hideout!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"landons-pumpkins-p", kind:"sentence", group:"raz-p", num:23, title:"Landon's Pumpkins", ico:"🎃",
+      intro:"Level P, lesson twenty-three! Landon's Pumpkins! Landon grows pumpkins so enormous that the whole town comes to see them! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"pumpkin", ipa:"/ˈpʌmp.kɪn/", pic:"🎃", sentence:"Landon planted one pumpkin seed in spring, never guessing how enormous it would grow.", blend:"pump… kin…", hint:"Pumpkin pumpkin pumpkin!"},
+        {word:"seed", ipa:"/siːd/", pic:"🌰", sentence:"Each seed he saved from last year's harvest carried the promise of a giant inside it.", blend:"seed…", hint:"Seed seed seed!"},
+        {word:"vine", ipa:"/vaɪn/", pic:"🌿", sentence:"The vine crept across the garden, over the fence, and halfway into the neighbour's yard.", blend:"vine…", hint:"Vine vine vine!"},
+        {word:"plant", ipa:"/plɑːnt/", pic:"🌱", sentence:"He learned that a plant grows best when someone visits it, talks to it and checks its leaves.", blend:"plant…", hint:"Plant plant plant!"},
+        {word:"water", ipa:"/ˈwɔː.tə/", pic:"💧", sentence:"Every evening he carried water in buckets, because giant pumpkins drink like thirsty elephants.", blend:"wa… ter…", hint:"Water water water!"},
+        {word:"harvest", ipa:"/ˈhɑː.vɪst/", pic:"🌾", sentence:"At harvest time, the biggest pumpkin weighed more than Landon and his father together.", blend:"har… vest…", hint:"Harvest harvest harvest!"},
+        {word:"contest", ipa:"/ˈkɒn.test/", pic:"🏆", sentence:"He entered the county contest, where farmers compared pumpkins as proudly as racehorses.", blend:"con… test…", hint:"Contest contest contest!"},
+        {word:"weigh", ipa:"/weɪ/", pic:"⚖️", sentence:"Six strong neighbours helped weigh it, groaning and laughing as the numbers climbed higher.", blend:"weigh…", hint:"Weigh weigh weigh!"},
+        {word:"share", ipa:"/ʃeə/", pic:"🤲", sentence:"Instead of keeping the prize money, Landon chose to share seeds with every child in town.", blend:"share…", hint:"Share share share!"},
+        {word:"pie", ipa:"/paɪ/", pic:"🥧", sentence:"That autumn, the whole street ate pumpkin pie made from the giant that Landon grew.", blend:"pie…", hint:"Pie pie pie!"}
+      ],
+      talk:[{"q": "What did Landon share with every child?", "pic": "🎃", "answer": "seed", "prompt": "Look! What did Landon share with every child?", "hint": "The promise of a giant inside…", "options": [{"pic": "🌰", "text": "Pumpkin seeds.", "keys": ["seed", "seeds"]}, {"pic": "🥧", "text": "Pumpkin pie.", "keys": ["pie"]}, {"pic": "💰", "text": "Prize money.", "keys": ["money"]}], "reply": "Yes! Seeds!"}, {"q": "What giant vegetable would you grow?", "pic": "🎃", "prompt": "Now you! What giant vegetable would you grow?", "options": [{"pic": "🎃", "text": "A giant pumpkin!", "keys": ["pumpkin"], "after": "Bigger and bigger!"}, {"pic": "🥕", "text": "A giant carrot!", "keys": ["carrot"], "after": "Crunch crunch!"}, {"pic": "🍉", "text": "A giant watermelon!", "keys": ["watermelon"], "after": "So juicy!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"magnetism-p", kind:"sentence", group:"raz-p", num:24, title:"Magnetism", ico:"🧲",
+      intro:"Level P, lesson twenty-four! Magnetism! Invisible forces pull and push around every magnet — and even the Earth is one giant magnet! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"magnet", ipa:"/ˈmæɡ.nɪt/", pic:"🧲", sentence:"A magnet attracts iron and steel, although it ignores wood, plastic and rubber completely.", blend:"mag… net…", hint:"Magnet magnet magnet!"},
+        {word:"attract", ipa:"/əˈtrækt/", pic:"➡️", sentence:"Opposite poles attract each other, snapping together with a satisfying click when they meet.", blend:"a… ttract…", hint:"Attract attract attract!"},
+        {word:"repel", ipa:"/rɪˈpel/", pic:"⬅️", sentence:"Matching poles repel, pushing apart as if an invisible cushion sat between them.", blend:"re… pel…", hint:"Repel repel repel!"},
+        {word:"pole", ipa:"/pəʊl/", pic:"🧭", sentence:"Every magnet has a north pole and a south pole, even if you break it into pieces.", blend:"pole…", hint:"Pole pole pole!"},
+        {word:"compass", ipa:"/ˈkʌm.pəs/", pic:"🧭", sentence:"A compass needle is a tiny magnet that always swings to point toward the north.", blend:"com… pass…", hint:"Compass compass compass!"},
+        {word:"invisible", ipa:"/ɪnˈvɪz.ə.bəl/", pic:"👻", sentence:"Magnetism is an invisible force, yet you can see its effects whenever paperclips dance.", blend:"in… vi… si… ble…", hint:"Invisible invisible invisible!"},
+        {word:"iron", ipa:"/ˈaɪ.ən/", pic:"🔩", sentence:"Iron filings sprinkled around a magnet reveal the hidden pattern of its force field.", blend:"i… ron…", hint:"Iron iron iron!"},
+        {word:"electricity", ipa:"/ɪˌlekˈtrɪs.ə.ti/", pic:"⚡", sentence:"Spinning magnets inside generators produce the electricity that lights our homes and schools.", blend:"e… lec… tri… ci… ty…", hint:"Electricity electricity electricity!"},
+        {word:"earth", ipa:"/ɜːθ/", pic:"🌍", sentence:"The Earth itself behaves like a giant magnet, which is why compasses work everywhere.", blend:"earth…", hint:"Earth earth earth!"},
+        {word:"experiment", ipa:"/ɪkˈsper.ɪ.mənt/", pic:"🔬", sentence:"A good experiment changes one thing at a time, so you know exactly what caused the result.", blend:"ex… pe… ri… ment…", hint:"Experiment experiment experiment!"}
+      ],
+      talk:[{"q": "What does a compass needle always do?", "pic": "🧲", "answer": "compass", "prompt": "Look! What does a compass needle always do?", "hint": "It swings to point…", "options": [{"pic": "🧭", "text": "It points north.", "keys": ["compass", "north"]}, {"pic": "⬇️", "text": "It points down.", "keys": ["down"]}, {"pic": "🌀", "text": "It spins forever.", "keys": ["spins"]}], "reply": "Yes! Points north!"}, {"q": "What would you test with a magnet?", "pic": "🧲", "prompt": "Now you! What would you test with a magnet?", "options": [{"pic": "📎", "text": "Paperclips!", "keys": ["paperclips"], "after": "Dance dance!"}, {"pic": "🪙", "text": "Coins!", "keys": ["coins"], "after": "Clink clink!"}, {"pic": "🔑", "text": "Keys!", "keys": ["keys"], "after": "Jingle jingle!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"manatees-p", kind:"sentence", group:"raz-p", num:25, title:"Manatees", ico:"🌊",
+      intro:"Level P, lesson twenty-five! Manatees! Gentle manatees drift through warm rivers, munching plants like slow underwater cows! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"manatee", ipa:"/ˈmæn.ə.tiː/", pic:"🌊", sentence:"The manatee is a gentle giant that swims slowly, grazing on underwater plants all day.", blend:"ma… na… tee…", hint:"Manatee manatee manatee!"},
+        {word:"gentle", ipa:"/ˈdʒen.təl/", pic:"💛", sentence:"Manatees are so gentle that they have no enemies except, sadly, human boats and pollution.", blend:"gen… tle…", hint:"Gentle gentle gentle!"},
+        {word:"flipper", ipa:"/ˈflɪp.ə/", pic:"🖐️", sentence:"Each flipper has fingernails, a clue that manatees' ancestors once walked on land.", blend:"flip… per…", hint:"Flipper flipper flipper!"},
+        {word:"graze", ipa:"/ɡreɪz/", pic:"🌿", sentence:"They graze on seagrass for hours, which keeps underwater meadows healthy and tidy.", blend:"graze…", hint:"Graze graze graze!"},
+        {word:"river", ipa:"/ˈrɪv.ə/", pic:"🏞️", sentence:"In winter, manatees gather in warm river springs where the water never turns cold.", blend:"riv… er…", hint:"River river river!"},
+        {word:"calf", ipa:"/kɑːf/", pic:"🐾", sentence:"A calf stays beside its mother for two years, learning every safe channel and feeding place.", blend:"calf…", hint:"Calf calf calf!"},
+        {word:"surface", ipa:"/ˈsɜː.fɪs/", pic:"☀️", sentence:"Every few minutes a manatee rises to the surface, breathes deeply, and sinks again.", blend:"sur… face…", hint:"Surface surface surface!"},
+        {word:"whisker", ipa:"/ˈwɪs.kə/", pic:"🐱", sentence:"Each sensitive whisker helps its lips, helping it feel and grasp plants in murky water.", blend:"whis… ker…", hint:"Whisker whisker whisker!"},
+        {word:"protect", ipa:"/prəˈtekt/", pic:"🛡️", sentence:"Slow-speed zones protect manatees from boat propellers in the channels where they swim.", blend:"pro… tect…", hint:"Protect protect protect!"},
+        {word:"mermaid", ipa:"/ˈmɜː.meɪd/", pic:"🧜‍♀️", sentence:"Sailors long ago mistook a manatee for a mermaid, which tells you how long they had been at sea.", blend:"mer… maid…", hint:"Mermaid mermaid mermaid!"}
+      ],
+      talk:[{"q": "What clue shows manatees once walked on land?", "pic": "🌊", "answer": "flipper", "prompt": "Look! What clue shows manatees once walked on land?", "hint": "On their flippers there are…", "options": [{"pic": "🖐️", "text": "Fingernails on their flippers.", "keys": ["flipper", "fingernails"]}, {"pic": "👟", "text": "Shoes.", "keys": ["shoes"]}, {"pic": "🦵", "text": "Long legs.", "keys": ["legs"]}], "reply": "Yes! Fingernails!"}, {"q": "Where would you watch manatees?", "pic": "🌊", "prompt": "Now you! Where would you watch manatees?", "options": [{"pic": "🏞️", "text": "In a warm river!", "keys": ["river"], "after": "Gentle giants!"}, {"pic": "🏖️", "text": "At the beach!", "keys": ["beach"], "after": "Splash splash!"}, {"pic": "🚣", "text": "From a boat!", "keys": ["boat"], "after": "Slowly slowly!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"martin-luther-king-jr-p", kind:"sentence", group:"raz-p", num:26, title:"Martin Luther King Jr", ico:"✊",
+      intro:"Level P, lesson twenty-six! Martin Luther King Jr! Martin Luther King Jr dreamed of fairness, and his peaceful words changed a nation! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"dream", ipa:"/driːm/", pic:"💭", sentence:"Martin Luther King Jr shared a dream that children would be judged by their character, not their skin.", blend:"dream…", hint:"Dream dream dream!"},
+        {word:"fairness", ipa:"/ˈfeə.nəs/", pic:"⚖️", sentence:"He believed fairness means the same rights and respect for every person, without exception.", blend:"fair… ness…", hint:"Fairness fairness fairness!"},
+        {word:"peaceful", ipa:"/ˈpiːs.fəl/", pic:"🕊️", sentence:"His protests were peaceful, because he taught that hatred cannot drive out hatred.", blend:"peace… ful…", hint:"Peaceful peaceful peaceful!"},
+        {word:"speech", ipa:"/spiːtʃ/", pic:"🎤", sentence:"His famous speech in Washington moved a quarter of a million listeners to tears and hope.", blend:"speech…", hint:"Speech speech speech!"},
+        {word:"march", ipa:"/mɑːtʃ/", pic:"🚶", sentence:"People joined a march across the city, singing songs of freedom as they walked together.", blend:"march…", hint:"March march march!"},
+        {word:"rights", ipa:"/raɪts/", pic:"📜", sentence:"He fought for civil rights, including the right to vote, learn and sit wherever one wished.", blend:"rights…", hint:"Rights rights rights!"},
+        {word:"courage", ipa:"/ˈkʌr.ɪdʒ/", pic:"🦁", sentence:"It took courage to speak when powerful people threatened him for telling the truth.", blend:"cou… rage…", hint:"Courage courage courage!"},
+        {word:"freedom", ipa:"/ˈfriː.dəm/", pic:"🗽", sentence:"Freedom, he said, is never given willingly; it must be demanded by those who are oppressed.", blend:"free… dom…", hint:"Freedom freedom freedom!"},
+        {word:"equality", ipa:"/ɪˈkwɒl.ə.ti/", pic:"🤝", sentence:"Equality means that a person's worth does not depend on the colour of their skin.", blend:"e… qua… li… ty…", hint:"Equality equality equality!"},
+        {word:"hope", ipa:"/həʊp/", pic:"🌅", sentence:"His message of hope still inspires children who want to make their communities kinder.", blend:"hope…", hint:"Hope hope hope!"}
+      ],
+      talk:[{"q": "How did Dr King protest?", "pic": "✊", "answer": "peaceful", "prompt": "Look! How did Dr King protest?", "hint": "Without violence, in a…", "options": [{"pic": "🕊️", "text": "Peacefully, without hatred.", "keys": ["peaceful", "peacefully"]}, {"pic": "⚔️", "text": "With fighting.", "keys": ["fighting"]}, {"pic": "🤫", "text": "In total silence at home.", "keys": ["silence"]}], "reply": "Yes! Peacefully!"}, {"q": "What dream would you share?", "pic": "✊", "prompt": "Now you! What dream would you share?", "options": [{"pic": "💛", "text": "A kinder world!", "keys": ["kindness"], "after": "Kindness everywhere!"}, {"pic": "🌍", "text": "Friends everywhere!", "keys": ["friends"], "after": "Hello world!"}, {"pic": "📚", "text": "Books for everyone!", "keys": ["books"], "after": "Read read read!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"max-p", kind:"sentence", group:"raz-p", num:27, title:"Max", ico:"🐶",
+      intro:"Level P, lesson twenty-seven! Max! Max the dog has one big problem: everyone keeps telling him he is too small to help! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"max", ipa:"/mæks/", pic:"🐶", sentence:"Max was the smallest dog in the neighbourhood, with ears bigger than his whole head.", blend:"max…", hint:"Max max max!"},
+        {word:"small", ipa:"/smɔːl/", pic:"🐜", sentence:"Being small meant Max could squeeze under fences where bigger dogs got hopelessly stuck.", blend:"small…", hint:"Small small small!"},
+        {word:"puppy", ipa:"/ˈpʌp.i/", pic:"🐶", sentence:"Although thunder frightened the little puppy, Max stayed brave whenever someone he loved needed help.", blend:"pup… py…", hint:"Puppy puppy puppy!"},
+        {word:"garden", ipa:"/ˈɡɑː.dən/", pic:"🌻", sentence:"One afternoon, a kitten became trapped in the garden shed behind a pile of flowerpots.", blend:"gar… den…", hint:"Garden garden garden!"},
+        {word:"squeeze", ipa:"/skwiːz/", pic:"🕳️", sentence:"Max could squeeze through the gap beneath the door, where no person or big dog could follow.", blend:"squeeze…", hint:"Squeeze squeeze squeeze!"},
+        {word:"rescue", ipa:"/ˈres.kjuː/", pic:"🛟", sentence:"His rescue of the kitten took patience, because frightened kittens scratch before they trust.", blend:"res… cue…", hint:"Rescue rescue rescue!"},
+        {word:"friend", ipa:"/frend/", pic:"🤝", sentence:"After that day, the kitten became his closest friend and followed him everywhere he went.", blend:"friend…", hint:"Friend friend friend!"},
+        {word:"hero", ipa:"/ˈhɪə.rəʊ/", pic:"🏆", sentence:"The neighbours called Max a hero, and this time nobody mentioned his size at all.", blend:"he… ro…", hint:"Hero hero hero!"},
+        {word:"dog", ipa:"/dɒɡ/", pic:"🐕", sentence:"Max the dog learned to believe in himself, even when others underestimated what he could do.", blend:"dog…", hint:"Dog dog dog!"},
+        {word:"heart", ipa:"/hɑːt/", pic:"❤️", sentence:"A big heart, he discovered, matters far more than big paws or a thunderous bark.", blend:"heart…", hint:"Heart heart heart!"}
+      ],
+      talk:[{"q": "How did Max reach the trapped kitten?", "pic": "🐶", "answer": "squeeze", "prompt": "Look! How did Max reach the trapped kitten?", "hint": "Through the gap he could…", "options": [{"pic": "🕳️", "text": "He squeezed under the door.", "keys": ["squeeze"]}, {"pic": "🪜", "text": "He climbed a ladder.", "keys": ["ladder"]}, {"pic": "🪽", "text": "He flew over the fence.", "keys": ["flew"]}], "reply": "Yes! He squeezed under!"}, {"q": "What small hero would you be?", "pic": "🐶", "prompt": "Now you! What small hero would you be?", "options": [{"pic": "🤝", "text": "A kind helper!", "keys": ["helper"], "after": "Helping hands!"}, {"pic": "🐱", "text": "A kitten rescuer!", "keys": ["kitten"], "after": "Meow, safe now!"}, {"pic": "🌻", "text": "A garden guardian!", "keys": ["garden"], "after": "Watching the flowers!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"my-uncle-is-a-firefighter-p", kind:"sentence", group:"raz-p", num:28, title:"My Uncle Is a Firefighter", ico:"🧑‍🚒",
+      intro:"Level P, lesson twenty-eight! My Uncle Is a Firefighter! My uncle rushes into burning buildings to save people — and still makes the best pancakes! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"uncle", ipa:"/ˈʌŋ.kəl/", pic:"🧑", sentence:"My uncle tells stories at breakfast that make even burnt toast taste exciting.", blend:"un… cle…", hint:"Uncle uncle uncle!"},
+        {word:"firefighter", ipa:"/ˈfaɪəˌfaɪ.tə/", pic:"🧑‍🚒", sentence:"A firefighter trains for years, learning to stay calm when alarms scream and smoke thickens.", blend:"fire… figh… ter…", hint:"Firefighter firefighter firefighter!"},
+        {word:"alarm", ipa:"/əˈlɑːm/", pic:"🚨", sentence:"When the alarm rings at the station, the crew slides down the pole and dresses in seconds.", blend:"a… larm…", hint:"Alarm alarm alarm!"},
+        {word:"hose", ipa:"/həʊz/", pic:"💧", sentence:"The hose blasts water with such force that two firefighters must hold it together.", blend:"hose…", hint:"Hose hose hose!"},
+        {word:"ladder", ipa:"/ˈlæd.ə/", pic:"🪜", sentence:"Their ladder reaches the top floors, where people wave from windows for rescue.", blend:"lad… der…", hint:"Ladder ladder ladder!"},
+        {word:"smoke", ipa:"/sməʊk/", pic:"💨", sentence:"Smoke is more dangerous than flames, so firefighters crawl low where the air is clearer.", blend:"smoke…", hint:"Smoke smoke smoke!"},
+        {word:"helmet", ipa:"/ˈhel.mɪt/", pic:"⛑️", sentence:"His helmet and heavy coat protect him from falling beams and showers of sparks.", blend:"hel… met…", hint:"Helmet helmet helmet!"},
+        {word:"rescue", ipa:"/ˈres.kjuː/", pic:"🛟", sentence:"During a rescue, he carries children down through darkness while talking to them calmly.", blend:"res… cue…", hint:"Rescue rescue rescue!"},
+        {word:"team", ipa:"/tiːm/", pic:"🤝", sentence:"Firefighters work as a team, because nobody can fight a big fire alone.", blend:"team…", hint:"Team team team!"},
+        {word:"proud", ipa:"/praʊd/", pic:"🏆", sentence:"I feel proud whenever the red truck passes, knowing my uncle might be inside it.", blend:"proud…", hint:"Proud proud proud!"}
+      ],
+      talk:[{"q": "Why do firefighters crawl low in a fire?", "pic": "🧑‍🚒", "answer": "smoke", "prompt": "Look! Why do firefighters crawl low in a fire?", "hint": "Down low, the air is…", "options": [{"pic": "💨", "text": "Clearer, below the smoke.", "keys": ["smoke"]}, {"pic": "🔥", "text": "Warmer.", "keys": ["warmer"]}, {"pic": "🎵", "text": "Quieter.", "keys": ["quieter"]}], "reply": "Yes! Clearer air!"}, {"q": "What job would you like to try?", "pic": "🧑‍🚒", "prompt": "Now you! What job would you like to try?", "options": [{"pic": "🧑‍🚒", "text": "Firefighter!", "keys": ["firefighter"], "after": "Slide down the pole!"}, {"pic": "👩‍🏫", "text": "Teacher!", "keys": ["teacher"], "after": "Class, listen up!"}, {"pic": "🧑‍🚀", "text": "Astronaut!", "keys": ["astronaut"], "after": "To the stars!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"russias-amazing-museum-p", kind:"sentence", group:"raz-p", num:29, title:"Russia's Amazing Museum", ico:"🏛️",
+      intro:"Level P, lesson twenty-nine! Russia's Amazing Museum! In Saint Petersburg, a palace became one of the greatest museums on Earth! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"museum", ipa:"/mjuˈziː.əm/", pic:"🏛️", sentence:"The Hermitage museum holds so many treasures that visiting every room would take years.", blend:"mu… se… um…", hint:"Museum museum museum!"},
+        {word:"palace", ipa:"/ˈpæl.ɪs/", pic:"👑", sentence:"It began as a palace where emperors and empresses lived in rooms of gold and marble.", blend:"pa… lace…", hint:"Palace palace palace!"},
+        {word:"treasure", ipa:"/ˈtreʒ.ə/", pic:"💎", sentence:"Each treasure tells a story, from ancient gold cups to paintings by the greatest masters.", blend:"trea… sure…", hint:"Treasure treasure treasure!"},
+        {word:"painting", ipa:"/ˈpeɪn.tɪŋ/", pic:"🖼️", sentence:"A single painting there might be worth more than a whole street of houses.", blend:"pain… ting…", hint:"Painting painting painting!"},
+        {word:"empress", ipa:"/ˈem.prəs/", pic:"👸", sentence:"An empress named Catherine collected art passionately, filling palace after palace with it.", blend:"em… press…", hint:"Empress empress empress!"},
+        {word:"cat", ipa:"/kæt/", pic:"🐱", sentence:"Each famous museum cat patrols the basements, guarding the treasures from mice as they have for centuries.", blend:"cat…", hint:"Cat cat cat!"},
+        {word:"winter", ipa:"/ˈwɪn.tə/", pic:"❄️", sentence:"Outside, winter snow covers the city, while inside the galleries glow warm and golden.", blend:"win… ter…", hint:"Winter winter winter!"},
+        {word:"river", ipa:"/ˈrɪv.ə/", pic:"🏞️", sentence:"The palace faces a wide river, whose bridges open at night to let tall ships pass.", blend:"riv… er…", hint:"River river river!"},
+        {word:"visitor", ipa:"/ˈvɪz.ɪ.tə/", pic:"🧑", sentence:"Every visitor whispers a little, because the grand rooms make people feel small and amazed.", blend:"vi… si… tor…", hint:"Visitor visitor visitor!"},
+        {word:"wonder", ipa:"/ˈwʌn.də/", pic:"🤩", sentence:"Children feel wonder at the peacock clock, whose golden bird spreads its tail and crows.", blend:"won… der…", hint:"Wonder wonder wonder!"}
+      ],
+      talk:[{"q": "Who guards the museum basements from mice?", "pic": "🏛️", "answer": "cat", "prompt": "Look! Who guards the museum basements from mice?", "hint": "Furry guards with whiskers…", "options": [{"pic": "🐱", "text": "Museum cats.", "keys": ["cat", "cats"]}, {"pic": "🐶", "text": "Guard dogs.", "keys": ["dogs"]}, {"pic": "🦉", "text": "Owls.", "keys": ["owls"]}], "reply": "Yes! Museum cats!"}, {"q": "What would you look at in the museum?", "pic": "🏛️", "prompt": "Now you! What would you look at in the museum?", "options": [{"pic": "🖼️", "text": "Famous paintings!", "keys": ["paintings"], "after": "Colours from long ago!"}, {"pic": "🦚", "text": "The peacock clock!", "keys": ["peacock"], "after": "Tick tock, crow!"}, {"pic": "👑", "text": "Golden treasures!", "keys": ["treasures"], "after": "Sparkle sparkle!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"seals-sea-lions-and-walruses-p", kind:"sentence", group:"raz-p", num:30, title:"Seals Sea Lions and Walruses", ico:"🦭",
+      intro:"Level P, lesson thirty! Seals Sea Lions and Walruses! Three flippered cousins rule the cold oceans, each with its own special talents! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"seal", ipa:"/siːl/", pic:"🦭", sentence:"A seal glides through icy water with barely a ripple, hunting fish beneath the waves.", blend:"seal…", hint:"Seal seal seal!"},
+        {word:"walrus", ipa:"/ˈwɔːl.rəs/", pic:"🦭", sentence:"The walrus uses its long tusks like ice picks to haul its enormous body onto the ice.", blend:"wal… rus…", hint:"Walrus walrus walrus!"},
+        {word:"flipper", ipa:"/ˈflɪp.ə/", pic:"🖐️", sentence:"Sea lions walk on their flipper-like front limbs, while true seals wriggle on their bellies.", blend:"flip… per…", hint:"Flipper flipper flipper!"},
+        {word:"tusk", ipa:"/tʌsk/", pic:"🦷", sentence:"A walrus tusk keeps growing throughout its life and can reach a metre in length.", blend:"tusk…", hint:"Tusk tusk tusk!"},
+        {word:"blubber", ipa:"/ˈblʌb.ə/", pic:"🧥", sentence:"Thick blubber insulates these animals, keeping them warm in water that would freeze us.", blend:"blub… ber…", hint:"Blubber blubber blubber!"},
+        {word:"pup", ipa:"/pʌp/", pic:"🐾", sentence:"A seal pup is born with a white fluffy coat that camouflages it against the snow.", blend:"pup…", hint:"Pup pup pup!"},
+        {word:"bark", ipa:"/bɑːk/", pic:"🔊", sentence:"Sea lions bark loudly to each other, which is how they earned the name of lions.", blend:"bark…", hint:"Bark bark bark!"},
+        {word:"dive", ipa:"/daɪv/", pic:"🤿", sentence:"Some seals dive hundreds of metres deep, holding their breath for over an hour.", blend:"dive…", hint:"Dive dive dive!"},
+        {word:"shore", ipa:"/ʃɔː/", pic:"🏖️", sentence:"On the shore, hundreds of them bask together, grumbling, scratching and occasionally arguing.", blend:"shore…", hint:"Shore shore shore!"},
+        {word:"whisker", ipa:"/ˈwɪs.kə/", pic:"🐱", sentence:"A walrus feels for clams on the dark seabed using each sensitive whisker to feel the way.", blend:"whis… ker…", hint:"Whisker whisker whisker!"}
+      ],
+      talk:[{"q": "How does a walrus climb onto ice?", "pic": "🦭", "answer": "tusk", "prompt": "Look! How does a walrus climb onto ice?", "hint": "It uses its long…", "options": [{"pic": "🦷", "text": "Its tusks, like ice picks.", "keys": ["tusk", "tusks"]}, {"pic": "🪜", "text": "A ladder.", "keys": ["ladder"]}, {"pic": "🪽", "text": "Its wings.", "keys": ["wings"]}], "reply": "Yes! Its tusks!"}, {"q": "Which flippered cousin would you watch?", "pic": "🦭", "prompt": "Now you! Which flippered cousin would you watch?", "options": [{"pic": "🦭", "text": "A seal pup!", "keys": ["seal"], "after": "White and fluffy!"}, {"pic": "🦁", "text": "A barking sea lion!", "keys": ["lion"], "after": "Bark bark bark!"}, {"pic": "🦷", "text": "A walrus!", "keys": ["walrus"], "after": "Big tusks!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"shelter-pets-are-best-p", kind:"sentence", group:"raz-p", num:31, title:"Shelter Pets Are Best", ico:"🐾",
+      intro:"Level P, lesson thirty-one! Shelter Pets Are Best! At the animal shelter, wonderful pets are waiting for someone to choose them! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"shelter", ipa:"/ˈʃel.tə/", pic:"🏠", sentence:"An animal shelter cares for pets whose owners could no longer keep them safe.", blend:"shel… ter…", hint:"Shelter shelter shelter!"},
+        {word:"adopt", ipa:"/əˈdɒpt/", pic:"❤️", sentence:"When you adopt a pet, you give a homeless animal a family and a second chance.", blend:"a… dopt…", hint:"Adopt adopt adopt!"},
+        {word:"volunteer", ipa:"/ˌvɒl.ənˈtɪə/", pic:"🤝", sentence:"Every volunteer walks dogs, cleans cages and cuddles cats that are feeling lonely.", blend:"vo… lun… teer…", hint:"Volunteer volunteer volunteer!"},
+        {word:"cage", ipa:"/keɪdʒ/", pic:"🏠", sentence:"Behind each cage door, eyes watch hopefully whenever footsteps approach down the corridor.", blend:"cage…", hint:"Cage cage cage!"},
+        {word:"kitten", ipa:"/ˈkɪt.ən/", pic:"🐱", sentence:"A kitten may choose you by climbing your leg and purring directly into your ear.", blend:"kit… ten…", hint:"Kitten kitten kitten!"},
+        {word:"puppy", ipa:"/ˈpʌp.i/", pic:"🐶", sentence:"An older puppy already knows some manners, which makes the first weeks much easier.", blend:"pup… py…", hint:"Puppy puppy puppy!"},
+        {word:"grateful", ipa:"/ˈɡreɪt.fəl/", pic:"💛", sentence:"Shelter pets seem grateful in a special way, as if they know exactly what you did.", blend:"grate… ful…", hint:"Grateful grateful grateful!"},
+        {word:"responsible", ipa:"/rɪˈspɒn.sə.bəl/", pic:"📋", sentence:"A responsible owner promises food, exercise, vet visits and love for the pet's whole life.", blend:"re… spon… si… ble…", hint:"Responsible responsible responsible!"},
+        {word:"home", ipa:"/həʊm/", pic:"🏡", sentence:"The best day at the shelter is when an animal finally goes home with its new family.", blend:"home…", hint:"Home home home!"},
+        {word:"love", ipa:"/lʌv/", pic:"❤️", sentence:"Love does not care whether a pet is a fancy breed or a cheerful mixture of many.", blend:"love…", hint:"Love love love!"}
+      ],
+      talk:[{"q": "What happens when you adopt a pet?", "pic": "🐾", "answer": "adopt", "prompt": "Look! What happens when you adopt a pet?", "hint": "You give it a family and a…", "options": [{"pic": "❤️", "text": "A second chance.", "keys": ["adopt", "chance"]}, {"pic": "🏆", "text": "A trophy.", "keys": ["trophy"]}, {"pic": "🎩", "text": "A fancy hat.", "keys": ["hat"]}], "reply": "Yes! A second chance!"}, {"q": "Which shelter pet would you choose?", "pic": "🐾", "prompt": "Now you! Which shelter pet would you choose?", "options": [{"pic": "🐱", "text": "A kitten!", "keys": ["kitten"], "after": "Purr purr purr!"}, {"pic": "🐶", "text": "A puppy!", "keys": ["puppy"], "after": "Wag wag wag!"}, {"pic": "🐰", "text": "A rabbit!", "keys": ["rabbit"], "after": "Hop hop hop!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"sonia-joins-the-supreme-court-p", kind:"sentence", group:"raz-p", num:32, title:"Sonia Joins the Supreme Court", ico:"⚖️",
+      intro:"Level P, lesson thirty-two! Sonia Joins the Supreme Court! Sonia Sotomayor grew up in the Bronx and rose to the highest court in her country! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"court", ipa:"/kɔːt/", pic:"⚖️", sentence:"The Supreme Court is the highest court, where nine justices decide the nation's hardest questions.", blend:"court…", hint:"Court court court!"},
+        {word:"judge", ipa:"/dʒʌdʒ/", pic:"👩‍⚖️", sentence:"A judge must listen to both sides fairly before deciding what the law requires.", blend:"judge…", hint:"Judge judge judge!"},
+        {word:"justice", ipa:"/ˈdʒʌs.tɪs/", pic:"⚖️", sentence:"Justice means that the same rules protect everyone, whether rich or poor, powerful or not.", blend:"jus… tice…", hint:"Justice justice justice!"},
+        {word:"law", ipa:"/lɔː/", pic:"📜", sentence:"Sonia fell in love with the law after reading detective stories as a young girl.", blend:"law…", hint:"Law law law!"},
+        {word:"study", ipa:"/ˈstʌd.i/", pic:"📚", sentence:"She would study late into the night, although her family had very little money for books.", blend:"stu… dy…", hint:"Study study study!"},
+        {word:"dream", ipa:"/driːm/", pic:"💭", sentence:"Her dream of becoming a judge seemed impossible to some, but never to her mother.", blend:"dream…", hint:"Dream dream dream!"},
+        {word:"diabetes", ipa:"/ˌdaɪəˈbiː.tiːz/", pic:"💉", sentence:"Living with diabetes taught Sonia discipline, because she managed her own medicine from childhood.", blend:"di… a… be… tes…", hint:"Diabetes diabetes diabetes!"},
+        {word:"neighbourhood", ipa:"/ˈneɪ.bə.hʊd/", pic:"🏘️", sentence:"Her neighbourhood in the Bronx was full of families who looked out for one another.", blend:"neigh… bour… hood…", hint:"Neighbourhood neighbourhood neighbourhood!"},
+        {word:"achieve", ipa:"/əˈtʃiːv/", pic:"🏆", sentence:"To achieve her goal, Sonia excelled at university and law school through relentless hard work.", blend:"a… chieve…", hint:"Achieve achieve achieve!"},
+        {word:"inspire", ipa:"/ɪnˈspaɪə/", pic:"✨", sentence:"Her story continues to inspire children who are told their dreams are too big.", blend:"in… spire…", hint:"Inspire inspire inspire!"}
+      ],
+      talk:[{"q": "What first made Sonia love the law?", "pic": "⚖️", "answer": "law", "prompt": "Look! What first made Sonia love the law?", "hint": "Stories about detectives…", "options": [{"pic": "🕵️", "text": "Detective stories.", "keys": ["law", "detective"]}, {"pic": "🎵", "text": "Songs on the radio.", "keys": ["songs"]}, {"pic": "⚽", "text": "Football games.", "keys": ["football"]}], "reply": "Yes! Detective stories!"}, {"q": "What big dream do you have?", "pic": "⚖️", "prompt": "Now you! What big dream do you have?", "options": [{"pic": "👩‍⚖️", "text": "To be a judge!", "keys": ["judge"], "after": "Fair and wise!"}, {"pic": "🚀", "text": "To fly to space!", "keys": ["space"], "after": "Zoom to the stars!"}, {"pic": "🎨", "text": "To be an artist!", "keys": ["artist"], "after": "Colours everywhere!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"the-100th-day-project-p", kind:"sentence", group:"raz-p", num:33, title:"The 100th Day Project", ico:"💯",
+      intro:"Level P, lesson thirty-three! The 100th Day Project! One hundred days of school! What can you collect, count and create with exactly one hundred things? Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"hundred", ipa:"/ˈhʌn.drəd/", pic:"💯", sentence:"One hundred is ten groups of ten, a number big enough to fill a whole classroom display.", blend:"hun… dred…", hint:"Hundred hundred hundred!"},
+        {word:"collect", ipa:"/kəˈlekt/", pic:"🧺", sentence:"Maya decided to collect one hundred bottle caps, sorting them by colour into rainbow rows.", blend:"col… lect…", hint:"Collect collect collect!"},
+        {word:"count", ipa:"/kaʊnt/", pic:"🔢", sentence:"To count accurately, the class made piles of ten and then counted the piles instead.", blend:"count…", hint:"Count count count!"},
+        {word:"project", ipa:"/ˈprɒdʒ.ekt/", pic:"🎨", sentence:"Every project looked different, from a tower of cups to a necklace of one hundred beads.", blend:"pro… ject…", hint:"Project project project!"},
+        {word:"pattern", ipa:"/ˈpæt.ən/", pic:"🔷", sentence:"Ben arranged his stickers in a pattern that repeated every ten, like a mathematical song.", blend:"pat… tern…", hint:"Pattern pattern pattern!"},
+        {word:"display", ipa:"/dɪˈspleɪ/", pic:"🖼️", sentence:"The hallway display amazed parents, who had never seen one hundred things look so artistic.", blend:"dis… play…", hint:"Display display display!"},
+        {word:"celebrate", ipa:"/ˈsel.ɪ.breɪt/", pic:"🎉", sentence:"The class chose to celebrate with one hundred seconds of dancing and a giant paper chain.", blend:"ce… le… brate…", hint:"Celebrate celebrate celebrate!"},
+        {word:"imagine", ipa:"/ɪˈmædʒ.ɪn/", pic:"💭", sentence:"Imagine being one hundred years old: what stories would you tell about your life?", blend:"i… ma… gine…", hint:"Imagine imagine imagine!"},
+        {word:"patience", ipa:"/ˈpeɪ.ʃəns/", pic:"⏳", sentence:"Gluing one hundred tiny seeds took patience, especially when the glue stuck to fingers instead.", blend:"pa… tience…", hint:"Patience patience patience!"},
+        {word:"achievement", ipa:"/əˈtʃiːv.mənt/", pic:"🏆", sentence:"Finishing the project felt like a real achievement, proof that small efforts add up.", blend:"a… chieve… ment…", hint:"Achievement achievement achievement!"}
+      ],
+      talk:[{"q": "How did the class count accurately?", "pic": "💯", "answer": "count", "prompt": "Look! How did the class count accurately?", "hint": "They made piles of…", "options": [{"pic": "🔢", "text": "Piles of ten, then counted piles.", "keys": ["count", "ten", "piles"]}, {"pic": "👀", "text": "They guessed.", "keys": ["guessed"]}, {"pic": "🎲", "text": "They rolled dice.", "keys": ["dice"]}], "reply": "Yes! Piles of ten!"}, {"q": "What hundred things would you collect?", "pic": "💯", "prompt": "Now you! What hundred things would you collect?", "options": [{"pic": "⭐", "text": "Stickers!", "keys": ["stickers"], "after": "Shiny shiny!"}, {"pic": "🐚", "text": "Shells!", "keys": ["shells"], "after": "From the beach!"}, {"pic": "🔘", "text": "Buttons!", "keys": ["buttons"], "after": "Click clack!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"the-homework-lesson-p", kind:"sentence", group:"raz-p", num:34, title:"The Homework Lesson", ico:"📝",
+      intro:"Level P, lesson thirty-four! The Homework Lesson! Sam keeps forgetting his homework — until one embarrassing morning teaches him a lesson! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"homework", ipa:"/ˈhəʊm.wɜːk/", pic:"📝", sentence:"Sam's homework sat finished on the kitchen table, exactly where he had left it that morning.", blend:"home… work…", hint:"Homework homework homework!"},
+        {word:"forget", ipa:"/fəˈɡet/", pic:"🤦", sentence:"He seemed to forget something every day: his lunch, his library book, or his gym shoes.", blend:"for… get…", hint:"Forget forget forget!"},
+        {word:"embarrassed", ipa:"/ɪmˈbær.əst/", pic:"😳", sentence:"Sam felt embarrassed when the teacher asked for the homework in front of the whole class.", blend:"em… bar… rassed…", hint:"Embarrassed embarrassed embarrassed!"},
+        {word:"responsibility", ipa:"/rɪˌspɒn.səˈbɪl.ə.ti/", pic:"📋", sentence:"Responsibility means remembering your own jobs instead of expecting others to remind you.", blend:"re… spon… si… bi… li… ty…", hint:"Responsibility responsibility responsibility!"},
+        {word:"checklist", ipa:"/ˈtʃek.lɪst/", pic:"✅", sentence:"His teacher suggested a checklist by the door, with pictures for everything he needed.", blend:"check… list…", hint:"Checklist checklist checklist!"},
+        {word:"routine", ipa:"/ruːˈtiːn/", pic:"🔁", sentence:"A morning routine turned chaos into calm, because each step always happened in the same order.", blend:"rou… tine…", hint:"Routine routine routine!"},
+        {word:"backpack", ipa:"/ˈbæk.pæk/", pic:"🎒", sentence:"Every evening he packed his backpack by the door, ready before breakfast even began.", blend:"back… pack…", hint:"Backpack backpack backpack!"},
+        {word:"honest", ipa:"/ˈɒn.ɪst/", pic:"💬", sentence:"Being honest about the mistake helped, because his teacher respected the truth more than excuses.", blend:"ho… nest…", hint:"Honest honest honest!"},
+        {word:"improve", ipa:"/ɪmˈpruːv/", pic:"📈", sentence:"Week by week, Sam began to improve, and forgetting became a rare event instead of a habit.", blend:"im… prove…", hint:"Improve improve improve!"},
+        {word:"lesson", ipa:"/ˈles.ən/", pic:"📖", sentence:"The real lesson was not about homework at all, but about organising your own life.", blend:"les… son…", hint:"Lesson lesson lesson!"}
+      ],
+      talk:[{"q": "What did Sam's teacher suggest?", "pic": "📝", "answer": "checklist", "prompt": "Look! What did Sam's teacher suggest?", "hint": "A list by the door called a…", "options": [{"pic": "✅", "text": "A checklist with pictures.", "keys": ["checklist"]}, {"pic": "⏰", "text": "A louder alarm clock.", "keys": ["alarm"]}, {"pic": "🎒", "text": "A bigger backpack.", "keys": ["backpack"]}], "reply": "Yes! A checklist!"}, {"q": "What goes on your checklist?", "pic": "📝", "prompt": "Now you! What goes on your checklist?", "options": [{"pic": "📝", "text": "Homework!", "keys": ["homework"], "after": "Done and packed!"}, {"pic": "🍱", "text": "Lunch box!", "keys": ["lunch"], "after": "Yum yum!"}, {"pic": "📚", "text": "Library book!", "keys": ["book"], "after": "Return on time!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"the-mona-lisa-mystery-p", kind:"sentence", group:"raz-p", num:35, title:"The Mona Lisa Mystery", ico:"🖼️",
+      intro:"Level P, lesson thirty-five! The Mona Lisa Mystery! Her smile has puzzled the world for five hundred years — and once, she was stolen! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"painting", ipa:"/ˈpeɪn.tɪŋ/", pic:"🖼️", sentence:"The Mona Lisa is the most famous painting in the world, protected behind bulletproof glass.", blend:"pain… ting…", hint:"Painting painting painting!"},
+        {word:"smile", ipa:"/smaɪl/", pic:"🙂", sentence:"Her mysterious smile seems to change depending on where you stand and how you look.", blend:"smile…", hint:"Smile smile smile!"},
+        {word:"artist", ipa:"/ˈɑː.tɪst/", pic:"🧑‍🎨", sentence:"The artist Leonardo da Vinci painted her slowly, adding layers thinner than smoke.", blend:"ar… tist…", hint:"Artist artist artist!"},
+        {word:"portrait", ipa:"/ˈpɔː.trət/", pic:"👩", sentence:"A portrait captures not just a face, but a personality that viewers feel they almost know.", blend:"por… trait…", hint:"Portrait portrait portrait!"},
+        {word:"museum", ipa:"/mjuˈziː.əm/", pic:"🏛️", sentence:"Millions visit the museum in Paris each year, many coming only to see her.", blend:"mu… se… um…", hint:"Museum museum museum!"},
+        {word:"steal", ipa:"/stiːl/", pic:"🕵️", sentence:"In 1911, a worker managed to steal the painting by hiding in a cupboard overnight.", blend:"steal…", hint:"Steal steal steal!"},
+        {word:"detective", ipa:"/dɪˈtek.tɪv/", pic:"🔍", sentence:"Every detective in Paris searched for her, and even famous artists were questioned as suspects.", blend:"de… tec… tive…", hint:"Detective detective detective!"},
+        {word:"mystery", ipa:"/ˈmɪs.tər.i/", pic:"🔮", sentence:"The mystery of her identity and smile keeps scientists and artists arguing to this day.", blend:"mys… te… ry…", hint:"Mystery mystery mystery!"},
+        {word:"valuable", ipa:"/ˈvæl.jə.bəl/", pic:"💰", sentence:"She is so valuable that no insurance company on Earth could possibly cover her price.", blend:"va… lu… a… ble…", hint:"Valuable valuable valuable!"},
+        {word:"masterpiece", ipa:"/ˈmɑː.stə.piːs/", pic:"🏆", sentence:"A masterpiece is a work so perfect that people study it for centuries without exhausting it.", blend:"mas… ter… piece…", hint:"Masterpiece masterpiece masterpiece!"}
+      ],
+      talk:[{"q": "How did the thief steal the painting?", "pic": "🖼️", "answer": "steal", "prompt": "Look! How did the thief steal the painting?", "hint": "He hid overnight in a…", "options": [{"pic": "🗄️", "text": "He hid in a cupboard.", "keys": ["steal", "cupboard"]}, {"pic": "🚁", "text": "He flew a helicopter.", "keys": ["helicopter"]}, {"pic": "🕳️", "text": "He dug a tunnel.", "keys": ["tunnel"]}], "reply": "Yes! In a cupboard!"}, {"q": "Whose portrait would you paint?", "pic": "🖼️", "prompt": "Now you! Whose portrait would you paint?", "options": [{"pic": "👩", "text": "My mother!", "keys": ["mother"], "after": "With a gentle smile!"}, {"pic": "🐶", "text": "My dog!", "keys": ["dog"], "after": "Such a good boy!"}, {"pic": "🦉", "text": "Sunny the owl!", "keys": ["owl"], "after": "Hoot hoot!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"the-steam-engine-p", kind:"sentence", group:"raz-p", num:36, title:"The Steam Engine", ico:"🚂",
+      intro:"Level P, lesson thirty-six! The Steam Engine! Steam power changed the world, driving trains, factories and ships across every continent! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"steam", ipa:"/stiːm/", pic:"💨", sentence:"Steam is water turned into gas by heat, expanding with enough force to push heavy pistons.", blend:"steam…", hint:"Steam steam steam!"},
+        {word:"engine", ipa:"/ˈen.dʒɪn/", pic:"⚙️", sentence:"The steam engine turned heat into movement, something no machine had done so powerfully before.", blend:"en… gine…", hint:"Engine engine engine!"},
+        {word:"boiler", ipa:"/ˈbɔɪ.lə/", pic:"🔥", sentence:"Inside the boiler, coal fires heated water until steam pressure built up enormously.", blend:"boi… ler…", hint:"Boiler boiler boiler!"},
+        {word:"piston", ipa:"/ˈpɪs.tən/", pic:"🔩", sentence:"Each piston slid back and forth, turning the great wheels through connecting rods.", blend:"pis… ton…", hint:"Piston piston piston!"},
+        {word:"locomotive", ipa:"/ˌləʊ.kəˈməʊ.tɪv/", pic:"🚂", sentence:"The locomotive pulled carriages faster than any horse, astonishing crowds along the track.", blend:"lo… co… mo… tive…", hint:"Locomotive locomotive locomotive!"},
+        {word:"factory", ipa:"/ˈfæk.tər.i/", pic:"🏭", sentence:"A factory no longer needed a river for power, so towns grew wherever coal could be delivered.", blend:"fac… to… ry…", hint:"Factory factory factory!"},
+        {word:"railway", ipa:"/ˈreɪl.weɪ/", pic:"🛤️", sentence:"Railway lines spread across countries like iron spiderwebs, shrinking journeys from days to hours.", blend:"rail… way…", hint:"Railway railway railway!"},
+        {word:"inventor", ipa:"/ɪnˈven.tə/", pic:"💡", sentence:"Inventor James Watt improved the engine so greatly that power is still measured in watts.", blend:"in… ven… tor…", hint:"Inventor inventor inventor!"},
+        {word:"coal", ipa:"/kəʊl/", pic:"⬛", sentence:"Coal miners dug deeper than ever, because every engine in the country was hungry for fuel.", blend:"coal…", hint:"Coal coal coal!"},
+        {word:"revolution", ipa:"/ˌrev.əˈluː.ʃən/", pic:"🌍", sentence:"The industrial revolution transformed farming villages into crowded, smoky, energetic cities.", blend:"re… vo… lu… tion…", hint:"Revolution revolution revolution!"}
+      ],
+      talk:[{"q": "What is steam?", "pic": "🚂", "answer": "steam", "prompt": "Look! What is steam?", "hint": "Water turned into…", "options": [{"pic": "💨", "text": "Water turned into gas by heat.", "keys": ["steam"]}, {"pic": "❄️", "text": "Frozen water.", "keys": ["frozen"]}, {"pic": "🌧️", "text": "Rain clouds.", "keys": ["rain"]}], "reply": "Yes! Water as gas!"}, {"q": "Where would you ride a steam train?", "pic": "🚂", "prompt": "Now you! Where would you ride a steam train?", "options": [{"pic": "⛰️", "text": "Through the mountains!", "keys": ["mountains"], "after": "Chuff chuff, up we go!"}, {"pic": "🏖️", "text": "To the seaside!", "keys": ["seaside"], "after": "Buckets and spades!"}, {"pic": "🏙️", "text": "To a great city!", "keys": ["city"], "after": "All change!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"the-story-of-the-statue-p", kind:"sentence", group:"raz-p", num:37, title:"The Story of the Statue", ico:"🗽",
+      intro:"Level P, lesson thirty-seven! The Story of the Statue! A giant lady with a torch crossed the ocean in pieces to welcome travellers to a new land! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"statue", ipa:"/ˈstætʃ.uː/", pic:"🗽", sentence:"The Statue of Liberty stands on an island, holding her torch high above the harbour.", blend:"sta… tue…", hint:"Statue statue statue!"},
+        {word:"liberty", ipa:"/ˈlɪb.ə.ti/", pic:"🕊️", sentence:"Liberty means freedom, and the statue was a gift celebrating friendship between two nations.", blend:"li… ber… ty…", hint:"Liberty liberty liberty!"},
+        {word:"torch", ipa:"/tɔːtʃ/", pic:"🔥", sentence:"Her torch symbolises enlightenment, lighting the way for people seeking a better life.", blend:"torch…", hint:"Torch torch torch!"},
+        {word:"crown", ipa:"/kraʊn/", pic:"👑", sentence:"The seven spikes of her crown represent the seven seas and seven continents of the world.", blend:"crown…", hint:"Crown crown crown!"},
+        {word:"copper", ipa:"/ˈkɒp.ə/", pic:"🟠", sentence:"She is covered in copper sheets, which slowly turned green from years of sea air.", blend:"cop… per…", hint:"Copper copper copper!"},
+        {word:"ship", ipa:"/ʃɪp/", pic:"🚢", sentence:"The statue crossed the Atlantic by ship, packed in hundreds of wooden crates like a puzzle.", blend:"ship…", hint:"Ship ship ship!"},
+        {word:"immigrant", ipa:"/ˈɪm.ɪ.ɡrənt/", pic:"🧳", sentence:"For many an immigrant arriving by boat, her face was the first sight of their new home.", blend:"im… mi… grant…", hint:"Immigrant immigrant immigrant!"},
+        {word:"harbour", ipa:"/ˈhɑː.bə/", pic:"⚓", sentence:"Ships entering the harbour pass beneath her gaze, as they have for well over a century.", blend:"har… bour…", hint:"Harbour harbour harbour!"},
+        {word:"sculptor", ipa:"/ˈskʌlp.tə/", pic:"🧑‍🎨", sentence:"The sculptor designed her face after his own mother, or so the story is often told.", blend:"sculp… tor…", hint:"Sculptor sculptor sculptor!"},
+        {word:"welcome", ipa:"/ˈwel.kəm/", pic:"🤗", sentence:"Her raised arm seems to welcome everyone, whatever country they have travelled from.", blend:"wel… come…", hint:"Welcome welcome welcome!"}
+      ],
+      talk:[{"q": "Why did the statue turn green?", "pic": "🗽", "answer": "copper", "prompt": "Look! Why did the statue turn green?", "hint": "Her copper sheets reacted with…", "options": [{"pic": "🟠", "text": "Sea air changed the copper.", "keys": ["copper"]}, {"pic": "🎨", "text": "Someone painted her.", "keys": ["painted"]}, {"pic": "🌿", "text": "Moss grew on her.", "keys": ["moss"]}], "reply": "Yes! Copper and sea air!"}, {"q": "What would your statue hold?", "pic": "🗽", "prompt": "Now you! What would your statue hold?", "options": [{"pic": "🔥", "text": "A torch!", "keys": ["torch"], "after": "Light the way!"}, {"pic": "📖", "text": "A book!", "keys": ["book"], "after": "Stories for all!"}, {"pic": "🌻", "text": "A sunflower!", "keys": ["sunflower"], "after": "Tall and sunny!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"women-of-the-supreme-court-p", kind:"sentence", group:"raz-p", num:38, title:"Women of the Supreme Court", ico:"👩‍⚖️",
+      intro:"Level P, lesson thirty-eight! Women of the Supreme Court! Brave women lawyers fought for a seat on the highest court — and changed history! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"court", ipa:"/kɔːt/", pic:"⚖️", sentence:"For nearly two hundred years, no woman sat on the Supreme Court of the United States.", blend:"court…", hint:"Court court court!"},
+        {word:"justice", ipa:"/ˈdʒʌs.tɪs/", pic:"⚖️", sentence:"Each justice serves for life, deciding cases that shape the rights of millions of people.", blend:"jus… tice…", hint:"Justice justice justice!"},
+        {word:"lawyer", ipa:"/ˈlɔː.jə/", pic:"💼", sentence:"Sandra Day O'Connor worked as a lawyer when many firms refused to hire women at all.", blend:"law… yer…", hint:"Lawyer lawyer lawyer!"},
+        {word:"equality", ipa:"/ɪˈkwɒl.ə.ti/", pic:"🤝", sentence:"Ruth Bader Ginsburg argued for equality, showing courts that unfair laws harmed everyone.", blend:"e… qua… li… ty…", hint:"Equality equality equality!"},
+        {word:"argue", ipa:"/ˈɑː.ɡjuː/", pic:"🗣️", sentence:"To argue a case before the court, a lawyer must answer rapid questions from nine justices.", blend:"ar… gue…", hint:"Argue argue argue!"},
+        {word:"barrier", ipa:"/ˈbær.i.ə/", pic:"🧱", sentence:"Every barrier these women broke made the path wider for the girls who followed them.", blend:"bar… ri… er…", hint:"Barrier barrier barrier!"},
+        {word:"pioneer", ipa:"/ˌpaɪəˈnɪə/", pic:"🥾", sentence:"A pioneer goes first where nobody like her has gone, knowing the journey will be difficult.", blend:"pi… o… neer…", hint:"Pioneer pioneer pioneer!"},
+        {word:"constitution", ipa:"/ˌkɒn.stɪˈtjuː.ʃən/", pic:"📜", sentence:"The constitution promises equal protection, and these justices worked to make that promise real.", blend:"con… sti… tu… tion…", hint:"Constitution constitution constitution!"},
+        {word:"dissent", ipa:"/dɪˈsent/", pic:"✍️", sentence:"A dissent is a written disagreement, sometimes so powerful that future courts adopt its view.", blend:"dis… sent…", hint:"Dissent dissent dissent!"},
+        {word:"legacy", ipa:"/ˈleɡ.ə.si/", pic:"🌟", sentence:"Their legacy lives in every girl who now imagines herself in a judge's black robe.", blend:"le… ga… cy…", hint:"Legacy legacy legacy!"}
+      ],
+      talk:[{"q": "What is a dissent?", "pic": "👩‍⚖️", "answer": "dissent", "prompt": "Look! What is a dissent?", "hint": "A written…", "options": [{"pic": "✍️", "text": "A written disagreement.", "keys": ["dissent"]}, {"pic": "🎵", "text": "A court song.", "keys": ["song"]}, {"pic": "🎩", "text": "A judge's hat.", "keys": ["hat"]}], "reply": "Yes! A disagreement!"}, {"q": "What barrier would you break?", "pic": "👩‍⚖️", "prompt": "Now you! What barrier would you break?", "options": [{"pic": "🥾", "text": "Be first at something!", "keys": ["first"], "after": "Pioneer spirit!"}, {"pic": "📚", "text": "Read the hardest book!", "keys": ["book"], "after": "Page by page!"}, {"pic": "🏃", "text": "Run the longest race!", "keys": ["race"], "after": "Keep going!"}], "reply": "Good talking!"}]
+    },
+    {
+      id:"world-cup-soccer-p", kind:"sentence", group:"raz-p", num:39, title:"World Cup Soccer", ico:"⚽",
+      intro:"Level P, lesson thirty-nine! World Cup Soccer! Every four years, the whole planet stops to watch one tournament: the World Cup! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"soccer", ipa:"/ˈsɒk.ə/", pic:"⚽", sentence:"Soccer is the world's most popular sport, played by children in streets on every continent.", blend:"soc… cer…", hint:"Soccer soccer soccer!"},
+        {word:"tournament", ipa:"/ˈtʊə.nə.mənt/", pic:"🏆", sentence:"The World Cup tournament gathers the best national teams for a month of unforgettable matches.", blend:"tour… na… ment…", hint:"Tournament tournament tournament!"},
+        {word:"stadium", ipa:"/ˈsteɪ.di.əm/", pic:"🏟️", sentence:"A World Cup stadium can hold eighty thousand fans, all singing as one enormous choir.", blend:"sta… di… um…", hint:"Stadium stadium stadium!"},
+        {word:"goalkeeper", ipa:"/ˈɡəʊl.kiː.pə/", pic:"🧤", sentence:"The goalkeeper is the only player allowed to handle the ball, and the loneliest when beaten.", blend:"goal… kee… per…", hint:"Goalkeeper goalkeeper goalkeeper!"},
+        {word:"captain", ipa:"/ˈkæp.tɪn/", pic:"©️", sentence:"The captain leads the team, encourages younger players and lifts the trophy if they triumph.", blend:"cap… tain…", hint:"Captain captain captain!"},
+        {word:"penalty", ipa:"/ˈpen.əl.ti/", pic:"🎯", sentence:"A penalty shootout decides tied matches, with each kick carrying the hopes of a nation.", blend:"pe… nal… ty…", hint:"Penalty penalty penalty!"},
+        {word:"champion", ipa:"/ˈtʃæm.pi.ən/", pic:"🥇", sentence:"The champion team earns a golden trophy and a star above its badge forever.", blend:"cham… pi… on…", hint:"Champion champion champion!"},
+        {word:"fan", ipa:"/fæn/", pic:"📣", sentence:"Every fan paints faces, waves flags and believes, against all evidence, that this is their year.", blend:"fan…", hint:"Fan fan fan!"},
+        {word:"qualify", ipa:"/ˈkwɒl.ɪ.faɪ/", pic:"✅", sentence:"Teams must qualify through years of matches before they even reach the tournament itself.", blend:"qua… li… fy…", hint:"Qualify qualify qualify!"},
+        {word:"celebrate", ipa:"/ˈsel.ɪ.breɪt/", pic:"🎉", sentence:"When the final whistle blows, whole cities celebrate in the streets until dawn.", blend:"ce… le… brate…", hint:"Celebrate celebrate celebrate!"}
+      ],
+      talk:[{"q": "How long must teams play before the tournament?", "pic": "⚽", "answer": "qualify", "prompt": "Look! How long must teams play before the tournament?", "hint": "Years of matches to…", "options": [{"pic": "✅", "text": "Years, to qualify.", "keys": ["qualify"]}, {"pic": "📅", "text": "One weekend.", "keys": ["weekend"]}, {"pic": "⏰", "text": "One hour.", "keys": ["hour"]}], "reply": "Yes! Years to qualify!"}, {"q": "Which position would you play?", "pic": "⚽", "prompt": "Now you! Which position would you play?", "options": [{"pic": "🧤", "text": "Goalkeeper!", "keys": ["goalkeeper"], "after": "Save save save!"}, {"pic": "⚽", "text": "Striker!", "keys": ["striker"], "after": "Goal goal goal!"}, {"pic": "©️", "text": "Captain!", "keys": ["captain"], "after": "Lead the team!"}], "reply": "Good talking!"}]
     }
   ];
 
@@ -15714,6 +16609,28 @@
     training:["trainings"], transparent:["transparents"], troop:["troops"], victory:["victories"],
     watermelon:["watermelons"], west:["wests"], wisdom:["wisdoms"], yoga:["yogas"]
   });
+  /* aliases for the RAZ-P word lists */
+  Object.assign(WORD_ALIASES, {
+    achieve:["achieves"], achievement:["achievements"], apologise:["apologises"], asleep:["asleeps"],
+    automobile:["automobiles"], barrier:["barriers"], blubber:["blubbers"], boiler:["boilers"],
+    braille:["brailles"], checklist:["checklists"], companion:["companions"], constitution:["constitutions"],
+    craft:["crafts"], diabetes:["diabeteses"], dissent:["dissents"], dune:["dunes"],
+    elevator:["elevators"], embarrassed:["embarrasseds"], empress:["empresses"], equality:["equalities"],
+    fairness:["fairnesses"], fan:["fans"], frontier:["frontiers"], goalkeeper:["goalkeepers"],
+    graze:["grazes"], growl:["growls"], guardian:["guardians"], hound:["hounds"],
+    immigrant:["immigrants"], improve:["improves"], inventor:["inventors"], jet:["jets"],
+    locomotive:["locomotives"], lonely:["lonelies"], masterpiece:["masterpieces"], mermaid:["mermaids"],
+    miner:["miners"], moonlight:["moonlights"], nomad:["nomads"], olive:["olives"],
+    ore:["ores"], partner:["partners"], penalty:["penalties"], permission:["permissions"],
+    piston:["pistons"], portrait:["portraits"], problem:["problems"], qualify:["qualifies"],
+    railway:["railways"], regret:["regrets"], repair:["repairs"], responsibility:["responsibilities"],
+    retire:["retires"], retriever:["retrievers"], revolution:["revolutions"], rights:["rightses"],
+    routine:["routines"], ruin:["ruins"], solitary:["solitaries"], solution:["solutions"],
+    spice:["spices"], symbol:["symbols"], terrier:["terriers"], therapy:["therapies"],
+    thumb:["thumbs"], tournament:["tournaments"], trapdoor:["trapdoors"], university:["universities"],
+    valuable:["valuables"], vest:["vests"], visitor:["visitors"], volunteer:["volunteers"],
+    weigh:["weighs"], whisker:["whiskers"]
+  });
   /* a different lesson word is evidence of a wrong answer, never a fuzzy match */
   var KNOWN_WORDS = {
     acorn:1,again:1,alone:1,angry:1,ant:1,apple:1,apples:1,artist:1,
@@ -16095,6 +17012,41 @@
    "underground victory village vine voice volcano vote voyage wait wall water waterfall " +
    "watermelon wave west whale whisper wild wildlife win wing winter wisdom wolf wonder " +
    "woods yoga " +
+   "").split(" ").forEach(function(w){
+    if(w) KNOWN_WORDS[w] = 1;
+  });
+  /* RAZ-P target words are known words too */
+  ("achieve achievement acropolis adopt alarm ancient apologise argue artist asleep  " +
+   "attract automobile backpack balloon bamboo bark barrier beast believe blanket  " +
+   "blind blubber boiler braille branch brave bread breed cactus cage calf camel  " +
+   "captain cat celebrate chair champion chat checklist chew chocolate climb clue  " +
+   "coal collect colour column companion compass constitution contest copper cottage  " +
+   "count courage court coyote craft create crown cub curious custom danger darkness  " +
+   "daughter dawn deaf desert design detective diabetes diamond different display  " +
+   "dissent dive dream drill driver dune earth echo electric electricity elevator  " +
+   "embarrassed empress endangered engine equality experiment factory fairness fan  " +
+   "feast feather festival finger firefighter flavour flipper forest forget forgive  " +
+   "freedom friend friendship frightened frontier future garden gate gentle gift  " +
+   "glider goalkeeper golden grateful graze greedy growl guardian guide harbour  " +
+   "harvest heart helicopter helmet herd hero hide highway history home homework  " +
+   "honest hope hose hound howl hundred hunt imagine immigrant improve inspire  " +
+   "inventor invisible iron jet jewel journey judge justice kindness kitten ladder  " +
+   "language law lawyer leaf legacy legend lesson letter liberty locomotive lonely  " +
+   "love loyal machine magnet manatee manners marble march masterpiece max mermaid  " +
+   "midnight mine miner mistake moonlight mountain mural museum mystery neighbourhood  " +
+   "nomad oasis olive ore painting palace panda parakeet partner patience pattern  " +
+   "peaceful penalty permission picnic pie pilot pioneer piston plant pole police  " +
+   "porridge portrait potato problem project propeller protect proud pumpkin pup  " +
+   "puppy puzzle qualify railway recipe recycle regret repair repel rescue  " +
+   "responsibility responsible retire retriever revolution rights river root routine  " +
+   "ruin safety salt sculptor sculpture seal season secret seed settler shade share  " +
+   "shelter shepherd ship shore signal sleepy small smile smoke sniff soar soccer  " +
+   "soldier solitary solution sparkle speech spice squeeze stadium star stars statue  " +
+   "steal steam strategy study surface survive symbol taste teacher team temple  " +
+   "terrier therapy thumb together torch touch tournament traffic trail train  " +
+   "training trapdoor treasure trick trunk tunnel tusk uncle underground understand  " +
+   "university upstairs valuable vest view vine visitor volunteer walrus water weigh  " +
+   "welcome well wheel whisker whisper wing winter wish wonder wooden world  " +
    "").split(" ").forEach(function(w){
     if(w) KNOWN_WORDS[w] = 1;
   });
@@ -16646,8 +17598,13 @@
 
   /* ---------- rewards ---------- */
   function addStar(x, y){
-    state.stars++; state.lessonStars++;
-    $("starCount").textContent = state.stars;
+    state.lessonStars++;
+    /* stars accumulate for good: today's count (Asia/Shanghai date)
+       goes up by one and is saved to the account's cloud record */
+    var today = todayKey();
+    starDays[today] = (starDays[today] || 0) + 1;
+    saveStars();
+    paintStarPill();
     var pill = $("starPill");
     pill.classList.remove("pop"); void pill.offsetWidth; pill.classList.add("pop");
     sunnyReact();
@@ -17669,12 +18626,19 @@
     if(!auth) return;
     if(mistakesDirty) pushMistakes();
     else if(syncState === "offline") loadMistakesFromCloud();
+    if(starsDirty) pushStars();
+    else if(starSyncState === "offline") loadStarsFromCloud();
   });
   function setAuth(token, username){
     auth = {token: token, username: username};
     authExpired = false; mistakesDirty = false; pendingMigration = false;
     try{ window.localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); }catch(e){}
     mistakeBook = readBookJSON(cacheKey());
+    if(starSyncTimer) clearTimeout(starSyncTimer);
+    if(starRetryTimer) clearTimeout(starRetryTimer);
+    starsDirty = false; starSyncState = "loading";
+    starDays = readStarCache();
+    paintStarPill();
   }
   function logout(){
     auth = null; authExpired = false;
@@ -17683,8 +18647,215 @@
     if(retryTimer) clearTimeout(retryTimer);
     try{ window.localStorage.removeItem(AUTH_KEY); }catch(e){}
     mistakeBook = {};
+    if(starSyncTimer) clearTimeout(starSyncTimer);
+    if(starRetryTimer) clearTimeout(starRetryTimer);
+    starsDirty = false; starDays = {}; starSyncState = "idle";
+    paintStarPill();
     renderLogin();
   }
+
+  /* ---------- cumulative stars by date （星星记录） ----------
+     Every star earned increments today's count (Asia/Shanghai
+     calendar date, YYYY-MM-DD) for the logged-in account. The
+     per-day record {days:{date:count}} lives in the same cloud
+     data API as the mistake book (GET/POST /stars; the server
+     merges by taking the max per day, so two devices can never
+     lose stars). Same pattern as mistakes: a per-account local
+     cache is written at once, cloud saves are debounced and
+     retried while offline, and on login the cloud copy is merged
+     with the cache (max per day) and pushed back if this device
+     is ahead. Parents query the record on the home screen. */
+  var starDays = {};
+  var starsDirty = false, starOpen = false;
+  var starSyncState = auth ? "loading" : "idle"; /* loading|saving|saved|offline|expired|idle */
+  var starSyncTimer = null, starRetryTimer = null;
+  function todayKey(){
+    try{
+      var parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone:"Asia/Shanghai", year:"numeric",
+        month:"2-digit", day:"2-digit"}).formatToParts(new Date());
+      var y = "", m = "", d = "";
+      parts.forEach(function(part){
+        if(part.type === "year") y = part.value;
+        else if(part.type === "month") m = part.value;
+        else if(part.type === "day") d = part.value;
+      });
+      if(y && m && d) return y + "-" + m + "-" + d;
+    }catch(e){}
+    var now = new Date();
+    function pad(n){ return (n < 10 ? "0" : "") + n; }
+    return now.getFullYear() + "-" + pad(now.getMonth() + 1)
+      + "-" + pad(now.getDate());
+  }
+  function cleanDays(obj){
+    var days = {};
+    if(obj && typeof obj === "object" && !Array.isArray(obj)){
+      Object.keys(obj).forEach(function(k){
+        var n = Math.floor(Number(obj[k]));
+        if(/^\d{4}-\d{2}-\d{2}$/.test(k) && isFinite(n) && n > 0)
+          days[k] = n;
+      });
+    }
+    return days;
+  }
+  function mergeDays(a, b){
+    var out = cleanDays(a);
+    var other = cleanDays(b);
+    Object.keys(other).forEach(function(k){
+      out[k] = Math.max(out[k] || 0, other[k]);
+    });
+    return out;
+  }
+  function starCacheKey(){
+    return "sunny-star-cache-v1:"
+      + (auth ? String(auth.username).toLowerCase() : "");
+  }
+  function readStarCache(){
+    try{
+      return cleanDays(JSON.parse(
+        window.localStorage.getItem(starCacheKey()) || "{}"));
+    }catch(e){ return {}; }
+  }
+  function writeStarCache(){
+    if(!auth) return;
+    try{
+      window.localStorage.setItem(starCacheKey(), JSON.stringify(starDays));
+    }catch(e){}
+  }
+  function totalStars(){
+    return Object.keys(starDays).reduce(function(sum, k){
+      return sum + starDays[k];
+    }, 0);
+  }
+  function todayStars(){ return starDays[todayKey()] || 0; }
+  function paintStarPill(){
+    state.stars = totalStars();
+    var el = $("starCount");
+    if(el) el.textContent = state.stars;
+    var totalEl = $("homeStarTotal");
+    if(totalEl) totalEl.textContent = state.stars;
+    var todayEl = $("homeStarToday");
+    if(todayEl) todayEl.textContent = todayStars();
+  }
+  function starSyncText(){
+    if(starSyncState === "loading") return "☁️ Loading stars… 正在同步星星";
+    if(starSyncState === "saving") return "☁️ Saving… 正在保存";
+    if(starSyncState === "saved") return "☁️ Saved to the cloud 已同步";
+    if(starSyncState === "offline")
+      return "⚠️ Offline — saved on this device, will sync later 网络不佳，已存在本机，稍后自动同步";
+    if(starSyncState === "expired") return "⚠️ Please log in again 请重新登录";
+    return "";
+  }
+  function refreshStarSection(){
+    paintStarPill();
+    var wrap = $("starWrap");
+    if(wrap){ wrap.innerHTML = starSectionHTML(); bindStarSection(); }
+  }
+  function saveStars(){
+    writeStarCache();
+    if(!auth) return;
+    starsDirty = true;
+    if(starSyncTimer) clearTimeout(starSyncTimer);
+    starSyncTimer = setTimeout(pushStars, 800); /* debounce bursts of stars */
+  }
+  function pushStars(){
+    if(!auth || !starsDirty) return;
+    var sentFor = auth.username;
+    /* snapshot what this request actually sends: a star earned
+       while the save is in flight is not in it, so it must not
+       be marked saved when this request succeeds */
+    var sentDays = cleanDays(starDays);
+    var sentTotal = Object.keys(sentDays).reduce(function(sum, k){
+      return sum + sentDays[k];
+    }, 0);
+    starSyncState = "saving";
+    apiFetch("/stars", {method:"POST", body:{days: sentDays}})
+      .then(function(data){
+        if(!auth || auth.username !== sentFor) return;
+        var currentKeys = Object.keys(starDays);
+        var unchanged = totalStars() === sentTotal
+          && currentKeys.length === Object.keys(sentDays).length
+          && currentKeys.every(function(k){
+            return starDays[k] === sentDays[k];
+          });
+        /* server merged by max per day; adopt anything another
+           device earned that we had not seen yet */
+        if(data && data.days) starDays = mergeDays(starDays, data.days);
+        writeStarCache();
+        if(unchanged){
+          starsDirty = false;
+          starSyncState = "saved";
+        }else{
+          /* earned during the flight: still unsaved, push again */
+          starsDirty = true;
+          starSyncState = "saving";
+          if(starSyncTimer) clearTimeout(starSyncTimer);
+          starSyncTimer = setTimeout(pushStars, 800);
+        }
+        refreshStarSection();
+        dbgLog("stars saved to cloud for " + sentFor
+          + " (total " + totalStars() + ")");
+      })
+      .catch(function(err){
+        if(!auth || auth.username !== sentFor) return;
+        if(err && err.status === 401){
+          authExpired = true; starSyncState = "expired";
+          refreshStarSection();
+          return;
+        }
+        starSyncState = "offline";
+        dbgLog("star cloud save failed, will retry: "
+          + (err && err.message));
+        if(starRetryTimer) clearTimeout(starRetryTimer);
+        starRetryTimer = setTimeout(pushStars, 20000);
+        refreshStarSection();
+      });
+  }
+  function loadStarsFromCloud(){
+    if(!auth) return;
+    var forUser = auth.username;
+    starSyncState = "loading";
+    apiFetch("/stars")
+      .then(function(data){
+        if(!auth || auth.username !== forUser) return;
+        var cloud = cleanDays(data && data.days);
+        var merged = mergeDays(cloud, starDays);
+        var ahead = JSON.stringify(merged) !== JSON.stringify(cloud);
+        starDays = merged;
+        writeStarCache();
+        if(ahead || starsDirty){
+          /* this device has stars the cloud has not seen: upload */
+          starsDirty = true;
+          pushStars();
+        }else{
+          starSyncState = "saved";
+        }
+        refreshStarSection();
+        dbgLog("stars loaded for " + forUser
+          + " (total " + totalStars() + ", today " + todayStars() + ")");
+      })
+      .catch(function(err){
+        if(!auth || auth.username !== forUser) return;
+        if(err && err.status === 401){
+          authExpired = true; starSyncState = "expired";
+          refreshStarSection();
+          if(state.phase === "home")
+            renderLogin("Please log in again. 请重新登录。");
+          return;
+        }
+        /* offline: keep the cached copy and retry later */
+        starSyncState = "offline";
+        dbgLog("star cloud load failed, using cache: "
+          + (err && err.message));
+        if(starRetryTimer) clearTimeout(starRetryTimer);
+        starRetryTimer = setTimeout(function(){
+          if(starsDirty) pushStars(); else loadStarsFromCloud();
+        }, 20000);
+        refreshStarSection();
+      });
+  }
+  starDays = auth ? readStarCache() : {};
+  paintStarPill();
 
   /* login / apply screen (grown-ups; small Chinese hints here only).
      Apply-and-approve: applying sends a request the teacher reviews
@@ -17752,13 +18923,13 @@
       sky:["🌕","⭐","🌍","✨","☄️"], side:["🛸","👽","⭐","🌙"],
       groundEls:["👨‍🚀","⭐","🌕","✨","🛰️","⭐"] },
     ocean:{ hero:"🐳", particles:"bubbles",
-      keys:"ocean sea! seas! beach whale shark octopus crab shell wave island coral dolphin sand! swim sail fish turtle salmon jellyfish anchor water pirate splash float manatee baltic",
+      keys:"ocean sea! seas! beach whale shark octopus crab shell wave island coral dolphin sand! swim sail fish turtle salmon jellyfish anchor water pirate splash float manatee baltic seal! seals! walrus",
       bg:"radial-gradient(640px 320px at 50% -60px,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),linear-gradient(180deg,#81d4fa 0%,#29b6f6 48%,#0277bd 100%)",
       ground:{type:"waves",c:["rgba(255,255,255,.32)","rgba(1,87,155,.5)"]},
       sky:["🐠","🐟","🦑","🐡","🦐"], side:["🐙","🦀","🐢","🐚"],
       groundEls:["🌿","🐚","⭐","🦀","🌿","🐌"] },
     food:{ hero:"🍰", particles:"sparkle",
-      keys:"food eat! eating apple banana bread cake cheese pizza sandwich breakfast lunch dinner kitchen cook bake recipe fruit vegetable carrot strawberry cream cinnamon yummy hungry taste delicious soup salad egg milk juice salsa lemonade lemon tomato cucumber syrup thanksgiving table rice chocolate watermelon pepper sauce juicy",
+      keys:"food eat! eating apple banana bread cake cheese pizza sandwich breakfast lunch dinner kitchen cook bake recipe fruit vegetable carrot strawberry cream cinnamon yummy hungry taste delicious soup salad egg milk juice salsa lemonade lemon tomato cucumber syrup thanksgiving table rice chocolate watermelon pepper sauce juicy chew porridge pumpkin pie",
       bg:"linear-gradient(180deg,#fff0d6 0%,#ffe9dd 55%,#ffe3ec 100%)",
       ground:{type:"band",c:["#f6c177"]},
       sky:["🍎","🍓","🍊","⭐","🍇"], side:["🍦","🍩","🥦","🍕"],
@@ -17788,37 +18959,37 @@
       sky:["☀️","🦋","🐦","☁️","🍃"], side:["🌲","🍄","🦊","🌳"],
       groundEls:["🌲","🌳","🦌","🍄","🌲","🐿️"] },
     zoo:{ hero:"🦁", particles:null,
-      keys:"zoo animal lion tiger elephant giraffe zebra monkey panda hippo kangaroo snake frog bird crocodile alligator rhino cheetah gorilla koala leopard parakeet joey croc! crocs! gator tortoise chimpanzee rats jungle",
+      keys:"zoo animal lion tiger elephant giraffe zebra monkey panda hippo kangaroo snake frog bird crocodile alligator rhino cheetah gorilla koala leopard parakeet joey croc! crocs! gator tortoise chimpanzee rats jungle beast",
       bg:"linear-gradient(180deg,#b8ecff 0%,#e2fbff 52%,#eaffef 100%)",
       ground:{type:"hills",c:["#8fe388","#63d67c"]},
       sky:["🦜","☁️","🦋","☁️","☀️"], side:["🐯","🦩","🐼","🦒"],
       groundEls:["🦒","🐘","🦓","🐵","🦛","🐊"] },
     shapes:{ hero:"🌈", particles:"confetti",
-      keys:"shape color colour circle square triangle rectangle red! blue! green! yellow! purple! pink! orange! art! artist",
+      keys:"shape color colour circle square triangle rectangle red! blue! green! yellow! purple! pink! orange! art! artist painting portrait diamond golden",
       bg:"linear-gradient(180deg,#fff7e0 0%,#fff0f4 55%,#ffe9f3 100%)",
       ground:{type:"stripes",c:[]},
       sky:["🔴","⭐","🔵","❤️","🟡"], side:["🟢","🔺","🟧","🎨"],
       groundEls:["🔴","🟡","🔵","🟢","🟣","⭐"] },
     garden:{ hero:"🌻", particles:"leaves",
-      keys:"garden flower seed plant butterfly bee! bees spring picnic pond bug insect ant! ants! earth nature grass rose tulip sunflower rabbit tadpole loon leprechaun shamrock rainbow snail slug patrick beekeeper appleseed orchard peanut",
+      keys:"garden flower seed plant butterfly bee! bees spring picnic pond bug insect ant! ants! earth nature grass rose tulip sunflower rabbit tadpole loon leprechaun shamrock rainbow snail slug patrick beekeeper appleseed orchard peanut pumpkin vine",
       bg:"linear-gradient(180deg,#c9f7ff 0%,#eafffb 52%,#eaffef 100%)",
       ground:{type:"hills",c:["#a5e88a","#6fd67c"]},
       sky:["🦋","🐝","☀️","☁️","🐞"], side:["🌷","🍄","🌿","🦋"],
       groundEls:["🌷","🌼","🌹","🌱","🌻","🍄"] },
     school:{ hero:"🎒", particles:"sparkle",
-      keys:"school teacher classroom pencil class! student library homework eraser backpack desk ruler crayon alphabet letter number count project math",
+      keys:"school teacher classroom pencil class! student library homework eraser backpack desk ruler crayon alphabet letter number count project math puzzle magnet magnetism",
       bg:"linear-gradient(180deg,#fff3c4 0%,#ffefd9 55%,#ffe9f3 100%)",
       ground:{type:"band",c:["#f6c177"]},
       sky:["✏️","📚","🔤","⭐","🖍️"], side:["🍎","🎨","✂️","🧮"],
       groundEls:["🏫","🚌","📚","🍎","✏️","🎒"] },
     city:{ hero:"🏙️", particles:null,
-      keys:"city cities town street building neighborhood neighbour bridge shop store police traffic sidewalk apartment downtown village money market firefighter job worker dollar museum machine penny coin monument president rushmore memorial soldier flag parade fortune treasure",
+      keys:"city cities town street building neighborhood neighbour bridge shop store police traffic sidewalk apartment downtown village money market firefighter job worker dollar museum machine penny coin monument president rushmore memorial soldier flag parade fortune treasure court statue acropolis supreme judge justice freedom rights mine copper fairness equality",
       bg:"linear-gradient(180deg,#8ec9ff 0%,#c9e6ff 48%,#ffd9a0 82%,#ffe8d6 100%)",
       ground:{type:"road",c:["#8d99ae","#c3ccd9"]},
       sky:["☁️","🚁","☀️","☁️","🎈"], side:["🌳","🚦","🏢","🌳"],
       groundEls:["🏢","🚗","🏬","🚕","🏠","🌳"] },
     transport:{ hero:"✈️", particles:null,
-      keys:"bus! buses train car! cars! plane! planes airplane bike bicycle boat ship truck van! helicopter ride drive fly! flying wheel road trip travel taxi subway engine",
+      keys:"bus! buses train car! cars! plane! planes airplane bike bicycle boat ship truck van! helicopter ride drive fly! flying wheel road trip travel taxi subway engine steam locomotive railway pilot jet helicopter balloon glider propeller",
       bg:"linear-gradient(180deg,#aee7ff 0%,#d9f6ff 55%,#e8fbff 100%)",
       ground:{type:"road",c:["#8d99ae","#c3ccd9"]},
       sky:["☁️","🚁","🎈","☁️","☀️"], side:["🚂","⛵","🚲","🚌"],
@@ -17836,13 +19007,13 @@
       sky:["🎶","⭐","🎵","✨","🎶"], side:["🎸","🎤","🎻","🎺"],
       groundEls:["🎸","🎹","🥁","🎺","🎻","🎤"] },
     health:{ hero:"❤️", particles:"sparkle",
-      keys:"body face head! heads hand foot! feet eye ear! ears! nose mouth tooth teeth dentist doctor healthy health sick wash brush hair arm! leg! legs finger toe knee heart bone muscle exercise hospital nurse medicine vitamin allergic sense yoga stretch",
+      keys:"body face head! heads hand foot! feet eye ear! ears! nose mouth tooth teeth dentist doctor healthy health sick wash brush hair arm! leg! legs finger toe knee heart bone muscle exercise hospital nurse medicine vitamin allergic sense yoga stretch blind deaf braille",
       bg:"linear-gradient(180deg,#d6f5e3 0%,#eafff3 55%,#eafffb 100%)",
       ground:{type:"band",c:["#8fe3c0"]},
       sky:["⭐","💪","✨","🍎","💧"], side:["👁️","🦷","👂","🩺"],
       groundEls:["🍎","🥦","🏃","🥕","💧","🍌"] },
     family:{ hero:"🏠", particles:"hearts",
-      keys:"home! homes family mom! moms dad mother father sister brother baby house room bed grandma grandpa grandmother grandfather dog cat! cats pet! pets friend puppy hug feeling valentine shoe wear clothes dress attic",
+      keys:"home! homes family mom! moms dad mother father sister brother baby house room bed grandma grandpa grandmother grandfather dog cat! cats pet! pets friend puppy hug feeling valentine shoe wear clothes dress attic uncle shelter kitten",
       bg:"linear-gradient(180deg,#ffe8d6 0%,#fff1e2 55%,#fff6ec 100%)",
       ground:{type:"band",c:["#f4c59a"]},
       sky:["☀️","☁️","❤️","☁️","⭐"], side:["🧸","🖼️","🐶","🐱"],
@@ -18144,6 +19315,7 @@
           dbgLog("logged in as " + auth.username);
           renderHome();
           loadMistakesFromCloud();
+          loadStarsFromCloud();
         })
         .catch(function(err){
           var status = err && err.status;
@@ -18327,6 +19499,63 @@
     });
   }
 
+  /* star record panel: recent 30 days, newest first, so grown-ups
+     can query how many stars were earned on any date */
+  function starSectionHTML(){
+    var total = totalStars(), today = todayKey();
+    var ymd = today.split("-");
+    var base = Date.UTC(+ymd[0], +ymd[1] - 1, +ymd[2]);
+    var week = ["Sun 周日","Mon 周一","Tue 周二","Wed 周三",
+      "Thu 周四","Fri 周五","Sat 周六"];
+    function pad(n){ return (n < 10 ? "0" : "") + n; }
+    var rows = "";
+    for(var i = 0; i < 30; i++){
+      var d = new Date(base - i * 86400000);
+      var key = d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1)
+        + "-" + pad(d.getUTCDate());
+      var n = starDays[key] || 0;
+      rows += '<div class="star-row' + (i === 0 ? " today" : "")
+        + (n ? "" : " zero") + '">'
+        + '<span class="s-date">' + key
+        + '<span class="s-week">' + week[d.getUTCDay()] + "</span>"
+        + (i === 0 ? '<span class="s-today-tag">Today 今日</span>' : "")
+        + '</span><span class="s-count">⭐ ×' + n + "</span></div>";
+    }
+    return '<section class="panel group star-panel'
+      + (starOpen ? " open" : "") + '" aria-label="Star record">'
+      + '<button type="button" class="group-head" id="starHead"'
+      + ' aria-expanded="' + (starOpen ? "true" : "false") + '"'
+      + ' aria-label="Star record, ' + total + ' stars in total, '
+      + todayStars() + ' today. Tap to ' + (starOpen ? "fold" : "open") + '">'
+      + '<span class="group-ico" aria-hidden="true">⭐</span>'
+      + '<span class="group-titles"><span class="group-name">Star record 星星记录</span>'
+      + '<span class="group-sub">For grown-ups · stars earned each day'
+      + " 按日期查看每天获得的星星</span></span>"
+      + '<span class="group-count">⭐ ' + total + " total · 今日 "
+      + todayStars() + "</span>"
+      + '<span class="group-chev" aria-hidden="true">▾</span></button>'
+      + '<div class="star-list">' + rows
+      + '<div class="star-foot"><p class="star-note">'
+      + "All-time total 累计 <b>" + total + " ⭐</b> · Today 今日 <b>"
+      + todayStars() + " ⭐</b>. "
+      + (total ? "Showing the last 30 days. "
+          : "No stars yet — finish a lesson and they will appear here. "
+            + "还没有星星，完成一节课就会出现在这里。")
+      + "Saved to " + esc(auth ? auth.username : "")
+      + "'s cloud star record ☁️ "
+      + '<span class="star-sync-status">' + starSyncText() + "</span></p>"
+      + "</div></div></section>";
+  }
+  function bindStarSection(){
+    var head = $("starHead");
+    if(head) head.addEventListener("click", function(){
+      starOpen = !starOpen;
+      var wrap = $("starWrap");
+      if(wrap){ wrap.innerHTML = starSectionHTML(); bindStarSection(); }
+      ding();
+    });
+  }
+
   /* ---------- home: collapsible groups, compact lesson rows ---------- */
   var groupOpen = {};
   try{
@@ -18373,15 +19602,20 @@
         + '<span class="group-chev" aria-hidden="true">▾</span></button>'
         + '<div class="lesson-rows">'+rows+"</div></section>";
     }).join("");
+    paintStarPill();
     main.innerHTML =
       '<div class="user-bar"><span class="who">👋 Hi, '
       + esc(auth.username) + '!</span>'
+      + '<span class="home-stars" aria-label="Total stars and stars earned today">'
+      + '⭐ Total 总星星 <b id="homeStarTotal">' + totalStars() + "</b>"
+      + ' · Today 今日 <b id="homeStarToday">' + todayStars() + "</b></span>"
       + '<span class="sync-status">' + syncText() + "</span>"
       + '<button type="button" class="test-sound-btn" id="testSoundBtn"'
       + ' title="家长：点一下测试音量，听不清请调高平板媒体音量">'
       + "🔊 Test sound 测试声音</button>"
       + '<button type="button" class="logout-btn" id="logoutBtn">'
       + "切换账号 Log out</button></div>"
+      + '<div id="starWrap">' + starSectionHTML() + "</div>"
       + sections
       + '<div id="mistakeWrap">' + mistakeSectionHTML() + "</div>"
       + '<div class="how">'
@@ -18416,6 +19650,7 @@
         ding();
       });
     });
+    bindStarSection();
     bindMistakeSection();
     /* parent volume check: chime + a sample line in the Jennifer
        cloud voice at full volume, so grown-ups can set the tablet
@@ -20667,6 +21902,9 @@
         }).join("") + "</div>"
       + '<div class="star-line" aria-label="'+state.lessonStars+' stars earned">'+starLine+"</div>"
       + '<p class="sub">You earned <b>'+state.lessonStars+" stars</b> in this lesson!</p>"
+      + '<p class="sub">⭐ This lesson 本节 <b>'+state.lessonStars
+      + "</b> · Today 今日 <b>"+todayStars()
+      + "</b> · All-time total 累计 <b>"+totalStars()+"</b></p>"
       + '<p class="sub">🔁 Sentence review: <b>'+state.reviewFirstTry+" / "
       + L.words.length+"</b> read right first time!</p>"
       + '<p class="sub">Say: “play again”, “next lesson”, or “home”!</p>'
@@ -20817,7 +22055,7 @@
   /* logged in: straight home, then refresh mistakes from the cloud;
      logged out: renderHome shows the login screen */
   renderHome();
-  if(auth && !authExpired) loadMistakesFromCloud();
+  if(auth && !authExpired){ loadMistakesFromCloud(); loadStarsFromCloud(); }
 })();
 </script>
 </body>

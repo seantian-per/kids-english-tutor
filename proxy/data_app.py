@@ -133,10 +133,47 @@ def save_mistakes():
     oss_put_json(f"mistakes/{u}.json", {"mistakes": mistakes, "updated": int(time.time())})
     return jsonify({"ok": True, "count": len(mistakes)})
 
+@app.route("/stars", methods=["GET"])
+def get_stars():
+    u = auth_user()
+    if not u:
+        return jsonify({"error": "not logged in"}), 401
+    data = oss_get_json(f"stars/{u}.json") or {"days": {}}
+    return jsonify(data)
+
+@app.route("/stars", methods=["POST"])
+def save_stars():
+    u = auth_user()
+    if not u:
+        return jsonify({"error": "not logged in"}), 401
+    d = request.get_json(force=True, silent=True) or {}
+    days = d.get("days")
+    if not isinstance(days, dict) or len(days) > 1000:
+        return jsonify({"error": "bad data"}), 400
+    clean = {}
+    for k, v in days.items():
+        if isinstance(k, str) and len(k) == 10 and isinstance(v, (int, float)) and 0 <= v <= 100000:
+            clean[k] = int(v)
+    old = (oss_get_json(f"stars/{u}.json") or {}).get("days", {})
+    for k, v in old.items():
+        clean[k] = max(clean.get(k, 0), int(v))
+    oss_put_json(f"stars/{u}.json", {"days": clean, "updated": int(time.time())})
+    return jsonify({"ok": True, "days": clean})
+
 ADMIN_SECRET = os.environ.get("ADMIN_SECRET", "")
 
 def admin_ok():
     return ADMIN_SECRET and hmac.compare_digest(request.headers.get("X-Admin-Secret", ""), ADMIN_SECRET)
+
+@app.route("/admin/stars", methods=["GET"])
+def admin_stars():
+    if not admin_ok():
+        return jsonify({"error": "forbidden"}), 403
+    u = request.args.get("username", "")
+    if not valid_username(u):
+        return jsonify({"error": "bad username"}), 400
+    data = oss_get_json(f"stars/{u}.json") or {"days": {}}
+    return jsonify({"username": u, "days": data.get("days", {})})
 
 @app.route("/admin/pending", methods=["GET"])
 def admin_pending():
