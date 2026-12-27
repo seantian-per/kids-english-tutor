@@ -25,21 +25,64 @@
       linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 46%,#eaffef 78%,#c9f7c0 100%);
     padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
   }
-  /* drifting clouds + hills + floating stars (screen never looks frozen) */
-  .cloud{position:fixed;z-index:0;background:#fff;border-radius:999px;opacity:.92;pointer-events:none;animation:drift 46s linear infinite;}
-  .cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%;}
-  .cloud::before{width:55%;height:180%;left:14%;top:-95%;}
-  .cloud::after{width:38%;height:130%;right:12%;top:-60%;}
-  .c1{width:150px;height:42px;top:56px;left:-170px;}
-  .c2{width:104px;height:30px;top:150px;left:-130px;animation-duration:64s;animation-delay:-30s;opacity:.75;}
-  .c3{width:190px;height:48px;top:26px;left:-220px;animation-duration:80s;animation-delay:-55s;opacity:.6;}
-  @keyframes drift{to{transform:translateX(calc(100vw + 460px));}}
-  .hills{position:fixed;left:0;right:0;bottom:-70px;height:190px;z-index:0;pointer-events:none;overflow:hidden;}
-  .hills::before,.hills::after{content:"";position:absolute;border-radius:50%;}
-  .hills::before{width:75vw;height:220px;left:-18vw;bottom:-60px;background:#8fe388;}
-  .hills::after{width:80vw;height:240px;right:-22vw;bottom:-80px;background:#63d67c;}
-  .bg-star{position:fixed;z-index:0;font-size:26px;opacity:.5;pointer-events:none;animation:floaty 7s ease-in-out infinite;}
-  @keyframes floaty{50%{transform:translateY(-18px) rotate(24deg);opacity:.95;}}
+  /* themed scene background: each lesson gets a full-screen scene
+     matching its theme (ocean, farm, space, ...); home is a rainbow
+     meadow, login a soft sunrise. Two layers crossfade on change.
+     Scenery hugs the edges so cards and buttons stay readable. */
+  #scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+  .scene-layer{position:absolute;inset:0;overflow:hidden;opacity:0;
+    transition:opacity .9s ease;}
+  .scene-layer.on{opacity:1;}
+  .scene-ground{position:absolute;left:0;right:0;bottom:0;width:100%;
+    height:19vh;min-height:104px;}
+  .scene-el{position:absolute;transform:translate(-50%,-50%);line-height:1;
+    font-size:calc(var(--s,56) * 1px);opacity:var(--o,.88);
+    filter:drop-shadow(0 6px 10px rgba(37,48,77,.18));
+    animation:sceneFloat var(--d,7s) ease-in-out var(--dl,0s) infinite;}
+  .scene-el.soft{filter:blur(1.2px) drop-shadow(0 6px 10px rgba(37,48,77,.14));}
+  .scene-el.sway{animation-name:sceneSway;}
+  @keyframes sceneFloat{50%{transform:translate(-50%,calc(-50% - 12px)) rotate(4deg);}}
+  @keyframes sceneSway{50%{transform:translate(-50%,-50%) rotate(5deg);}}
+  .scene-p{position:absolute;pointer-events:none;}
+  .p-dot{border-radius:50%;background:#fff;
+    animation:sceneTwinkle var(--d,3s) ease-in-out var(--dl,0s) infinite;}
+  @keyframes sceneTwinkle{50%{opacity:.15;transform:scale(.6);}}
+  .p-fall{top:-6vh;border-radius:50%;background:#fff;
+    animation:sceneFall var(--d,9s) linear var(--dl,0s) infinite;}
+  @keyframes sceneFall{to{transform:translate3d(-5vw,118vh,0);}}
+  .p-rain{top:-12vh;width:2px;height:48px;border-radius:2px;
+    background:linear-gradient(rgba(255,255,255,0),rgba(215,238,255,.9));
+    animation:sceneRain var(--d,.8s) linear var(--dl,0s) infinite;}
+  @keyframes sceneRain{from{transform:rotate(11deg) translateY(0);}
+    to{transform:rotate(11deg) translateY(128vh);}}
+  .p-rise{bottom:-8vh;border-radius:50%;
+    border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.16);
+    animation:sceneRise var(--d,10s) linear var(--dl,0s) infinite;}
+  @keyframes sceneRise{to{transform:translate3d(3vw,-118vh,0);}}
+  .p-conf{top:-6vh;width:9px;height:14px;border-radius:2px;
+    animation:sceneConf var(--d,8s) linear var(--dl,0s) infinite;}
+  @keyframes sceneConf{to{transform:translate3d(-6vw,118vh,0) rotate(560deg);}}
+  .p-emoji{top:-8vh;line-height:1;
+    animation:sceneLeaf var(--d,9s) linear var(--dl,0s) infinite;}
+  @keyframes sceneLeaf{
+    25%{transform:translate3d(3vw,30vh,0) rotate(70deg);}
+    50%{transform:translate3d(-2vw,60vh,0) rotate(160deg);}
+    75%{transform:translate3d(3vw,90vh,0) rotate(250deg);}
+    to{transform:translate3d(0,118vh,0) rotate(340deg);}}
+  .p-note{bottom:-8vh;line-height:1;
+    animation:sceneNote var(--d,9s) linear var(--dl,0s) infinite;}
+  @keyframes sceneNote{
+    25%{transform:translate3d(2.5vw,-30vh,0) rotate(12deg);}
+    50%{transform:translate3d(-2vw,-60vh,0) rotate(-10deg);}
+    75%{transform:translate3d(2vw,-90vh,0) rotate(10deg);}
+    to{transform:translate3d(0,-118vh,0) rotate(0deg);}}
+  @media (max-width:640px){
+    .scene-el{font-size:calc(var(--s,56) * .6px);}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .scene-el,.scene-p{animation:none !important;}
+    .scene-layer{transition:none;}
+  }
 
   .wrap{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:14px 16px 42px;}
   button{font-family:inherit;cursor:pointer;border:none;color:inherit;}
@@ -183,7 +226,7 @@
   .step.done .n{background:var(--green);color:#fff;}
 
   /* panels & cards */
-  .panel{background:rgba(255,255,255,.88);border:4px solid var(--ink);border-radius:34px;
+  .panel{background:rgba(255,255,255,.92);border:4px solid var(--ink);border-radius:34px;
     padding:24px;box-shadow:var(--shadow);margin-top:18px;backdrop-filter:blur(3px);}
   .panel h2{font-family:"Baloo 2",inherit;font-size:clamp(26px,4.4vw,36px);margin:0 0 4px;line-height:1.12;}
   .panel .sub{font-size:19px;font-weight:800;color:#54617f;margin:0 0 18px;}
@@ -675,15 +718,7 @@
 </style>
 </head>
 <body>
-<div class="cloud c1" aria-hidden="true"></div>
-<div class="cloud c2" aria-hidden="true"></div>
-<div class="cloud c3" aria-hidden="true"></div>
-<div class="hills" aria-hidden="true"></div>
-<span class="bg-star" style="left:6%;top:34%" aria-hidden="true">⭐</span>
-<span class="bg-star" style="left:90%;top:30%;animation-delay:-2s" aria-hidden="true">✨</span>
-<span class="bg-star" style="left:14%;top:66%;animation-delay:-4s" aria-hidden="true">✨</span>
-<span class="bg-star" style="left:84%;top:62%;animation-delay:-1s" aria-hidden="true">⭐</span>
-<span class="bg-star" style="left:48%;top:8%;animation-delay:-5s" aria-hidden="true">✨</span>
+<div id="scene" aria-hidden="true"><div class="scene-layer"></div><div class="scene-layer"></div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <div class="wrap">
@@ -14821,10 +14856,328 @@
     loginMode = mode;
     renderLogin();
   }
+  /* ==== themed scene backgrounds ====
+     The background scene matches the lesson theme, detected from the
+     lesson title (strong signal) and its words. Home keeps a rainbow
+     meadow, login a soft sunrise, anything unmatched a sunny meadow.
+     Pure CSS/SVG/emoji, no external images. Keyword lists are stems
+     (snow matches snowstorm); a trailing ! means exact word only
+     (sea! so season/search do not count as ocean). */
+  var SCENE_THEMES = {
+    meadow:{ hero:"☀️", particles:"sparkle",
+      bg:"radial-gradient(240px 240px at 88% -40px,#fff3b0 0 38%,rgba(255,243,176,0) 70%),linear-gradient(180deg,#7ed6ff 0%,#d9f6ff 46%,#eaffef 78%,#c9f7c0 100%)",
+      ground:{type:"hills",c:["#8fe388","#63d67c"]},
+      sky:["☁️","🦋","☁️","🐦","🪁"], side:["🌳","🌻","🍄","🦋"],
+      groundEls:["🌷","🌼","🐰","🌻","🌱","🍄"] },
+    home:{ hero:"🌈", particles:"sparkle",
+      bg:"radial-gradient(240px 240px at 88% -40px,#fff3b0 0 38%,rgba(255,243,176,0) 70%),linear-gradient(180deg,#7ed6ff 0%,#d9f6ff 46%,#eaffef 78%,#c9f7c0 100%)",
+      ground:{type:"hills",c:["#8fe388","#63d67c"]},
+      sky:["☀️","☁️","🦋","☁️","⭐"], side:["🌳","🌻","🍄","🦋"],
+      groundEls:["🌷","🌼","🐰","🌻","🌱","🌹"] },
+    sunrise:{ hero:"☀️", particles:"sparkle",
+      bg:"radial-gradient(560px 400px at 50% 84%,#fff3b0 0 30%,rgba(255,243,176,0) 70%),linear-gradient(180deg,#a8d8ff 0%,#ffd9e8 42%,#ffe3ba 72%,#fff3d6 100%)",
+      ground:{type:"hills",c:["#b8e6a0","#8fd694"]},
+      sky:["☁️","🐦","☁️","✨","☁️"], side:["🌳","🌻","🦋","🌷"],
+      groundEls:["🌷","🌼","🌱","🌻","🍄","🌹"] },
+    christmas:{ hero:"🎄", particles:"snow",
+      keys:"christmas santa reindeer elf! elves ornament wreath stocking december holiday sleigh gingerbread navidad",
+      bg:"linear-gradient(180deg,#bfe3ff 0%,#eaf7ff 55%,#ffffff 100%)",
+      ground:{type:"hills",c:["#ffffff","#dcefff"]},
+      sky:["⭐","❄️","🔔","❄️","☁️"], side:["🎁","🧦","🍬","🦌"],
+      groundEls:["🎅","🦌","🎁","⛄","🎄","🧦"] },
+    halloween:{ hero:"🌕", particles:"stars",
+      keys:"halloween pumpkin ghost witch monster spooky vampire skeleton haunted costume bat! trick!",
+      bg:"radial-gradient(320px 320px at 90% 14%,rgba(255,243,176,.5),rgba(255,243,176,0) 70%),linear-gradient(180deg,#2a1a4a 0%,#4a2566 58%,#1a0f2e 100%)",
+      ground:{type:"hills",c:["#3a2a5e","#241640"]},
+      sky:["🦇","👻","⭐","🦇","🦉"], side:["🕷️","🕸️","🎃","👻"],
+      groundEls:["🎃","🌲","🎃","🍬","🦇","🎃"] },
+    birthday:{ hero:"🎂", particles:"confetti",
+      keys:"birthday party balloon celebrate celebration candle cupcake gift present! circus july",
+      bg:"linear-gradient(180deg,#ffe0f0 0%,#fff0f7 55%,#fff9fc 100%)",
+      ground:{type:"band",c:["#ffb3d9"]},
+      sky:["🎈","🎉","🎈","⭐","🎊"], side:["🎁","🧁","🍭","🎈"],
+      groundEls:["🎁","🧁","🍰","🎈","🍭","🎁"] },
+    space:{ hero:"🚀", particles:"stars",
+      keys:"space planet star! stars moon rocket astronaut galaxy alien solar orbit telescope universe comet meteor night dream robot",
+      bg:"radial-gradient(500px 380px at 82% 10%,rgba(151,117,250,.5),rgba(151,117,250,0) 70%),linear-gradient(180deg,#23235f 0%,#3b2a7a 55%,#12082e 100%)",
+      ground:{type:"planet",c:["#8b6fe8","#4a3399"]},
+      sky:["🌕","⭐","🌍","✨","☄️"], side:["🛸","👽","⭐","🌙"],
+      groundEls:["👨‍🚀","⭐","🌕","✨","🛰️","⭐"] },
+    ocean:{ hero:"🐳", particles:"bubbles",
+      keys:"ocean sea! seas! beach whale shark octopus crab shell wave island coral dolphin sand! swim sail fish turtle salmon jellyfish anchor water pirate splash float manatee",
+      bg:"radial-gradient(640px 320px at 50% -60px,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),linear-gradient(180deg,#81d4fa 0%,#29b6f6 48%,#0277bd 100%)",
+      ground:{type:"waves",c:["rgba(255,255,255,.32)","rgba(1,87,155,.5)"]},
+      sky:["🐠","🐟","🦑","🐡","🦐"], side:["🐙","🦀","🐢","🐚"],
+      groundEls:["🌿","🐚","⭐","🦀","🌿","🐌"] },
+    food:{ hero:"🍰", particles:"sparkle",
+      keys:"food eat! eating apple banana bread cake cheese pizza sandwich breakfast lunch dinner kitchen cook bake recipe fruit vegetable carrot strawberry cream cinnamon yummy hungry taste delicious soup salad egg milk juice salsa lemonade lemon tomato cucumber syrup thanksgiving table",
+      bg:"linear-gradient(180deg,#fff0d6 0%,#ffe9dd 55%,#ffe3ec 100%)",
+      ground:{type:"band",c:["#f6c177"]},
+      sky:["🍎","🍓","🍊","⭐","🍇"], side:["🍦","🍩","🥦","🍕"],
+      groundEls:["🥕","🍞","🧀","🍳","🍎","🥦"] },
+    winter:{ hero:"⛄", particles:"snow",
+      keys:"winter snow ice! icy cold freeze frozen sled ski! skiing skis penguin polar frost mitten scarf blizzard igloo hibernation",
+      bg:"linear-gradient(180deg,#cfeaff 0%,#eaf7ff 55%,#ffffff 100%)",
+      ground:{type:"hills",c:["#ffffff","#dcefff"]},
+      sky:["❄️","☁️","❄️","⭐","☁️"], side:["🌲","🧤","🐧","🧣"],
+      groundEls:["🌲","⛄","🦌","🌲","🛷","🐧"] },
+    weather:{ hero:"🌈", particles:"rain",
+      keys:"rain storm weather thunder lightning wind! windy cloud umbrella puddle tornado hurricane flood drought season sky",
+      bg:"linear-gradient(180deg,#8fb8d8 0%,#b8d6ec 55%,#cfe6f5 100%)",
+      ground:{type:"band",c:["#7fb8dd"]},
+      sky:["☁️","🌧️","⚡","☁️","🌦️"], side:["☔","🦆","🌂","🐸"],
+      groundEls:["☂️","💧","🦆","🌱","💧","🐸"] },
+    farm:{ hero:"☀️", particles:"sparkle",
+      keys:"farm cow pig! pigs chicken horse barn sheep goat tractor hay rooster hen duck turkey crop wheat goose geese",
+      bg:"linear-gradient(180deg,#aee7ff 0%,#e2fbff 52%,#eaffef 100%)",
+      ground:{type:"hills",c:["#a5e88a","#6fd67c"]},
+      sky:["☁️","🐦","☁️","🦋","🐝"], side:["🌻","🐴","🌽","🦆"],
+      groundEls:["🚜","🐄","🐷","🐔","🏡","🌻"] },
+    forest:{ hero:"🦉", particles:"leaves",
+      keys:"forest wood! woods tree bear! bears owl fox deer wolf camp mountain leaf leaves acorn squirrel trail hike pine! pines raccoon skunk moose beaver groundhog fall! autumn dinosaur pterodactyl crow cub rock track hole",
+      bg:"linear-gradient(180deg,#c8f7dc 0%,#eaffef 52%,#c9f2cf 100%)",
+      ground:{type:"hills",c:["#5dbb7a","#3f9e63"]},
+      sky:["☀️","🦋","🐦","☁️","🍃"], side:["🌲","🍄","🦊","🌳"],
+      groundEls:["🌲","🌳","🦌","🍄","🌲","🐿️"] },
+    zoo:{ hero:"🦁", particles:null,
+      keys:"zoo animal lion tiger elephant giraffe zebra monkey panda hippo kangaroo snake frog bird crocodile alligator rhino cheetah gorilla koala leopard parakeet joey croc! crocs! gator",
+      bg:"linear-gradient(180deg,#b8ecff 0%,#e2fbff 52%,#eaffef 100%)",
+      ground:{type:"hills",c:["#8fe388","#63d67c"]},
+      sky:["🦜","☁️","🦋","☁️","☀️"], side:["🐯","🦩","🐼","🦒"],
+      groundEls:["🦒","🐘","🦓","🐵","🦛","🐊"] },
+    shapes:{ hero:"🌈", particles:"confetti",
+      keys:"shape color colour circle square triangle rectangle red! blue! green! yellow! purple! pink! orange! art! artist",
+      bg:"linear-gradient(180deg,#fff7e0 0%,#fff0f4 55%,#ffe9f3 100%)",
+      ground:{type:"stripes",c:[]},
+      sky:["🔴","⭐","🔵","❤️","🟡"], side:["🟢","🔺","🟧","🎨"],
+      groundEls:["🔴","🟡","🔵","🟢","🟣","⭐"] },
+    garden:{ hero:"🌻", particles:"leaves",
+      keys:"garden flower seed plant butterfly bee! bees spring picnic pond bug insect ant! ants! earth nature grass rose tulip sunflower rabbit tadpole loon",
+      bg:"linear-gradient(180deg,#c9f7ff 0%,#eafffb 52%,#eaffef 100%)",
+      ground:{type:"hills",c:["#a5e88a","#6fd67c"]},
+      sky:["🦋","🐝","☀️","☁️","🐞"], side:["🌷","🍄","🌿","🦋"],
+      groundEls:["🌷","🌼","🌹","🌱","🌻","🍄"] },
+    school:{ hero:"🎒", particles:"sparkle",
+      keys:"school teacher classroom pencil class! student library homework eraser backpack desk ruler crayon alphabet letter number count project math",
+      bg:"linear-gradient(180deg,#fff3c4 0%,#ffefd9 55%,#ffe9f3 100%)",
+      ground:{type:"band",c:["#f6c177"]},
+      sky:["✏️","📚","🔤","⭐","🖍️"], side:["🍎","🎨","✂️","🧮"],
+      groundEls:["🏫","🚌","📚","🍎","✏️","🎒"] },
+    city:{ hero:"🏙️", particles:null,
+      keys:"city cities town street building neighborhood neighbour bridge shop store police traffic sidewalk apartment downtown village money market firefighter job worker dollar museum machine",
+      bg:"linear-gradient(180deg,#8ec9ff 0%,#c9e6ff 48%,#ffd9a0 82%,#ffe8d6 100%)",
+      ground:{type:"road",c:["#8d99ae","#c3ccd9"]},
+      sky:["☁️","🚁","☀️","☁️","🎈"], side:["🌳","🚦","🏢","🌳"],
+      groundEls:["🏢","🚗","🏬","🚕","🏠","🌳"] },
+    transport:{ hero:"✈️", particles:null,
+      keys:"bus! buses train car! cars! plane! planes airplane bike bicycle boat ship truck van! helicopter ride drive fly! flying wheel road trip travel taxi subway engine",
+      bg:"linear-gradient(180deg,#aee7ff 0%,#d9f6ff 55%,#e8fbff 100%)",
+      ground:{type:"road",c:["#8d99ae","#c3ccd9"]},
+      sky:["☁️","🚁","🎈","☁️","☀️"], side:["🚂","⛵","🚲","🚌"],
+      groundEls:["🚗","🚌","🚲","🚕","🚙","🚦"] },
+    sports:{ hero:"⚽", particles:"confetti",
+      keys:"sport soccer basketball baseball football tennis run race team! ball! kick throw catch jump olympic medal trophy swim! win! contest",
+      bg:"linear-gradient(180deg,#aee7ff 0%,#d9f6ff 52%,#eaffef 100%)",
+      ground:{type:"field",c:["#57cc6a"]},
+      sky:["🏀","🎾","⭐","🏈","⚾"], side:["🏆","🥇","🚴","🏓"],
+      groundEls:["🏆","⚽","🥇","🏀","🎾","🏅"] },
+    music:{ hero:"🎵", particles:"notes",
+      keys:"music song sing! singing dance instrument guitar piano drum trumpet violin rhythm melody band! concert sound rhyme march!",
+      bg:"linear-gradient(180deg,#e6dcff 0%,#f3e8ff 52%,#ffe0f0 100%)",
+      ground:{type:"band",c:["#b79ced"]},
+      sky:["🎶","⭐","🎵","✨","🎶"], side:["🎸","🎤","🎻","🎺"],
+      groundEls:["🎸","🎹","🥁","🎺","🎻","🎤"] },
+    health:{ hero:"❤️", particles:"sparkle",
+      keys:"body face head! heads hand foot! feet eye ear! ears! nose mouth tooth teeth dentist doctor healthy health sick wash brush hair arm! leg! legs finger toe knee heart bone muscle exercise hospital nurse medicine vitamin allergic sense",
+      bg:"linear-gradient(180deg,#d6f5e3 0%,#eafff3 55%,#eafffb 100%)",
+      ground:{type:"band",c:["#8fe3c0"]},
+      sky:["⭐","💪","✨","🍎","💧"], side:["👁️","🦷","👂","🩺"],
+      groundEls:["🍎","🥦","🏃","🥕","💧","🍌"] },
+    family:{ hero:"🏠", particles:"hearts",
+      keys:"home! homes family mom! moms dad mother father sister brother baby house room bed grandma grandpa grandmother grandfather dog cat! cats pet! pets friend puppy hug feeling valentine shoe wear clothes dress",
+      bg:"linear-gradient(180deg,#ffe8d6 0%,#fff1e2 55%,#fff6ec 100%)",
+      ground:{type:"band",c:["#f4c59a"]},
+      sky:["☀️","☁️","❤️","☁️","⭐"], side:["🧸","🖼️","🐶","🐱"],
+      groundEls:["🌻","🐶","🛋️","🐱","🌷","🧸"] }
+  };
+  /* specific themes first so ties go to the more distinctive scene;
+     generic ones (food, family) last */
+  var SCENE_ORDER = ["christmas","halloween","birthday","space","ocean",
+    "food","winter","weather","farm","forest","zoo","shapes","garden",
+    "school","city","transport","sports","music","health","family"];
+  function detectSceneTheme(L){
+    if(L.group === "basic") return "meadow"; /* phonics: sunny meadow */
+    var title = " " + String(L.title || "").toLowerCase() + " ";
+    var words = " " + (L.words || []).map(function(w){
+      return String(w.word || "").toLowerCase();
+    }).join(" ") + " ";
+    var best = "meadow", bestScore = 0;
+    SCENE_ORDER.forEach(function(key){
+      var score = 0;
+      SCENE_THEMES[key].keys.split(" ").forEach(function(k){
+        var exact = k.slice(-1) === "!";
+        var stem = exact ? k.slice(0, -1) : k;
+        var re = new RegExp("\\b" + stem + (exact ? "\\b" : "[a-z]*\\b"));
+        if(re.test(title)) score += 4;
+        if(re.test(words)) score += 1;
+      });
+      if(score > bestScore){ bestScore = score; best = key; }
+    });
+    return bestScore >= 3 ? best : "meadow";
+  }
+  /* scenery slots hug the edges; the middle stays clear for the card */
+  var SCENE_SLOTS = {
+    hero:{x:92, y:26, s:118, o:.92},
+    sky:[{x:12,y:9,s:54}, {x:29,y:6,s:40,o:.72,soft:1},
+         {x:50,y:8,s:46,o:.78}, {x:70,y:6,s:40,o:.72,soft:1},
+         {x:86,y:10,s:56}],
+    side:[{x:4,y:50,s:60}, {x:96,y:52,s:60},
+          {x:5,y:71,s:52,o:.85}, {x:95,y:72,s:54,o:.85}],
+    groundEls:[{x:7,y:92,s:78}, {x:18,y:95,s:60,o:.92},
+          {x:82,y:95,s:62,o:.92}, {x:93,y:91,s:82},
+          {x:33,y:96,s:46,o:.8,soft:1}, {x:67,y:96,s:46,o:.8,soft:1}]
+  };
+  function sceneGround(g){
+    if(!g) return "";
+    var open = '<svg class="scene-ground" viewBox="0 0 1440 220"'
+      + ' preserveAspectRatio="none" aria-hidden="true">';
+    var c = g.c || [];
+    if(g.type === "hills")
+      return open + '<ellipse cx="230" cy="310" rx="640" ry="200" fill="'+c[0]+'"/>'
+        + '<ellipse cx="1230" cy="330" rx="700" ry="220" fill="'+c[1]+'"/></svg>';
+    if(g.type === "waves")
+      return open + '<path d="M0 96 C 240 46, 480 146, 720 96 C 960 46, 1200 146, 1440 96 L1440 220 L0 220 Z" fill="'+c[0]+'"/>'
+        + '<path d="M0 140 C 240 96, 480 184, 720 140 C 960 96, 1200 184, 1440 140 L1440 220 L0 220 Z" fill="'+c[1]+'"/></svg>';
+    if(g.type === "road")
+      return open + '<rect x="0" y="64" width="1440" height="156" fill="'+c[0]+'"/>'
+        + '<rect x="0" y="64" width="1440" height="16" fill="'+c[1]+'"/>'
+        + '<line x1="0" y1="156" x2="1440" y2="156" stroke="rgba(255,255,255,.85)" stroke-width="8" stroke-dasharray="52 38"/></svg>';
+    if(g.type === "field")
+      return open + '<rect x="0" y="64" width="1440" height="156" fill="'+c[0]+'"/>'
+        + '<rect x="0" y="64" width="1440" height="10" fill="rgba(255,255,255,.75)"/>'
+        + '<ellipse cx="720" cy="192" rx="230" ry="50" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="7"/></svg>';
+    if(g.type === "planet")
+      return open + '<ellipse cx="720" cy="468" rx="940" ry="330" fill="'+c[0]+'"/>'
+        + '<ellipse cx="720" cy="492" rx="940" ry="330" fill="'+c[1]+'"/></svg>';
+    if(g.type === "stripes"){
+      var cols = ["#ff6b6b","#ffa94d","#ffd43b","#69db7c","#4dabf7","#9775fa"];
+      var out = open;
+      for(var i = 0; i < cols.length; i++)
+        out += '<rect x="0" y="'+(92 + i*22)+'" width="1440" height="22" fill="'
+          + cols[i] + '" opacity=".5"/>';
+      return out + "</svg>";
+    }
+    return open + '<ellipse cx="720" cy="340" rx="1000" ry="210" fill="'+c[0]+'"/></svg>';
+  }
+  function sceneRng(seed){
+    return function(){
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function sceneParticles(kind, key){
+    if(!kind) return "";
+    var seed = 7, i, j, out = "";
+    for(i = 0; i < key.length; i++) seed = seed * 31 + key.charCodeAt(i);
+    var rnd = sceneRng(seed);
+    function pct(a, b){ return (a + rnd() * (b - a)).toFixed(1); }
+    if(kind === "stars" || kind === "sparkle"){
+      var n = kind === "stars" ? 46 : 26;
+      for(j = 0; j < n; j++){
+        var s = (2 + rnd() * 3).toFixed(1);
+        out += '<span class="scene-p p-dot" style="left:'+pct(1,99)+'%;top:'
+          + pct(2,72)+'%;width:'+s+'px;height:'+s+'px;opacity:'+pct(.45,.95)
+          + (kind === "sparkle" ? ";background:#ffd43b" : "")
+          + ';--d:'+pct(2.2,4.5)+'s;--dl:-'+pct(0,4)+'s"></span>';
+      }
+    } else if(kind === "snow"){
+      for(j = 0; j < 38; j++){
+        var s2 = (4 + rnd() * 6).toFixed(1);
+        out += '<span class="scene-p p-fall" style="left:'+pct(0,100)
+          +'%;width:'+s2+'px;height:'+s2+'px;opacity:'+pct(.55,.95)
+          +';--d:'+pct(7,13)+'s;--dl:-'+pct(0,12)+'s"></span>';
+      }
+    } else if(kind === "rain"){
+      for(j = 0; j < 42; j++)
+        out += '<span class="scene-p p-rain" style="left:'+pct(0,102)
+          +'%;opacity:'+pct(.35,.8)+';--d:'+pct(.65,1.05)
+          +'s;--dl:-'+pct(0,1)+'s"></span>';
+    } else if(kind === "bubbles"){
+      for(j = 0; j < 24; j++){
+        var s3 = (8 + rnd() * 22).toFixed(0);
+        out += '<span class="scene-p p-rise" style="left:'+pct(1,98)
+          +'%;width:'+s3+'px;height:'+s3+'px;opacity:'+pct(.4,.9)
+          +';--d:'+pct(8,15)+'s;--dl:-'+pct(0,14)+'s"></span>';
+      }
+    } else if(kind === "confetti"){
+      var cols = ["#ff6b6b","#ffa94d","#ffd43b","#69db7c","#4dabf7","#9775fa","#ff8fab"];
+      for(j = 0; j < 30; j++)
+        out += '<span class="scene-p p-conf" style="left:'+pct(0,100)
+          +'%;background:'+cols[j % cols.length]+';opacity:'+pct(.55,.95)
+          +';--d:'+pct(6,11)+'s;--dl:-'+pct(0,10)+'s"></span>';
+    } else {
+      var sets = {leaves:["🍃","🍂","🌿"], notes:["🎵","🎶"],
+                  hearts:["❤️","💗","🧡"]};
+      var set = sets[kind] || sets.leaves;
+      var cls = kind === "leaves" ? "p-emoji" : "p-note";
+      var m = kind === "leaves" ? 16 : 13;
+      for(j = 0; j < m; j++)
+        out += '<span class="scene-p '+cls+'" style="left:'+pct(1,97)
+          +'%;font-size:'+(18 + rnd() * 16).toFixed(0)+'px;opacity:'
+          + pct(.5,.9)+';--d:'+pct(8,14)+'s;--dl:-'+pct(0,13)+'s">'
+          + set[j % set.length] + "</span>";
+    }
+    return out;
+  }
+  function sceneEl(emoji, slot, i, cls){
+    return '<span class="scene-el'+(slot.soft ? " soft" : "")
+      + (cls ? " " + cls : "") + '" style="left:'+slot.x+'%;top:'+slot.y
+      +'%;--s:'+slot.s+';--o:'+(slot.o || .88)
+      +';--d:'+(6.5 + (i % 5) * 1.4)+'s;--dl:-'+(i * 1.1)+'s">'
+      + emoji + "</span>";
+  }
+  function sceneHTML(key, ico){
+    var T = SCENE_THEMES[key] || SCENE_THEMES.meadow;
+    var out = sceneGround(T.ground), i = 0;
+    out += sceneEl(T.hero, SCENE_SLOTS.hero, i++);
+    ["sky", "side", "groundEls"].forEach(function(zone){
+      var pool = T[zone] || [];
+      SCENE_SLOTS[zone].forEach(function(slot, j){
+        var emoji = pool[j % pool.length];
+        /* the lesson's own icon joins the scene at the left edge */
+        if(zone === "side" && j === 0 && ico) emoji = ico;
+        out += sceneEl(emoji, slot, i++, zone === "groundEls" ? "sway" : "");
+      });
+    });
+    out += sceneParticles(T.particles, key);
+    return out;
+  }
+  var sceneCur = "", sceneFlip = false;
+  function setScene(key, lesson){
+    var ico = lesson && lesson.ico ? lesson.ico : "";
+    var sig = key + "|" + ico;
+    if(sig === sceneCur) return;
+    sceneCur = sig;
+    var layers = document.querySelectorAll(".scene-layer");
+    if(layers.length < 2) return;
+    sceneFlip = !sceneFlip;
+    var next = layers[sceneFlip ? 1 : 0];
+    var prev = layers[sceneFlip ? 0 : 1];
+    next.innerHTML = sceneHTML(key, ico);
+    next.style.background = (SCENE_THEMES[key] || SCENE_THEMES.meadow).bg;
+    void next.offsetWidth; /* let the fade transition run */
+    next.classList.add("on");
+    prev.classList.remove("on");
+  }
+  /* ==== end themed scenes ==== */
+
   function renderLogin(message, kind){
     clearFlow(); cancelSpeech(); releaseMic();
     state.inWarmup = false; state.inReview = false;
     setPhase("home");
+    setScene("sunrise");
     say("Hi! I'm Sunny!", "Grown-ups, please log in first, then we can play!",
         "Hi! I'm Sunny! Grown-ups, please log in first!");
     var isLogin = loginMode === "login";
@@ -15144,6 +15497,7 @@
     clearFlow(); cancelSpeech(); releaseMic();
     state.inWarmup = false; state.inReview = false;
     setPhase("home");
+    setScene("home");
     say("Hi! I'm Sunny!", "Let's play and learn English together! Pick a lesson!",
         "Hi! I'm Sunny! Let's play and learn English together! Pick a lesson!");
     var sections = GROUPS.map(function(G, gi){
@@ -15271,6 +15625,7 @@
       state.starting = false;
       clearFlow(); cancelSpeech();
       state.lesson = LESSONS[idx];
+      setScene(detectSceneTheme(state.lesson), state.lesson);
       state.itemIdx = 0; state.itemStage = "word";
       state.talkIdx = 0; state.gameIdx = 0;
       state.sessionId = Date.now() + "-" + Math.floor(Math.random()*1e6);
