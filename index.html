@@ -159,11 +159,41 @@
   /* home groups (Basic Pronunciation, RAZ-A, future RAZ-B / RAZ-C …) */
   .panel.group-basic{background:rgba(255,248,222,.94);}
   .panel.group-raz-a{background:rgba(228,248,255,.94);}
+  .panel.group-raz-b{background:rgba(232,255,238,.94);}
   .group-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
   .group-ico{display:grid;place-items:center;width:72px;height:72px;flex:none;font-size:40px;
     background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:0 5px 0 rgba(37,48,77,.9);}
   .group-basic .group-ico{background:#ffe3a3;}
   .group-raz-a .group-ico{background:#b8ecff;}
+  .group-raz-b .group-ico{background:#b5f0c8;}
+
+  /* login / register (grown-ups) + home user bar */
+  .login-panel{max-width:520px;margin:10px auto 0;background:rgba(255,255,255,.95);}
+  .login-title{font-family:"Baloo 2",inherit;font-size:34px;font-weight:800;margin:0 0 4px;text-align:center;}
+  .login-sub{font-weight:800;color:#54617f;text-align:center;margin:0 0 18px;line-height:1.5;}
+  .login-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .login-tab{background:#eef3fb;border:3px solid var(--ink);border-radius:999px;padding:10px 8px;
+    font-size:19px;font-weight:900;box-shadow:0 4px 0 rgba(37,48,77,.55);}
+  .login-tab[aria-pressed="true"]{background:var(--sun);}
+  .login-field{display:block;margin-bottom:14px;font-weight:900;font-size:17px;}
+  .login-field .zh{color:#54617f;font-size:14px;margin-left:6px;}
+  .login-field input{display:block;width:100%;margin-top:6px;padding:13px 16px;font:inherit;font-size:20px;
+    font-weight:800;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:18px;}
+  .login-field input:focus{outline:4px solid var(--purple);outline-offset:2px;}
+  .login-error{display:none;background:#ffe9e9;border:3px solid var(--coral);border-radius:18px;
+    padding:12px 16px;font-weight:900;margin-bottom:14px;line-height:1.45;}
+  .login-error.show{display:block;}
+  .login-submit{width:100%;justify-content:center;font-size:23px;padding:14px;}
+  .login-submit[disabled]{opacity:.55;cursor:wait;}
+  .login-note{font-weight:800;color:#54617f;text-align:center;margin:16px 0 0;line-height:1.55;font-size:15px;}
+  .user-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;
+    background:rgba(255,255,255,.9);border:3px solid var(--ink);border-radius:999px;
+    padding:8px 10px 8px 20px;box-shadow:0 4px 0 rgba(37,48,77,.55);}
+  .user-bar .who{font-family:"Baloo 2",inherit;font-size:21px;font-weight:800;}
+  .sync-status{font-weight:800;color:#54617f;font-size:14px;}
+  .logout-btn{margin-left:auto;background:#fff;border:3px solid var(--ink);border-radius:999px;
+    padding:7px 16px;font-weight:900;font-size:15px;box-shadow:0 3px 0 rgba(37,48,77,.55);}
+  .logout-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(37,48,77,.55);}
   .group-titles{flex:1 1 220px;min-width:0;}
   .group-titles h2{margin:0;}
   .group-sub{font-size:19px;font-weight:800;color:#54617f;margin:2px 0 0;}
@@ -561,7 +591,9 @@
     {id:"basic", short:"BASIC", title:"Basic Pronunciation", ico:"🔤",
      sub:"Vowels, consonants, stress and linking — word, phrase, sentence!"},
     {id:"raz-a", short:"RAZ-A", title:"RAZ-A", ico:"📚",
-     sub:"Level A stories — word first, then a phrase, then the sentence!"}
+     sub:"Level A stories — word first, then a phrase, then the sentence!"},
+    {id:"raz-b", short:"RAZ-B", title:"RAZ-B", ico:"📗",
+     sub:"Level B stories — a little harder, longer sentences!"}
   ];
   var LESSONS = [
     {
@@ -1845,6 +1877,226 @@
         {word:"butterfly", ipa:"/ˈbʌt.ə.flaɪ/", pic:"🦋", sentence:"A butterfly lives among flowers.", blend:"but… ter… fly…", hint:"Pretty butterfly!"}
       ],
       talk:[{"q":"Who lives in a tree?","pic":"🌳","answer":"bird","prompt":"Look at the tree. Who lives in a tree?","hint":"Tweet, tweet…","options":[{"pic":"🐦","text":"The bird.","keys":["bird"]},{"pic":"🐟","text":"The fish.","keys":["fish"]},{"pic":"🐜","text":"The ant.","keys":["ant"]}],"reply":"Yes! Tweet, tweet, bird!"},{"q":"Which animal do you like?","pic":"🌳","prompt":"Now you! Which animal do you like?","options":[{"pic":"🐦","text":"I like the bird.","keys":["bird"],"after":"Tweet, tweet! Lovely!"},{"pic":"🐝","text":"I like the bee.","keys":["bee"],"after":"Buzz, buzz! Lovely!"},{"pic":"🐸","text":"I like the frog.","keys":["frog"],"after":"Ribbit! Lovely!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"animals-can-move", kind:"sentence", group:"raz-b", num:1, title:"Animals Can Move", ico:"🐾",
+      intro:"Level B, lesson one! Animals can move! Swim, fly, hop… Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"swim", ipa:"/swɪm/", pic:"🐟", sentence:"The fish can swim in the deep river.", blend:"sw… im…", hint:"Splash splash! Swim!"},
+        {word:"fly", ipa:"/flaɪ/", pic:"🐦", sentence:"The bird can fly over the tall trees.", blend:"fl… y…", hint:"Flap flap! Fly!"},
+        {word:"hop", ipa:"/hɒp/", pic:"🐰", sentence:"The rabbit can hop across the green grass.", blend:"h… op…", hint:"Hop hop hop!"},
+        {word:"run", ipa:"/rʌn/", pic:"🐎", sentence:"The horse can run very fast.", blend:"r… un…", hint:"Run run run! Fast!"},
+        {word:"climb", ipa:"/klaɪm/", pic:"🐱", sentence:"The cat can climb up the garden wall.", blend:"cl… imb…", hint:"Climb climb! Up you go!"},
+        {word:"crawl", ipa:"/krɔːl/", pic:"🐢", sentence:"The turtle can crawl slowly on the sand.", blend:"cr… awl…", hint:"Slowly slowly… crawl!"},
+        {word:"swing", ipa:"/swɪŋ/", pic:"🐒", sentence:"The monkey can swing from tree to tree.", blend:"sw… ing…", hint:"Swing swing! Whee!"},
+        {word:"dig", ipa:"/dɪɡ/", pic:"🐶", sentence:"The dog can dig a hole in the garden.", blend:"d… ig…", hint:"Dig dig dig!"},
+        {word:"jump", ipa:"/dʒʌmp/", pic:"🐸", sentence:"The frog can jump into the pond.", blend:"j… ump…", hint:"Boing! Jump!"},
+        {word:"wiggle", ipa:"/ˈwɪɡ.əl/", pic:"🐛", sentence:"The caterpillar can wiggle along the leaf.", blend:"wi… ggle…", hint:"Wiggle wiggle wiggle!"}
+      ],
+      talk:[{"q":"Who can fly?","pic":"🐾","answer":"bird","prompt":"Look! Who can fly over the trees?","hint":"Flap flap…","options":[{"pic":"🐦","text":"The bird.","keys":["bird"]},{"pic":"🐟","text":"The fish.","keys":["fish"]},{"pic":"🐢","text":"The turtle.","keys":["turtle"]}],"reply":"Yes! Flap flap, fly bird!"},{"q":"What can you do?","pic":"🏃","prompt":"Now you! What can you do?","options":[{"pic":"🏊","text":"I can swim.","keys":["swim"],"after":"Splash splash! Super!"},{"pic":"🏃","text":"I can run.","keys":["run"],"after":"Run run run! Super!"},{"pic":"🤸","text":"I can jump.","keys":["jump"],"after":"Boing! Super!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"animal-coverings", kind:"sentence", group:"raz-b", num:2, title:"Animal Coverings", ico:"🦁",
+      intro:"Level B, lesson two! Animal coverings! Fur, feathers, scales… Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"fur", ipa:"/fɜː/", pic:"🐻", sentence:"The bear has thick brown fur to keep warm.", blend:"f… ur…", hint:"Soft and warm… fur!"},
+        {word:"feather", ipa:"/ˈfeð.ə/", pic:"🪶", sentence:"The duck has soft feathers on its wings.", blend:"fea… ther…", hint:"Light as a feather!"},
+        {word:"scales", ipa:"/skeɪlz/", pic:"🐠", sentence:"The fish has shiny scales all over its body.", blend:"sc… ales…", hint:"Shiny scales!"},
+        {word:"shell", ipa:"/ʃel/", pic:"🐢", sentence:"The turtle hides inside its hard shell.", blend:"sh… ell…", hint:"Knock knock! Hard shell!"},
+        {word:"skin", ipa:"/skɪn/", pic:"🐘", sentence:"The elephant has grey, wrinkly skin.", blend:"sk… in…", hint:"Wrinkly skin!"},
+        {word:"wool", ipa:"/wʊl/", pic:"🐑", sentence:"The sheep has warm, curly wool.", blend:"w… ool…", hint:"Baa! Warm wool!"},
+        {word:"spots", ipa:"/spɒts/", pic:"🐆", sentence:"The leopard has black spots on its coat.", blend:"sp… ots…", hint:"Spotty spots!"},
+        {word:"stripes", ipa:"/straɪps/", pic:"🦓", sentence:"The zebra has black and white stripes.", blend:"str… ipes…", hint:"Stripy stripes!"},
+        {word:"mane", ipa:"/meɪn/", pic:"🦁", sentence:"The lion has a big, golden mane.", blend:"m… ane…", hint:"Roar! Golden mane!"},
+        {word:"spines", ipa:"/spaɪnz/", pic:"🦔", sentence:"The hedgehog has sharp spines on its back.", blend:"sp… ines…", hint:"Ouch! Sharp spines!"}
+      ],
+      talk:[{"q":"Who has a hard shell?","pic":"🐢","answer":"turtle","prompt":"Look! Who has a hard shell?","hint":"Knock knock… slow and steady…","options":[{"pic":"🐢","text":"The turtle.","keys":["turtle"]},{"pic":"🦁","text":"The lion.","keys":["lion"]},{"pic":"🐑","text":"The sheep.","keys":["sheep"]}],"reply":"Yes! The turtle hides in its shell!"},{"q":"Which covering do you like?","pic":"🦁","prompt":"Now you! Which covering do you like?","options":[{"pic":"🐑","text":"I like the wool.","keys":["wool"],"after":"Warm and curly! Lovely!"},{"pic":"🐠","text":"I like the scales.","keys":["scales","scale"],"after":"Shiny scales! Lovely!"},{"pic":"🪶","text":"I like the feathers.","keys":["feather"],"after":"Soft feathers! Lovely!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"animal-sounds", kind:"sentence", group:"raz-b", num:3, title:"Animal Sounds", ico:"🔊",
+      intro:"Level B, lesson three! Animal sounds! Bark, meow, roar… Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"bark", ipa:"/bɑːk/", pic:"🐶", sentence:"The dog can bark loudly at the gate.", blend:"b… ark…", hint:"Woof woof! Bark!"},
+        {word:"meow", ipa:"/miˈaʊ/", pic:"🐱", sentence:"The cat says meow to ask for milk.", blend:"me… ow…", hint:"Meow meow!"},
+        {word:"roar", ipa:"/rɔː/", pic:"🦁", sentence:"The lion can roar very loudly.", blend:"r… oar…", hint:"Rooaar! Roar!"},
+        {word:"quack", ipa:"/kwæk/", pic:"🦆", sentence:"The duck says quack by the pond.", blend:"qu… ack…", hint:"Quack quack!"},
+        {word:"moo", ipa:"/muː/", pic:"🐄", sentence:"The cow says moo in the field.", blend:"m… oo…", hint:"Moo moo!"},
+        {word:"neigh", ipa:"/neɪ/", pic:"🐴", sentence:"The horse can neigh and shake its head.", blend:"n… eigh…", hint:"Neigh neigh!"},
+        {word:"oink", ipa:"/ɔɪŋk/", pic:"🐷", sentence:"The pig says oink in the mud.", blend:"oi… nk…", hint:"Oink oink!"},
+        {word:"baa", ipa:"/bɑː/", pic:"🐑", sentence:"The lamb says baa to its mother.", blend:"b… aa…", hint:"Baa baa!"},
+        {word:"buzz", ipa:"/bʌz/", pic:"🐝", sentence:"The bee can buzz around the flowers.", blend:"b… uzz…", hint:"Buzz buzz!"},
+        {word:"hoot", ipa:"/huːt/", pic:"🦉", sentence:"The owl can hoot in the dark night.", blend:"h… oot…", hint:"Hoot hoot!"}
+      ],
+      talk:[{"q":"Who says moo?","pic":"🔊","answer":"cow","prompt":"Listen! Who says moo?","hint":"Moo moo… in the field…","options":[{"pic":"🐄","text":"The cow.","keys":["cow"]},{"pic":"🦆","text":"The duck.","keys":["duck"]},{"pic":"🐷","text":"The pig.","keys":["pig"]}],"reply":"Yes! Moo moo, cow!"},{"q":"What sound can you make?","pic":"🎤","prompt":"Now you! What sound can you make?","options":[{"pic":"🐶","text":"I can bark like a dog.","keys":["bark"],"after":"Woof woof! Great!"},{"pic":"🦁","text":"I can roar like a lion.","keys":["roar"],"after":"Rooaar! Great!"},{"pic":"🐱","text":"I can meow like a cat.","keys":["meow"],"after":"Meow meow! Great!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"bus-in-the-city", kind:"sentence", group:"raz-b", num:4, title:"Bus in the City", ico:"🚌",
+      intro:"Level B, lesson four! Bus in the city! Beep beep! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"bus", ipa:"/bʌs/", pic:"🚌", sentence:"The big bus drives through the busy city.", blend:"b… us…", hint:"Beep beep! Bus!"},
+        {word:"driver", ipa:"/ˈdraɪ.və/", pic:"🧑", sentence:"The driver smiles and opens the door.", blend:"dri… ver…", hint:"Hello, driver!"},
+        {word:"ticket", ipa:"/ˈtɪk.ɪt/", pic:"🎫", sentence:"I buy a ticket before I get on.", blend:"ti… cket…", hint:"One ticket, please!"},
+        {word:"seat", ipa:"/siːt/", pic:"💺", sentence:"I sit in a seat by the window.", blend:"s… eat…", hint:"Sit down! Seat!"},
+        {word:"wheel", ipa:"/wiːl/", pic:"🛞", sentence:"Each wheel rolls along the road.", blend:"wh… eel…", hint:"Roll roll! Wheel!"},
+        {word:"window", ipa:"/ˈwɪn.dəʊ/", pic:"🪟", sentence:"I look out of the window at the shops.", blend:"win… dow…", hint:"Look out! Window!"},
+        {word:"street", ipa:"/striːt/", pic:"🏙️", sentence:"The bus turns into a quiet street.", blend:"str… eet…", hint:"Quiet street!"},
+        {word:"city", ipa:"/ˈsɪt.i/", pic:"🌆", sentence:"Our city has tall buildings and busy roads.", blend:"ci… ty…", hint:"Big busy city!"},
+        {word:"stop", ipa:"/stɒp/", pic:"🚏", sentence:"We wait for the bus at the stop.", blend:"st… op…", hint:"Wait here! Bus stop!"},
+        {word:"ride", ipa:"/raɪd/", pic:"🛣️", sentence:"I ride the bus to school every morning.", blend:"r… ide…", hint:"Ride ride! Whee!"}
+      ],
+      talk:[{"q":"Where do you wait for the bus?","pic":"🚏","answer":"stop","prompt":"Look! Where do you wait for the bus?","hint":"Wait here… the sign says bus…","options":[{"pic":"🚏","text":"At the bus stop.","keys":["stop"]},{"pic":"💺","text":"In a seat.","keys":["seat"]},{"pic":"🪟","text":"By the window.","keys":["window"]}],"reply":"Yes! Wait at the bus stop!"},{"q":"Do you like riding the bus?","pic":"🚌","prompt":"Now you! Do you like riding the bus?","options":[{"pic":"🚌","text":"Yes, I do!","keys":["yes","yeah","yep"],"after":"Beep beep! Me too!"},{"pic":"🙂","text":"No, I don't.","keys":["no","nope"],"after":"That's okay!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"applesauce", kind:"sentence", group:"raz-b", num:5, title:"Applesauce", ico:"🥣",
+      intro:"Level B, lesson five! Applesauce! Yummy yummy! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"apple", ipa:"/ˈæp.əl/", pic:"🍎", sentence:"We pick sweet red apples from the tree.", blend:"a… pple…", hint:"Crunch! Apple!"},
+        {word:"wash", ipa:"/wɒʃ/", pic:"🚿", sentence:"First, we wash the apples in clean water.", blend:"w… ash…", hint:"Splash splash! Wash!"},
+        {word:"peel", ipa:"/piːl/", pic:"🍏", sentence:"Then we peel the skin off each apple.", blend:"p… eel…", hint:"Peel peel peel!"},
+        {word:"cut", ipa:"/kʌt/", pic:"🔪", sentence:"Mum helps me cut the apples into pieces.", blend:"c… ut…", hint:"Cut cut! Careful now!"},
+        {word:"pot", ipa:"/pɒt/", pic:"🍲", sentence:"We put all the pieces into a big pot.", blend:"p… ot…", hint:"Into the pot!"},
+        {word:"cook", ipa:"/kʊk/", pic:"👩‍🍳", sentence:"We cook the apples until they are soft.", blend:"c… ook…", hint:"Cook cook! Bubbling!"},
+        {word:"stir", ipa:"/stɜː/", pic:"🥄", sentence:"I stir the pot slowly with a spoon.", blend:"st… ir…", hint:"Stir stir stir!"},
+        {word:"sugar", ipa:"/ˈʃʊɡ.ə/", pic:"🍬", sentence:"We add a little sugar to make it sweet.", blend:"su… gar…", hint:"Sweet sugar!"},
+        {word:"cinnamon", ipa:"/ˈsɪn.ə.mən/", pic:"🫙", sentence:"A sprinkle of cinnamon makes it smell lovely.", blend:"ci… nna… mon…", hint:"Mmm… cinnamon!"},
+        {word:"bowl", ipa:"/bəʊl/", pic:"🥣", sentence:"We spoon the warm applesauce into a bowl.", blend:"b… owl…", hint:"Yummy bowl!"}
+      ],
+      talk:[{"q":"What do we make?","pic":"🥣","answer":"applesauce","prompt":"Look! What do we make with the apples?","hint":"Warm and sweet, in a bowl…","options":[{"pic":"🥣","text":"We make applesauce.","keys":["applesauce","sauce"]},{"pic":"🍰","text":"We make a cake.","keys":["cake"]},{"pic":"🥤","text":"We make juice.","keys":["juice"]}],"reply":"Yes! Warm yummy applesauce!"},{"q":"Do you like applesauce?","pic":"🍎","prompt":"Now you! Do you like applesauce?","options":[{"pic":"🥣","text":"Yes, I do!","keys":["yes","yeah","yep"],"after":"Yum yum! Me too!"},{"pic":"🙂","text":"No, I don't.","keys":["no","nope"],"after":"That's okay! More for me!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"games-we-play", kind:"sentence", group:"raz-b", num:6, title:"Games We Play", ico:"🎲",
+      intro:"Level B, lesson six! Games we play! Football, chess, puzzles… Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"football", ipa:"/ˈfʊt.bɔːl/", pic:"⚽", sentence:"We play football in the park after school.", blend:"foot… ball…", hint:"Kick kick! Football!"},
+        {word:"tennis", ipa:"/ˈten.ɪs/", pic:"🎾", sentence:"I hit the tennis ball over the net.", blend:"te… nnis…", hint:"Pop! Tennis!"},
+        {word:"basketball", ipa:"/ˈbɑː.skɪt.bɔːl/", pic:"🏀", sentence:"She throws the basketball through the hoop.", blend:"ba… sket… ball…", hint:"Bounce bounce! Basketball!"},
+        {word:"chess", ipa:"/tʃes/", pic:"♟️", sentence:"Grandad teaches me to play chess.", blend:"ch… ess…", hint:"Think think! Chess!"},
+        {word:"puzzle", ipa:"/ˈpʌz.əl/", pic:"🧩", sentence:"We finish the big puzzle together.", blend:"pu… zzle…", hint:"Click! Puzzle piece!"},
+        {word:"cards", ipa:"/kɑːdz/", pic:"🃏", sentence:"We play cards around the kitchen table.", blend:"c… ards…", hint:"Shuffle shuffle! Cards!"},
+        {word:"dice", ipa:"/daɪs/", pic:"🎲", sentence:"Roll the dice and move your counter.", blend:"d… ice…", hint:"Roll roll! Dice!"},
+        {word:"hopscotch", ipa:"/ˈhɒp.skɒtʃ/", pic:"🦶", sentence:"We draw hopscotch squares on the pavement.", blend:"hop… scotch…", hint:"Hop hop! Hopscotch!"},
+        {word:"marbles", ipa:"/ˈmɑː.bəlz/", pic:"🔮", sentence:"My marbles roll across the floor.", blend:"mar… bles…", hint:"Roll roll! Marbles!"},
+        {word:"tag", ipa:"/tæɡ/", pic:"🏃", sentence:"We play tag in the playground at break time.", blend:"t… ag…", hint:"You're it! Tag!"}
+      ],
+      talk:[{"q":"Which game uses a ball?","pic":"⚽","answer":"football","prompt":"Look! Which game uses a ball?","hint":"Kick kick…","options":[{"pic":"⚽","text":"Football.","keys":["football"]},{"pic":"♟️","text":"Chess.","keys":["chess"]},{"pic":"🧩","text":"A puzzle.","keys":["puzzle"]}],"reply":"Yes! Kick the football!"},{"q":"What game do you like?","pic":"🎲","prompt":"Now you! What game do you like?","options":[{"pic":"⚽","text":"I like football.","keys":["football"],"after":"Kick kick! Great game!"},{"pic":"🧩","text":"I like puzzles.","keys":["puzzle"],"after":"Click click! Great game!"},{"pic":"🃏","text":"I like cards.","keys":["cards","card"],"after":"Shuffle shuffle! Great game!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"gracies-nose", kind:"sentence", group:"raz-b", num:7, title:"Gracie's Nose", ico:"👃",
+      intro:"Level B, lesson seven! Gracie's nose! Sniff sniff! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"nose", ipa:"/nəʊz/", pic:"👃", sentence:"Her nose helps her smell everything around her.", blend:"n… ose…", hint:"Touch your nose!"},
+        {word:"smell", ipa:"/smel/", pic:"🌸", sentence:"She can smell the flowers in the garden.", blend:"sm… ell…", hint:"Sniff sniff! Smell!"},
+        {word:"sniff", ipa:"/snɪf/", pic:"🐶", sentence:"She gives the puppy a little sniff.", blend:"sn… iff…", hint:"Sniff sniff sniff!"},
+        {word:"flower", ipa:"/ˈflaʊ.ə/", pic:"🌹", sentence:"The red flower smells sweet and fresh.", blend:"flo… wer…", hint:"Sweet flower!"},
+        {word:"lemon", ipa:"/ˈlem.ən/", pic:"🍋", sentence:"The lemon smells sharp and sour.", blend:"le… mon…", hint:"Sour lemon!"},
+        {word:"bread", ipa:"/bred/", pic:"🍞", sentence:"Warm bread smells lovely in the morning.", blend:"br… ead…", hint:"Warm bread! Mmm!"},
+        {word:"soap", ipa:"/səʊp/", pic:"🧼", sentence:"The soap smells clean and fresh.", blend:"s… oap…", hint:"Bubbles! Soap!"},
+        {word:"rain", ipa:"/reɪn/", pic:"🌧️", sentence:"After the rain, the earth smells fresh.", blend:"r… ain…", hint:"Drip drop! Rain!"},
+        {word:"sneeze", ipa:"/sniːz/", pic:"🤧", sentence:"Pepper makes Gracie sneeze, achoo!", blend:"sn… eeze…", hint:"Achoo! Sneeze!"},
+        {word:"breathe", ipa:"/briːð/", pic:"🌬️", sentence:"She can breathe in the cool morning air.", blend:"br… eathe…", hint:"Breathe in… breathe out…"}
+      ],
+      talk:[{"q":"What smells sweet?","pic":"👃","answer":"flower","prompt":"Sniff sniff! What smells sweet?","hint":"Red and pretty, in the garden…","options":[{"pic":"🌹","text":"The flower.","keys":["flower"]},{"pic":"🍋","text":"The lemon.","keys":["lemon"]},{"pic":"🧼","text":"The soap.","keys":["soap"]}],"reply":"Yes! Sweet flower!"},{"q":"What do you like to smell?","pic":"🌸","prompt":"Now you! What do you like to smell?","options":[{"pic":"🍞","text":"I like warm bread.","keys":["bread"],"after":"Mmm! Warm bread!"},{"pic":"🌹","text":"I like flowers.","keys":["flower"],"after":"Sweet flowers!"},{"pic":"🧼","text":"I like soap.","keys":["soap"],"after":"Clean and fresh!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"bananas-sometimes", kind:"sentence", group:"raz-b", num:8, title:"Bananas Sometimes", ico:"🍌",
+      intro:"Level B, lesson eight! Bananas sometimes! Green, yellow, yummy… Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"banana", ipa:"/bəˈnɑː.nə/", pic:"🍌", sentence:"Sometimes a banana is green and hard.", blend:"ba… na… na…", hint:"Yummy banana!"},
+        {word:"bunch", ipa:"/bʌntʃ/", pic:"🍌🍌🍌", sentence:"Bananas grow together in a big bunch.", blend:"b… unch…", hint:"A big bunch!"},
+        {word:"green", ipa:"/ɡriːn/", pic:"🟢🍌", sentence:"A green banana is not ready to eat.", blend:"gr… een…", hint:"Green means wait!"},
+        {word:"yellow", ipa:"/ˈjel.əʊ/", pic:"🟡🍌", sentence:"A yellow banana is sweet and soft.", blend:"ye… llow…", hint:"Yellow means yummy!"},
+        {word:"ripe", ipa:"/raɪp/", pic:"🍌✨", sentence:"Wait until the banana is ripe and sweet.", blend:"r… ipe…", hint:"Ripe and ready!"},
+        {word:"peel", ipa:"/piːl/", pic:"🍌👋", sentence:"Peel the banana from the top.", blend:"p… eel…", hint:"Peel peel peel!"},
+        {word:"monkey", ipa:"/ˈmʌŋ.ki/", pic:"🐒", sentence:"The monkey peels its banana very fast.", blend:"mon… key…", hint:"Cheeky monkey!"},
+        {word:"smoothie", ipa:"/ˈsmuː.ði/", pic:"🥤", sentence:"We blend bananas into a creamy smoothie.", blend:"smoo… thie…", hint:"Slurp! Smoothie!"},
+        {word:"snack", ipa:"/snæk/", pic:"🎒🍌", sentence:"A banana makes a healthy snack.", blend:"sn… ack…", hint:"Healthy snack!"},
+        {word:"grow", ipa:"/ɡrəʊ/", pic:"🌴", sentence:"Banana trees grow in hot, sunny places.", blend:"gr… ow…", hint:"Grow grow grow!"}
+      ],
+      talk:[{"q":"What colour is a ripe banana?","pic":"🍌","answer":"yellow","prompt":"Look! What colour is a ripe banana?","hint":"Sweet and soft, ready to eat…","options":[{"pic":"🟡","text":"Yellow.","keys":["yellow"]},{"pic":"🟢","text":"Green.","keys":["green"]},{"pic":"🟤","text":"Brown.","keys":["brown"]}],"reply":"Yes! Yellow and yummy!"},{"q":"Do you like bananas?","pic":"🍌","prompt":"Now you! Do you like bananas?","options":[{"pic":"🍌","text":"Yes, I do!","keys":["yes","yeah","yep"],"after":"Yum yum! Me too!"},{"pic":"🙂","text":"No, I don't.","keys":["no","nope"],"after":"That's okay! More for the monkey!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"claros-and-his-teacher", kind:"sentence", group:"raz-b", num:9, title:"Claros and His Teacher", ico:"🏫",
+      intro:"Level B, lesson nine! Claros and his teacher! School time! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"teacher", ipa:"/ˈtiː.tʃə/", pic:"👩‍🏫", sentence:"Claros likes his teacher very much.", blend:"tea… cher…", hint:"Kind teacher!"},
+        {word:"classroom", ipa:"/ˈklɑːs.ruːm/", pic:"🏫", sentence:"Their classroom is bright and full of pictures.", blend:"class… room…", hint:"Bright classroom!"},
+        {word:"book", ipa:"/bʊk/", pic:"📖", sentence:"Claros reads his book with his teacher.", blend:"b… ook…", hint:"Read read! Book!"},
+        {word:"pencil", ipa:"/ˈpen.səl/", pic:"✏️", sentence:"He writes his name with a yellow pencil.", blend:"pen… cil…", hint:"Yellow pencil!"},
+        {word:"question", ipa:"/ˈkwes.tʃən/", pic:"❓", sentence:"Claros asks a question when he is curious.", blend:"ques… tion…", hint:"Ask ask! Question!"},
+        {word:"answer", ipa:"/ˈɑːn.sə/", pic:"💬", sentence:"His teacher gives a kind answer.", blend:"an… swer…", hint:"Kind answer!"},
+        {word:"listen", ipa:"/ˈlɪs.ən/", pic:"👂", sentence:"He listens carefully when she reads aloud.", blend:"lis… ten…", hint:"Listen listen! Shh…"},
+        {word:"learn", ipa:"/lɜːn/", pic:"🌟", sentence:"Claros wants to learn new words every day.", blend:"l… earn…", hint:"Learn learn learn!"},
+        {word:"friend", ipa:"/frend/", pic:"🧑‍🤝‍🧑", sentence:"He sits next to his best friend.", blend:"fr… iend…", hint:"Best friend!"},
+        {word:"smile", ipa:"/smaɪl/", pic:"😊", sentence:"His teacher has a warm, friendly smile.", blend:"sm… ile…", hint:"Big smile!"}
+      ],
+      talk:[{"q":"Who helps Claros learn?","pic":"🏫","answer":"teacher","prompt":"Look! Who helps Claros learn?","hint":"She reads aloud and gives kind answers…","options":[{"pic":"👩‍🏫","text":"His teacher.","keys":["teacher"]},{"pic":"🧑‍🤝‍🧑","text":"His friend.","keys":["friend"]},{"pic":"🐶","text":"His dog.","keys":["dog"]}],"reply":"Yes! His kind teacher!"},{"q":"What do you do at school?","pic":"🎒","prompt":"Now you! What do you do at school?","options":[{"pic":"📖","text":"I read books.","keys":["read","book"],"after":"Story time! Lovely!"},{"pic":"🎨","text":"I draw pictures.","keys":["draw"],"after":"Pretty pictures!"},{"pic":"⚽","text":"I play with friends.","keys":["play"],"after":"Play time! Whee!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"go-animals-go", kind:"sentence", group:"raz-b", num:10, title:"Go Animals Go", ico:"🏁",
+      intro:"Level B, lesson ten! Go, animals, go! Ready, steady… Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"race", ipa:"/reɪs/", pic:"🏁", sentence:"The animals line up for the big race.", blend:"r… ace…", hint:"Ready, steady, race!"},
+        {word:"cheetah", ipa:"/ˈtʃiː.tə/", pic:"🐆", sentence:"The cheetah is the fastest runner of all.", blend:"chee… tah…", hint:"Zoom zoom! Cheetah!"},
+        {word:"horse", ipa:"/hɔːs/", pic:"🐎", sentence:"The horse gallops around the field.", blend:"h… orse…", hint:"Gallop gallop! Horse!"},
+        {word:"kangaroo", ipa:"/ˌkæŋ.ɡəˈruː/", pic:"🦘", sentence:"The kangaroo bounces on its strong legs.", blend:"kan… ga… roo…", hint:"Bounce bounce! Kangaroo!"},
+        {word:"deer", ipa:"/dɪə/", pic:"🦌", sentence:"The deer leaps over the fence.", blend:"d… eer…", hint:"Leap leap! Deer!"},
+        {word:"tortoise", ipa:"/ˈtɔː.təs/", pic:"🐢", sentence:"The tortoise walks slowly but never stops.", blend:"tor… toise…", hint:"Slowly slowly… tortoise!"},
+        {word:"snail", ipa:"/sneɪl/", pic:"🐌", sentence:"The snail slides along leaving a shiny trail.", blend:"sn… ail…", hint:"Slide slide! Snail!"},
+        {word:"fast", ipa:"/fɑːst/", pic:"⚡", sentence:"Some animals are fast and some are slow.", blend:"f… ast…", hint:"Fast fast fast!"},
+        {word:"slow", ipa:"/sləʊ/", pic:"🦥", sentence:"The sloth is slow and sleepy in the tree.", blend:"sl… ow…", hint:"Slowly slowly… slow!"},
+        {word:"finish", ipa:"/ˈfɪn.ɪʃ/", pic:"🏆", sentence:"Every animal can finish the race.", blend:"fi… nish…", hint:"Hooray! Finish!"}
+      ],
+      talk:[{"q":"Who is the fastest?","pic":"🏁","answer":"cheetah","prompt":"Look at the race! Who is the fastest?","hint":"Zoom zoom… spotty and speedy…","options":[{"pic":"🐆","text":"The cheetah.","keys":["cheetah"]},{"pic":"🐌","text":"The snail.","keys":["snail"]},{"pic":"🐢","text":"The tortoise.","keys":["tortoise"]}],"reply":"Yes! Zoom, cheetah, zoom!"},{"q":"Are you fast or slow?","pic":"🏃","prompt":"Now you! Are you fast or slow?","options":[{"pic":"⚡","text":"I am fast!","keys":["fast"],"after":"Zoom zoom! Super fast!"},{"pic":"🐢","text":"I am slow and steady!","keys":["slow"],"after":"Slow and steady wins!"}],"reply":"Good talking!"}]
     }
   ];
 
@@ -1983,6 +2235,33 @@
     teeth:["teeth","teef"], chin:["chins"], forehead:["forhead"],
     tongue:["tung","tong"], next:["nexts"]
   });
+  /* aliases for the RAZ-B word lists */
+  Object.assign(WORD_ALIASES, {
+    wiggle:["wiggles","wiggel"], crawl:["crawls"], swing:["swings"],
+    feathers:["feather"], feather:["feathers","fether"],
+    scales:["scale","scails"], shell:["shells"], skin:["skins"],
+    wool:["wools"], spots:["spot"], stripes:["stripe","strip"],
+    mane:["main","manes"], spines:["spine","spins"],
+    meow:["meows","miao","miaow"], quack:["quacks"], moo:["moos"],
+    neigh:["neighs","nay"], oink:["oinks"], baa:["baa","bah"],
+    hoot:["hoots"], driver:["drivers","driva"], ticket:["tickets"],
+    seat:["seats","seet"], street:["streets"], city:["cities","citi"],
+    peel:["peels","peal"], pot:["pots"], stir:["stirs"],
+    sugar:["sugars","shugar"], cinnamon:["cinamon","cinnamons"],
+    applesauce:["apple sauce","applesauces"],
+    football:["footballs","footbal"], tennis:["tenis"],
+    basketball:["basketballs","basketbal"], chess:["ches"],
+    puzzle:["puzzles","puzzel"], cards:["card"], dice:["dices"],
+    hopscotch:["hopscotches","hop scotch"], marbles:["marble"],
+    tag:["tags"], sniff:["sniffs"], sneeze:["sneezes","sneez"],
+    breathe:["breathes","breathe"], bunch:["bunches"],
+    ripe:["ripes"], smoothie:["smoothies","smoothy"],
+    snack:["snacks"], classroom:["classrooms","class room"],
+    question:["questions","questin"], answer:["answers","anser"],
+    listen:["listens","lissen"], learn:["learns","lern"],
+    race:["races"], cheetah:["cheetahs","cheeta"],
+    tortoise:["tortoises","tortis"], finish:["finishes","finis"]
+  });
   /* a different lesson word is evidence of a wrong answer, never a fuzzy match */
   var KNOWN_WORDS = {
     acorn:1,again:1,alone:1,angry:1,ant:1,apple:1,apples:1,artist:1,
@@ -2042,6 +2321,15 @@
     wind:1,window:1,wing:1,winter:1,wolf:1,write:1,yeah:1,yellow:1,
     yep:1,yes:1,yesterday:1,yoghurt:1,young:1,zip:1
   };
+  /* RAZ-B target words are known words too */
+  ("wiggle crawl swing scales shell skin wool spots stripes mane spines " +
+   "meow quack moo neigh oink baa hoot driver ticket seat street city " +
+   "peel pot stir sugar cinnamon applesauce football tennis basketball " +
+   "chess puzzle cards dice hopscotch marbles tag sniff sneeze breathe " +
+   "bunch ripe smoothie snack classroom question answer listen learn " +
+   "race cheetah tortoise finish").split(" ").forEach(function(w){
+    KNOWN_WORDS[w] = 1;
+  });
   /* ---------- state ---------- */
   var savedAccent = null;
   try{ savedAccent = window.localStorage.getItem("sunny-voice-accent"); }catch(e){}
@@ -2933,45 +3221,298 @@
     state.micPrimed = false;
   }
 
-  /* ---------- mistake book （错词本） ----------
-     Words the child mis-reads (a judged voice failure on a word,
-     phrase or sentence step) are saved on this device. Up to three
-     come back as a warm-up at the start of later lessons
+  /* ---------- account + cloud mistake book （错词本） ----------
+     Grown-ups log in (or register) before the home screen; the token
+     + username stay in localStorage so the child stays logged in.
+     Words the child mis-reads are saved to that account's cloud
+     mistake book (kids-data-proxy on Aliyun FC), so they follow the
+     child across devices and different accounts never mix. Up to
+     three come back as a warm-up at the start of later lessons
      (word -> phrase -> sentence again), most-missed / most-recent
      first. A word graduates out after it is read correctly — with
      no miss that lesson — in two separate lessons. Parents can see
      and clear the list on the home screen.
 
-     Data layer: all persistence goes through MistakeStore
-     (load / save / clear of the whole book, keyed by word).
-     Lesson logic only touches the in-memory mistakeBook and calls
-     saveMistakes() after a change, so swapping the interim
-     localStorage backend for a per-user cloud API (login) later
-     means reimplementing MistakeStore alone — no lesson, review
-     or home-screen code changes. */
-  var MistakeStore = (function(){
-    var KEY = "sunny-mistake-words-v1";
-    return {
-      load: function(){
-        try{
-          var book = JSON.parse(window.localStorage.getItem(KEY) || "{}");
-          if(book && typeof book === "object" && !Array.isArray(book))
-            return book;
-        }catch(e){}
-        return {};
-      },
-      save: function(book){
-        try{ window.localStorage.setItem(KEY, JSON.stringify(book)); }
-        catch(e){}
-      },
-      clear: function(){
-        try{ window.localStorage.removeItem(KEY); }catch(e){}
-      }
-    };
-  })();
-  var mistakeBook = MistakeStore.load();
+     Data layer: lesson logic only touches the in-memory mistakeBook
+     and calls saveMistakes() after a change. saveMistakes() writes a
+     per-account local cache at once and pushes to the cloud
+     (debounced, retried while offline). On login the cloud copy is
+     loaded; if the cloud is empty but this device still has the old
+     pre-login local book, it is uploaded once (migration). */
+  var API_BASE = "https://kids-data-proxy-ejvtsvlvee.cn-hangzhou.fcapp.run";
+  var AUTH_KEY = "sunny-auth-v1";
+  var LEGACY_MISTAKE_KEY = "sunny-mistake-words-v1";
+  var auth = null;
+  try{ auth = JSON.parse(window.localStorage.getItem(AUTH_KEY) || "null"); }catch(e){}
+  if(!auth || !auth.token || !auth.username) auth = null;
+  var authExpired = false;
+  var syncState = auth ? "loading" : "idle"; /* loading|saving|saved|offline|expired */
+  var syncTimer = null, retryTimer = null;
+  var mistakesDirty = false, pendingMigration = false;
+
+  function cacheKey(){
+    return "sunny-mistake-cache-v1:"
+      + (auth ? String(auth.username).toLowerCase() : "");
+  }
+  function readBookJSON(key){
+    try{
+      var book = JSON.parse(window.localStorage.getItem(key) || "{}");
+      if(book && typeof book === "object" && !Array.isArray(book)) return book;
+    }catch(e){}
+    return {};
+  }
+  function bookFromList(list){
+    var book = {};
+    (list || []).forEach(function(m){
+      if(m && m.word) book[String(m.word).toLowerCase()] = m;
+    });
+    return book;
+  }
+  function writeCache(){
+    if(!auth) return;
+    try{ window.localStorage.setItem(cacheKey(), JSON.stringify(mistakeBook)); }
+    catch(e){}
+  }
+  var mistakeBook = auth ? readBookJSON(cacheKey()) : {};
   var mistakeOpen = false;
-  function saveMistakes(){ MistakeStore.save(mistakeBook); }
+
+  function syncText(){
+    if(syncState === "loading") return "☁️ Loading mistake words… 正在同步";
+    if(syncState === "saving") return "☁️ Saving… 正在保存";
+    if(syncState === "saved") return "☁️ Saved to the cloud 已同步";
+    if(syncState === "offline") return "⚠️ Offline — will sync later 网络不佳，稍后自动同步";
+    if(syncState === "expired") return "⚠️ Please log in again 请重新登录";
+    return "";
+  }
+  function setSync(state){
+    syncState = state;
+    Array.prototype.forEach.call(document.querySelectorAll(".sync-status"),
+      function(el){ el.textContent = syncText(); });
+  }
+  function refreshMistakeSection(){
+    var wrap = $("mistakeWrap");
+    if(wrap){ wrap.innerHTML = mistakeSectionHTML(); bindMistakeSection(); }
+  }
+  function apiFetch(path, opts){
+    opts = opts || {};
+    var headers = {"Content-Type":"application/json"};
+    if(!opts.noAuth && auth && auth.token)
+      headers["Authorization"] = "Bearer " + auth.token;
+    return fetch(API_BASE + path, {
+      method: opts.method || "GET", headers: headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        if(!res.ok){
+          var err = new Error((data && data.error) || ("HTTP " + res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function saveMistakes(){
+    writeCache();
+    if(!auth) return;
+    mistakesDirty = true;
+    if(syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(pushMistakes, 800); /* debounce bursts of misses */
+  }
+  function pushMistakes(){
+    if(!auth || !mistakesDirty) return;
+    var sentFor = auth.username;
+    setSync("saving");
+    apiFetch("/mistakes", {method:"POST", body:{mistakes: mistakeList()}})
+      .then(function(){
+        if(!auth || auth.username !== sentFor) return;
+        mistakesDirty = false;
+        if(pendingMigration){
+          pendingMigration = false;
+          try{ window.localStorage.removeItem(LEGACY_MISTAKE_KEY); }catch(e){}
+        }
+        setSync("saved");
+        dbgLog("mistakes saved to cloud for " + sentFor);
+      })
+      .catch(function(err){
+        if(!auth || auth.username !== sentFor) return;
+        if(err && err.status === 401){
+          authExpired = true; setSync("expired"); return;
+        }
+        setSync("offline");
+        dbgLog("mistake cloud save failed, will retry: " + (err && err.message));
+        if(retryTimer) clearTimeout(retryTimer);
+        retryTimer = setTimeout(pushMistakes, 20000);
+      });
+  }
+  function loadMistakesFromCloud(){
+    if(!auth) return;
+    var forUser = auth.username;
+    setSync("loading");
+    apiFetch("/mistakes")
+      .then(function(data){
+        if(!auth || auth.username !== forUser) return;
+        var cloud = (data && data.mistakes) || [];
+        if(cloud.length){
+          if(!mistakesDirty){ mistakeBook = bookFromList(cloud); writeCache(); }
+          if(mistakesDirty) pushMistakes(); else setSync("saved");
+        }else{
+          var local = readBookJSON(cacheKey());
+          var legacy = readBookJSON(LEGACY_MISTAKE_KEY);
+          var candidate = Object.keys(local).length ? local : legacy;
+          if(Object.keys(candidate).length){
+            /* first login with words on this device: upload them */
+            mistakeBook = candidate; writeCache();
+            pendingMigration = !Object.keys(local).length;
+            mistakesDirty = true; pushMistakes();
+            dbgLog("uploading " + Object.keys(candidate).length
+              + " local mistake words to the cloud");
+          }else{
+            mistakeBook = {}; writeCache(); setSync("saved");
+          }
+        }
+        refreshMistakeSection();
+      })
+      .catch(function(err){
+        if(!auth || auth.username !== forUser) return;
+        if(err && err.status === 401){
+          authExpired = true; setSync("expired");
+          if(state.phase === "home")
+            renderLogin("Please log in again. 请重新登录。");
+          return;
+        }
+        /* offline: keep the cached copy and retry later */
+        if(!Object.keys(mistakeBook).length){
+          var legacy = readBookJSON(LEGACY_MISTAKE_KEY);
+          if(Object.keys(legacy).length) mistakeBook = legacy;
+        }
+        setSync("offline");
+        dbgLog("mistake cloud load failed, using cache: " + (err && err.message));
+        if(retryTimer) clearTimeout(retryTimer);
+        retryTimer = setTimeout(function(){
+          if(mistakesDirty) pushMistakes(); else loadMistakesFromCloud();
+        }, 20000);
+        refreshMistakeSection();
+      });
+  }
+  window.addEventListener("online", function(){
+    if(!auth) return;
+    if(mistakesDirty) pushMistakes();
+    else if(syncState === "offline") loadMistakesFromCloud();
+  });
+  function setAuth(token, username){
+    auth = {token: token, username: username};
+    authExpired = false; mistakesDirty = false; pendingMigration = false;
+    try{ window.localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); }catch(e){}
+    mistakeBook = readBookJSON(cacheKey());
+  }
+  function logout(){
+    auth = null; authExpired = false;
+    mistakesDirty = false; pendingMigration = false;
+    if(syncTimer) clearTimeout(syncTimer);
+    if(retryTimer) clearTimeout(retryTimer);
+    try{ window.localStorage.removeItem(AUTH_KEY); }catch(e){}
+    mistakeBook = {};
+    renderLogin();
+  }
+
+  /* login / register screen (grown-ups; small Chinese hints here only) */
+  var loginMode = "login";
+  function renderLogin(message){
+    clearFlow(); cancelSpeech(); releaseMic();
+    state.inWarmup = false; state.inReview = false;
+    setPhase("home");
+    say("Hi! I'm Sunny!", "Grown-ups, please log in first, then we can play!",
+        "Hi! I'm Sunny! Grown-ups, please log in first!");
+    var isLogin = loginMode === "login";
+    main.innerHTML =
+      '<section class="panel login-panel" aria-label="Log in">'
+      + '<h2 class="login-title">'
+      + (isLogin ? "Welcome back! 👋" : "Create an account 🌟") + "</h2>"
+      + '<p class="login-sub">' + (isLogin
+          ? "Log in so Sunny remembers your mistake words. 登录后错词本保存在云端。"
+          : "Make an account for your child. 为孩子创建一个账号，错词本保存在云端。")
+      + "</p>"
+      + '<div class="login-tabs" role="group" aria-label="Log in or register">'
+      + '<button type="button" class="login-tab" id="tabLogin" aria-pressed="'
+      + isLogin + '">Log in 登录</button>'
+      + '<button type="button" class="login-tab" id="tabRegister" aria-pressed="'
+      + (!isLogin) + '">Register 注册</button>'
+      + "</div>"
+      + '<form id="loginForm" novalidate>'
+      + '<label class="login-field">Username<span class="zh">用户名</span>'
+      + '<input id="loginUser" name="username" type="text" autocomplete="username"'
+      + ' autocapitalize="none" autocorrect="off" spellcheck="false"'
+      + ' placeholder="e.g. emma2020"></label>'
+      + '<label class="login-field">Password<span class="zh">密码</span>'
+      + '<input id="loginPass" name="password" type="password" autocomplete="'
+      + (isLogin ? "current-password" : "new-password")
+      + '" placeholder="••••••••"></label>'
+      + '<div class="login-error' + (message ? " show" : "")
+      + '" id="loginError" role="alert">' + esc(message || "") + "</div>"
+      + '<button type="submit" class="btn teal login-submit" id="loginSubmit">'
+      + (isLogin ? "Log in 登录 ▶" : "Register 注册 ▶") + "</button>"
+      + "</form>"
+      + '<p class="login-note">Each child has their own account, so mistake '
+      + "words stay separate and follow them on any device.<br>"
+      + "每个孩子一个账号，换设备登录同一账号，错词都在。</p>"
+      + "</section>";
+    $("tabLogin").addEventListener("click", function(){
+      if(loginMode !== "login"){ loginMode = "login"; renderLogin(); }
+    });
+    $("tabRegister").addEventListener("click", function(){
+      if(loginMode !== "register"){ loginMode = "register"; renderLogin(); }
+    });
+    $("loginForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var username = $("loginUser").value.trim();
+      var password = $("loginPass").value;
+      var errBox = $("loginError"), btn = $("loginSubmit");
+      function fail(msg){
+        errBox.textContent = msg; errBox.classList.add("show");
+        btn.disabled = false;
+        btn.textContent = loginMode === "login"
+          ? "Log in 登录 ▶" : "Register 注册 ▶";
+      }
+      if(!username || !password){
+        fail("Please type a username and a password. 请输入用户名和密码。");
+        return;
+      }
+      if(loginMode === "register" && password.length < 4){
+        fail("Password is a bit short — use at least 4 characters. 密码至少 4 位。");
+        return;
+      }
+      btn.disabled = true; btn.textContent = "Please wait… 请稍等…";
+      errBox.classList.remove("show");
+      apiFetch(loginMode === "login" ? "/login" : "/register",
+          {method:"POST", noAuth:true,
+           body:{username: username, password: password}})
+        .then(function(data){
+          if(!data || !data.token){
+            fail("Something went wrong. Please try again. 出了点问题，请重试。");
+            return;
+          }
+          setAuth(data.token, data.username || username);
+          dbgLog("logged in as " + auth.username);
+          renderHome();
+          loadMistakesFromCloud();
+        })
+        .catch(function(err){
+          var status = err && err.status;
+          if(status === 409)
+            fail("That username is already taken. Try logging in instead. "
+              + "用户名已被注册，请直接登录。");
+          else if(status === 401)
+            fail("Wrong username or password. 用户名或密码不对，请检查。");
+          else if(status === 400)
+            fail("Please check the username and password and try again. "
+              + "请检查用户名和密码后重试。");
+          else
+            fail("Can't reach the server. Check the internet and try again. "
+              + "网络连接失败，请重试。");
+        });
+    });
+  }
   function mistakeList(){
     return Object.keys(mistakeBook).map(function(k){ return mistakeBook[k]; })
       .filter(function(m){ return m && m.word; })
@@ -3083,7 +3624,9 @@
       + '<div class="mistake-foot"><p class="mistake-note">'
       + "Up to 3 of these come back as a warm-up in later lessons "
       + "(most-missed first). A word leaves the list after it is read "
-      + "correctly in 2 separate lessons. Saved on this device only.</p>"
+      + "correctly in 2 separate lessons. Saved to "
+      + esc(auth ? auth.username : "") + "'s cloud mistake book ☁️ "
+      + '<span class="sync-status">' + syncText() + "</span></p>"
       + (list.length
           ? '<button type="button" class="clear-mistakes" id="clearMistakes">'
             + "Clear all</button>"
@@ -3112,7 +3655,7 @@
         return;
       }
       mistakeBook = {};
-      MistakeStore.clear();
+      saveMistakes(); /* pushes the empty book to the cloud too */
       dbgLog("mistake book cleared by grown-up");
       var wrap = $("mistakeWrap");
       if(wrap){ wrap.innerHTML = mistakeSectionHTML(); bindMistakeSection(); }
@@ -3131,6 +3674,10 @@
     return idx === 0; /* first group open by default, the rest folded */
   }
   function renderHome(){
+    if(!auth || authExpired){
+      renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
+      return;
+    }
     clearFlow(); cancelSpeech(); releaseMic();
     state.inWarmup = false; state.inReview = false;
     setPhase("home");
@@ -3161,7 +3708,13 @@
         + '<span class="group-chev" aria-hidden="true">▾</span></button>'
         + '<div class="lesson-rows">'+rows+"</div></section>";
     }).join("");
-    main.innerHTML = sections
+    main.innerHTML =
+      '<div class="user-bar"><span class="who">👋 Hi, '
+      + esc(auth.username) + '!</span>'
+      + '<span class="sync-status">' + syncText() + "</span>"
+      + '<button type="button" class="logout-btn" id="logoutBtn">'
+      + "切换账号 Log out</button></div>"
+      + sections
       + '<div id="mistakeWrap">' + mistakeSectionHTML() + "</div>"
       + '<div class="how">'
       +   '<div><span class="big-ico">🔤</span>1. Say the word + IPA</div>'
@@ -3191,6 +3744,10 @@
       });
     });
     bindMistakeSection();
+    var logoutBtn = $("logoutBtn");
+    if(logoutBtn) logoutBtn.addEventListener("click", function(){
+      ding(); logout();
+    });
   }
 
   /* ---------- lesson flow ----------
@@ -4305,7 +4862,10 @@
   $("voiceUS").addEventListener("click", function(){ setAccent("US"); });
   paintVoiceToggle();
 
+  /* logged in: straight home, then refresh mistakes from the cloud;
+     logged out: renderHome shows the login screen */
   renderHome();
+  if(auth && !authExpired) loadMistakesFromCloud();
 })();
 </script>
 </body>
