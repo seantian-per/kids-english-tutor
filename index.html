@@ -219,6 +219,10 @@
   .logout-btn{margin-left:auto;background:#fff;border:3px solid var(--ink);border-radius:999px;
     padding:7px 16px;font-weight:900;font-size:15px;box-shadow:0 3px 0 rgba(37,48,77,.55);}
   .logout-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(37,48,77,.55);}
+  .test-sound-btn{background:var(--sun);border:3px solid var(--ink);border-radius:999px;
+    padding:7px 16px;font-weight:900;font-size:15px;min-height:44px;
+    box-shadow:0 3px 0 rgba(37,48,77,.55);}
+  .test-sound-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(37,48,77,.55);}
   .group-titles{flex:1 1 220px;min-width:0;}
   .group-titles h2{margin:0;}
   .group-sub{font-size:19px;font-weight:800;color:#54617f;margin:2px 0 0;}
@@ -8559,19 +8563,36 @@
   dbgLog("browser: " + navigator.userAgent.slice(0,140));
   dbgPermCheck();
 
-  /* ---------- tiny sound effects (chime / silly / ding) ---------- */
-  var audioCtx = null;
+  /* ---------- tiny sound effects (chime / silly / ding) ----------
+     Played loud (the old 0.05 gain was barely audible on tablet
+     speakers), through a compressor so overlapping tones can
+     never clip or distort. */
+  var audioCtx = null, masterOut = null;
   function ensureAudio(){
     try{
       if(!audioCtx){
         var AC = window.AudioContext || window.webkitAudioContext;
         if(AC) audioCtx = new AC();
       }
+      if(audioCtx && !masterOut){
+        masterOut = audioCtx.createGain();
+        masterOut.gain.value = 1.0;
+        var comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -14;
+        comp.knee.value = 18;
+        comp.ratio.value = 12;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.18;
+        masterOut.connect(comp);
+        comp.connect(audioCtx.destination);
+      }
       if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
     }catch(e){}
   }
   function tone(f1, f2, dur, type, gain, delay){
-    if(!state.soundOn || !audioCtx) return;
+    if(!state.soundOn) return;
+    if(!audioCtx) ensureAudio();
+    if(!audioCtx) return;
     try{
       var t0 = audioCtx.currentTime + (delay || 0);
       var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
@@ -8579,24 +8600,28 @@
       osc.frequency.setValueAtTime(f1, t0);
       osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t0 + dur);
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.exponentialRampToValueAtTime(gain || 0.06, t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(gain || 0.45, t0 + 0.03);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      osc.connect(g); g.connect(audioCtx.destination);
+      osc.connect(g); g.connect(masterOut || audioCtx.destination);
       osc.start(t0); osc.stop(t0 + dur + 0.05);
     }catch(e){}
   }
-  function chime(){ tone(880,880,0.18,"sine",0.05,0); tone(1318,1318,0.28,"sine",0.05,0.13); }
-  function sillySound(){ tone(380,920,0.28,"triangle",0.07,0); tone(920,520,0.24,"triangle",0.07,0.27); }
-  function ding(){ tone(1046,1568,0.22,"sine",0.05,0); }
+  function chime(){ tone(880,880,0.18,"sine",0.45,0); tone(1318,1318,0.28,"sine",0.45,0.13); }
+  function sillySound(){ tone(380,920,0.28,"triangle",0.42,0); tone(920,520,0.24,"triangle",0.42,0.27); }
+  function ding(){ tone(1046,1568,0.22,"sine",0.45,0); }
 
   /* ---------- speech out (with a completion callback, so listening
        only starts after Sunny has finished talking) ---------- */
   var voice = null, voicesReady = false, pendingSpeak = null;
   var speakSeq = 0, speaking = false;
   function accentLang(){ return state.accent === "US" ? "en-US" : "en-GB"; }
+  /* Ordered loudest/clearest first: the Google and Microsoft
+     natural voices carry much further on tablet speakers than the
+     older built-in system voices. */
   var PREFERRED_VOICES = {
-    GB: ["Google UK English Female","Microsoft Sonia","Microsoft Libby","Kate","Serena",
-         "Daniel","Microsoft Ryan","Google UK English Male"],
+    GB: ["Google UK English Female","Microsoft Sonia","Microsoft Libby",
+         "Microsoft Maisie","Microsoft Ryan","Kate","Serena",
+         "Daniel","Google UK English Male"],
     US: ["Google US English","Microsoft Aria","Microsoft Jenny","Samantha",
          "Microsoft Guy","Alex"]
   };
@@ -8610,9 +8635,12 @@
       if(v.name.indexOf(prefs[i]) > -1){ score += 80 - i*6; break; }
     }
     var name = v.name.toLowerCase();
-    if(/natural|neural|premium|enhanced/.test(name)) score += 35;
-    if(name.indexOf("google") > -1) score += 18;
-    if(name.indexOf("microsoft") > -1) score += 12;
+    if(/natural|neural|premium|enhanced/.test(name)) score += 45;
+    if(name.indexOf("google") > -1) score += 30;
+    if(name.indexOf("microsoft") > -1) score += 15;
+    if(!v.localService) score += 8; /* cloud voices are fuller and louder */
+    /* compact / eloquence / espeak voices are quiet and robotic */
+    if(/compact|eloquence|espeak/.test(name)) score -= 70;
     return score;
   }
   function pickVoice(){
@@ -8685,6 +8713,7 @@
         }
         var u = new SpeechSynthesisUtterance(seg.t);
         u.lang = accentLang();
+        u.volume = 1.0;        /* full volume — Sunny was too quiet */
         u.rate = segRate;      /* slow, clear teaching pace for models */
         u.pitch = 1.03;          /* near-natural pitch — high pitch sounds robotic */
         if(voice) u.voice = voice;
@@ -10123,6 +10152,9 @@
       '<div class="user-bar"><span class="who">👋 Hi, '
       + esc(auth.username) + '!</span>'
       + '<span class="sync-status">' + syncText() + "</span>"
+      + '<button type="button" class="test-sound-btn" id="testSoundBtn"'
+      + ' title="家长：点一下测试音量，听不清请调高平板媒体音量">'
+      + "🔊 Test sound 测试声音</button>"
       + '<button type="button" class="logout-btn" id="logoutBtn">'
       + "切换账号 Log out</button></div>"
       + sections
@@ -10138,7 +10170,9 @@
       + 'words read incorrectly are saved in the Mistake words list above and practised again at the start of later lessons. '
       + 'Please allow the microphone — short voice clips are sent to a speech-recognition service so Sunny can hear answers. '
       + 'Sunny only moves on when she hears it said well enough; '
-      + 'if recognition gets stuck, tap the small Skip ⏭ button in the bottom corner (or press and hold •••).</p>';
+      + 'if recognition gets stuck, tap the small Skip ⏭ button in the bottom corner (or press and hold •••). '
+      + 'If Sunny sounds quiet, tap “🔊 Test sound 测试声音” at the top of this page and turn the tablet media volume up. '
+      + '声音偏小时，点页面上方的“测试声音”，并把平板媒体音量调大。</p>';
     Array.prototype.forEach.call(main.querySelectorAll("[data-lesson]"), function(btn){
       btn.addEventListener("click", function(){ startLesson(parseInt(btn.getAttribute("data-lesson"),10)); });
     });
@@ -10155,6 +10189,24 @@
       });
     });
     bindMistakeSection();
+    /* parent volume check: chime + a sample line, both at full
+       volume, so grown-ups can set the tablet media volume */
+    var testSoundBtn = $("testSoundBtn");
+    if(testSoundBtn) testSoundBtn.addEventListener("click", function(){
+      ensureAudio();
+      if(!state.soundOn){
+        state.soundOn = true;
+        var sb = $("soundBtn");
+        sb.textContent = "🔊";
+        sb.setAttribute("aria-pressed", "true");
+        sb.setAttribute("aria-label", "Turn sound off");
+      }
+      chime();
+      setTimeout(function(){
+        speak("Hello! I'm Sunny! Can you hear me clearly? "
+          + "Let's learn English together!", 0.85);
+      }, 480);
+    });
     var logoutBtn = $("logoutBtn");
     if(logoutBtn) logoutBtn.addEventListener("click", function(){
       ding(); logout();
