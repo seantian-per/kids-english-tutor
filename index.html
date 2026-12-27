@@ -205,6 +205,9 @@
   .listen-bar.listening .listen-ico{animation:micpulse 1s ease-in-out infinite;}
   @keyframes micpulse{50%{transform:scale(1.3) rotate(-6deg);}}
   .listen-bar.done{background:#d9ffd9;}
+  .listen-bar.thinking{background:#e9e2ff;}
+  .listen-bar.thinking .listen-ico{animation:micpulse 1s ease-in-out infinite;}
+  .listen-bar.thinking .sound-bars{display:flex;}
   .listen-bar.blocked{background:#ffe9e9;font-size:clamp(16px,2.8vw,20px);}
   .sound-bars{display:none;gap:4px;align-items:flex-end;height:30px;flex:none;}
   .listen-bar.listening .sound-bars{display:flex;}
@@ -422,7 +425,7 @@
     {id:"talk", label:"Talk"},
     {id:"game", label:"Play"}
   ];
-  /* close pronunciations the recogniser often returns for a child's voice */
+  /* close pronunciations ASR often returns for a child's voice */
   var WORD_ALIASES = {
     cat:["kat","ket"], map:["mep"], bag:["beg","back"], hat:["het"],
     apple:["appel","aple","appo"], bed:["bad"], pen:["pan"], red:["read","rad"],
@@ -434,7 +437,6 @@
   /* ---------- state ---------- */
   var savedAccent = null;
   try{ savedAccent = window.localStorage.getItem("sunny-voice-accent"); }catch(e){}
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   var state = {
     stars:0, soundOn:true, phase:"home", lesson:null,
     accent: (savedAccent === "US" ? "US" : "GB"),
@@ -445,24 +447,24 @@
     await:null,            /* current voice-answer step, or null */
     pendingNext:null,      /* transition waiting for praise speech to finish */
     learnResume:null,      /* replay current learn word after an interruption */
-    micBlocked:!SR, micPrimed:false, starting:false
+    micBlocked:!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+    micPrimed:false, starting:false
   };
 
   var $ = function(id){ return document.getElementById(id); };
   var main = $("main"), sunny = $("sunny");
 
   /* ---------- parent debug line (mic diagnostics, not child-facing) ---------- */
-  var dbgEvents = [], dbgPerm = "checking…", dbgRecog = "idle",
+  var dbgEvents = [], dbgPerm = "checking…", dbgAsr = "idle",
       dbgHeard = "—", dbgError = "none yet";
   function dbgRender(){
     var el = $("parentDebug"); if(!el) return;
     el.textContent =
-      "家长调试 Parent debug · SpeechRecognition: "
-      + (SR ? "supported 支持" : "NOT supported 不支持")
+      "家长调试 Parent debug · 服务器识别 Server ASR: Aliyun proxy"
       + " · 麦克风权限 mic permission: " + dbgPerm
       + " · 页面 page: " + window.location.protocol
       + " · secure context: " + (window.isSecureContext ? "yes" : "no")
-      + " · 识别 recognition: " + dbgRecog
+      + " · 识别 ASR: " + dbgAsr
       + "\n最近听到 Last heard: " + dbgHeard
       + " · 最近错误 Last error: " + dbgError
       + (dbgEvents.length ? "\n" + dbgEvents.join("\n") : "");
@@ -490,7 +492,7 @@
       dbgPerm = "unknown (" + ((e && e.name) || "query failed") + ")"; dbgRender();
     }
   }
-  dbgLog("page loaded — SpeechRecognition " + (SR ? "supported" : "NOT supported")
+  dbgLog("page loaded — server ASR via Aliyun proxy"
     + ", getUserMedia " + ((navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
         ? "available" : "unavailable"));
   dbgLog("browser: " + navigator.userAgent.slice(0,140));
@@ -578,6 +580,7 @@
   }
   function speak(text, rate, onDone){
     state.lastSay = text;
+    if(state.soundOn) pauseCapture(); /* never record Sunny's own voice */
     var seq = ++speakSeq;
     var finished = false;
     function done(){
@@ -780,10 +783,18 @@
   /* ---------- voice-answer engine ----------
      A step only advances when Sunny actually hears an acceptable answer
      (or a grown-up long-presses the corner dots). Listening starts by
-     itself after Sunny finishes speaking; recognition restarts itself
-     after errors; silence triggers escalating attention-getters. */
-  var recog = null, listening = false, recogGen = 0, recogErrors = 0;
-  var restartTimer = null, lastRecogStart = 0, idleTimer = null;
+     itself after Sunny finishes speaking. The microphone is recorded
+     in-page (getUserMedia + Web Audio PCM, downsampled to 16kHz mono
+     WAV) and sent to our Aliyun ASR proxy — browser SpeechRecognition
+     is unreliable on iOS Safari (service-not-allowed), so it is not
+     used at all. Voice activity detection stops the recording after
+     ~1.2s of silence following speech (max ~6s); silence with no speech
+     triggers escalating attention-getters while listening continues. */
+  var ASR_ENDPOINT = "https://kids-asr-proxy-jmqlrygivg.cn-hangzhou.fcapp.run";
+  var listening = false, captureGen = 0, asrErrors = 0, idleTimer = null;
+  var rec = null; /* active capture session, or null */
+  var micStream = null, micSource = null, micProcessor = null,
+      micGain = null, micRequest = null;
 
   function clearIdle(){ if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; } }
   function armIdle(delay){
@@ -791,105 +802,243 @@
     if(!state.await || state.micBlocked) return;
     idleTimer = setTimeout(attract, delay || 6000);
   }
-  function stopRecog(){
-    recogGen++;
-    if(restartTimer){ clearTimeout(restartTimer); restartTimer = null; }
-    if(recog){
-      if(listening){ dbgRecog = "stopped by page"; dbgLog("recognition stopped by page (abort)"); }
-      try{ recog.abort(); }catch(e){}
-      recog = null;
-    }
+  function stopListening(){
+    captureGen++; /* any ASR response still in flight is now stale */
+    if(rec){ dbgLog("recording stopped by page"); rec = null; }
     listening = false;
+    if(dbgAsr === "listening" || dbgAsr === "recording speech"
+        || dbgAsr === "sending to ASR"){
+      dbgAsr = "idle"; dbgRender();
+    }
   }
-  function scheduleRestart(delay){
-    if(restartTimer) clearTimeout(restartTimer);
-    var wait = Math.max(delay || 450, 700 - (Date.now() - lastRecogStart));
-    dbgLog("recognition restart in " + wait + "ms");
-    restartTimer = setTimeout(function(){
-      restartTimer = null;
-      if(state.await && !state.await.done && !speaking && !state.micBlocked) startRecog();
-    }, wait);
+  function pauseCapture(){
+    if(rec || listening){ stopListening(); clearIdle(); }
   }
   function blockedUI(){
     setListen("blocked", "🎤",
       "Microphone is off. Grown-ups: press and hold the ••• corner button to move on.");
   }
-  function startRecog(){
+  function startListening(){
     var cfg = state.await;
     if(!cfg || cfg.done || speaking) return;
-    if(!SR || state.micBlocked){
-      dbgRecog = "not started";
-      dbgLog("recognition not started: "
-        + (!SR ? "SpeechRecognition unsupported" : "mic blocked"));
+    if(state.micBlocked){
+      dbgAsr = "not started (mic blocked)";
+      dbgLog("recording not started: microphone blocked");
       blockedUI(); return;
     }
     if(listening) return;
-    var gen = ++recogGen;
-    try{
-      recog = new SR();
-      recog.lang = accentLang();
-      recog.continuous = true;
-      recog.interimResults = true;
-      recog.maxAlternatives = 5;
-      recog.onstart = function(){
-        if(gen !== recogGen) return;
-        listening = true;
-        dbgRecog = "listening";
-        dbgLog("recognition started (onstart)");
-      };
-      recog.onresult = function(ev){
-        var res = ev.results[ev.results.length - 1];
-        if(!res) return;
-        var alts = [];
-        for(var i=0;i<res.length;i++) alts.push(res[i].transcript);
-        dbgHeard = '"' + alts[0] + '" (' + (res.isFinal ? "final" : "interim") + ")";
-        dbgLog("result " + (res.isFinal ? "final" : "interim") + ': "'
-          + alts.join('" | "') + '"'
-          + (res[0] && res[0].confidence
-              ? " conf=" + res[0].confidence.toFixed(2) : "")
-          + (gen !== recogGen ? " (previous session, ignored)" : ""));
-        if(gen !== recogGen) return;
-        recogErrors = 0;
-        handleResult(alts, !!res.isFinal);
-      };
-      recog.onerror = function(ev){
-        if(gen !== recogGen) return;
-        listening = false;
-        var err = ev.error || "";
-        dbgError = err + (ev.message ? " — " + ev.message : "");
-        dbgRecog = "error";
-        dbgLog("recognition error: " + dbgError);
-        if(err === "not-allowed" || err === "service-not-allowed" || err === "audio-capture"){
-          state.micBlocked = true; dbgRecog = "blocked (" + err + ")";
-          clearIdle(); blockedUI(); dbgRender();
-          return;
-        }
-        recogErrors++;
-        scheduleRestart(Math.min(600 * recogErrors, 4000));
-      };
-      recog.onend = function(){
-        if(gen !== recogGen) return;
-        listening = false;
-        dbgRecog = "ended";
-        dbgLog("recognition ended (onend)");
-        if(state.await && !state.await.done && !speaking && !state.micBlocked) scheduleRestart(450);
-      };
-      lastRecogStart = Date.now();
-      dbgRecog = "starting…";
-      dbgLog("recognition start requested (lang " + recog.lang + ")");
-      recog.start();
-    }catch(e){
-      listening = false;
-      dbgError = "start() threw: " + ((e && e.name) || "error")
-        + (e && e.message ? " — " + e.message : "");
-      dbgRecog = "error";
-      dbgLog("recognition " + dbgError);
-      scheduleRestart(800);
+    ensureAudio();
+    if(audioCtx && audioCtx.state !== "running"){
+      dbgLog("audio context state: " + audioCtx.state + ", resuming");
+      try{ audioCtx.resume(); }catch(e){}
     }
+    if(!micStream || !micProcessor){
+      dbgAsr = "requesting microphone…"; dbgRender();
+      ensureMic().then(function(ok){
+        if(state.await !== cfg || cfg.done || speaking) return;
+        if(ok) startListening();
+        else if(state.micBlocked) blockedUI();
+        else setTimeout(function(){
+          if(state.await === cfg && !cfg.done && !speaking) startListening();
+        }, 1200);
+      });
+      return;
+    }
+    rec = {
+      cfg: cfg, gen: ++captureGen,
+      chunks: [], preRoll: [], preRollSamples: 0,
+      speechStarted: false, voicedChunks: 0, noiseFloor: 0.004,
+      speechStartAt: 0, lastSpeechAt: 0, peakRms: 0
+    };
+    listening = true;
+    dbgAsr = "listening";
+    dbgLog("recording started — listening for speech ("
+      + audioCtx.sampleRate + "Hz, will send 16kHz WAV)");
+  }
+  /* called for every PCM chunk from the microphone while listening */
+  function onAudioChunk(input){
+    var s = rec;
+    if(!s || !listening || speaking) return;
+    var sum = 0, peak = 0, i, v;
+    for(i=0;i<input.length;i++){
+      v = input[i]; sum += v*v;
+      if(v < 0) v = -v;
+      if(v > peak) peak = v;
+    }
+    var rms = Math.sqrt(sum / input.length);
+    if(rms > s.peakRms) s.peakRms = rms;
+    var threshold = Math.min(0.05, Math.max(0.01, s.noiseFloor * 4));
+    var voiced = rms > threshold || (peak > 0.12 && rms > threshold * 0.6);
+    var now = Date.now();
+    if(!s.speechStarted){
+      /* keep a short pre-roll so the start of the word is never clipped */
+      s.preRoll.push(new Float32Array(input));
+      s.preRollSamples += input.length;
+      var maxPre = audioCtx.sampleRate * 0.4;
+      while(s.preRollSamples > maxPre && s.preRoll.length > 1){
+        s.preRollSamples -= s.preRoll[0].length;
+        s.preRoll.shift();
+      }
+      if(voiced){
+        s.voicedChunks++;
+        if(s.voicedChunks >= 2){ /* ~170ms of voice: real speech, not a tap */
+          s.speechStarted = true;
+          s.speechStartAt = now; s.lastSpeechAt = now;
+          s.chunks = s.preRoll; s.preRoll = []; s.preRollSamples = 0;
+          clearIdle(); /* the child is talking — pause the silence clock */
+          setListen("listening", "🎤", s.cfg.listenText);
+          dbgAsr = "recording speech";
+          dbgLog("speech detected (rms " + rms.toFixed(3)
+            + ", threshold " + threshold.toFixed(3) + ")");
+        }
+      }else{
+        s.voicedChunks = 0;
+        if(rms < threshold) s.noiseFloor = s.noiseFloor * 0.92 + rms * 0.08;
+      }
+      return;
+    }
+    s.chunks.push(new Float32Array(input));
+    if(voiced) s.lastSpeechAt = now;
+    if(now - s.speechStartAt >= 6000) finishRecording(s, "max length");
+    else if(now - s.lastSpeechAt >= 1200) finishRecording(s, "silence");
+  }
+  function finishRecording(s, reason){
+    if(rec !== s) return;
+    rec = null; listening = false;
+    var cfg = s.cfg, gen = s.gen, srcRate = audioCtx.sampleRate;
+    var samples = mergeChunks(s.chunks);
+    /* trim the long tail of silence, keep a little breathing room */
+    var silenceMs = Date.now() - s.lastSpeechAt;
+    if(reason === "silence" && silenceMs > 350){
+      var trim = Math.floor((silenceMs - 350) / 1000 * srcRate);
+      if(trim > 0 && trim < samples.length)
+        samples = samples.subarray(0, samples.length - trim);
+    }
+    var dur = samples.length / srcRate;
+    dbgAsr = "sending to ASR";
+    dbgLog("recording stopped (" + reason + "): " + dur.toFixed(2)
+      + "s audio, peak rms " + s.peakRms.toFixed(3));
+    setListen("thinking", "👂", "Listening to you…");
+    var wavB64 = encodeWavBase64(downsample(samples, srcRate, 16000), 16000);
+    dbgLog("ASR request POST proxy (" + Math.round(wavB64.length * 3 / 4 / 1024)
+      + " KB WAV, 16kHz mono)");
+    sendAsr(wavB64).then(function(text){
+      if(gen !== captureGen || state.await !== cfg || cfg.done){
+        dbgLog("ASR response ignored (step already moved on)");
+        return;
+      }
+      asrErrors = 0;
+      dbgHeard = '"' + text + '"';
+      dbgAsr = "idle";
+      dbgLog('ASR response transcript: "' + text + '"');
+      if(!norm(text)){
+        /* a sound, but no words — quietly listen again, no penalty */
+        setHeard("");
+        setListen("listening", "🎤", cfg.listenText);
+        cfg.idleStage = 0; cfg.nextIdleDelay = 6000;
+        startListening(); armIdle(6000);
+        return;
+      }
+      handleResult([text], true);
+    }).catch(function(err){
+      if(gen !== captureGen || state.await !== cfg || cfg.done) return;
+      asrErrors++;
+      dbgError = "ASR: " + err.message;
+      dbgAsr = "error";
+      dbgLog("ASR error: " + err.message + " (consecutive: " + asrErrors + ")");
+      cfg.idleStage = 0; cfg.nextIdleDelay = 6000;
+      startListening(); armIdle(6000); /* keep trying on the next utterance */
+      if(asrErrors >= 2){
+        setListen("blocked", "🎤",
+          "语音识别暂时不可用 Speech recognition is unavailable — "
+          + "grown-ups: hold ••• to move on. Sunny keeps trying.");
+      }else{
+        setListen("listening", "🎤", cfg.listenText);
+      }
+    });
+  }
+  function sendAsr(wavB64){
+    var controller = ("AbortController" in window) ? new AbortController() : null;
+    var timer = controller
+      ? setTimeout(function(){ controller.abort(); }, 25000) : null;
+    function settle(p){
+      return p.then(function(v){ if(timer) clearTimeout(timer); return v; },
+                    function(e){ if(timer) clearTimeout(timer); throw e; });
+    }
+    return settle(fetch(ASR_ENDPOINT, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({audio: "data:audio/wav;base64," + wavB64}),
+      signal: controller ? controller.signal : undefined
+    }).then(function(resp){
+      return resp.text().then(function(body){
+        var data = null;
+        try{ data = JSON.parse(body); }catch(e){}
+        if(!resp.ok){
+          throw new Error("HTTP " + resp.status
+            + ((data && (data.error || data.message))
+                ? " — " + (data.error || data.message)
+                : (body ? " — " + body.slice(0, 120) : "")));
+        }
+        if(!data) throw new Error("unreadable response: " + body.slice(0, 120));
+        return String(data.text || data.transcript || data.result || "");
+      });
+    }).catch(function(err){
+      if(err && err.name === "AbortError")
+        throw new Error("request timed out after 25s");
+      if(err && /^(HTTP |unreadable)/.test(err.message || "")) throw err;
+      throw new Error("network error: " + ((err && err.message) || err));
+    }));
+  }
+  function mergeChunks(chunks){
+    var total = 0, i;
+    for(i=0;i<chunks.length;i++) total += chunks[i].length;
+    var out = new Float32Array(total), pos = 0;
+    for(i=0;i<chunks.length;i++){ out.set(chunks[i], pos); pos += chunks[i].length; }
+    return out;
+  }
+  function downsample(samples, srcRate, dstRate){
+    if(srcRate === dstRate) return samples;
+    var ratio = srcRate / dstRate;
+    var out = new Float32Array(Math.floor(samples.length / ratio));
+    for(var i=0;i<out.length;i++){
+      var start = Math.floor(i * ratio);
+      var end = Math.min(samples.length, Math.floor((i + 1) * ratio));
+      var sum = 0;
+      for(var j=start;j<end;j++) sum += samples[j];
+      out[i] = sum / Math.max(1, end - start); /* averaging = simple low-pass */
+    }
+    return out;
+  }
+  function encodeWavBase64(samples, rate){
+    var buffer = new ArrayBuffer(44 + samples.length * 2);
+    var view = new DataView(buffer);
+    function writeStr(off, str){
+      for(var i=0;i<str.length;i++) view.setUint8(off + i, str.charCodeAt(i));
+    }
+    writeStr(0, "RIFF"); view.setUint32(4, 36 + samples.length * 2, true);
+    writeStr(8, "WAVE"); writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);          /* fmt chunk size */
+    view.setUint16(20, 1, true);           /* PCM */
+    view.setUint16(22, 1, true);           /* mono */
+    view.setUint32(24, rate, true);
+    view.setUint32(28, rate * 2, true);    /* byte rate */
+    view.setUint16(32, 2, true);           /* block align */
+    view.setUint16(34, 16, true);          /* bits per sample */
+    writeStr(36, "data"); view.setUint32(40, samples.length * 2, true);
+    for(var i=0;i<samples.length;i++){
+      var v = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+    }
+    var bytes = new Uint8Array(buffer), binary = "";
+    for(var k=0;k<bytes.length;k+=0x8000){
+      binary += String.fromCharCode.apply(null, bytes.subarray(k, k + 0x8000));
+    }
+    return btoa(binary);
   }
   function speakThenListen(text, rate, cfg){
     cfg.currentPrompt = text;
-    clearIdle(); stopRecog();
+    clearIdle(); stopListening();
     setListen("speaking", "🔊", "Listen to Sunny…");
     speak(text, rate, function(){
       if(state.await !== cfg || cfg.done) return;
@@ -900,8 +1049,8 @@
       cfg.nextIdleDelay = 6000;
       setTimeout(function(){
         if(state.await !== cfg || cfg.done) return;
-        startRecog(); armIdle(delay);
-      }, 250);
+        startListening(); armIdle(delay);
+      }, 350);
     });
   }
   function beginAwait(cfg){
@@ -934,7 +1083,7 @@
     if(cfg.done) return;
     cfg.done = true;
     if(state.await === cfg) state.await = null;
-    clearIdle(); stopRecog();
+    clearIdle(); stopListening();
     cfg.onCorrect(matched || {});
   }
   /* praise, then move on by itself — no Next button to tap */
@@ -957,7 +1106,7 @@
     el.classList.remove("pulse-zoom"); void el.offsetWidth; el.classList.add("pulse-zoom");
     setTimeout(function(){ el.classList.remove("pulse-zoom"); }, 1150);
   }
-  /* ~6s / ~12s / ~20s of silence: get sillier, never scold */
+  /* ~6s / ~14s / ~24s of silence: get sillier, never scold */
   function attract(){
     var cfg = state.await;
     if(!cfg || cfg.done || speaking || state.micBlocked) return;
@@ -969,12 +1118,12 @@
       sunny.classList.remove("attract-bounce"); void sunny.offsetWidth;
       sunny.classList.add("attract-bounce");
       chime();
-      cfg.nextIdleDelay = 4000; /* next nudge lands around 12s of silence */
+      cfg.nextIdleDelay = 6000; /* next nudge lands around 14s of silence */
     }else if(stage === 2){
       sunny.classList.remove("attract-spin"); void sunny.offsetWidth;
       sunny.classList.add("attract-spin");
       sillySound(); starBurst(8); confetti(35);
-      cfg.nextIdleDelay = 6000; /* then around 20s */
+      cfg.nextIdleDelay = 8000; /* then around 24s */
     }else{
       pulseFocus(); chime();
       cfg.nextIdleDelay = 14000;
@@ -988,7 +1137,7 @@
     if(cfg && !cfg.done){
       if(reprompt) speakThenListen(cfg.currentPrompt || cfg.promptSpeak, 0.82, cfg);
       else if(state.micBlocked) blockedUI();
-      else { setListen("listening", "🎤", cfg.listenText); startRecog(); armIdle(6000); }
+      else { setListen("listening", "🎤", cfg.listenText); startListening(); armIdle(6000); }
       return;
     }
     if(state.phase === "learn" && state.learnResume){ state.learnResume(); return; }
@@ -997,47 +1146,111 @@
   function clearFlow(){
     if(state.await) state.await.done = true;
     state.await = null; state.pendingNext = null; state.learnResume = null;
-    clearIdle(); stopRecog();
+    clearIdle(); stopListening();
     if(learnTimer){ clearTimeout(learnTimer); learnTimer = null; }
   }
-  /* one tap on a lesson also unlocks audio + asks for the microphone */
-  function primeMic(cb){
-    if(state.micPrimed){ cb(); return; }
-    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      dbgLog("getUserMedia unavailable in this browser/context");
-      cb(); return;
+  /* One tap on a lesson unlocks audio + asks for the microphone.
+     The stream stays open for the whole lesson (re-asking on iOS
+     Safari can re-prompt), but PCM is only captured while Sunny is
+     waiting for an answer — never while she is speaking. */
+  function ensureMic(){
+    if(micStream && micProcessor){
+      var live = micStream.getAudioTracks()[0];
+      if(live && live.readyState === "live") return Promise.resolve(true);
+      releaseMic();
     }
+    if(micRequest) return micRequest;
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      state.micBlocked = true;
+      dbgError = "getUserMedia unavailable in this browser/context";
+      dbgLog(dbgError);
+      return Promise.resolve(false);
+    }
+    ensureAudio();
+    if(!audioCtx){
+      state.micBlocked = true;
+      dbgError = "Web Audio unavailable in this browser";
+      dbgLog(dbgError);
+      return Promise.resolve(false);
+    }
+    dbgLog("requesting mic via getUserMedia…");
+    micRequest = navigator.mediaDevices.getUserMedia({audio:{
+      echoCancellation: true, noiseSuppression: true, autoGainControl: true
+    }}).then(function(stream){
+      micRequest = null;
+      micStream = stream;
+      state.micPrimed = true;
+      state.micBlocked = false;
+      try{
+        if(audioCtx.state !== "running") audioCtx.resume();
+        micSource = audioCtx.createMediaStreamSource(stream);
+        micProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
+        micGain = audioCtx.createGain();
+        micGain.gain.value = 0; /* capture only — never play the mic back */
+        micProcessor.onaudioprocess = function(ev){
+          onAudioChunk(ev.inputBuffer.getChannelData(0));
+        };
+        micSource.connect(micProcessor);
+        micProcessor.connect(micGain);
+        micGain.connect(audioCtx.destination);
+      }catch(e){
+        dbgError = "audio graph setup failed: " + ((e && e.name) || "error")
+          + (e && e.message ? " — " + e.message : "");
+        dbgLog(dbgError);
+        state.micBlocked = true;
+        releaseMic();
+        return false;
+      }
+      var track = stream.getAudioTracks()[0];
+      if(track) track.onended = function(){
+        dbgLog("microphone track ended");
+        releaseMic();
+        if(state.await && !state.await.done && !speaking) startListening();
+      };
+      dbgLog("getUserMedia granted (mic works, " + audioCtx.sampleRate + "Hz)");
+      dbgPermCheck();
+      return true;
+    }).catch(function(err){
+      micRequest = null;
+      if(err && (err.name === "NotAllowedError" || err.name === "NotFoundError"
+          || err.name === "NotReadableError")) state.micBlocked = true;
+      dbgError = "getUserMedia: " + ((err && err.name) || "error")
+        + (err && err.message ? " — " + err.message : "");
+      dbgLog(dbgError);
+      dbgPermCheck();
+      if(state.await && !state.await.done && state.micBlocked) blockedUI();
+      return false;
+    });
+    return micRequest;
+  }
+  function primeMic(cb){
+    if(micStream && micProcessor){ cb(); return; }
     var called = false;
     function once(){ if(!called){ called = true; cb(); } }
     setTimeout(once, 1400); /* never stall the lesson on a permission prompt */
-    dbgLog("requesting mic via getUserMedia…");
-    try{
-      navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
-        stream.getTracks().forEach(function(t){ t.stop(); });
-        state.micPrimed = true;
-        if(SR) state.micBlocked = false;
-        dbgLog("getUserMedia granted (mic works)");
-        dbgPermCheck();
-        once();
-      }).catch(function(err){
-        if(err && (err.name === "NotAllowedError" || err.name === "NotFoundError")) state.micBlocked = true;
-        dbgError = "getUserMedia: " + ((err && err.name) || "error")
-          + (err && err.message ? " — " + err.message : "");
-        dbgLog(dbgError);
-        dbgPermCheck();
-        once();
-      });
-    }catch(e){
-      dbgError = "getUserMedia threw: " + ((e && e.name) || "error")
-        + (e && e.message ? " — " + e.message : "");
-      dbgLog(dbgError);
-      once();
+    ensureMic().then(once, once);
+  }
+  function releaseMic(){
+    stopListening();
+    if(micProcessor){
+      try{ micProcessor.disconnect(); }catch(e){}
+      micProcessor.onaudioprocess = null; micProcessor = null;
     }
+    if(micSource){ try{ micSource.disconnect(); }catch(e){} micSource = null; }
+    if(micGain){ try{ micGain.disconnect(); }catch(e){} micGain = null; }
+    if(micStream){
+      micStream.getTracks().forEach(function(t){
+        t.onended = null;
+        try{ t.stop(); }catch(e){}
+      });
+      micStream = null;
+    }
+    state.micPrimed = false;
   }
 
   /* ---------- home ---------- */
   function renderHome(){
-    clearFlow(); cancelSpeech();
+    clearFlow(); cancelSpeech(); releaseMic();
     setPhase("home");
     say("Hi! I'm Sunny!", "Let's play and learn English together! Pick a lesson!",
         "Hi! I'm Sunny! Let's play and learn English together! Pick a lesson!");
@@ -1060,7 +1273,8 @@
       +   '<div><span class="big-ico">⭐</span>3. Sunny hears you!</div>'
       + "</div></section>"
       + '<p class="grownups">For grown-ups: tap a lesson once to start — after that Sunny listens and moves on by voice, so little hands can rest. '
-      + 'Please allow the microphone (Chrome works best). Sunny only moves on when she hears the right word; '
+      + 'Please allow the microphone — short voice clips are sent to a speech-recognition service so Sunny can hear answers. '
+      + 'Sunny only moves on when she hears the right word; '
       + 'if recognition gets stuck, press and hold the small ••• button in the bottom corner.</p>';
     Array.prototype.forEach.call(main.querySelectorAll("[data-lesson]"), function(btn){
       btn.addEventListener("click", function(){ startLesson(parseInt(btn.getAttribute("data-lesson"),10)); });
@@ -1416,7 +1630,7 @@
     };
     function buttonChoose(action){
       if(state.await === cfg) cfg.done = true;
-      state.await = null; clearIdle(); stopRecog(); cancelSpeech();
+      state.await = null; clearIdle(); stopListening(); cancelSpeech();
       choose(action);
     }
     $("againBtn").addEventListener("click", function(){ buttonChoose("again"); });
@@ -1474,7 +1688,7 @@
   document.addEventListener("visibilitychange", function(){
     if(document.hidden){
       wasHidden = true;
-      clearIdle(); stopRecog(); cancelSpeech();
+      clearIdle(); stopListening(); cancelSpeech();
       if(learnTimer){ clearTimeout(learnTimer); learnTimer = null; }
     }else if(wasHidden){
       wasHidden = false;
