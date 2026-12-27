@@ -652,6 +652,189 @@
     .step.diff-chip{display:none;}
   }
 
+  /* ---------- subject switcher + math / chinese / relax ---------- */
+  .subject-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;margin-bottom:18px;}
+  .subject-btn{position:relative;display:flex;align-items:center;gap:10px;
+    border:4px solid var(--ink);border-radius:24px;padding:12px 14px;
+    background:rgba(255,255,255,.92);box-shadow:0 6px 0 rgba(37,48,77,.9);
+    text-align:left;min-width:0;transition:transform .12s ease;}
+  .subject-btn:hover{transform:translateY(-3px);}
+  .subject-btn:active{transform:translateY(3px);
+    box-shadow:0 2px 0 rgba(37,48,77,.9);}
+  .subject-btn .s-ico{font-size:34px;line-height:1.1;flex:none;}
+  .subject-btn .s-main{display:flex;flex-direction:column;min-width:0;}
+  .subject-btn .s-name{font-family:"Baloo 2",inherit;font-size:27px;
+    font-weight:800;line-height:1.1;}
+  .subject-btn .s-en{font-weight:900;color:#54617f;font-size:14px;}
+  .subject-btn[aria-pressed="true"]{background:#fff6d8;
+    box-shadow:0 6px 0 rgba(37,48,77,.9),0 0 0 6px rgba(255,201,60,.65);}
+  .subject-btn.math[aria-pressed="true"]{background:#e2fbff;}
+  .subject-btn.chinese[aria-pressed="true"]{background:#ffe9f3;}
+  .subject-btn.relax[aria-pressed="true"]{background:#eaffef;}
+  body.subject-math .voice-toggle,body.subject-chinese .voice-toggle,
+  body.subject-relax .voice-toggle{display:none;}
+  .panel.zh-group.tone0{background:rgba(226,251,255,.94);}
+  .panel.zh-group.tone1{background:rgba(255,233,243,.94);}
+  .panel.zh-group.tone2{background:rgba(234,255,239,.94);}
+  .zh-group.tone0 .group-ico{background:#b8ecff;}
+  .zh-group.tone1 .group-ico{background:#ffc7dd;}
+  .zh-group.tone2 .group-ico{background:#b5f0c8;}
+  .q-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    justify-content:center;}
+  .q-count{font-weight:900;color:#54617f;font-size:18px;}
+  .q-pic{text-align:center;font-size:clamp(60px,15vw,100px);
+    line-height:1.18;margin-top:6px;overflow-wrap:anywhere;}
+  .q-pic.scene-pic{font-size:clamp(64px,17vw,116px);letter-spacing:6px;}
+  .q-shape{width:min(230px,58vw);height:auto;vertical-align:middle;}
+  .q-shape.wide{width:min(320px,80vw);}
+  .q-shape polygon,.q-shape rect,.q-shape circle{fill:#ffe3a3;
+    stroke:var(--ink);stroke-width:5;stroke-linejoin:round;}
+  .q-shape text{font-family:"Nunito",sans-serif;font-size:18px;
+    font-weight:900;fill:var(--ink);}
+  .q-grid{display:inline-block;line-height:1.25;font-size:.62em;
+    letter-spacing:2px;}
+  .q-big{text-align:center;font-family:"Baloo 2",inherit;font-weight:800;
+    font-size:clamp(64px,16vw,110px);line-height:1.12;margin:4px 0 0;}
+  .q-sub{text-align:center;font-size:clamp(20px,4.6vw,28px);
+    font-weight:900;color:var(--purple);margin:2px 0 0;}
+  .q-text{text-align:center;font-family:"Baloo 2",inherit;font-weight:800;
+    font-size:clamp(26px,5.6vw,40px);line-height:1.35;
+    margin:10px auto 4px;max-width:840px;}
+  .q-text.equation{font-size:clamp(44px,11vw,76px);line-height:1.15;}
+  .q-blank{color:var(--coral);}
+  .frac{display:inline-flex;flex-direction:column;align-items:center;
+    vertical-align:middle;margin:0 .12em;line-height:1.05;font-size:.72em;}
+  .frac-n{padding:0 .28em;border-bottom:.09em solid currentColor;}
+  .frac-d{padding:0 .28em;}
+  .q-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;max-width:680px;margin:16px auto 4px;}
+  .q-choice{background:#fff;border:4px solid var(--ink);border-radius:26px;
+    padding:14px 10px;min-height:88px;font-family:"Baloo 2",inherit;
+    font-size:clamp(28px,7vw,46px);font-weight:800;line-height:1.15;
+    box-shadow:0 7px 0 rgba(37,48,77,.9);transition:transform .12s ease;
+    display:grid;place-items:center;overflow-wrap:anywhere;}
+  .q-choice:hover:not([disabled]){transform:translateY(-4px);}
+  .q-choice:active:not([disabled]){transform:translateY(4px);
+    box-shadow:0 2px 0 rgba(37,48,77,.9);}
+  .q-choice.correct{background:#e4ffe9;animation:happyhop .55s ease;}
+  .q-choice.wrong{background:#ffe9e9;animation:shake .45s ease;}
+  .q-choice[disabled]{cursor:default;opacity:.92;}
+  .q-explain{max-width:680px;margin:16px auto 0;background:#fff6d8;
+    border:3px dashed var(--ink);border-radius:24px;padding:14px 22px;
+    text-align:left;}
+  .q-explain-title{font-family:"Baloo 2",inherit;font-size:24px;
+    font-weight:800;margin:0 0 6px;}
+  .q-steps{margin:0;padding-left:30px;font-size:21px;font-weight:800;
+    line-height:1.55;color:#43506e;}
+  .q-explain-answer{font-size:22px;font-weight:900;margin:10px 0 0;}
+  .teach-pic{font-size:clamp(64px,16vw,112px);}
+  .teach-pic .q-shape{width:min(190px,44vw);}
+  .teach-title{text-align:center;font-size:clamp(30px,6vw,44px);
+    margin:8px 0 4px;}
+  .teach-text{text-align:center;font-size:clamp(22px,4.8vw,31px);
+    font-weight:800;line-height:1.5;margin:6px auto 4px;max-width:780px;}
+  body.in-lesson .q-text{font-size:clamp(24px,4.6dvh,36px);margin-top:4px;}
+  body.in-lesson .q-text.equation{font-size:clamp(40px,9dvh,68px);}
+  body.in-lesson .q-pic{font-size:clamp(46px,11dvh,82px);margin-top:2px;}
+  body.in-lesson .q-pic.scene-pic{font-size:clamp(52px,13dvh,96px);}
+  body.in-lesson .q-big{font-size:clamp(48px,11dvh,84px);}
+  body.in-lesson .q-shape{width:min(185px,33dvh);}
+  body.in-lesson .q-shape.wide{width:min(280px,52dvh);}
+  body.in-lesson .teach-pic .q-shape{width:min(150px,27dvh);}
+  body.in-lesson .q-choices{gap:10px;margin-top:10px;}
+  body.in-lesson .q-choice{min-height:clamp(60px,12dvh,88px);
+    font-size:clamp(26px,6dvh,42px);padding:8px 6px;border-radius:22px;}
+  body.in-lesson .q-steps{font-size:19px;}
+  body.in-lesson .teach-title{font-size:clamp(26px,5dvh,38px);}
+  body.in-lesson .teach-text{font-size:clamp(20px,4dvh,28px);}
+
+  /* relax module */
+  .panel.relax-panel{background:rgba(234,255,239,.94);}
+  .relax-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;margin:6px 0 4px;}
+  .relax-stat{background:#fff;border:3px solid var(--ink);border-radius:22px;
+    padding:12px 8px;text-align:center;box-shadow:0 4px 0 rgba(37,48,77,.55);
+    display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .relax-stat.highlight{background:#fff6d8;}
+  .rs-num{font-family:"Baloo 2",inherit;font-size:clamp(22px,4.6vw,32px);
+    font-weight:800;line-height:1.15;}
+  .rs-label{font-weight:900;color:#54617f;font-size:15px;}
+  .relax-note{margin-top:12px;}
+  .relax-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:14px;}
+  .relax-card{border:4px solid var(--ink);border-radius:26px;padding:18px 12px;
+    background:#fff;box-shadow:0 7px 0 rgba(37,48,77,.9);text-align:center;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    transition:transform .12s ease;min-width:0;}
+  .relax-card:hover:not([disabled]){transform:translateY(-4px);}
+  .relax-card:active:not([disabled]){transform:translateY(4px);
+    box-shadow:0 2px 0 rgba(37,48,77,.9);}
+  .relax-card[disabled]{opacity:.55;cursor:not-allowed;}
+  .relax-card .r-ico{font-size:52px;line-height:1.15;}
+  .relax-card .r-title{font-family:"Baloo 2",inherit;font-size:26px;
+    font-weight:800;line-height:1.15;}
+  .relax-card .r-sub{font-weight:800;color:#54617f;font-size:15px;
+    line-height:1.35;}
+  .cartoon-row{text-decoration:none;color:inherit;}
+  .cartoon-row.locked{opacity:.55;}
+  .cartoon-desc{display:block;font-family:"Nunito",inherit;font-size:15px;
+    font-weight:800;color:#54617f;line-height:1.35;}
+  .relax-clock-tag{background:#fff6d8;color:var(--ink);
+    border:3px solid var(--ink);}
+  .relax-game .q-head{justify-content:space-between;}
+  .relax-game .q-head .btn{min-height:48px;padding:8px 18px;font-size:17px;}
+  .game-status{text-align:center;font-size:clamp(20px,4.4vw,26px);
+    font-weight:900;margin:16px 0 12px;}
+  .memory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:12px;max-width:560px;margin:0 auto;}
+  .memory-card{aspect-ratio:1;background:linear-gradient(160deg,#b8ecff,#7ed6ff);
+    border:4px solid var(--ink);border-radius:22px;
+    box-shadow:0 6px 0 rgba(37,48,77,.9);display:grid;place-items:center;
+    font-size:clamp(34px,9vw,54px);transition:transform .15s ease;}
+  .memory-card:active{transform:scale(.95);}
+  .memory-card.flipped{background:#fff6d8;}
+  .memory-card.matched{background:#e4ffe9;animation:happyhop .55s ease;}
+  .whack-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;max-width:520px;margin:0 auto;}
+  .whack-hole{aspect-ratio:1;background:linear-gradient(180deg,#c9f7c0,#8fe388);
+    border:4px solid var(--ink);border-radius:26px;
+    box-shadow:0 6px 0 rgba(37,48,77,.9);display:grid;place-items:center;
+    font-size:clamp(40px,11vw,64px);}
+  .whack-hole.mole{background:#fff6d8;animation:pillpop .3s ease;}
+  .whack-hole:active{transform:scale(.95);}
+  .draw-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    justify-content:center;margin:14px 0 12px;}
+  .draw-color{width:46px;height:46px;border-radius:50%;
+    border:3px solid var(--ink);box-shadow:0 4px 0 rgba(37,48,77,.9);
+    padding:0;flex:none;}
+  .draw-color.on{box-shadow:0 4px 0 rgba(37,48,77,.9),
+    0 0 0 6px rgba(255,201,60,.7);transform:scale(1.12);}
+  .draw-tool{min-height:48px;padding:8px 18px;font-size:17px;}
+  #drawCanvas{display:block;width:100%;max-width:880px;height:auto;
+    margin:0 auto;background:#fff;border:4px solid var(--ink);
+    border-radius:24px;box-shadow:var(--shadow);touch-action:none;}
+  #snakeCanvas{display:block;width:min(360px,86vw);height:auto;
+    margin:0 auto;border:4px solid var(--ink);border-radius:24px;
+    box-shadow:var(--shadow);background:#eaffef;}
+  .snake-pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;
+    justify-content:center;margin-top:14px;}
+  .snake-btn{min-height:60px;font-size:26px;padding:6px;}
+  @media (max-width:720px){
+    .relax-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .relax-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  @media (max-width:640px){
+    .subject-switch{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+    .subject-btn{padding:10px 12px;gap:8px;border-radius:20px;}
+    .subject-btn .s-ico{font-size:28px;}
+    .subject-btn .s-name{font-size:23px;}
+    .subject-btn .s-en{font-size:12px;}
+    .q-choice{min-height:72px;}
+    .memory-grid{gap:9px;}
+    .whack-grid{gap:9px;}
+  }
+
   /* ---------- compact one-screen lesson layout ----------
      During a lesson (body.in-lesson, set by setPhase) the whole
      view is sized to the viewport: a slim top bar, Sunny and the
@@ -25846,7 +26029,7 @@
       : "press and hold ••• to move on";
   }
   function refreshSkipBtn(){
-    var inLesson = ["learn","talk","game","chat","fun"]
+    var inLesson = ["learn","talk","game","chat","fun","zh"]
       .indexOf(state.phase) > -1;
     var show = inLesson && canSkip();
     $("skipBtn").style.display = show ? "block" : "none";
@@ -25925,6 +26108,7 @@
   try{ savedAccent = window.localStorage.getItem("sunny-voice-accent"); }catch(e){}
   var state = {
     stars:0, soundOn:true, phase:"home", lesson:null,
+    subject:"english", lastSayLang:"en",
     difficulty:"default", lessonDifficulty:"default",
     /* Easy star credit: raw default-equivalent stars accumulate
        and pay out at 1/3; sectionStarStart backs the
@@ -26140,7 +26324,9 @@
   }
   if("speechSynthesis" in window){
     pickVoice();
-    window.speechSynthesis.onvoiceschanged = pickVoice;
+    window.speechSynthesis.onvoiceschanged = function(){
+      pickVoice(); pickZhVoice();
+    };
   }
   window.addEventListener("online", function(){ ttsRetryAt = 0; });
 
@@ -26367,6 +26553,7 @@
       }else segs = [{t:"", r:rate}];
     }else segs = [{t:text, r:rate}];
     state.lastSay = segs.map(function(s){ return s.t; }).join(" ");
+    state.lastSayLang = "en";
     state.lastSaySegs = segs;
     state.lastSayRate = segs[0].r || rate || INTRO_RATE;
     if(state.soundOn) pauseCapture(); /* never record Sunny's own voice */
@@ -26741,7 +26928,11 @@
         ? (state.funStep || 0)
       : state.inReview ? 1
       : (state.phase === "talk" || state.phase === "game") ? 2 : 0;
-    var labels = lessonDiff() === "easy"
+    var labels = (state.phase === "zh"
+          || (state.phase === "done" && state.subject !== "english"
+              && state.subject !== "relax"))
+        ? [state.subject === "chinese" ? "语文练习" : "数学答题"]
+      : lessonDiff() === "easy"
         ? ["Listen", "Words again", "Tap & play"]
       : lessonDiff() === "hard"
         ? ["Read alone", "Review", "Challenge"]
@@ -26758,7 +26949,7 @@
   }
   function setPhase(phase){
     state.phase = phase; updateProgress();
-    var inLesson = ["learn","talk","game","chat","fun"].indexOf(phase) > -1;
+    var inLesson = ["learn","talk","game","chat","fun","zh"].indexOf(phase) > -1;
     /* compact one-screen layout while a lesson (or its finish
        screen) is showing; home/login keep the big Sunny + scroll */
     document.body.classList.toggle("in-lesson", inLesson || phase === "done");
@@ -26830,6 +27021,12 @@
     if(rec || listening){ stopListening(); clearIdle(); }
   }
   function blockedUI(){
+    if(state.await && state.await.lang === "zh"){
+      setListen("blocked", "🎤",
+        "麦克风没打开，可以点选答案。家长："
+        + (canSkip() ? "点 Skip ⏭ 跳过" : "长按 ••• 跳过") + "。");
+      return;
+    }
     setListen("blocked", "🎤",
       "Microphone is off. Grown-ups: " + skipHint() + ".");
   }
@@ -26933,7 +27130,8 @@
     dbgAsr = "sending to ASR";
     dbgLog("recording stopped (" + reason + "): " + dur.toFixed(2)
       + "s audio, peak rms " + s.peakRms.toFixed(3));
-    setListen("thinking", "👂", "Listening to you…");
+    setListen("thinking", "👂",
+      cfg.lang === "zh" ? "正在听你说…" : "Listening to you…");
     var wavB64 = encodeWavBase64(downsample(samples, srcRate, 16000), 16000);
     dbgLog("ASR request POST proxy (" + Math.round(wavB64.length * 3 / 4 / 1024)
       + " KB WAV, 16kHz mono)");
@@ -26948,7 +27146,7 @@
       dbgHeard = '"' + text + '"';
       dbgAsr = "idle";
       dbgLog('ASR response transcript: "' + text + '"');
-      if(!norm(text)){
+      if(!norm(text) && !(cfg.lang === "zh" && String(text).trim())){
         /* a sound, but no words — quietly listen again, no penalty */
         setHeard("");
         setListen("listening", "🎤", cfg.listenText);
@@ -26967,9 +27165,14 @@
       startListening(); armIdle(6000); /* keep trying on the next utterance */
       /* sendAsr has already retried this same recording; only now,
          after every attempt failed, show the unavailable message. */
-      setListen("blocked", "🎤",
-        "语音识别暂时不可用 Speech recognition is unavailable — "
-        + "grown-ups: " + skipHint() + ". Sunny keeps trying.");
+      if(cfg.lang === "zh"){
+        setListen("blocked", "🎤",
+          "语音识别暂时不可用，可以点选答案，Sunny会继续听。");
+      }else{
+        setListen("blocked", "🎤",
+          "语音识别暂时不可用 Speech recognition is unavailable — "
+          + "grown-ups: " + skipHint() + ". Sunny keeps trying.");
+      }
     });
   }
   /* POST one recording to the ASR proxy, retrying transient failures
@@ -27087,8 +27290,9 @@
     cfg.currentPrompt = text;
     cfg.currentRate = rate;
     clearIdle(); stopListening();
-    setListen("speaking", "🔊", "Listen to Sunny…");
-    speak(text, rate, function(){
+    setListen("speaking", "🔊",
+      cfg.lang === "zh" ? "听 Sunny 说…" : "Listen to Sunny…");
+    (cfg.lang === "zh" ? speakZh : speak)(text, rate, function(){
       if(state.await !== cfg || cfg.done) return;
       sunny.classList.remove("attract","attract-bounce","attract-spin");
       if(state.micBlocked && !cfg.fun){ blockedUI(); return; }
@@ -27132,7 +27336,9 @@
   function handleResult(alts, isFinal){
     var cfg = state.await;
     if(!cfg || cfg.done || speaking) return;
-    if(alts[0]) setHeard('Sunny heard: "' + alts[0] + '"');
+    if(alts[0]) setHeard(cfg.lang === "zh"
+      ? 'Sunny 听到：“' + alts[0] + '”'
+      : 'Sunny heard: "' + alts[0] + '"');
     /* any speech resets the silence clock */
     cfg.idleStage = 0; cfg.idleRounds = 0;
     cfg.nextIdleDelay = 6000; armIdle(6000);
@@ -27257,7 +27463,7 @@
     setFeedback(cfg.idleFeedback ? cfg.idleFeedback(stage) : "Sunny is waiting for you! 👀", "try");
     /* a silly attention-getter now and then, then the prompt again */
     var silly = (stage >= 2 || Math.random() < 0.3)
-      ? idleSilly() + " " : "";
+      ? (cfg.lang === "zh" ? idleSillyZh() : idleSilly()) + " " : "";
     speakThenListen(silly + cfg.idleSpeak(stage),
       stage === 3 ? CORRECT_RATE : (cfg.promptRate || MODEL_RATE), cfg);
   }
@@ -27577,6 +27783,7 @@
     starDays = readStarCache();
     paintStarPill();
     loadDifficulty(); /* this account's remembered difficulty */
+    loadSubject(); /* and remembered subject */
     refreshSkipBtn(); /* Skip pill follows the account (test only) */
   }
   function logout(){
@@ -27591,6 +27798,7 @@
     starsDirty = false; starDays = {}; starSyncState = "idle";
     paintStarPill();
     loadDifficulty(); /* back to the device default */
+    loadSubject();
     refreshSkipBtn(); /* no account, no Skip pill */
     renderLogin();
   }
@@ -28134,7 +28342,8 @@
   /* ==== end themed scenes ==== */
 
   function renderLogin(message, kind){
-    clearFlow(); cancelSpeech(); releaseMic();
+    clearFlow(); cancelSpeech(); releaseMic(); relaxCleanup();
+    paintSubjectChrome(true);
     state.inWarmup = false; state.inReview = false;
     setPhase("home");
     setScene("sunrise");
@@ -28512,7 +28721,11 @@
       renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
       return;
     }
-    clearFlow(); cancelSpeech(); releaseMic();
+    if(state.subject === "math"){ renderMathHome(); return; }
+    if(state.subject === "chinese"){ renderChineseHome(); return; }
+    if(state.subject === "relax"){ renderRelaxHome(); return; }
+    paintSubjectChrome();
+    clearFlow(); cancelSpeech(); releaseMic(); relaxCleanup();
     state.inWarmup = false; state.inReview = false; state.inRecap = false;
     setPhase("home");
     setScene("home");
@@ -28545,7 +28758,8 @@
     }).join("");
     paintStarPill();
     main.innerHTML =
-      '<div class="user-bar"><span class="who">👋 Hi, '
+      subjectSwitcherHTML()
+      + '<div class="user-bar"><span class="who">👋 Hi, '
       + esc(auth.username) + '!</span>'
       + '<span class="home-stars" aria-label="Total stars and stars earned today">'
       + '⭐ Total 总星星 <b id="homeStarTotal">' + totalStars() + "</b>"
@@ -28588,6 +28802,7 @@
       + 'If Sunny sounds quiet, tap “🔊 Test sound 测试声音” at the top of this page and turn the tablet media volume up. '
       + 'Sunny 现在用云端语音 Jennifer 发音；顶部的英式/美式按钮只是云端语音加载不了时的备用语音。'
       + '声音偏小时，点页面上方的“测试声音”，并把平板媒体音量调大。</p>';
+    bindSubjectSwitcher(main);
     bindDifficulty(main);
     Array.prototype.forEach.call(main.querySelectorAll("[data-lesson]"), function(btn){
       btn.addEventListener("click", function(){ renderLessonStart(parseInt(btn.getAttribute("data-lesson"),10)); });
@@ -30192,6 +30407,7 @@
     }else{ startReview(); }
   }
   function skipCurrent(){
+    if(state.phase === "zh"){ zhSkip(); return; }
     if(["learn","talk","game","chat","fun"].indexOf(state.phase) < 0
         || !state.lesson)
       return;
@@ -31862,6 +32078,3285 @@
     }
   });
 
+  /* ---------- math module （数学） ----------
+     A second subject beside English, sharing the account, the
+     cumulative by-date star record, the Easy/Default/Hard
+     difficulty choice and the voice-answer engine. Everything
+     child-facing here is Chinese and Sunny speaks Chinese with a
+     browser zh-CN voice (never the Jennifer cloud voice, which is
+     English-only). Each lesson is 10 freshly generated questions
+     (new numbers every attempt), answered by tapping one of four
+     choices or by speaking the number — Chinese numerals, Arabic
+     digits and English number words are all understood. A wrong
+     answer gets a step-by-step Chinese explanation, read aloud,
+     and is recorded in the math mistake book on the math home
+     screen (per account, on this device). Stars scale with
+     difficulty exactly like English: Easy x1/3, Default x1,
+     Hard x2, and the questions themselves get easier/harder. */
+  var zhVoice = null;
+  function pickZhVoice(){
+    if(!("speechSynthesis" in window)) return;
+    var vs = window.speechSynthesis.getVoices() || [];
+    var best = null, bestScore = -Infinity;
+    vs.forEach(function(v){
+      var lang = (v.lang || "").replace(/_/g, "-").toLowerCase();
+      if(lang.indexOf("zh") !== 0) return;
+      var score = lang === "zh-cn" ? 100 : 40;
+      var name = (v.name || "").toLowerCase();
+      if(/xiaoxiao|tingting|ting-ting|yaoyao|huihui|kangkang/.test(name))
+        score += 30;
+      if(/natural|neural|premium|enhanced/.test(name)) score += 45;
+      if(name.indexOf("google") > -1) score += 25;
+      if(name.indexOf("microsoft") > -1) score += 15;
+      if(!v.localService) score += 8;
+      if(/compact|eloquence|espeak/.test(name)) score -= 70;
+      if(score > bestScore){ bestScore = score; best = v; }
+    });
+    zhVoice = best;
+  }
+  /* Sunny's Chinese voice: browser speechSynthesis, zh-CN. Shares
+     the speakSeq cancellation with speak(), so a new line, a tap
+     or going home interrupts it exactly like the English voice. */
+  function speakZh(text, rate, onDone){
+    text = String(text || "");
+    rate = rate || 0.95;
+    state.lastSay = text;
+    state.lastSaySegs = [{t:text, r:rate}];
+    state.lastSayRate = rate;
+    state.lastSayLang = "zh";
+    if(state.soundOn) pauseCapture(); /* never record Sunny's own voice */
+    var seq = ++speakSeq;
+    var finished = false;
+    function done(){
+      if(finished || seq !== speakSeq) return;
+      finished = true; speakSeq++;
+      speaking = false;
+      sunny.classList.remove("talking");
+      if(onDone) onDone();
+    }
+    stopCloudAudio();
+    if("speechSynthesis" in window){
+      try{ window.speechSynthesis.cancel(); }catch(e){}
+    }
+    if(!state.soundOn || !text.trim()){
+      speaking = true;
+      setTimeout(done, 380); /* flow keeps moving even with sound off */
+      return;
+    }
+    speaking = true;
+    sunny.classList.add("talking");
+    if(!("speechSynthesis" in window)){ setTimeout(done, 600); return; }
+    if(!zhVoice) pickZhVoice();
+    setDbgVoice("browser Chinese voice zh-CN (math)");
+    try{
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "zh-CN";
+      u.volume = 1.0;
+      u.rate = rate;
+      u.pitch = 1.05;
+      if(zhVoice) u.voice = zhVoice;
+      u.onend = done;
+      u.onerror = done;
+      window.speechSynthesis.speak(u);
+      /* safety net: a lost 'ended' must never stall the lesson */
+      setTimeout(done, 2600 + text.length * (240 / rate));
+    }catch(e){ done(); }
+  }
+  function sayZh(title, text, speakText, onDone){
+    setBubble(title, text);
+    speakZh(speakText || ((title ? title + " " : "") + text), 0.95, onDone);
+  }
+
+  /* ---------- subject switcher （英语 / 数学 / 语文） ---------- */
+  function subjectKeyFor(user){
+    return "sunny-subject-v1:"
+      + (user ? String(user).toLowerCase() : "device");
+  }
+  function loadSubject(){
+    var v = null;
+    try{
+      v = window.localStorage.getItem(subjectKeyFor(currentUser()))
+        || window.localStorage.getItem(subjectKeyFor(null));
+    }catch(e){}
+    state.subject = ["math", "chinese", "relax"].indexOf(v) > -1
+      ? v : "english";
+    paintSubjectChrome();
+  }
+  function setSubject(subject){
+    state.subject = ["math", "chinese", "relax"].indexOf(subject) > -1
+      ? subject : "english";
+    try{
+      window.localStorage.setItem(subjectKeyFor(null), state.subject);
+      var user = currentUser();
+      if(user) window.localStorage.setItem(subjectKeyFor(user), state.subject);
+    }catch(e){}
+    paintSubjectChrome();
+  }
+  /* top-bar chrome follows the subject: the English backup-voice
+     toggle hides in math, Hear/Home labels turn Chinese. The
+     login screen always shows the English chrome. */
+  function paintSubjectChrome(forceEnglish){
+    var math = !forceEnglish && state.subject !== "english";
+    document.body.classList.toggle("subject-math",
+      !forceEnglish && state.subject === "math");
+    document.body.classList.toggle("subject-chinese",
+      !forceEnglish && state.subject === "chinese");
+    document.body.classList.toggle("subject-relax",
+      !forceEnglish && state.subject === "relax");
+    var hear = $("hearBtn");
+    if(hear) hear.textContent = math ? "🔊 听 Sunny 说" : "🔊 Hear Sunny";
+    var homeSpan = document.querySelector("#homeBtn span");
+    if(homeSpan) homeSpan.textContent = math ? "主页" : "Home";
+    $("homeBtn").setAttribute("aria-label", math ? "回主页" : "Go home");
+  }
+  function subjectSwitcherHTML(){
+    var math = state.subject === "math";
+    var chinese = state.subject === "chinese";
+    var relax = state.subject === "relax";
+    return '<div class="subject-switch" role="group" '
+      + 'aria-label="选择科目 Choose a subject">'
+      + '<button type="button" class="subject-btn english" data-subject="english"'
+      + ' aria-pressed="' + (state.subject === "english")
+      + '" aria-label="英语 English">'
+      + '<span class="s-ico" aria-hidden="true">🔤</span>'
+      + '<span class="s-main"><span class="s-name">英语</span>'
+      + '<span class="s-en">English</span></span></button>'
+      + '<button type="button" class="subject-btn math" data-subject="math"'
+      + ' aria-pressed="' + math + '" aria-label="数学 Math">'
+      + '<span class="s-ico" aria-hidden="true">🧮</span>'
+      + '<span class="s-main"><span class="s-name">数学</span>'
+      + '<span class="s-en">Math</span></span></button>'
+      + '<button type="button" class="subject-btn chinese" data-subject="chinese"'
+      + ' aria-pressed="' + chinese + '" aria-label="语文 Chinese">'
+      + '<span class="s-ico" aria-hidden="true">📖</span>'
+      + '<span class="s-main"><span class="s-name">语文</span>'
+      + '<span class="s-en">Chinese</span></span></button>'
+      + '<button type="button" class="subject-btn relax" data-subject="relax"'
+      + ' aria-pressed="' + relax + '" aria-label="放松 Relax">'
+      + '<span class="s-ico" aria-hidden="true">🎈</span>'
+      + '<span class="s-main"><span class="s-name">放松</span>'
+      + '<span class="s-en">Relax</span></span></button></div>';
+  }
+  function bindSubjectSwitcher(root){
+    Array.prototype.forEach.call(root.querySelectorAll("[data-subject]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          var subject = btn.getAttribute("data-subject");
+          ding();
+          if(subject === state.subject) return;
+          setSubject(subject);
+          renderHome();
+        });
+      });
+  }
+
+  /* difficulty cards for the Chinese subjects: same selector,
+     Chinese wording per subject (see ZH_SUBJECTS) */
+  function subjectDifficultyHTML(){
+    var cfg = ZH_SUBJECTS[state.subject] || ZH_SUBJECTS.math;
+    return '<div class="diff-grid" role="group" aria-label="选择难度">'
+      + DIFFICULTIES.map(function(d){
+          return '<button type="button" class="diff-card ' + d.id
+            + '" data-diff="' + d.id + '" aria-pressed="'
+            + (state.difficulty === d.id ? "true" : "false")
+            + '" aria-label="' + d.zh + "难度，" + cfg.diffDesc[d.id]
+            + " 星星 " + d.stars.replace("⭐ ", "") + '">'
+            + '<span class="d-check" aria-hidden="true">✓</span>'
+            + '<span class="d-ico" aria-hidden="true">' + d.ico + "</span>"
+            + '<span class="d-main"><span class="d-name">' + d.zh
+            + '<span class="d-zh">' + d.name + "</span></span>"
+            + '<span class="d-desc">' + cfg.diffDesc[d.id] + "</span></span>"
+            + '<span class="d-stars" aria-hidden="true">' + d.stars
+            + "</span></button>";
+        }).join("")
+      + "</div>";
+  }
+  function bindSubjectDifficulty(root){
+    var cfg = ZH_SUBJECTS[state.subject] || ZH_SUBJECTS.math;
+    Array.prototype.forEach.call(root.querySelectorAll("[data-diff]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          var id = btn.getAttribute("data-diff");
+          setDifficulty(id, false);
+          ding();
+          speakZh(cfg.diffSpeak[id], 0.95);
+        });
+      });
+  }
+
+  /* Chinese praise / gentle encouragement, never the same twice */
+  var MATH_PRAISE = ["答对啦", "太棒了", "真聪明", "算得真快", "完全正确",
+    "好厉害", "就是它", "数学小明星", "算得又快又对", "好样的"];
+  var MATH_GENTLE = ["没关系", "差一点点", "别灰心", "慢慢来", "就差一点"];
+  var lastMathPraise = "", lastMathGentle = "";
+  function pickMathPraise(){
+    lastMathPraise = pickFresh(MATH_PRAISE, lastMathPraise);
+    return lastMathPraise;
+  }
+  function pickMathGentle(){
+    lastMathGentle = pickFresh(MATH_GENTLE, lastMathGentle);
+    return lastMathGentle;
+  }
+  function idleSillyZh(){
+    return pickOne(["布谷布谷！", "躲猫猫！", "呼呼！", "扭一扭！",
+      "你好呀！", "咚咚咚！", "Sunny 在跳舞！"]);
+  }
+
+  /* ---------- hearing numbers: Chinese, digits, English ----------
+     The ASR transcript may carry the answer as Arabic digits
+     ("36", "答案是36"), Chinese numerals ("三十六", "一百零五"),
+     a fraction ("四分之三", "3/4") or English words
+     ("thirty six"). The last number spoken wins, so a child who
+     reads the whole sum aloud still lands on their answer. */
+  var ZH_DIGITS = {"零":0, "幺":1, "一":1, "二":2, "两":2, "三":3,
+    "四":4, "五":5, "六":6, "七":7, "八":8, "九":9};
+  function parseZhNumeral(s){
+    if(!s) return null;
+    var units = {"十":10, "百":100, "千":1000, "万":10000};
+    var total = 0, section = 0, digit = null, seen = false;
+    for(var i = 0; i < s.length; i++){
+      var ch = s.charAt(i);
+      if(ch in ZH_DIGITS){ digit = ZH_DIGITS[ch]; seen = true; }
+      else if(ch in units){
+        var u = units[ch];
+        if(u === 10000){
+          section = (section + (digit || 0)) * u;
+          total += section; section = 0;
+        }else section += (digit === null ? 1 : digit) * u;
+        digit = null; seen = true;
+      }else return null;
+    }
+    if(!seen) return null;
+    return total + section + (digit || 0);
+  }
+  var EN_NUM_WORDS = {zero:0, one:1, two:2, three:3, four:4, five:5,
+    six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12,
+    thirteen:13, fourteen:14, fifteen:15, sixteen:16, seventeen:17,
+    eighteen:18, nineteen:19, twenty:20, thirty:30, forty:40,
+    fifty:50, sixty:60, seventy:70, eighty:80, ninety:90};
+  function parseEnNumbers(text){
+    var words = String(text || "").toLowerCase().replace(/-/g, " ")
+      .replace(/[^a-z ]/g, " ").split(/\s+/).filter(Boolean);
+    var values = [], cur = null;
+    function flush(){
+      if(cur !== null){ values.push(cur); cur = null; }
+    }
+    for(var i = 0; i < words.length; i++){
+      var w = words[i];
+      if(w === "and" && cur !== null) continue;
+      if(w in EN_NUM_WORDS){
+        var v = EN_NUM_WORDS[w];
+        if(cur === null) cur = v;
+        else if(v < 20 && cur % 100 === 0 && cur > 0) cur += v;
+        else if(v < 10 && cur % 10 === 0 && cur % 100 !== 0) cur += v;
+        else if(v >= 20 && cur % 100 === 0 && cur > 0) cur += v;
+        else { flush(); cur = v; }
+      }else if(w === "hundred") cur = (cur === null ? 1 : cur) * 100;
+      else if(w === "thousand") cur = (cur === null ? 1 : cur) * 1000;
+      else flush();
+    }
+    flush();
+    return values;
+  }
+  function parseSpokenNumber(text){
+    var t = String(text || "");
+    var digits = t.match(/\d+(?:\.\d+)?/g);
+    if(digits && digits.length)
+      return parseFloat(digits[digits.length - 1]);
+    var zh = t.match(/[零幺一二两三四五六七八九十百千万]+/g);
+    if(zh && zh.length){
+      for(var i = zh.length - 1; i >= 0; i--){
+        var v = parseZhNumeral(zh[i]);
+        if(v !== null) return v;
+      }
+    }
+    var en = parseEnNumbers(t);
+    if(en.length) return en[en.length - 1];
+    return null;
+  }
+  function parseSpokenFraction(text){
+    var t = String(text || "");
+    var slash = t.match(/(\d+)\s*\/\s*(\d+)/g);
+    if(slash && slash.length){
+      var p = slash[slash.length - 1].split("/");
+      return {n:parseInt(p[0], 10), d:parseInt(p[1], 10)};
+    }
+    var dig = t.match(/(\d+)\s*分之\s*(\d+)/g);
+    if(dig && dig.length){
+      var q = dig[dig.length - 1].split("分之");
+      return {n:parseInt(q[1], 10), d:parseInt(q[0], 10)};
+    }
+    var zh = t.match(/([零幺一二两三四五六七八九十百]+)分之([零幺一二两三四五六七八九十百]+)/g);
+    if(zh && zh.length){
+      var parts = zh[zh.length - 1].split("分之");
+      var d = parseZhNumeral(parts[0]), n = parseZhNumeral(parts[1]);
+      if(d && n !== null) return {n:n, d:d};
+    }
+    return null;
+  }
+
+  /* ---------- question building helpers ---------- */
+  function ri(min, max){
+    return min + Math.floor(Math.random() * (max - min + 1));
+  }
+  function pickOne(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+  function fracStr(n, d){ return n + "/" + d; }
+  var ZH_WORD = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+  function zhNum(n){ /* 0-99, for 乘法口诀 */
+    if(n < 10) return ZH_WORD[n];
+    var tens = Math.floor(n / 10), ones = n % 10;
+    return (tens > 1 ? ZH_WORD[tens] : "") + "十"
+      + (ones ? ZH_WORD[ones] : "");
+  }
+  function koujue(a, b){ /* e.g. 七八五十六, 二五一十, 三三得九 */
+    var lo = Math.min(a, b), hi = Math.max(a, b), p = a * b;
+    return ZH_WORD[lo] + ZH_WORD[hi]
+      + (p < 10 ? "得" + ZH_WORD[p] : p === 10 ? "一十" : zhNum(p));
+  }
+  /* four choices around a numeric answer: near misses, a digit
+     swap when there is one, never negative, always shuffled */
+  function numChoices(answer, spread){
+    var set = {}, out = [answer];
+    set[answer] = 1;
+    if(answer >= 10 && answer < 100){
+      var swapped = (answer % 10) * 10 + Math.floor(answer / 10);
+      if(swapped !== answer && !set[swapped]){
+        set[swapped] = 1; out.push(swapped);
+      }
+    }
+    var offsets = [1, -1, 2, -2, 10, -10, 3, -3, 5, -5, 20, -20,
+      100, -100, 4, -4, 6, -6, 9, -9, 11, -11, 30, -30];
+    if(spread) offsets = spread.concat(offsets);
+    shuffle(offsets).forEach(function(off){
+      if(out.length >= 4) return;
+      var v = answer + off;
+      if(v >= 0 && !set[v]){ set[v] = 1; out.push(v); }
+    });
+    var extra = answer + 7;
+    while(out.length < 4){
+      if(!set[extra]){ set[extra] = 1; out.push(extra); }
+      extra += 3;
+    }
+    return shuffle(out).map(String);
+  }
+  function fracChoices(n, d){
+    var cand = [[n + 1, d], [n - 1, d], [n, d + 1], [n, d - 1],
+      [d - n, d], [n + 2, d], [n, d + 2], [n - 1, d + 1], [n + 1, d + 1]];
+    var set = {}, out = [fracStr(n, d)];
+    set[out[0]] = 1;
+    shuffle(cand).forEach(function(c){
+      if(out.length >= 4) return;
+      var s = fracStr(c[0], c[1]);
+      if(c[0] > 0 && c[1] > 1 && c[0] < c[1] && !set[s]){
+        set[s] = 1; out.push(s);
+      }
+    });
+    var dd = d + 3;
+    while(out.length < 4){
+      var s2 = fracStr(n, dd);
+      if(!set[s2]){ set[s2] = 1; out.push(s2); }
+      dd++;
+    }
+    return shuffle(out);
+  }
+  /* display text -> spoken Chinese: operators become words,
+     fractions become 几分之几 */
+  function speakify(s){
+    return String(s)
+      .replace(/(\d+)\s*\/\s*(\d+)/g, "$2分之$1")
+      .replace(/×/g, "乘以").replace(/÷/g, "除以")
+      .replace(/\+/g, "加").replace(/[−-]/g, "减")
+      .replace(/=/g, "等于").replace(/□/g, "方框")
+      .replace(/→/g, "，然后").replace(/…/g, "")
+      .replace(/·/g, "").replace(/\s+/g, "");
+  }
+  /* one question: text (display), speak (read aloud), answer
+     (display string), value (numeric answer) or frac {n,d} or
+     matchVoice (custom voice check), choices (4 display strings),
+     explain (step-by-step Chinese), pic (emoji or SVG html),
+     big (equation-size text) */
+  function mq(o){
+    if(!o.choices)
+      o.choices = o.frac ? fracChoices(o.frac.n, o.frac.d)
+        : numChoices(o.value, o.spread);
+    if(o.answer === undefined)
+      o.answer = o.frac ? fracStr(o.frac.n, o.frac.d) : String(o.value);
+    o.answer = String(o.answer);
+    if(!o.speak) o.speak = speakify(o.text);
+    return o;
+  }
+  /* column addition / subtraction explained place by place */
+  function explainAdd(a, b){
+    var steps = [], carry = 0, aa = a, bb = b, i = 0;
+    var places = ["个位", "十位", "百位", "千位", "万位"];
+    while(aa > 0 || bb > 0 || carry){
+      var da = aa % 10, db = bb % 10, s = da + db + carry;
+      var line = places[i] + "：" + da + "+" + db
+        + (carry ? "+进位的1" : "") + "=" + s;
+      if(s >= 10){ line += "，写" + (s % 10) + "进1"; carry = 1; }
+      else carry = 0;
+      steps.push(line);
+      aa = Math.floor(aa / 10); bb = Math.floor(bb / 10); i++;
+      if(i > 4) break;
+    }
+    steps.push(a + "+" + b + "=" + (a + b));
+    return steps;
+  }
+  function explainSub(a, b){
+    if(a % 100 === 0 && a > 0 && b > 0 && b < 100)
+      return ["把" + a + "看成" + (a - 1) + "+1",
+        (a - 1) + "-" + b + "=" + (a - 1 - b),
+        (a - 1 - b) + "+1=" + (a - b),
+        a + "-" + b + "=" + (a - b)];
+    var steps = [], borrow = 0, aa = a, bb = b, i = 0;
+    var places = ["个位", "十位", "百位", "千位", "万位"];
+    while(aa > 0 || bb > 0){
+      var raw = aa % 10, da = raw - borrow, db = bb % 10;
+      if(da < 0){
+        steps.push(places[i] + "：" + raw + "被借走1，向" + places[i + 1]
+          + "借1变成" + (da + 10) + "，" + (da + 10) + "-" + db
+          + "=" + (da + 10 - db));
+        borrow = 1;
+      }else if(da < db){
+        steps.push(places[i] + "：" + da + "不够减" + db + "，向"
+          + places[i + 1] + "借1，" + (da + 10) + "-" + db
+          + "=" + (da + 10 - db));
+        borrow = 1;
+      }else{
+        steps.push((borrow
+            ? places[i] + "：" + raw + "借走1剩" + da + "，"
+            : places[i] + "：") + da + "-" + db + "=" + (da - db));
+        borrow = 0;
+      }
+      aa = Math.floor(aa / 10); bb = Math.floor(bb / 10); i++;
+      if(i > 4) break;
+    }
+    steps.push(a + "-" + b + "=" + (a - b));
+    return steps;
+  }
+
+  /* ---------- math: number range follows difficulty ----------
+     Easy 简单 = 10以内加减, Default 默认 = 20以内加减,
+     Hard 挑战 = 50以内加减. Every topic starts with a from-zero
+     explanation （基础说明） with pictures and examples, then 10
+     questions: mostly the topic, with word problems, shapes and
+     units interspersed at the same number range. */
+  function mathRange(diff){
+    return diff === "easy" ? 10 : diff === "hard" ? 50 : 20;
+  }
+  function genAddQ(R, diff){
+    var a, b, tries = 0;
+    do{
+      a = ri(1, R - 1); b = ri(1, R - a); tries++;
+      /* Default/Hard: mostly carry sums （进位） once past 10 */
+    }while(diff !== "easy" && tries < 12
+      && (a % 10) + (b % 10) < 10 && Math.random() < 0.75);
+    var sum = a + b, explain;
+    if(a < 10 && b < 10 && sum > 10){
+      var need = 10 - a;
+      explain = ["用凑十法：把" + b + "分成" + need + "和" + (b - need),
+        a + "+" + need + "=10", "10+" + (b - need) + "=" + sum,
+        a + "+" + b + "=" + sum];
+    }else if(sum > 10 && (a % 10) + (b % 10) >= 10){
+      explain = explainAdd(a, b);
+    }else{
+      explain = ["把" + a + "和" + b + "合起来",
+        "从" + a + "往后数" + b + "个：" + sum,
+        a + "+" + b + "=" + sum];
+    }
+    return mq({text:a + " + " + b + " = ?", big:true, value:sum,
+      explain:explain});
+  }
+  function genSubQ(R, diff){
+    var a, b, tries = 0;
+    do{
+      a = ri(2, R); b = ri(1, a - 1); tries++;
+    }while(diff !== "easy" && tries < 12
+      && (a % 10) >= b % 10 && a >= 10 && Math.random() < 0.7);
+    var ans = a - b, explain;
+    if(a > 10 && a < 20 && (a % 10) < b){
+      explain = ["用破十法：把" + a + "分成10和" + (a - 10),
+        "10-" + b + "=" + (10 - b),
+        (10 - b) + "+" + (a - 10) + "=" + ans,
+        a + "-" + b + "=" + ans];
+    }else if(a >= 10){
+      explain = explainSub(a, b);
+    }else{
+      explain = ["从" + a + "里面拿走" + b + "个",
+        "还剩" + ans + "个", a + "-" + b + "=" + ans];
+    }
+    return mq({text:a + " - " + b + " = ?", big:true, value:ans,
+      explain:explain});
+  }
+  function genMixedOralQ(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["add", "sub", "add", "sub"]
+      : ["chainAdd", "chainSub", "addSub", "missing", "missingSub"]);
+    var a, b, c, ans, text, explain;
+    if(type === "add") return genAddQ(R, diff);
+    if(type === "sub") return genSubQ(R, diff);
+    if(type === "chainAdd"){
+      a = ri(1, R - 2); b = ri(1, R - a - 1); c = ri(1, R - a - b);
+      ans = a + b + c;
+      text = a + " + " + b + " + " + c + " = ?";
+      explain = ["从左往右算：先算" + a + "+" + b + "=" + (a + b),
+        "再算" + (a + b) + "+" + c + "=" + ans];
+    }else if(type === "chainSub"){
+      a = ri(5, R); b = ri(1, a - 2); c = ri(1, a - b - 1);
+      ans = a - b - c;
+      text = a + " - " + b + " - " + c + " = ?";
+      explain = ["从左往右算：先算" + a + "-" + b + "=" + (a - b),
+        "再算" + (a - b) + "-" + c + "=" + ans];
+    }else if(type === "addSub"){
+      a = ri(2, R - 1); b = ri(1, R - a); c = ri(1, a + b - 1);
+      ans = a + b - c;
+      text = a + " + " + b + " - " + c + " = ?";
+      explain = ["从左往右算：先算" + a + "+" + b + "=" + (a + b),
+        "再算" + (a + b) + "-" + c + "=" + ans];
+    }else if(type === "missing"){
+      ans = ri(1, R - 1); b = ri(1, R - ans);
+      text = "□ + " + b + " = " + (ans + b);
+      explain = ["想一想：几加" + b + "等于" + (ans + b) + "？",
+        "用减法想：" + (ans + b) + "-" + b + "=" + ans,
+        "所以方框里填" + ans];
+    }else{
+      a = ri(3, R); ans = ri(1, a - 1);
+      text = a + " - □ = " + (a - ans);
+      explain = ["想一想：" + a + "减几等于" + (a - ans) + "？",
+        "用减法想：" + a + "-" + (a - ans) + "=" + ans,
+        "所以方框里填" + ans];
+    }
+    return mq({text:text, big:true, value:ans, explain:explain});
+  }
+  function genMulIntroQ(R, diff){
+    var n = pickOne(diff === "easy" ? [2, 5] : [2, 3, 4, 5, 6, 7, 8, 9]);
+    var g = ri(2, Math.max(2, Math.floor(R / n)));
+    if(n * g > R) g = Math.floor(R / n);
+    var ans = n * g;
+    var type = pickOne(diff === "hard"
+      ? ["groups", "times", "missing"] : ["groups", "times"]);
+    var repeated = [];
+    for(var i = 0; i < g; i++) repeated.push(n);
+    if(type === "groups"){
+      return mq({
+        text:g + "个" + n + "相加是多少？", big:true, value:ans,
+        pic:repeated.map(function(){ return "🍎"; }).join(""),
+        explain:[g + "个" + n + "相加：" + repeated.join("+") + "=" + ans,
+          "也可以写成乘法：" + n + "×" + g + "=" + ans,
+          "想口诀：" + koujue(n, g)]});
+    }
+    if(type === "missing"){
+      return mq({
+        text:n + " × □ = " + ans, big:true, value:g,
+        explain:["想一想：" + n + "乘几等于" + ans + "？",
+          "想口诀：" + koujue(n, g), "所以方框里填" + g]});
+    }
+    return mq({
+      text:n + " × " + g + " = ?", big:true, value:ans,
+      explain:["想乘法口诀：" + koujue(n, g), n + "×" + g + "=" + ans]});
+  }
+
+  /* word problems at the same number range: shopping, sharing,
+     comparing, everyday life */
+  var MATH_NAMES = ["小明", "小红", "小华", "小丽", "小刚", "小芳"];
+  function genWordQ(R, diff){
+    var name = pickOne(MATH_NAMES);
+    var type = pickOne(diff === "easy"
+      ? ["buyTotal", "haveMore", "left", "compare"]
+      : ["buyTotal", "change", "left", "compare", "share",
+         "needMore", "queue", "twoStep"]);
+    var a, b, ans, text, explain, pic;
+    if(type === "buyTotal"){
+      var item = pickOne([
+        {n:"铅笔", ico:"✏️"}, {n:"苹果", ico:"🍎"}, {n:"橘子", ico:"🍊"},
+        {n:"面包", ico:"🍞"}, {n:"贴纸", ico:"⭐"}]);
+      a = ri(2, diff === "easy" ? 5 : 9);
+      b = ri(1, Math.floor(R / a));
+      ans = a * b; pic = item.ico;
+      text = name + "买了" + a + "个" + item.n + "，每个" + b
+        + "元，一共要付多少元？";
+      explain = [a + "个" + item.n + "，每个" + b + "元",
+        "就是" + a + "个" + b + "相加",
+        b + "×" + a + "=" + ans, "一共要付" + ans + "元"];
+    }else if(type === "change"){
+      var pay = R >= 50 ? pickOne([20, 50]) : 20;
+      b = ri(3, Math.min(pay - 1, R));
+      ans = pay - b; pic = "💰";
+      text = name + "买一本书花了" + b + "元，付了" + pay
+        + "元，应找回多少元？";
+      explain = ["找回的钱 = 付的钱 - 花的钱",
+        pay + "-" + b + "=" + ans, "应找回" + ans + "元"];
+    }else if(type === "haveMore"){
+      a = ri(2, R - 1); b = ri(1, R - a); ans = a + b; pic = "🍬";
+      text = name + "有" + a + "颗糖，妈妈又给了" + b
+        + "颗，现在一共有多少颗糖？";
+      explain = ["把原来的和新给的合起来，用加法",
+        a + "+" + b + "=" + ans, "现在一共有" + ans + "颗糖"];
+    }else if(type === "left"){
+      a = ri(3, R); b = ri(1, a - 1); ans = a - b; pic = "🍪";
+      text = "盘子里有" + a + "块饼干，" + name + "吃了" + b
+        + "块，还剩多少块？";
+      explain = ["吃了以后变少了，用减法",
+        a + "-" + b + "=" + ans, "还剩" + ans + "块"];
+    }else if(type === "compare"){
+      a = ri(3, R); b = ri(1, a - 1); ans = a - b; pic = "🌸";
+      text = name + "有" + a + "朵花，小红有" + b + "朵花，"
+        + name + "比小红多多少朵？";
+      explain = ["求多多少，用减法",
+        a + "-" + b + "=" + ans, name + "比小红多" + ans + "朵"];
+    }else if(type === "share"){
+      b = ri(2, 5); ans = ri(2, Math.floor(R / b)); a = b * ans;
+      pic = "🍓";
+      text = "有" + a + "颗草莓，平均分给" + b
+        + "个小朋友，每人分到多少颗？";
+      explain = ["平均分，每人分得一样多",
+        "想一想：" + b + "个几是" + a + "？",
+        a + "÷" + b + "=" + ans, "每人分到" + ans + "颗"];
+    }else if(type === "needMore"){
+      a = ri(2, R - 1); b = ri(a + 1, R); ans = b - a; pic = "🧸";
+      text = name + "想买一个" + b + "元的玩具，已经攒了" + a
+        + "元，还差多少元？";
+      explain = ["还差的钱 = 玩具的价钱 - 已经攒的钱",
+        b + "-" + a + "=" + ans, "还差" + ans + "元"];
+    }else if(type === "queue"){
+      a = ri(1, R - 2); b = ri(1, R - a - 1); ans = a + b + 1;
+      pic = "🧒";
+      text = "小朋友排队，" + name + "前面有" + a + "人，后面有" + b
+        + "人，这一队一共有多少人？";
+      explain = ["别忘了把" + name + "自己也算上",
+        a + "+" + b + "+1=" + ans, "一共" + ans + "人"];
+    }else{ /* twoStep */
+      a = ri(3, R); b = ri(1, a - 1);
+      var c = ri(1, R - (a - b)); ans = a - b + c; pic = "📚";
+      text = name + "有" + a + "本书，借给同学" + b + "本，又买了"
+        + c + "本，现在有多少本书？";
+      explain = ["先算借出后剩多少：" + a + "-" + b + "=" + (a - b),
+        "再算买了以后：" + (a - b) + "+" + c + "=" + ans,
+        "现在有" + ans + "本书"];
+    }
+    return mq({text:text, value:ans, pic:pic, explain:explain});
+  }
+
+  /* shapes, perimeter and area (counting squares) */
+  var SHAPES = [
+    {name:"三角形", sides:3, angles:3, alias:"triangle",
+     svg:'<polygon points="60,12 108,96 12,96"/>'},
+    {name:"正方形", sides:4, angles:4, alias:"square",
+     svg:'<rect x="22" y="18" width="76" height="76"/>'},
+    {name:"长方形", sides:4, angles:4, alias:"rectangle",
+     svg:'<rect x="10" y="30" width="100" height="58"/>'},
+    {name:"圆形", sides:0, angles:0, alias:"circle",
+     svg:'<circle cx="60" cy="58" r="44"/>'},
+    {name:"平行四边形", sides:4, angles:4, alias:"parallelogram",
+     svg:'<polygon points="34,22 106,22 86,94 14,94"/>'},
+    {name:"梯形", sides:4, angles:4, alias:"trapezoid",
+     svg:'<polygon points="36,24 84,24 106,94 14,94"/>'},
+    {name:"五边形", sides:5, angles:5, alias:"pentagon",
+     svg:'<polygon points="60,10 108,46 90,100 30,100 12,46"/>'},
+    {name:"六边形", sides:6, angles:6, alias:"hexagon",
+     svg:'<polygon points="38,14 82,14 108,58 82,102 38,102 12,58"/>'}
+  ];
+  var SHAPE_ALIASES = {};
+  SHAPES.forEach(function(s){ SHAPE_ALIASES[s.name] = s.alias; });
+  function shapeSVG(shape){
+    return '<svg class="q-shape" viewBox="0 0 120 116" role="img" '
+      + 'aria-label="一个图形">' + shape.svg + "</svg>";
+  }
+  function rectSVG(a, b, unit){
+    return '<svg class="q-shape wide" viewBox="0 0 220 150" role="img" '
+      + 'aria-label="长方形，长' + a + unit + "，宽" + b + unit + '">'
+      + '<rect x="45" y="35" width="130" height="85"/>'
+      + '<text x="110" y="24" text-anchor="middle">' + a + unit + "</text>"
+      + '<text x="32" y="84" text-anchor="middle">' + b + unit
+      + "</text></svg>";
+  }
+  function genShapeQ(R, diff){
+    var pool = diff === "easy" ? SHAPES.slice(0, 4) : SHAPES;
+    var shape = pickOne(pool);
+    var type = pickOne(diff === "easy"
+      ? ["recognize", "recognize", "count"]
+      : ["recognize", "sides", "angles", "property", "count"]);
+    if(type === "recognize"){
+      var others = shuffle(pool.filter(function(s){
+        return s.name !== shape.name;
+      })).slice(0, 3).map(function(s){ return s.name; });
+      return mq({
+        text:"这是什么图形？", pic:shapeSVG(shape), answer:shape.name,
+        choices:shuffle([shape.name].concat(others)),
+        speak:"这是什么图形？点一个答案，或者说出它的名字！",
+        explain:["数一数它的边：" + (shape.sides
+            ? "有" + shape.sides + "条边" : "没有直直的边，是圆圆的"),
+          "这个图形叫" + shape.name]});
+    }
+    if(type === "sides" || type === "angles"){
+      var what = type === "sides" ? "边" : "角";
+      var ans = type === "sides" ? shape.sides : shape.angles;
+      return mq({
+        text:shape.name + "有几个" + what + "？",
+        pic:shapeSVG(shape), value:ans,
+        explain:["看着图形，一个一个数" + what,
+          shape.name + "有" + ans + "个" + what]});
+    }
+    if(type === "property"){
+      var props = [
+        {q:"哪种图形的四条边都一样长？", a:"正方形",
+         why:"正方形的四条边都一样长"},
+        {q:"哪种图形没有角？", a:"圆形", why:"圆形圆圆的，没有角"},
+        {q:"哪种图形有三条边？", a:"三角形", why:"三角形有三条边"},
+        {q:"哪种图形像一个斜斜的长方形？", a:"平行四边形",
+         why:"平行四边形对边平行，像斜斜的长方形"}];
+      var p = pickOne(props);
+      var others2 = shuffle(SHAPES.filter(function(s){
+        return s.name !== p.a;
+      })).slice(0, 3).map(function(s){ return s.name; });
+      return mq({
+        text:p.q, answer:p.a,
+        choices:shuffle([p.a].concat(others2)),
+        speak:p.q + "点一个答案，或者说出它的名字！",
+        explain:[p.why]});
+    }
+    /* count the shapes in a row */
+    var n = ri(2, Math.min(R, 9));
+    var ico = pickOne(["🔺", "🟦", "🔴", "⭐", "🟩"]);
+    var names = {"🔺":"三角形", "🟦":"正方形", "🔴":"圆形",
+      "⭐":"五角星", "🟩":"正方形"};
+    var row = "";
+    for(var i = 0; i < n; i++) row += ico;
+    return mq({
+      text:"数一数，一共有几个" + names[ico] + "？", pic:row, value:n,
+      explain:["用手指一个一个数", "一共有" + n + "个" + names[ico]]});
+  }
+  function genPerimAreaQ(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["perimSquare", "areaCount"]
+      : diff === "default"
+        ? ["perimRect", "perimSquare", "areaCount", "areaRect"]
+        : ["perimRect", "areaRect", "perimMissing", "areaCount"]);
+    var a, b, ans, text, explain, pic, spread;
+    if(type === "perimSquare"){
+      a = ri(1, Math.max(1, Math.floor(R / 4))); ans = a * 4;
+      text = "正方形手帕的边长是" + a + "厘米，它的周长是多少厘米？";
+      pic = shapeSVG(SHAPES[1]);
+      explain = ["周长是围一圈的长度",
+        "正方形有4条一样长的边",
+        a + "+" + a + "+" + a + "+" + a + "=" + ans,
+        "周长是" + ans + "厘米"];
+    }else if(type === "perimRect"){
+      a = ri(3, Math.floor(R / 2) - 1);
+      b = ri(2, Math.floor(R / 2) - a + 1);
+      if(b < 2) b = 2;
+      ans = (a + b) * 2;
+      text = "长方形花坛长" + a + "米，宽" + b
+        + "米，围一圈篱笆要多少米？";
+      pic = rectSVG(a, b, "米");
+      spread = [a * b - ans];
+      explain = ["篱笆的长度就是花坛的周长",
+        "长方形周长 =（长+宽）×2",
+        "(" + a + "+" + b + ")×2=" + ans,
+        "要" + ans + "米篱笆"];
+    }else if(type === "perimMissing"){
+      a = ri(4, 15); b = ri(2, 10); ans = b;
+      var perim = (a + b) * 2;
+      text = "长方形的周长是" + perim + "厘米，长是" + a
+        + "厘米，宽是多少厘米？";
+      pic = rectSVG(a, "?", "厘米");
+      explain = ["长+宽 = 周长÷2 = " + perim + "÷2=" + (a + b),
+        "宽 = " + (a + b) + "-" + a + "=" + b,
+        "宽是" + b + "厘米"];
+    }else if(type === "areaRect"){
+      a = ri(3, 9); b = ri(2, Math.floor(R / a));
+      if(b < 2) b = 2;
+      ans = a * b;
+      text = "长方形菜地长" + a + "米，宽" + b
+        + "米，它的面积是多少平方米？";
+      pic = rectSVG(a, b, "米");
+      spread = [(a + b) * 2 - ans];
+      explain = ["长方形面积 = 长×宽",
+        a + "×" + b + "=" + ans, "面积是" + ans + "平方米"];
+    }else{ /* areaCount: count unit squares */
+      a = ri(2, 5); b = ri(2, Math.floor(R / a));
+      if(b < 2) b = 2;
+      ans = a * b;
+      var grid = "";
+      for(var r = 0; r < b; r++){
+        for(var cix = 0; cix < a; cix++) grid += "🟦";
+        grid += "<br>";
+      }
+      text = "数一数，这个图形占了几个小方格？";
+      pic = '<span class="q-grid">' + grid + "</span>";
+      explain = ["一行有" + a + "个小方格，有" + b + "行",
+        a + "×" + b + "=" + ans, "一共占" + ans + "个小方格"];
+    }
+    return mq({text:text, value:ans, pic:pic, explain:explain,
+      spread:spread});
+  }
+
+  /* units: length, weight, time — recognition first, then
+     simple conversions at the matching range */
+  function genUnitQ(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["recognize", "compare", "clock"]
+      : diff === "default"
+        ? ["recognize", "convert", "clock", "compare"]
+        : ["convert", "convert", "compound", "clockDur"]);
+    var a, b, ans, text, explain, pic, choices;
+    if(type === "recognize"){
+      var facts = [
+        {q:"量一支铅笔的长度，用哪个单位合适？", a:"厘米",
+         opts:["厘米", "米", "千克", "小时"],
+         why:"铅笔短短的，用厘米量"},
+        {q:"量教室的长度，用哪个单位合适？", a:"米",
+         opts:["米", "厘米", "克", "分钟"], why:"教室很长，用米量"},
+        {q:"称一个小朋友的体重，用哪个单位合适？", a:"千克",
+         opts:["千克", "克", "米", "秒"], why:"小朋友的体重用千克"},
+        {q:"称一枚硬币的重量，用哪个单位合适？", a:"克",
+         opts:["克", "千克", "厘米", "小时"], why:"硬币很轻，用克"},
+        {q:"1米等于多少厘米？", a:"100", num:100,
+         why:"1米=100厘米"},
+        {q:"1小时等于多少分钟？", a:"60", num:60,
+         why:"1小时=60分钟"},
+        {q:"1千克等于多少克？", a:"1000", num:1000,
+         why:"1千克=1000克"}];
+      var f = pickOne(diff === "easy" ? facts.slice(0, 4) : facts);
+      if(f.num !== undefined)
+        return mq({text:f.q, value:f.num, explain:[f.why]});
+      return mq({text:f.q, answer:f.a, choices:shuffle(f.opts),
+        speak:f.q + "点一个答案，或者说出来！", explain:[f.why]});
+    }
+    if(type === "compare"){
+      a = ri(3, R); b = ri(1, a - 1); ans = a - b; pic = "📏";
+      text = "一根绳子长" + a + "厘米，另一根长" + b
+        + "厘米，第一根比第二根长多少厘米？";
+      explain = ["求长多少，用减法",
+        a + "-" + b + "=" + ans, "长" + ans + "厘米"];
+      return mq({text:text, value:ans, pic:pic, explain:explain});
+    }
+    if(type === "clock"){
+      a = ri(1, 12); pic = "🕐";
+      var clockIco = ["🕐", "🕑", "🕒", "🕓", "🕔", "🕕", "🕖", "🕗",
+        "🕘", "🕙", "🕚", "🕛"][a - 1];
+      text = "钟面上时针指着" + a + "，分针指着12，现在是几时？";
+      pic = clockIco;
+      explain = ["分针指着12，时针指着几，就是几时",
+        "现在是" + a + "时"];
+      return mq({text:text, value:a, pic:pic, explain:explain});
+    }
+    if(type === "clockDur"){
+      a = ri(1, 10); b = ri(1, 3); ans = a + b; pic = "🕐";
+      text = name0() + "从" + a + "时开始看书，看了" + b
+        + "小时，几时看完？";
+      explain = ["开始的时刻加上看书的时间",
+        a + "+" + b + "=" + ans, ans + "时看完"];
+      return mq({text:text, value:ans, pic:pic, explain:explain});
+    }
+    if(type === "compound"){
+      a = ri(1, 4); b = ri(5, 45); ans = a * 100 + b; pic = "📏";
+      text = a + "米" + b + "厘米 = □厘米，方框里填多少？";
+      explain = ["1米=100厘米，" + a + "米=" + (a * 100) + "厘米",
+        (a * 100) + "+" + b + "=" + ans,
+        a + "米" + b + "厘米=" + ans + "厘米"];
+      return mq({text:text, value:ans, pic:pic, explain:explain});
+    }
+    /* convert */
+    var conv = pickOne([
+      {big:"分米", small:"厘米", f:10, kind:"长度"},
+      {big:"米", small:"分米", f:10, kind:"长度"},
+      {big:"时", small:"分", f:60, kind:"时间"},
+      {big:"分", small:"秒", f:60, kind:"时间"},
+      {big:"千克", small:"克", f:1000, kind:"重量"}]);
+    if(diff === "default" && conv.f > 60)
+      conv = {big:"分米", small:"厘米", f:10, kind:"长度"};
+    a = ri(2, conv.f === 10 ? 5 : 3);
+    if(Math.random() < 0.5){
+      ans = a * conv.f;
+      text = a + conv.big + " = □" + conv.small + "，方框里填多少？";
+      explain = ["1" + conv.big + "=" + conv.f + conv.small,
+        a + conv.big + "就是" + a + "个" + conv.f + conv.small,
+        a + "×" + conv.f + "=" + ans];
+    }else{
+      ans = a;
+      text = (a * conv.f) + conv.small + " = □" + conv.big
+        + "，方框里填多少？";
+      explain = [conv.f + conv.small + "=1" + conv.big,
+        (a * conv.f) + conv.small + "里面有" + a + "个" + conv.f,
+        "所以是" + a + conv.big];
+    }
+    return mq({text:text, value:ans, explain:explain});
+  }
+  function name0(){ return pickOne(MATH_NAMES); }
+
+  /* interspersed practice: word problems, shapes and units
+     woven into every math lesson at the same number range */
+  function mathMixQ(R, diff, exclude){
+    var pools = [];
+    if(exclude !== "word") pools.push(genWordQ);
+    if(exclude !== "shape") pools.push(genShapeQ);
+    if(exclude !== "unit") pools.push(genUnitQ);
+    if(exclude !== "oral") pools.push(function(r, d){
+      return Math.random() < 0.5 ? genAddQ(r, d) : genSubQ(r, d);
+    });
+    return pickOne(pools)(R, diff);
+  }
+  function buildMathItems(topicGen, exclude, diff){
+    var R = mathRange(diff);
+    var items = [], seen = {}, tries = 0;
+    function add(q){
+      var key = q.text + "|" + q.answer;
+      if(seen[key]) return false;
+      seen[key] = 1; items.push(q); return true;
+    }
+    while(items.length < 7 && tries < 120){
+      tries++; add(topicGen(R, diff));
+    }
+    var mix = [];
+    tries = 0;
+    while(mix.length < 3 && tries < 120){
+      tries++;
+      var q = mathMixQ(R, diff, exclude);
+      var key = q.text + "|" + q.answer;
+      if(!seen[key]){ seen[key] = 1; mix.push(q); }
+    }
+    /* small topic pools (e.g. perimeter within 10) may not reach
+       7 unique questions: top up with interspersed practice */
+    tries = 0;
+    while(items.length + mix.length < 10 && tries < 200){
+      tries++;
+      var extra = mathMixQ(R, diff, exclude);
+      var ekey = extra.text + "|" + extra.answer;
+      if(!seen[ekey]){ seen[ekey] = 1; mix.push(extra); }
+    }
+    tries = 0;
+    while(items.length + mix.length < 10 && tries < 50){
+      tries++; mix.push(topicGen(R, diff)); /* last resort: repeats */
+    }
+    /* first question is always on-topic, the rest are shuffled
+       so word problems, shapes and units pop up along the way */
+    var rest = shuffle(items.slice(1).concat(mix));
+    return [items[0]].concat(rest).slice(0, 10);
+  }
+
+  /* math lessons: each starts with a from-zero explanation
+     （基础说明： pictures + examples), then practice */
+  function teachSlide(pic, title, text, speak){
+    return {pic:pic, title:title, text:text,
+      speak:speak || (title + "。" + text)};
+  }
+  var MATH_GROUPS = [
+    {id:"math-oral", title:"数与运算", ico:"➕",
+     sub:"加法、减法，一步一步来", lessons:[
+      {id:"math-add", title:"加法", ico:"🍎", sub:"把两部分合起来",
+       teach:function(diff){
+         var slides = [
+           teachSlide("🍎🍎 ➕ 🍎🍎🍎", "什么是加法？",
+             "把两部分合起来，就是加法。2个苹果和3个苹果合起来，一共5个，写成 2+3=5。"),
+           teachSlide("🖐️", "接着数",
+             "算 4+3，可以从4开始往后数3个：5、6、7，所以 4+3=7。")];
+         if(diff !== "easy")
+           slides.push(teachSlide("🧮", "凑十法",
+             "算 8+5，把5分成2和3。8+2=10，10+3=13，所以 8+5=13。先凑成10，再加剩下的。"));
+         slides.push(teachSlide("⭐", "轮到你啦",
+           "点一个答案，或者大声说出答案。答对了有星星哦！"));
+         return slides;
+       },
+       build:function(diff){
+         return buildMathItems(genAddQ, "oral", diff);
+       }},
+      {id:"math-sub", title:"减法", ico:"🍪", sub:"拿走以后还剩多少",
+       teach:function(diff){
+         var slides = [
+           teachSlide("🍪🍪🍪🍪🍪 ➖ 🍪🍪", "什么是减法？",
+             "从一堆东西里拿走一部分，求还剩多少，就是减法。5块饼干吃掉2块，还剩3块，写成 5-2=3。"),
+           teachSlide("🖐️", "倒着数",
+             "算 7-3，可以从7开始往前数3个：6、5、4，所以 7-3=4。")];
+         if(diff !== "easy")
+           slides.push(teachSlide("🧮", "破十法",
+             "算 13-8，把13分成10和3。10-8=2，2+3=5，所以 13-8=5。"));
+         slides.push(teachSlide("⭐", "轮到你啦",
+           "点一个答案，或者大声说出答案。慢慢算，你可以的！"));
+         return slides;
+       },
+       build:function(diff){
+         return buildMathItems(genSubQ, "oral", diff);
+       }},
+      {id:"math-mixed", title:"加减混合", ico:"🎲",
+       sub:"连加、连减和填方框",
+       teach:function(diff){
+         return [
+           teachSlide("🚶", "从左往右算",
+             "一道题里有加有减，从左往右一步一步算。3+2-1，先算 3+2=5，再算 5-1=4。"),
+           teachSlide("□", "方框里填几？",
+             "□+4=9，想一想：几加4等于9？用减法想，9-4=5，所以方框里填5。"),
+           teachSlide("⭐", "轮到你啦",
+             "一步一步来，点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genMixedOralQ, "oral", diff);
+       }},
+      {id:"math-mul", title:"乘法初步", ico:"✖️",
+       sub:"几个几相加就是乘法",
+       teach:function(diff){
+         return [
+           teachSlide("🍎🍎 🍎🍎 🍎🍎", "什么是乘法？",
+             "3盘苹果，每盘2个。2+2+2=6，这是3个2相加，可以写成乘法 2×3=6，读作二乘三等于六。"),
+           teachSlide("🎵", "乘法口诀",
+             "二三得六，就是2×3=6。记住口诀，算乘法就快啦！"),
+           teachSlide("⭐", "轮到你啦",
+             "点一个答案，或者大声说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genMulIntroQ, "oral", diff);
+       }}
+    ]},
+    {id:"math-word", title:"应用题", ico:"🛒",
+     sub:"读懂题目，再列式计算", lessons:[
+      {id:"math-shop", title:"购物应用题", ico:"🛒",
+       sub:"买东西、付钱、找钱",
+       teach:function(diff){
+         return [
+           teachSlide("👀", "什么是应用题？",
+             "应用题是把数学藏在生活故事里。读题分三步：先看有什么，再看数字，最后看问什么。"),
+           teachSlide("✏️✏️✏️", "举个例子",
+             "买3支铅笔，每支2元。一共多少钱？3个2相加，2×3=6，一共6元。"),
+           teachSlide("💰", "付钱找钱",
+             "付的钱减去花的钱，就是找回的钱。付10元花6元，10-6=4，找回4元。"),
+           teachSlide("⭐", "轮到你啦",
+             "慢慢读题，点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genWordQ, "word", diff);
+       }},
+      {id:"math-share", title:"分配与比较", ico:"🍓",
+       sub:"平均分、还剩、谁多谁少",
+       teach:function(diff){
+         return [
+           teachSlide("🍓🍓🍓🍓", "什么是平均分？",
+             "平均分，就是每人分得一样多。4颗草莓平均分给2个小朋友，每人2颗。"),
+           teachSlide("🌸🌸🌸🌸🌸", "谁多谁少",
+             "求谁比谁多多少，用减法。5朵花比3朵花多2朵，5-3=2。"),
+           teachSlide("⭐", "轮到你啦",
+             "读清题目，点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genWordQ, "word", diff);
+       }}
+    ]},
+    {id:"math-shape", title:"图形与单位", ico:"📐",
+     sub:"认识图形，学会测量", lessons:[
+      {id:"math-shapes", title:"图形认识", ico:"🔺",
+       sub:"三角形、正方形、圆形…",
+       teach:function(diff){
+         return [
+           teachSlide(shapeSVG(SHAPES[0]), "三角形",
+             "三角形有3条边，3个角。屋顶、红领巾都是三角形的。"),
+           teachSlide(shapeSVG(SHAPES[1]) + " " + shapeSVG(SHAPES[3]),
+             "正方形和圆形",
+             "正方形有4条一样长的边。圆形圆圆的，没有角，也没有直直的边。"),
+           teachSlide(shapeSVG(SHAPES[2]), "长方形",
+             "长方形也有4条边，对面的边一样长。书本、门都是长方形的。"),
+           teachSlide("⭐", "轮到你啦",
+             "看清图形，点一个答案，或者说出它的名字！")];
+       },
+       build:function(diff){
+         return buildMathItems(genShapeQ, "shape", diff);
+       }},
+      {id:"math-perim-area", title:"周长和面积", ico:"📐",
+       sub:"围一圈有多长，占多大地方",
+       teach:function(diff){
+         return [
+           teachSlide(rectSVG(5, 3, "米"), "什么是周长？",
+             "围着图形走一圈的长度，就是周长。长方形周长 =（长+宽）×2。"),
+           teachSlide('<span class="q-grid">🟦🟦🟦<br>🟦🟦🟦</span>',
+             "什么是面积？",
+             "面积是图形占的地方有多大。数一数小方格：每行3个，有2行，一共6个。"),
+           teachSlide("⭐", "轮到你啦",
+             "想一想是周长还是面积，再点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genPerimAreaQ, "shape", diff);
+       }},
+      {id:"math-units", title:"单位换算", ico:"📏",
+       sub:"长度、重量和时间",
+       teach:function(diff){
+         var slides = [
+           teachSlide("📏", "长度单位",
+             "量长度用米和厘米。铅笔短，用厘米；教室长，用米。1米=100厘米。"),
+           teachSlide("⚖️", "重量单位",
+             "称重量用千克和克。小朋友的体重用千克，硬币很轻，用克。1千克=1000克。"),
+           teachSlide("🕐", "时间单位",
+             "看时间用时和分。分针指着12，时针指着几，就是几时。1小时=60分钟。")];
+         slides.push(teachSlide("⭐", "轮到你啦",
+           "点一个答案，或者大声说出答案！"));
+         return slides;
+       },
+       build:function(diff){
+         return buildMathItems(genUnitQ, "unit", diff);
+       }}
+    ]}
+  ];
+
+
+  /* ---------- Chinese module （语文） ----------
+     拼音 (initials / finals / whole syllables), 识字 (characters
+     with pinyin, word formation and sentence reading checked
+     leniently by ASR), 古诗 (short well-known poems, line by
+     line listen and recite) and 看图说话 (picture prompts,
+     speak a sentence, always encouraged). Every topic starts
+     with a from-zero explanation. Difficulty scales content and
+     stars (Easy x1/3, Default x1, Hard x2) like the others. */
+  var PINYIN_INITIALS = [
+    {p:"b", word:"爸爸", pic:"👨", alias:["波"]},
+    {p:"p", word:"苹果", pic:"🍎", alias:["坡"]},
+    {p:"m", word:"妈妈", pic:"👩", alias:["摸"]},
+    {p:"f", word:"飞机", pic:"✈️", alias:["佛"]},
+    {p:"d", word:"大象", pic:"🐘", alias:["得"]},
+    {p:"t", word:"兔子", pic:"🐰", alias:["特"]},
+    {p:"n", word:"牛奶", pic:"🥛", alias:["讷"]},
+    {p:"l", word:"老虎", pic:"🐯", alias:["勒"]},
+    {p:"g", word:"鸽子", pic:"🕊️", alias:["哥"]},
+    {p:"k", word:"孔雀", pic:"🦚", alias:["科"]},
+    {p:"h", word:"猴子", pic:"🐵", alias:["喝"]},
+    {p:"j", word:"公鸡", pic:"🐔", alias:["鸡", "机"]},
+    {p:"q", word:"气球", pic:"🎈", alias:["七", "气"]},
+    {p:"x", word:"西瓜", pic:"🍉", alias:["西", "稀"]},
+    {p:"zh", word:"蜘蛛", pic:"🕷️", alias:["知", "蜘"]},
+    {p:"ch", word:"喝茶", pic:"🍵", alias:["吃", "茶"]},
+    {p:"sh", word:"狮子", pic:"🦁", alias:["诗", "狮"]},
+    {p:"r", word:"太阳", pic:"☀️", alias:["日"]},
+    {p:"z", word:"写字", pic:"✏️", alias:["资", "字"]},
+    {p:"c", word:"小草", pic:"🌿", alias:["雌", "草"]},
+    {p:"s", word:"雨伞", pic:"☂️", alias:["思", "伞"]},
+    {p:"y", word:"小鱼", pic:"🐟", alias:["衣", "鱼"]},
+    {p:"w", word:"娃娃", pic:"🧸", alias:["乌", "娃"]}
+  ];
+  var PINYIN_FINALS = [
+    {p:"a", word:"阿姨", pic:"👩", alias:["啊", "阿"]},
+    {p:"o", word:"公鸡喔喔叫", pic:"🐔", alias:["喔", "哦"]},
+    {p:"e", word:"白鹅", pic:"🦢", alias:["鹅", "饿"]},
+    {p:"i", word:"衣服", pic:"👕", alias:["衣", "一"]},
+    {p:"u", word:"乌鸦", pic:"🐦", alias:["乌", "屋"]},
+    {p:"ü", word:"小鱼", pic:"🐟", alias:["鱼", "玉"]},
+    {p:"ai", word:"爱心", pic:"❤️", alias:["爱", "哎"]},
+    {p:"ei", word:"杯子", pic:"🥛", alias:["杯", "诶"]},
+    {p:"ui", word:"喝水", pic:"💧", alias:["水", "威"]},
+    {p:"ao", word:"小猫", pic:"🐱", alias:["猫", "熬"]},
+    {p:"ou", word:"小狗", pic:"🐶", alias:["狗", "欧"]},
+    {p:"iu", word:"小牛", pic:"🐮", alias:["牛", "优"]},
+    {p:"ie", word:"叶子", pic:"🍃", alias:["叶", "耶"]},
+    {p:"üe", word:"月亮", pic:"🌙", alias:["月", "约"]},
+    {p:"er", word:"耳朵", pic:"👂", alias:["耳", "二"]},
+    {p:"an", word:"大山", pic:"⛰️", alias:["山", "安"]},
+    {p:"en", word:"大门", pic:"🚪", alias:["门", "恩"]},
+    {p:"in", word:"爱心", pic:"💖", alias:["心", "音"]},
+    {p:"un", word:"白云", pic:"☁️", alias:["云", "温"]},
+    {p:"ang", word:"山羊", pic:"🐐", alias:["羊", "昂"]},
+    {p:"eng", word:"台灯", pic:"💡", alias:["灯", "风"]},
+    {p:"ing", word:"星星", pic:"⭐", alias:["星", "鹰"]},
+    {p:"ong", word:"小龙", pic:"🐲", alias:["龙", "红"]}
+  ];
+  var PINYIN_WHOLE = [
+    {p:"zhi", word:"蜘蛛", pic:"🕷️"}, {p:"chi", word:"吃瓜", pic:"🍉"},
+    {p:"shi", word:"狮子", pic:"🦁"}, {p:"ri", word:"太阳", pic:"☀️"},
+    {p:"zi", word:"写字", pic:"✏️"}, {p:"ci", word:"词语", pic:"📖"},
+    {p:"si", word:"蚕丝", pic:"🐛"}, {p:"yi", word:"衣服", pic:"👕"},
+    {p:"wu", word:"乌鸦", pic:"🐦"}, {p:"yu", word:"小鱼", pic:"🐟"},
+    {p:"ye", word:"叶子", pic:"🍃"}, {p:"yue", word:"月亮", pic:"🌙"},
+    {p:"yuan", word:"圆圈", pic:"⭕"}, {p:"yin", word:"音乐", pic:"🎵"},
+    {p:"yun", word:"白云", pic:"☁️"}, {p:"ying", word:"老鹰", pic:"🦅"}
+  ];
+  var PINYIN_SIMILAR = {
+    b:["d", "p", "q"], d:["b", "p", "q"], p:["b", "d", "q"],
+    q:["p", "b", "j"], m:["n", "w"], n:["m", "l"], f:["t", "h"],
+    t:["f", "d"], l:["n", "i"], g:["k", "q"], k:["g", "h"],
+    h:["k", "n"], j:["q", "x"], x:["j", "q"], zh:["z", "ch"],
+    ch:["c", "zh"], sh:["s", "ch"], r:["l", "y"], z:["zh", "c"],
+    c:["ch", "z"], s:["sh", "c"], y:["w", "i"], w:["y", "u"],
+    ai:["ei", "ao"], ei:["ai", "ie"], ao:["ou", "ai"], ou:["ao", "iu"],
+    iu:["ui", "ou"], ui:["iu", "ei"], ie:["ei", "üe"], üe:["ie", "üe"],
+    an:["ang", "en"], ang:["an", "eng"], en:["eng", "an"],
+    eng:["en", "ang"], in:["ing", "en"], ing:["in", "eng"],
+    ong:["eng", "ang"], a:["o", "e"], o:["a", "e"], e:["a", "o"],
+    i:["ü", "u"], u:["ü", "i"], ü:["u", "i"], er:["e", "r"],
+    un:["ün", "en"], ün:["un", "in"]
+  };
+  function pinyinChoices(list, item, diff){
+    var all = list.map(function(x){ return x.p; });
+    var distract = [];
+    if(diff !== "easy" && PINYIN_SIMILAR[item.p])
+      distract = PINYIN_SIMILAR[item.p].filter(function(p){
+        return all.indexOf(p) > -1 && p !== item.p;
+      });
+    var rest = shuffle(all.filter(function(p){
+      return p !== item.p && distract.indexOf(p) < 0;
+    }));
+    while(distract.length < 3 && rest.length) distract.push(rest.shift());
+    return shuffle([item.p].concat(distract.slice(0, 3)));
+  }
+  function buildPinyinItems(list, kind, diff){
+    var items = [], used = {}, tries = 0;
+    while(items.length < 10 && tries < 200){
+      tries++;
+      var item = pickOne(list);
+      if(used[item.p]) continue;
+      used[item.p] = 1;
+      var firstChar = item.word.charAt(0);
+      var aliases = {};
+      list.forEach(function(x){
+        aliases[x.p] = [x.p].concat(x.alias || []);
+      });
+      if(kind === "whole"){
+        if(diff === "easy" || Math.random() < 0.5){
+          var others = shuffle(list.filter(function(x){
+            return x.p !== item.p;
+          })).slice(0, 3);
+          var wordAliases = {};
+          list.forEach(function(x){ wordAliases[x.word] = [x.word]; });
+          items.push({kind:"choice",
+            text:item.p + " 读作哪个词？",
+            bigText:item.p, pic:item.pic,
+            answer:item.word,
+            choices:shuffle([item.word].concat(
+              others.map(function(x){ return x.word; }))),
+            voiceAliases:wordAliases,
+            speak:item.p + "，读作哪个词？点一个答案，或者说出来！",
+            explain:[item.p + "是整体认读音节，要一下子读出来",
+              item.p + " 读作“" + item.word + "”"]});
+        }else{
+          items.push({kind:"choice",
+            text:"“" + item.word + "”的拼音是哪个？",
+            pic:diff === "hard" ? "" : item.pic,
+            answer:item.p,
+            choices:pinyinChoices(list, item, diff),
+            voiceAliases:aliases,
+            speak:item.word + "的拼音是哪个？点一个答案，或者说出来！",
+            explain:["“" + item.word + "”的拼音是 " + item.p,
+              item.p + "是整体认读音节"]});
+        }
+      }else{
+        var what = kind === "initial" ? "声母" : "韵母";
+        items.push({kind:"choice",
+          text:"“" + item.word + "”的" + what + "是哪个？",
+          pic:diff === "hard" ? "" : item.pic,
+          answer:item.p,
+          choices:pinyinChoices(list, item, diff),
+          voiceAliases:aliases,
+          speak:item.word + "的" + what + "是哪个？点一个答案，或者说出来！",
+          explain:["“" + firstChar + "”的" + what + "是 " + item.p,
+            kind === "initial"
+              ? "声母在音节的最前面，读得轻而短"
+              : "韵母在声母的后面，读得响而长"]});
+      }
+    }
+    return items;
+  }
+
+  var CHAR_LESSONS = [
+    {id:"zh-char-nature", title:"识字·大自然", ico:"🌞",
+     sub:"日月山水，认识自然", chars:[
+      {c:"日", py:"rì", word:"日出", pic:"🌅", sentence:"太阳从东方升起。"},
+      {c:"月", py:"yuè", word:"月亮", pic:"🌙", sentence:"月亮弯弯的。"},
+      {c:"山", py:"shān", word:"大山", pic:"⛰️", sentence:"山上有大树。"},
+      {c:"水", py:"shuǐ", word:"喝水", pic:"💧", sentence:"我爱喝水。"},
+      {c:"火", py:"huǒ", word:"火苗", pic:"🔥", sentence:"火苗红红的。"},
+      {c:"木", py:"mù", word:"木头", pic:"🪵", sentence:"木头可以做桌子。"},
+      {c:"石", py:"shí", word:"石头", pic:"🪨", sentence:"石头硬硬的。"},
+      {c:"田", py:"tián", word:"田地", pic:"🌾", sentence:"田里有禾苗。"}]},
+    {id:"zh-char-family", title:"识字·家人和身体", ico:"👨‍👩‍👧",
+     sub:"爸爸妈妈，手和口", chars:[
+      {c:"人", py:"rén", word:"大人", pic:"🧑", sentence:"大人和小孩。"},
+      {c:"口", py:"kǒu", word:"口渴", pic:"👄", sentence:"我口渴了。"},
+      {c:"手", py:"shǒu", word:"小手", pic:"✋", sentence:"我有一双小手。"},
+      {c:"耳", py:"ěr", word:"耳朵", pic:"👂", sentence:"耳朵能听声音。"},
+      {c:"目", py:"mù", word:"目光", pic:"👀", sentence:"眼睛也叫目。"},
+      {c:"头", py:"tóu", word:"头发", pic:"💇", sentence:"头发长长的。"},
+      {c:"爸", py:"bà", word:"爸爸", pic:"👨", sentence:"爸爸陪我玩。"},
+      {c:"妈", py:"mā", word:"妈妈", pic:"👩", sentence:"妈妈抱抱我。"}]},
+    {id:"zh-char-animals", title:"识字·小动物", ico:"🐶",
+     sub:"马牛羊，鸟鱼虫", chars:[
+      {c:"马", py:"mǎ", word:"小马", pic:"🐴", sentence:"小马跑得快。"},
+      {c:"牛", py:"niú", word:"奶牛", pic:"🐮", sentence:"奶牛吃青草。"},
+      {c:"羊", py:"yáng", word:"山羊", pic:"🐐", sentence:"山羊有胡子。"},
+      {c:"鸟", py:"niǎo", word:"小鸟", pic:"🐦", sentence:"小鸟会唱歌。"},
+      {c:"鱼", py:"yú", word:"小鱼", pic:"🐟", sentence:"小鱼在水里游。"},
+      {c:"虫", py:"chóng", word:"小虫", pic:"🐛", sentence:"小虫爬呀爬。"},
+      {c:"猫", py:"māo", word:"小猫", pic:"🐱", sentence:"小猫爱吃鱼。"},
+      {c:"狗", py:"gǒu", word:"小狗", pic:"🐶", sentence:"小狗摇尾巴。"}]},
+    {id:"zh-char-life", title:"识字·学习用品", ico:"📖",
+     sub:"书本笔纸，门窗桌椅", chars:[
+      {c:"书", py:"shū", word:"看书", pic:"📖", sentence:"我爱看书。"},
+      {c:"本", py:"běn", word:"本子", pic:"📓", sentence:"本子上写字。"},
+      {c:"笔", py:"bǐ", word:"铅笔", pic:"✏️", sentence:"铅笔尖尖的。"},
+      {c:"纸", py:"zhǐ", word:"白纸", pic:"📄", sentence:"白纸上画画。"},
+      {c:"门", py:"mén", word:"大门", pic:"🚪", sentence:"大门打开了。"},
+      {c:"窗", py:"chuāng", word:"窗户", pic:"🪟", sentence:"窗户亮亮的。"},
+      {c:"桌", py:"zhuō", word:"桌子", pic:"🪑", sentence:"桌子上有书。"},
+      {c:"椅", py:"yǐ", word:"椅子", pic:"💺", sentence:"椅子坐一坐。"}]}
+  ];
+  function stripPunct(s){
+    return String(s || "").replace(/[，。！？、；：“”‘’·…—\s,.!?;:'"()（）]/g, "");
+  }
+  function buildCharItems(lesson, diff){
+    var chars = lesson.chars;
+    var items = chars.map(function(ch){
+      if(diff === "easy"){
+        var others = shuffle(chars.filter(function(x){
+          return x.c !== ch.c;
+        })).slice(0, 3);
+        var aliases = {};
+        chars.forEach(function(x){ aliases[x.c] = [x.c, x.word]; });
+        return {kind:"choice",
+          text:"哪个字是“" + ch.word + "”的“" + ch.c + "”？",
+          pic:ch.pic, answer:ch.c,
+          choices:shuffle([ch.c].concat(
+            others.map(function(x){ return x.c; }))),
+          voiceAliases:aliases,
+          speak:ch.word + "，" + ch.c + "。哪个字是" + ch.c
+            + "？点一个，或者说出来！",
+          explain:["“" + ch.word + "”的“" + ch.c + "”读 " + ch.py,
+            "组词：" + ch.word + "。造句：" + ch.sentence]};
+      }
+      return {kind:"read",
+        pic:ch.pic, bigText:ch.c,
+        subText:diff === "hard" ? ch.word : ch.py + " · " + ch.word,
+        text:ch.sentence,
+        speak:"这个字读" + ch.py + "，" + ch.c + "。组词：" + ch.word
+          + "。跟我读：" + ch.sentence + "现在你读一遍！",
+        helpSpeak:"再听一遍：" + ch.sentence + "。你来读一遍！",
+        checkText:function(transcript){
+          var t = stripPunct(transcript);
+          if(t.indexOf(ch.c) > -1 || t.indexOf(ch.word) > -1)
+            return true;
+          var sent = stripPunct(ch.sentence), hit = 0;
+          for(var i = 0; i < sent.length; i++)
+            if(t.indexOf(sent.charAt(i)) > -1) hit++;
+          return hit >= (diff === "hard" ? 3 : 2);
+        },
+        praiseText:"读得真好！"};
+    });
+    /* two review questions: hear the word, pick the character */
+    var review = shuffle(chars).slice(0, 2).map(function(ch){
+      var others = shuffle(chars.filter(function(x){
+        return x.c !== ch.c;
+      })).slice(0, 3);
+      var aliases = {};
+      chars.forEach(function(x){ aliases[x.c] = [x.c, x.word]; });
+      return {kind:"choice",
+        text:"哪个字读“" + ch.py + "”？",
+        pic:"👂", answer:ch.c,
+        choices:shuffle([ch.c].concat(
+          others.map(function(x){ return x.c; }))),
+        voiceAliases:aliases,
+        speak:"听一听：" + ch.word + "。哪个字读" + ch.py
+          + "？点一个，或者说出来！",
+        explain:["“" + ch.c + "”读 " + ch.py + "，组词：" + ch.word]};
+    });
+    return items.concat(review);
+  }
+  function charTeachSlides(lesson){
+    var first = lesson.chars[0];
+    return [
+      teachSlide("🔤", "什么是汉字？",
+        "汉字是我们写字用的符号。每个汉字都有自己的读音和意思。比如“" + first.c + "”，读 " + first.py + "。"),
+      teachSlide(first.pic, "拼音来帮忙",
+        "不认识的字，可以看上面的拼音。" + first.py + "，" + first.c + "。组词：" + first.word + "。"),
+      teachSlide("💬", "读一读句子",
+        "字能组成词，词能组成句子。比如：" + first.sentence + "听Sunny读，再大声跟读。"),
+      teachSlide("⭐", "轮到你啦",
+        "大声读出来，Sunny会认真听。读对了有星星哦！")];
+  }
+
+  var POEMS = [
+    {id:"zh-poem-e", title:"古诗·咏鹅", ico:"🦢", sub:"骆宾王《咏鹅》",
+     name:"咏鹅", author:"骆宾王", pic:"🦢",
+     lines:["鹅鹅鹅", "曲项向天歌", "白毛浮绿水", "红掌拨清波"],
+     meaning:"白鹅在水里游泳，红红的脚掌拨着清清的水。"},
+    {id:"zh-poem-jingye", title:"古诗·静夜思", ico:"🌙",
+     sub:"李白《静夜思》", name:"静夜思", author:"李白", pic:"🌙",
+     lines:["床前明月光", "疑是地上霜", "举头望明月", "低头思故乡"],
+     meaning:"夜里看到明亮的月光，想起了自己的家乡。"},
+    {id:"zh-poem-chunxiao", title:"古诗·春晓", ico:"🌸",
+     sub:"孟浩然《春晓》", name:"春晓", author:"孟浩然", pic:"🌸",
+     lines:["春眠不觉晓", "处处闻啼鸟", "夜来风雨声", "花落知多少"],
+     meaning:"春天睡醒，听见小鸟叫，地上落了许多花瓣。"},
+    {id:"zh-poem-minnong", title:"古诗·悯农", ico:"🌾",
+     sub:"李绅《悯农》", name:"悯农", author:"李绅", pic:"🌾",
+     lines:["锄禾日当午", "汗滴禾下土", "谁知盘中餐", "粒粒皆辛苦"],
+     meaning:"米饭来得不容易，每一粒都要珍惜。"},
+    {id:"zh-poem-deng", title:"古诗·登鹳雀楼", ico:"🏯",
+     sub:"王之涣《登鹳雀楼》", name:"登鹳雀楼", author:"王之涣",
+     pic:"🏯",
+     lines:["白日依山尽", "黄河入海流", "欲穷千里目", "更上一层楼"],
+     meaning:"站得高，才能看得更远。"},
+    {id:"zh-poem-xiaochi", title:"古诗·小池", ico:"🪷",
+     sub:"杨万里《小池》", name:"小池", author:"杨万里", pic:"🪷",
+     lines:["泉眼无声惜细流", "树阴照水爱晴柔", "小荷才露尖尖角",
+       "早有蜻蜓立上头"],
+     meaning:"小池塘边荷叶刚长出来，蜻蜓站在上面。"}
+  ];
+  function poemFillItem(poem, lineIdx){
+    var line = poem.lines[lineIdx];
+    var pos = ri(0, line.length - 1);
+    var answer = line.charAt(pos);
+    var shown = line.slice(0, pos) + "□" + line.slice(pos + 1);
+    var pool = [];
+    poem.lines.join("").split("").forEach(function(ch){
+      if(ch !== answer && pool.indexOf(ch) < 0) pool.push(ch);
+    });
+    ["山", "水", "花", "月", "风", "云"].forEach(function(ch){
+      if(ch !== answer && pool.indexOf(ch) < 0) pool.push(ch);
+    });
+    var aliases = {};
+    aliases[answer] = [answer];
+    return {kind:"choice",
+      text:"“" + shown + "”方框里是哪个字？",
+      bigText:shown, pic:poem.pic, answer:answer,
+      choices:shuffle([answer].concat(shuffle(pool).slice(0, 3))),
+      voiceAliases:aliases,
+      speak:"这一句是：" + line + "。方框里是哪个字？点一个，或者说出来！",
+      explain:["这一句是“" + line + "”",
+        "方框里是“" + answer + "”字"]};
+  }
+  function poemReciteItem(poem, lineIdx, diff){
+    var line = poem.lines[lineIdx];
+    var hard = diff === "hard";
+    return {kind:"read",
+      pic:poem.pic,
+      bigText:hard ? line.slice(0, 2) + "…" : line,
+      subText:"《" + poem.name + "》第" + (lineIdx + 1) + "句",
+      text:hard ? "想一想，背出这一句！" : "跟Sunny读，再自己读一遍！",
+      speak:hard
+        ? "你来背《" + poem.name + "》第" + (lineIdx + 1)
+          + "句，开头是" + line.slice(0, 2) + "。"
+        : "跟我读：" + line + "。现在你读一遍！",
+      helpSpeak:"听好啦：" + line + "。你来读一遍！",
+      checkText:function(transcript){
+        var t = stripPunct(transcript), hit = 0;
+        for(var i = 0; i < line.length; i++)
+          if(t.indexOf(line.charAt(i)) > -1) hit++;
+        return hit >= Math.ceil(line.length * (hard ? 0.7 : 0.55));
+      },
+      praiseText:"背得真好！"};
+  }
+  function buildPoemItems(poem, diff){
+    var items = [];
+    var others = POEMS.filter(function(p){ return p.id !== poem.id; });
+    if(diff === "easy"){
+      poem.lines.forEach(function(line, i){
+        items.push(poemFillItem(poem, i));
+      });
+      for(var i = 0; i < 3; i++){
+        (function(idx){
+          items.push({kind:"choice",
+            text:"“" + poem.lines[idx] + "”的下一句是？",
+            pic:poem.pic, answer:poem.lines[idx + 1],
+            choices:shuffle(poem.lines.slice()),
+            speak:poem.lines[idx] + "，下一句是？点一个，或者说出来！",
+            explain:["“" + poem.lines[idx] + "”的下一句是“"
+              + poem.lines[idx + 1] + "”"]});
+        })(i);
+      }
+      items.push({kind:"choice",
+        text:"这首诗的第一句是？", pic:poem.pic,
+        answer:poem.lines[0], choices:shuffle(poem.lines.slice()),
+        speak:"这首诗的第一句是？点一个，或者说出来！",
+        explain:["第一句是“" + poem.lines[0] + "”"]});
+    }else{
+      poem.lines.forEach(function(line, i){
+        items.push(poemReciteItem(poem, i, diff));
+      });
+      var fillCount = diff === "hard" ? 3 : 4;
+      for(var f = 0; f < fillCount; f++)
+        items.push(poemFillItem(poem, f % poem.lines.length));
+      if(diff === "hard"){
+        items.push({kind:"read",
+          pic:poem.pic, bigText:"《" + poem.name + "》",
+          subText:poem.author,
+          text:"把整首诗背一遍！",
+          speak:"现在把《" + poem.name + "》整首背一遍，慢慢来！",
+          helpSpeak:"听Sunny读一遍：" + poem.lines.join("。")
+            + "。你再背一遍！",
+          checkText:function(transcript){
+            var t = stripPunct(transcript);
+            var all = poem.lines.join(""), hit = 0;
+            for(var i = 0; i < all.length; i++)
+              if(t.indexOf(all.charAt(i)) > -1) hit++;
+            return hit >= Math.ceil(all.length * 0.5);
+          },
+          praiseText:"整首都会背啦，太厉害了！"});
+      }
+    }
+    items.push({kind:"choice",
+      text:"《" + poem.name + "》是谁写的？", pic:"✍️",
+      answer:poem.author,
+      choices:shuffle([poem.author].concat(
+        shuffle(others).slice(0, 3).map(function(p){ return p.author; }))),
+      speak:"《" + poem.name + "》是谁写的？点一个，或者说出来！",
+      explain:["《" + poem.name + "》是" + poem.author + "写的"]});
+    items.push({kind:"choice",
+      text:"这首诗的名字是？", pic:poem.pic,
+      answer:poem.name,
+      choices:shuffle([poem.name].concat(
+        shuffle(others).slice(0, 3).map(function(p){ return p.name; }))),
+      speak:"这首诗的名字是？点一个，或者说出来！",
+      explain:["这首诗叫《" + poem.name + "》", poem.meaning]});
+    return items.slice(0, 10);
+  }
+  function poemTeachSlides(poem){
+    return [
+      teachSlide("📜", "什么是古诗？",
+        "古诗是很久以前的人写的诗，句子短短的，读起来很有节奏。"),
+      teachSlide(poem.pic, "《" + poem.name + "》",
+        "这首诗是" + poem.author + "写的。" + poem.meaning),
+      teachSlide("👂", "先听一遍",
+        poem.lines.join("。") + "。",
+        "听Sunny读一遍：" + poem.lines.join("。") + "。"),
+      teachSlide("⭐", "轮到你啦",
+        "一句一句跟读，慢慢就能背下来啦！")];
+  }
+
+  var TALK_LESSONS = [
+    {id:"zh-talk-animals", title:"看图说话·小动物", ico:"🐰",
+     sub:"谁在哪里做什么", scenes:[
+      {pic:"🐰🌻☀️", model:"小兔子在花园里闻花香。"},
+      {pic:"🐱🧶🏠", model:"小猫在家里玩毛线球。"},
+      {pic:"🐶⚽🌳", model:"小狗在树下追皮球。"},
+      {pic:"🐦🌳🎵", model:"小鸟在树上唱歌。"},
+      {pic:"🐟💧🌿", model:"小鱼在水里游泳。"},
+      {pic:"🦋🌸☀️", model:"蝴蝶在花丛中飞舞。"},
+      {pic:"🐼🎋😋", model:"熊猫在吃竹子。"},
+      {pic:"🐘💦🌈", model:"大象在喷水玩。"}]},
+    {id:"zh-talk-life", title:"看图说话·生活", ico:"🏫",
+     sub:"把看到的说成一句话", scenes:[
+      {pic:"🏫🎒🧒", model:"小朋友背着书包去上学。"},
+      {pic:"🍎🧺👧", model:"小女孩提着篮子摘苹果。"},
+      {pic:"🚲🌳☀️", model:"小男孩在公园里骑自行车。"},
+      {pic:"📖🛋️👦", model:"小男孩坐在沙发上看书。"},
+      {pic:"🎨🖌️👧", model:"小女孩在画一幅画。"},
+      {pic:"⚽🏃🧒", model:"小朋友们在操场上踢足球。"},
+      {pic:"🍰🎂🎉", model:"大家一起过生日吃蛋糕。"},
+      {pic:"🌧️☂️🧒", model:"小朋友撑着伞在雨中走。"}]}
+  ];
+  function buildTalkItems(lesson, diff){
+    return lesson.scenes.map(function(scene){
+      var question = diff === "easy"
+        ? "图上有什么？用一句话说一说。"
+        : diff === "hard"
+          ? "说两句话：先说图上有什么，再说它在做什么。"
+          : "谁在哪里做什么？说一句完整的话。";
+      return {kind:"speak",
+        pic:scene.pic, text:question,
+        starter:diff === "easy" ? "图上有……" : "",
+        speak:"看这幅图。" + question,
+        minChars:diff === "easy" ? 3 : diff === "hard" ? 10 : 6,
+        model:scene.model};
+    });
+  }
+  function talkTeachSlides(lesson){
+    var first = lesson.scenes[0];
+    return [
+      teachSlide("👀", "什么是看图说话？",
+        "看一幅图，把看到的说成一句话。先看图上有什么，再看在哪里，最后看在做什么。"),
+      teachSlide(first.pic, "举个例子",
+        "这幅图可以这样说：" + first.model),
+      teachSlide("💬", "说完整的话",
+        "谁 + 在哪里 + 做什么，就是一句完整的话。说得越多越好！"),
+      teachSlide("⭐", "轮到你啦",
+        "大声说出来，Sunny会认真听。说得好有星星哦！")];
+  }
+
+  var CHINESE_GROUPS = [
+    {id:"zh-pinyin", title:"拼音", ico:"🔤",
+     sub:"声母、韵母、整体认读音节", lessons:[
+      {id:"zh-initials", title:"声母", ico:"🅱️", sub:"b p m f…",
+       teach:function(diff){
+         return [
+           teachSlide("🔤", "什么是拼音？",
+             "拼音是帮我们读汉字的小帮手。每个音节都有声母和韵母。"),
+           teachSlide("👨", "声母在前面",
+             "“爸”读 bà，b是声母，à是韵母。声母在最前面，读得轻而短。"),
+           teachSlide("🎵", "读一读",
+             "b p m f，d t n l，g k h，j q x。跟着Sunny读一读！",
+             "声母有：波、坡、摸、佛，得、特、讷、勒，哥、科、喝，鸡、七、西。"),
+           teachSlide("⭐", "轮到你啦",
+             "听一听词语，找出它的声母。点一个，或者说出来！")];
+       },
+       build:function(diff){
+         return buildPinyinItems(PINYIN_INITIALS, "initial", diff);
+       }},
+      {id:"zh-finals", title:"韵母", ico:"🅰️", sub:"a o e，ai ei ui…",
+       teach:function(diff){
+         return [
+           teachSlide("🔤", "韵母在后面",
+             "“猫”读 māo，m是声母，ao是韵母。韵母在声母后面，读得响而长。"),
+           teachSlide("🐱🐶🐮", "举个例子",
+             "猫的韵母是ao，狗的韵母是ou，牛的韵母是iu。"),
+           teachSlide("🎵", "读一读",
+             "a o e，i u ü，ai ei ui，ao ou iu。跟着Sunny读一读！",
+             "韵母有：啊、喔、鹅，衣、乌、鱼，爱、诶、威，熬、欧、优。"),
+           teachSlide("⭐", "轮到你啦",
+             "听一听词语，找出它的韵母。点一个，或者说出来！")];
+       },
+       build:function(diff){
+         return buildPinyinItems(PINYIN_FINALS, "final", diff);
+       }},
+      {id:"zh-whole", title:"整体认读音节", ico:"🧩",
+       sub:"zhi chi shi，一下子读出来",
+       teach:function(diff){
+         return [
+           teachSlide("🧩", "不用拼，一下子读",
+             "有些音节不用拼，要整体认读。比如 zhi、chi、shi、ri，看到就要一下子读出来。"),
+           teachSlide("🕷️🦁☀️", "举个例子",
+             "zhi是蜘蛛的蜘，shi是狮子的狮，ri是太阳的日。"),
+           teachSlide("⭐", "轮到你啦",
+             "看清音节，点一个答案，或者说出来！")];
+       },
+       build:function(diff){
+         return buildPinyinItems(PINYIN_WHOLE, "whole", diff);
+       }}
+    ]},
+    {id:"zh-chars", title:"识字", ico:"🀄",
+     sub:"认汉字，读句子",
+     lessons:CHAR_LESSONS.map(function(lesson){
+       return {id:lesson.id, title:lesson.title, ico:lesson.ico,
+         sub:lesson.sub,
+         teach:function(diff){ return charTeachSlides(lesson); },
+         build:function(diff){ return buildCharItems(lesson, diff); }};
+     })},
+    {id:"zh-poems", title:"古诗", ico:"📜",
+     sub:"一句一句听，一句一句背",
+     lessons:POEMS.map(function(poem){
+       return {id:poem.id, title:poem.title, ico:poem.ico,
+         sub:poem.sub,
+         teach:function(diff){ return poemTeachSlides(poem); },
+         build:function(diff){ return buildPoemItems(poem, diff); }};
+     })},
+    {id:"zh-talk", title:"看图说话", ico:"🖼️",
+     sub:"看图说一句话",
+     lessons:TALK_LESSONS.map(function(lesson){
+       return {id:lesson.id, title:lesson.title, ico:lesson.ico,
+         sub:lesson.sub,
+         teach:function(diff){ return talkTeachSlides(lesson); },
+         build:function(diff){ return buildTalkItems(lesson, diff); }};
+     })}
+  ];
+
+
+  /* ---------- shared Chinese-subject lesson flow ----------
+     Math and Chinese share: subject home, lesson start screen,
+     from-zero teach slides, choice / read-aloud / speak items,
+     stars, difficulty and the finish screen. */
+  var ZH_SUBJECTS = {
+    math:{
+      name:"数学", en:"Math", ico:"🧮", groups:MATH_GROUPS,
+      greetingText:"我们一起玩数学吧！选一节课！",
+      greetingSpeak:"你好！我是Sunny！我们一起玩数学吧！选一节课！",
+      diffDesc:{
+        easy:"10以内加减法，慢慢来。",
+        default:"20以内加减法，认真算。",
+        hard:"50以内加减法，挑战一下！"},
+      diffSpeak:{
+        easy:"简单模式！10以内加减法，星星是三分之一。",
+        default:"默认模式！20以内加减法，星星正常计算。",
+        hard:"挑战模式！50以内加减法，星星翻倍！"},
+      how:[["👀", "1. 先听Sunny讲"], ["🤔", "2. 想一想"],
+        ["👆", "3. 点选或说出答案"]],
+      grownups:"家长看这里：数学难度按数字范围分——简单10以内、"
+        + "默认20以内、挑战50以内加减法。每节课先有基础说明（图画+例子），"
+        + "再做10道题，应用题、图形和单位会穿插出现，数字每次都不一样。"
+        + "可以点选答案，也可以说出数字（中文、英文都可以）。"
+        + "答错会一步一步讲解，并记入数学错题本。"
+        + "星星和英语、语文共用同一份按日期累计记录：简单×1/3、默认×1、挑战×2。"
+        + "Sunny用中文语音讲数学。"
+    },
+    chinese:{
+      name:"语文", en:"Chinese", ico:"📖", groups:CHINESE_GROUPS,
+      greetingText:"我们一起学语文吧！选一节课！",
+      greetingSpeak:"你好！我是Sunny！我们一起学语文吧！选一节课！",
+      diffDesc:{
+        easy:"拼音汉字慢慢认，听和点选为主。",
+        default:"认字读句，古诗一句一句跟读。",
+        hard:"自己读、自己背，更挑战！"},
+      diffSpeak:{
+        easy:"简单模式！慢慢认，星星是三分之一。",
+        default:"默认模式！认字读句，星星正常计算。",
+        hard:"挑战模式！自己读自己背，星星翻倍！"},
+      how:[["👂", "1. 先听Sunny讲"], ["🗣️", "2. 大声读出来"],
+        ["⭐", "3. 读对得星星"]],
+      grownups:"家长看这里：语文包括拼音、识字、古诗和看图说话，"
+        + "每课先有基础说明，再练习。简单以听和点选为主，"
+        + "默认跟读句子和古诗，挑战自己读、自己背。"
+        + "朗读用语音识别检查（比较宽容），读错会再示范，"
+        + "不会一直卡住。星星与英语、数学共用按日期累计记录："
+        + "简单×1/3、默认×1、挑战×2。Sunny用中文语音讲语文。"
+    }
+  };
+  function zhLessonList(subject){
+    var out = [];
+    ZH_SUBJECTS[subject].groups.forEach(function(G){
+      G.lessons.forEach(function(L){ out.push(L); });
+    });
+    return out;
+  }
+  function zhLessonById(subject, id){
+    var list = zhLessonList(subject);
+    for(var i = 0; i < list.length; i++)
+      if(list[i].id === id) return list[i];
+    return null;
+  }
+  function zhTextHTML(s){
+    return esc(String(s))
+      .replace(/(\d+)\/(\d+)/g,
+        '<span class="frac"><span class="frac-n">$1</span>'
+        + '<span class="frac-d">$2</span></span>')
+      .replace(/□/g, '<span class="q-blank">□</span>');
+  }
+  function zhUserBarHTML(){
+    return '<div class="user-bar"><span class="who">👋 你好，'
+      + esc(auth.username) + '！</span>'
+      + '<span class="home-stars" aria-label="总星星和今日星星">'
+      + '⭐ 总星星 <b id="homeStarTotal">' + totalStars() + "</b>"
+      + ' · 今日 <b id="homeStarToday">' + todayStars() + "</b></span>"
+      + '<span class="sync-status">' + syncText() + "</span>"
+      + '<button type="button" class="test-sound-btn" id="testSoundBtn"'
+      + ' title="家长：点一下测试中文语音音量">🔊 测试声音</button>'
+      + '<button type="button" class="logout-btn" id="logoutBtn">'
+      + "切换账号 Log out</button></div>";
+  }
+  function bindZhUserBar(){
+    var testSoundBtn = $("testSoundBtn");
+    if(testSoundBtn) testSoundBtn.addEventListener("click", function(){
+      ensureAudio();
+      if(!state.soundOn){
+        state.soundOn = true;
+        var sb = $("soundBtn");
+        sb.textContent = "🔊";
+        sb.setAttribute("aria-pressed", "true");
+        sb.setAttribute("aria-label", "Turn sound off");
+      }
+      chime();
+      setTimeout(function(){
+        speakZh("你好！我是Sunny！能听清我说话吗？我们一起学习吧！", 0.95);
+      }, 480);
+    });
+    var logoutBtn = $("logoutBtn");
+    if(logoutBtn) logoutBtn.addEventListener("click", function(){
+      ding(); logout();
+    });
+  }
+  function renderZhHome(subject){
+    if(!auth || authExpired){
+      renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
+      return;
+    }
+    clearFlow(); cancelSpeech(); releaseMic(); relaxCleanup();
+    state.inWarmup = false; state.inReview = false; state.inRecap = false;
+    setPhase("home");
+    setScene("home");
+    paintSubjectChrome();
+    var cfg = ZH_SUBJECTS[subject];
+    sayZh("你好！我是 Sunny！", cfg.greetingText, cfg.greetingSpeak);
+    var sections = cfg.groups.map(function(G, gi){
+      var open = groupOpen[G.id] !== false;
+      var rows = G.lessons.map(function(L, li){
+        return '<button type="button" class="lesson-row" data-zh-lesson="'
+          + L.id + '" aria-label="开始' + esc(L.title) + '">'
+          + '<span class="row-num" aria-hidden="true">' + (li + 1)
+          + "</span>"
+          + '<span class="row-ico" aria-hidden="true">' + L.ico + "</span>"
+          + '<span class="row-title">' + esc(L.title) + "</span>"
+          + '<span class="row-words" aria-hidden="true">'
+          + esc(L.sub) + "</span>"
+          + '<span class="row-go" aria-hidden="true">▶</span></button>';
+      }).join("");
+      return '<section class="panel group zh-group tone' + (gi % 3)
+        + (open ? " open" : "") + '" aria-label="' + G.title + '">'
+        + '<button type="button" class="group-head" data-zh-group="'
+        + G.id + '" aria-expanded="' + (open ? "true" : "false")
+        + '" aria-label="' + G.title + "，" + G.lessons.length
+        + '节课。点一下' + (open ? "收起" : "展开") + '">'
+        + '<span class="group-ico" aria-hidden="true">' + G.ico + "</span>"
+        + '<span class="group-titles"><span class="group-name">'
+        + G.title + '</span><span class="group-sub">' + G.sub
+        + "</span></span>"
+        + '<span class="group-count">' + G.lessons.length + " 节课</span>"
+        + '<span class="group-chev" aria-hidden="true">▾</span></button>'
+        + '<div class="lesson-rows">' + rows + "</div></section>";
+    }).join("");
+    paintStarPill();
+    main.innerHTML =
+      subjectSwitcherHTML()
+      + zhUserBarHTML()
+      + '<section class="panel diff-panel" aria-label="难度">'
+      + "<h2>🎚️ 难度</h2>"
+      + '<p class="sub">选一个难度，每节课开始前还可以再改。</p>'
+      + subjectDifficultyHTML() + "</section>"
+      + '<div id="starWrap">' + starSectionHTML() + "</div>"
+      + sections
+      + (subject === "math"
+          ? '<div id="mathMistakeWrap">' + mathMistakeSectionHTML()
+            + "</div>"
+          : "")
+      + '<div class="how">'
+      + cfg.how.map(function(h){
+          return '<div><span class="big-ico">' + h[0] + "</span>"
+            + h[1] + "</div>";
+        }).join("")
+      + "</div>"
+      + '<p class="grownups">' + cfg.grownups + "</p>";
+    bindSubjectSwitcher(main);
+    bindSubjectDifficulty(main);
+    bindStarSection();
+    bindZhUserBar();
+    if(subject === "math") bindMathMistakeSection();
+    Array.prototype.forEach.call(main.querySelectorAll("[data-zh-lesson]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          renderZhStart(subject, btn.getAttribute("data-zh-lesson"));
+        });
+      });
+    Array.prototype.forEach.call(main.querySelectorAll("[data-zh-group]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          var id = btn.getAttribute("data-zh-group");
+          var section = btn.parentNode;
+          var nowOpen = !section.classList.contains("open");
+          section.classList.toggle("open", nowOpen);
+          btn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+          groupOpen[id] = nowOpen;
+          try{
+            window.localStorage.setItem("sunny-groups-open",
+              JSON.stringify(groupOpen));
+          }catch(e){}
+          ding();
+        });
+      });
+  }
+  function renderMathHome(){ renderZhHome("math"); }
+  function renderChineseHome(){ renderZhHome("chinese"); }
+
+  function renderZhStart(subject, id){
+    var L = zhLessonById(subject, id);
+    if(!L){ renderHome(); return; }
+    clearFlow(); cancelSpeech(); relaxCleanup();
+    setPhase("start");
+    setScene("school", L);
+    paintSubjectChrome();
+    var cfg = ZH_SUBJECTS[subject];
+    setBubble(L.title + "！", "先听Sunny讲一讲，再开始练习。选好难度，点开始！");
+    speakZh(cfg.name + "课：" + L.title
+      + "。先听Sunny讲一讲，再开始练习。选好难度，点开始！", 0.95);
+    main.innerHTML =
+      '<section class="panel"><div class="start-head">'
+      + '<span class="start-ico" aria-hidden="true">' + L.ico + "</span>"
+      + '<span class="group-titles"><span class="group-name">'
+      + esc(L.title) + '</span><span class="group-sub">' + esc(L.sub)
+      + "</span></span></div>"
+      + '<div class="word-strip" style="margin:4px 0 18px">'
+      + '<span class="word-chip">📖 先讲基础</span>'
+      + '<span class="word-chip">✏️ 再做练习</span>'
+      + '<span class="word-chip">⭐ 答对得星星</span></div>'
+      + "<h2>🎚️ 难度</h2>"
+      + '<p class="sub">简单 ⭐×1/3 · 默认 ⭐×1 · 挑战 ⭐×2</p>'
+      + subjectDifficultyHTML()
+      + '<div class="action-row">'
+      + '<button type="button" class="btn green big" id="zhStartBtn">'
+      + "▶ 开始</button>"
+      + '<button type="button" class="btn big" id="zhStartHomeBtn">'
+      + "🏠 回主页</button></div></section>";
+    bindSubjectDifficulty(main);
+    $("zhStartBtn").addEventListener("click", function(){
+      ding(); startZhLesson(subject, id);
+    });
+    $("zhStartHomeBtn").addEventListener("click", function(){
+      ding(); renderHome();
+    });
+  }
+
+  var zhSession = null;
+  function startZhLesson(subject, id){
+    var L = zhLessonById(subject, id);
+    if(!L || state.starting) return;
+    state.starting = true;
+    ensureAudio();
+    var begin = function(){
+      state.starting = false;
+      clearFlow(); cancelSpeech(); relaxCleanup();
+      state.lessonDifficulty = state.difficulty;
+      state.starCreditRaw = 0; state.starCreditAwarded = 0;
+      state.sectionStarStart = 0;
+      state.lessonStars = 0; state.streak = 0;
+      var diff = state.lessonDifficulty;
+      var items = L.build(diff);
+      zhSession = {
+        subject:subject, lesson:L,
+        slides:L.teach(diff), slideIdx:0,
+        items:items, idx:0, correct:0,
+        answered:false, stage:"teach"
+      };
+      state.unitsDone = 0;
+      state.unitsTotal = items.length;
+      dbgLog(subject + " lesson started: " + L.id
+        + " difficulty " + diff + " items " + items.length);
+      setScene("school", L);
+      renderTeachSlide();
+    };
+    primeMic(begin); /* tap or speak at every difficulty */
+  }
+  function zhHeadHTML(label){
+    var s = zhSession, dm = diffMeta(lessonDiff());
+    return '<div class="q-head"><span class="stage-tag">'
+      + s.lesson.ico + " " + esc(s.lesson.title) + "</span>"
+      + '<span class="q-count">' + label + "</span>"
+      + '<span class="stage-tag diff-' + dm.id + '">' + dm.ico + " "
+      + dm.zh + " · " + dm.stars + "</span></div>";
+  }
+  /* from-zero explanation slides before practice: Sunny teaches
+     with a picture and an example; tap or say 下一步 to continue */
+  function renderTeachSlide(){
+    var s = zhSession;
+    if(!s){ renderHome(); return; }
+    if(s.slideIdx >= s.slides.length){ renderZhItem(); return; }
+    s.stage = "teach";
+    setPhase("zh");
+    var slide = s.slides[s.slideIdx];
+    setBubble(slide.title, "听Sunny讲一讲 👀");
+    main.innerHTML =
+      '<section class="panel zh-q teach" aria-label="基础说明">'
+      + zhHeadHTML("基础说明 " + (s.slideIdx + 1) + " / "
+          + s.slides.length)
+      + dotsHTML(s.slides.length, s.slideIdx)
+      + (slide.pic
+          ? '<div class="q-pic teach-pic" aria-hidden="true">'
+            + slide.pic + "</div>"
+          : "")
+      + '<h2 class="teach-title">' + esc(slide.title) + "</h2>"
+      + '<p class="teach-text">' + zhTextHTML(slide.text) + "</p>"
+      + listenBarHTML()
+      + '<p class="feedback" id="feedback" aria-live="polite"></p>'
+      + '<p class="heard-text" id="heardText"></p>'
+      + '<div class="action-row">'
+      + '<button type="button" class="btn big" id="teachAgainBtn">'
+      + "🔊 再听一遍</button>"
+      + '<button type="button" class="btn green big" id="teachNextBtn">'
+      + (s.slideIdx >= s.slides.length - 1
+          ? "开始练习 ➜" : "下一步 ➜") + "</button>"
+      + '<button type="button" class="btn big" id="teachSkipBtn">'
+      + "跳过讲解</button></div></section>";
+    $("teachAgainBtn").addEventListener("click", function(){
+      ding(); renderTeachSlide();
+    });
+    $("teachNextBtn").addEventListener("click", function(){
+      ding(); advanceTeach();
+    });
+    $("teachSkipBtn").addEventListener("click", function(){
+      ding(); skipTeach();
+    });
+    beginAwait({
+      lang:"zh", fun:true, maxIdleRounds:3,
+      listenText:"说“下一步”，或者点按钮！",
+      tapText:"听完点“下一步”哦！👆",
+      promptSpeak:slide.speak,
+      promptRate:0.92,
+      check:function(alts){
+        var t = String(alts[0] || "");
+        if(/下一步|继续|懂了|明白|好了|开始|next/i.test(t))
+          return {ok:true, action:"next"};
+        if(/再听|重复|再说/.test(t)) return {ok:true, action:"again"};
+        return null;
+      },
+      wrongFeedback:function(){
+        return "说“下一步”，或者点按钮哦！";
+      },
+      helpSpeak:function(){ return "说下一步，或者点下面的按钮！"; },
+      idleFeedback:function(){ return "听完啦？说“下一步”哦！👀"; },
+      idleSpeak:function(){ return "听完了吗？说下一步，或者点按钮！"; },
+      onIdleGiveUp:function(){ advanceTeach(); },
+      onCorrect:function(matched){
+        if(matched && matched.action === "again"){
+          renderTeachSlide(); return;
+        }
+        advanceTeach();
+      }
+    });
+  }
+  function stopZhAwait(){
+    if(state.await) state.await.done = true;
+    state.await = null;
+    clearIdle(); stopListening(); cancelSpeech();
+    sunny.classList.remove("attract", "attract-bounce", "attract-spin");
+  }
+  function advanceTeach(){
+    var s = zhSession; if(!s) return;
+    stopZhAwait();
+    s.slideIdx++;
+    if(s.slideIdx >= s.slides.length) renderZhItem();
+    else renderTeachSlide();
+  }
+  function skipTeach(){
+    var s = zhSession; if(!s) return;
+    stopZhAwait();
+    s.slideIdx = s.slides.length;
+    renderZhItem();
+  }
+
+  function renderZhItem(){
+    var s = zhSession;
+    if(!s){ renderHome(); return; }
+    if(s.idx >= s.items.length){ renderZhFinish(); return; }
+    var item = s.items[s.idx];
+    s.answered = false;
+    s.stage = "item";
+    state.unitsDone = s.idx;
+    state.unitsTotal = s.items.length;
+    setPhase("zh");
+    if(item.kind === "read") renderZhReadItem(item);
+    else if(item.kind === "speak") renderZhSpeakItem(item);
+    else renderZhChoiceItem(item);
+  }
+  function nextZhItem(){
+    var s = zhSession; if(!s){ renderHome(); return; }
+    state.pendingNext = null;
+    s.idx++;
+    renderZhItem();
+  }
+  function zhPraiseAdvance(praiseLine, confirmText){
+    var s = zhSession;
+    var earned = awardStars(1);
+    ding();
+    confetti(45 + Math.min(60, state.streak * 10));
+    starBurst(4 + Math.min(10, state.streak * 2));
+    setListen("done", "⭐", praiseLine);
+    setFeedback("⭐ " + praiseLine
+      + (earned > 0 && lessonDiff() !== "default"
+          ? "  +" + earned + " ⭐" : "")
+      + (state.streak >= 2 ? "  🔥×" + state.streak : ""), "good");
+    setBubble(praiseLine + " 🎉", confirmText || "太棒了！");
+    state.pendingNext = function(){
+      state.pendingNext = null; nextZhItem();
+    };
+    speakZh(praiseLine + "！" + (confirmText || ""), 0.95, function(){
+      setTimeout(function(){
+        if(state.pendingNext){ var f = state.pendingNext; f(); }
+      }, 450);
+    });
+    if(s) s.correct++;
+  }
+
+  /* voice answer checking for choice items: numbers (Chinese,
+     digits, English), fractions, choice labels and aliases */
+  function checkZhVoice(item, text){
+    if(!text) return null;
+    if(item.matchVoice){
+      var y = item.matchVoice(text);
+      if(y !== null && y !== undefined)
+        return {ok:true, yours:String(y),
+          correct:String(y) === item.answer};
+      return null;
+    }
+    if(item.frac){
+      var f = parseSpokenFraction(text);
+      if(!f) return null;
+      return {ok:true, yours:fracStr(f.n, f.d),
+        correct:f.n * item.frac.d === item.frac.n * f.d};
+    }
+    if(item.value !== null && item.value !== undefined){
+      var v = parseSpokenNumber(text);
+      if(v === null) return null;
+      return {ok:true, yours:String(v), correct:v === item.value};
+    }
+    var t = String(text).replace(/\s+/g, "");
+    var lower = String(text).toLowerCase();
+    /* longest match wins, exact match beats everything, so
+       saying "zh" is not heard as "z" and "ai" not as "a" */
+    var best = null, bestScore = -1;
+    for(var i = 0; i < item.choices.length; i++){
+      var c = item.choices[i];
+      var aliases = [c].concat(
+        (item.voiceAliases && item.voiceAliases[c])
+        || (SHAPE_ALIASES[c] ? [SHAPE_ALIASES[c]] : []));
+      for(var j = 0; j < aliases.length; j++){
+        var alias = String(aliases[j]);
+        if(!alias) continue;
+        var score = -1;
+        if(t === alias || lower === alias.toLowerCase())
+          score = 100 + alias.length;
+        else if(t.indexOf(alias) > -1
+            || lower.indexOf(alias.toLowerCase()) > -1)
+          score = alias.length;
+        if(score > bestScore){ bestScore = score; best = c; }
+      }
+    }
+    if(best !== null)
+      return {ok:true, yours:best, correct:best === item.answer};
+    return null;
+  }
+  function renderZhChoiceItem(item){
+    var s = zhSession;
+    setBubble("第" + (s.idx + 1) + "题", "点一个答案，或者说出答案！");
+    main.innerHTML =
+      '<section class="panel zh-q" aria-label="练习题">'
+      + zhHeadHTML("第 " + (s.idx + 1) + " / " + s.items.length + " 题")
+      + dotsHTML(s.items.length, s.idx)
+      + (item.pic
+          ? '<div class="q-pic" aria-hidden="true">' + item.pic + "</div>"
+          : "")
+      + (item.bigText
+          ? '<p class="q-big">' + zhTextHTML(item.bigText) + "</p>"
+          : "")
+      + '<p class="q-text' + (item.big ? " equation" : "") + '">'
+      + zhTextHTML(item.text) + "</p>"
+      + '<div class="q-choices" role="group" aria-label="选择答案">'
+      + item.choices.map(function(c){
+          return '<button type="button" class="q-choice" data-choice="'
+            + esc(c) + '" aria-label="答案 ' + esc(c) + '">'
+            + zhTextHTML(c) + "</button>";
+        }).join("")
+      + "</div>"
+      + listenBarHTML()
+      + '<p class="feedback" id="feedback" aria-live="polite"></p>'
+      + '<p class="heard-text" id="heardText"></p>'
+      + '<div class="q-explain" id="zhExplain" hidden></div>'
+      + '<div class="action-row" id="zhNextRow" hidden>'
+      + '<button type="button" class="btn green big" id="zhNextBtn">'
+      + "下一题 ➜</button></div></section>";
+    Array.prototype.forEach.call(main.querySelectorAll("[data-choice]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          answerZhChoice(btn.getAttribute("data-choice"), null);
+        });
+      });
+    $("zhNextBtn").addEventListener("click", function(){
+      ding(); advanceZhExplain();
+    });
+    beginAwait({
+      lang:"zh", fun:true,
+      listenText:"我在听…说出你的答案！",
+      tapText:"点一个答案，或者说出答案！👆",
+      promptSpeak:item.speak,
+      promptRate:0.92,
+      check:function(alts){ return checkZhVoice(item, alts[0]); },
+      wrongFeedback:function(){
+        return "我没听清，再说一遍，或者点一个答案！🎤";
+      },
+      helpSpeak:function(){
+        return "我没听清。再说一遍答案，或者点一个答案哦！";
+      },
+      idleFeedback:function(){
+        return "Sunny 在等你哦！点一个答案，或者说出答案！👀";
+      },
+      idleSpeak:function(stage){
+        if(stage === 1) return "想一想，点一个答案，或者说出答案哦！";
+        if(stage === 2) return "题目是：" + item.speak + "慢慢想，你可以的！";
+        return item.speak + "点一个答案，或者说出来！";
+      },
+      onCorrect:function(matched){
+        if(matched && matched.parent){ skipZhItem(); return; }
+        answerZhChoice(matched.yours, matched);
+      }
+    });
+  }
+  function answerZhChoice(yours, matched){
+    var s = zhSession;
+    if(!s || s.answered || s.stage !== "item") return;
+    s.answered = true;
+    var item = s.items[s.idx];
+    var correct = matched ? !!matched.correct
+      : String(yours) === item.answer;
+    stopZhAwait();
+    Array.prototype.forEach.call(main.querySelectorAll("[data-choice]"),
+      function(card){
+        card.disabled = true;
+        var c = card.getAttribute("data-choice");
+        if(c === item.answer) card.classList.add("correct");
+        else if(c === String(yours)) card.classList.add("wrong");
+      });
+    setHeard("");
+    if(correct){
+      state.streak++;
+      zhPraiseAdvance(pickMathPraise(), "答案是" + item.answer + "，太棒了！");
+      return;
+    }
+    state.streak = 0;
+    sunnyReact("gentle");
+    if(s.subject === "math") recordMathMistake(s.lesson, item, yours);
+    var gentleLine = pickMathGentle();
+    setListen("done", "💡", "听 Sunny 讲一讲");
+    setFeedback(gentleLine + "！正确答案是 " + item.answer, "try");
+    setBubble(gentleLine + "！", "没关系，听 Sunny 讲一讲！");
+    var explain = $("zhExplain");
+    explain.hidden = false;
+    explain.innerHTML = '<p class="q-explain-title">💡 这样想：</p>'
+      + '<ol class="q-steps">'
+      + (item.explain || []).map(function(step){
+          return "<li>" + zhTextHTML(step) + "</li>";
+        }).join("")
+      + '</ol><p class="q-explain-answer">正确答案：<b>'
+      + zhTextHTML(item.answer) + "</b></p>";
+    $("zhNextRow").hidden = false;
+    s.stage = "explain";
+    var speakText = gentleLine + "。正确答案是" + speakify(item.answer)
+      + "。我们一起想一想："
+      + (item.explain || []).map(speakify).join("。") + "。";
+    speakZh(speakText, 0.92, function(){
+      if(!zhSession || zhSession !== s || s.stage !== "explain") return;
+      beginZhNextListen(s);
+    });
+  }
+  function beginZhNextListen(s){
+    beginAwait({
+      lang:"zh", fun:true, maxIdleRounds:3,
+      listenText:"说“下一题”，或者点按钮！",
+      tapText:"看完点“下一题”哦！👆",
+      promptSpeak:"看完了吗？说下一题，或者点按钮！",
+      promptRate:0.95,
+      check:function(alts){
+        var t = String(alts[0] || "");
+        if(/下一|继续|好了|懂了|明白|next/i.test(t)) return {ok:true};
+        return null;
+      },
+      wrongFeedback:function(){ return "说“下一题”，或者点按钮哦！"; },
+      helpSpeak:function(){ return "说下一题，或者点下面的按钮！"; },
+      idleFeedback:function(){ return "看完讲解，说“下一题”哦！👀"; },
+      idleSpeak:function(){ return "看完了吗？说下一题，或者点按钮！"; },
+      onIdleGiveUp:function(){ nextZhItem(); },
+      onCorrect:function(){ nextZhItem(); }
+    });
+  }
+  function advanceZhExplain(){
+    if(!zhSession) return;
+    stopZhAwait();
+    nextZhItem();
+  }
+  function skipZhItem(){
+    if(!zhSession) return;
+    state.streak = 0;
+    stopZhAwait();
+    nextZhItem();
+  }
+  function zhSkip(){
+    var s = zhSession; if(!s) return;
+    dbgLog("Skip tapped in zh phase, stage " + s.stage);
+    if(state.pendingNext){
+      var f = state.pendingNext; state.pendingNext = null;
+      clearIdle(); stopListening(); cancelSpeech(); f(); return;
+    }
+    if(s.stage === "teach"){ advanceTeach(); return; }
+    if(s.stage === "explain"){ advanceZhExplain(); return; }
+    skipZhItem();
+  }
+
+  /* read-aloud item （识字句子 / 古诗）: Sunny models, the child
+     reads, ASR checks leniently; three misses and Sunny reads it
+     together with the child and moves on — never stuck */
+  function renderZhReadItem(item){
+    var s = zhSession;
+    setBubble("读一读", "大声读出来，Sunny认真听！");
+    main.innerHTML =
+      '<section class="panel zh-q" aria-label="朗读练习">'
+      + zhHeadHTML("第 " + (s.idx + 1) + " / " + s.items.length + " 题")
+      + dotsHTML(s.items.length, s.idx)
+      + (item.pic
+          ? '<div class="q-pic" aria-hidden="true">' + item.pic + "</div>"
+          : "")
+      + '<p class="q-big">' + zhTextHTML(item.bigText) + "</p>"
+      + (item.subText
+          ? '<p class="q-sub">' + zhTextHTML(item.subText) + "</p>"
+          : "")
+      + '<p class="q-text">' + zhTextHTML(item.text) + "</p>"
+      + listenBarHTML()
+      + '<p class="feedback" id="feedback" aria-live="polite"></p>'
+      + '<p class="heard-text" id="heardText"></p>'
+      + '<div class="action-row">'
+      + '<button type="button" class="btn big" id="readAgainBtn">'
+      + "🔊 再听一遍</button></div></section>";
+    $("readAgainBtn").addEventListener("click", function(){
+      ding(); renderZhReadItem(item);
+    });
+    var cfg = {
+      lang:"zh", fun:true,
+      listenText:"我在听…大声读出来！",
+      tapText:"大声读出来，Sunny认真听！🎤",
+      promptSpeak:item.speak,
+      promptRate:0.9,
+      check:function(alts){
+        return item.checkText(alts[0]) ? {ok:true} : null;
+      },
+      wrongFeedback:function(attempts){
+        return attempts >= 2
+          ? "差一点点，再听Sunny读一遍，跟着读！"
+          : "再试一次，大声一点！💪";
+      },
+      helpSpeak:function(){ return item.helpSpeak; },
+      idleFeedback:function(){ return "Sunny 在等你读哦！👀"; },
+      idleSpeak:function(stage){
+        if(stage === 1) return "大声读出来，我在听！";
+        return item.helpSpeak;
+      },
+      onWrong:function(attempts){
+        if(attempts >= 3){
+          /* read it together and move on, no star, no scolding */
+          cfg.done = true;
+          if(state.await === cfg) state.await = null;
+          clearIdle(); stopListening();
+          state.streak = 0;
+          setListen("done", "💡", "我们一起读");
+          setFeedback("没关系，我们一起读一遍，下次就会啦！", "try");
+          state.pendingNext = function(){
+            state.pendingNext = null; nextZhItem();
+          };
+          speakZh("没关系，我们一起读：" + item.helpSpeak, 0.9,
+            function(){
+              setTimeout(function(){
+                if(state.pendingNext){ var f = state.pendingNext; f(); }
+              }, 450);
+            });
+          return true;
+        }
+        return false;
+      },
+      onCorrect:function(matched){
+        if(matched && matched.parent){ skipZhItem(); return; }
+        if(s.answered) return;
+        s.answered = true;
+        state.streak++;
+        zhPraiseAdvance(item.praiseText || pickMathPraise(), "读得真好！");
+      }
+    };
+    beginAwait(cfg);
+  }
+
+  /* speak-a-sentence item （看图说话）: any real sentence earns
+     praise and a star; too short gets a gentle nudge, then a
+     model sentence — always encouraging */
+  function renderZhSpeakItem(item){
+    var s = zhSession;
+    setBubble("看图说话", "把看到的说成一句话！");
+    main.innerHTML =
+      '<section class="panel zh-q" aria-label="看图说话">'
+      + zhHeadHTML("第 " + (s.idx + 1) + " / " + s.items.length + " 幅图")
+      + dotsHTML(s.items.length, s.idx)
+      + '<div class="q-pic scene-pic" aria-hidden="true">' + item.pic
+      + "</div>"
+      + '<p class="q-text">' + zhTextHTML(item.text) + "</p>"
+      + (item.starter
+          ? '<p class="q-sub">' + zhTextHTML(item.starter) + "</p>"
+          : "")
+      + listenBarHTML()
+      + '<p class="feedback" id="feedback" aria-live="polite"></p>'
+      + '<p class="heard-text" id="heardText"></p>'
+      + '<div class="action-row">'
+      + '<button type="button" class="btn green big" id="speakDoneBtn">'
+      + "我说完了 ➜</button></div></section>";
+    $("speakDoneBtn").addEventListener("click", function(){
+      if(s.answered) return;
+      ding();
+      if(state.micBlocked){
+        /* cannot hear the child: trust the tap */
+        s.answered = true;
+        stopZhAwait();
+        state.streak++;
+        zhPraiseAdvance("说得真好！", item.model);
+      }else{
+        skipZhItem();
+      }
+    });
+    var cfg = {
+      lang:"zh", fun:true,
+      listenText:"我在听…说一句话！",
+      tapText:"大声说一句话！🎤",
+      promptSpeak:item.speak,
+      promptRate:0.92,
+      check:function(alts){
+        var t = stripPunct(alts[0]);
+        return t.length >= item.minChars ? {ok:true} : null;
+      },
+      wrongFeedback:function(){
+        return "再多说一点：谁在哪里做什么？💪";
+      },
+      helpSpeak:function(){
+        return "想一想：谁在哪里做什么？大声说出来！";
+      },
+      idleFeedback:function(){ return "Sunny 在等你说话哦！👀"; },
+      idleSpeak:function(stage){
+        if(stage === 1) return "看这幅图，说一句话吧！";
+        return "谁在哪里做什么？说一句话！";
+      },
+      onWrong:function(attempts){
+        if(attempts >= 2){
+          cfg.done = true;
+          if(state.await === cfg) state.await = null;
+          clearIdle(); stopListening();
+          state.streak = 0;
+          setListen("done", "💡", "听Sunny说一遍");
+          setFeedback("可以这样说：" + item.model, "try");
+          state.pendingNext = function(){
+            state.pendingNext = null; nextZhItem();
+          };
+          speakZh("没关系，可以这样说：" + item.model
+            + "下次你也试一试！", 0.92, function(){
+              setTimeout(function(){
+                if(state.pendingNext){ var f = state.pendingNext; f(); }
+              }, 450);
+            });
+          return true;
+        }
+        return false;
+      },
+      onCorrect:function(matched){
+        if(matched && matched.parent){ skipZhItem(); return; }
+        if(s.answered) return;
+        s.answered = true;
+        state.streak++;
+        zhPraiseAdvance("说得真完整！", "你说得真好！");
+      }
+    };
+    beginAwait(cfg);
+  }
+
+  function renderZhFinish(){
+    var s = zhSession;
+    if(!s){ renderHome(); return; }
+    s.stage = "finish";
+    state.unitsDone = s.items.length;
+    setPhase("done");
+    sectionTopUp(); /* Easy: a finished lesson pays at least 1 star */
+    var dm = diffMeta(lessonDiff());
+    var ratio = s.items.length ? s.correct / s.items.length : 0;
+    var celeb = ratio >= 0.9 ? "太厉害了，小明星！"
+      : ratio >= 0.7 ? "做得真棒！"
+      : ratio >= 0.5 ? "不错，继续加油！" : "完成啦，慢慢来！";
+    setBubble(celeb + " 🎉",
+      s.lesson.title + "完成！答对 " + s.correct + " / "
+      + s.items.length + "，得到 " + state.lessonStars + " 颗星星！");
+    confetti(160);
+    setTimeout(function(){ confetti(90); }, 650);
+    var list = zhLessonList(s.subject);
+    var next = list[(list.indexOf(s.lesson) + 1) % list.length];
+    var starLine = "";
+    for(var i = 0; i < Math.min(state.lessonStars, 10); i++)
+      starLine += "⭐";
+    main.innerHTML =
+      '<section class="panel finish"><span class="trophy" '
+      + 'aria-hidden="true">🏆</span>'
+      + "<h2>" + esc(celeb) + "</h2>"
+      + '<p class="sub">' + s.lesson.ico + " " + esc(s.lesson.title)
+      + "完成！</p>"
+      + '<div class="star-line" aria-label="得到' + state.lessonStars
+      + '颗星星">' + starLine + "</div>"
+      + '<p class="sub">答对 <b>' + s.correct + " / " + s.items.length
+      + "</b> · 得到 <b>" + state.lessonStars + " 颗星星</b></p>"
+      + '<p class="sub">' + dm.ico + " 难度 <b>" + dm.zh + " "
+      + dm.name + "</b> · 星星 " + dm.stars + "</p>"
+      + '<p class="sub">⭐ 本节 <b>' + state.lessonStars
+      + "</b> · 今日 <b>" + todayStars()
+      + "</b> · 累计 <b>" + totalStars() + "</b></p>"
+      + '<p class="sub">说：“再来一次”、“下一节”或者“回主页”！</p>'
+      + listenBarHTML()
+      + '<p class="feedback" id="feedback" aria-live="polite"></p>'
+      + '<p class="heard-text" id="heardText"></p>'
+      + '<div class="action-row">'
+      + '<button type="button" class="btn green big" id="zhAgainBtn">'
+      + "🔁 再来一次</button>"
+      + '<button type="button" class="btn purple big" id="zhNextLessonBtn">'
+      + esc(next.title) + " ➜</button>"
+      + '<button type="button" class="btn primary big" id="zhFinishHome">'
+      + "🏠 回主页</button></div></section>";
+    function choose(action){
+      if(action === "again") startZhLesson(s.subject, s.lesson.id);
+      else if(action === "next") startZhLesson(s.subject, next.id);
+      else renderHome();
+    }
+    var cfg = {
+      lang:"zh", fun:true,
+      listenText:"我在听…说“再来一次”！",
+      tapText:"点一个按钮吧！👆",
+      promptSpeak:celeb + "你得到" + state.lessonStars
+        + "颗星星！说：再来一次！或者：下一节！或者：回主页！",
+      promptRate:0.95,
+      check:function(alts){
+        var t = String(alts[0] || "");
+        if(/主页|回家|home/i.test(t)) return {ok:true, action:"home"};
+        if(/下一|next/i.test(t)) return {ok:true, action:"next"};
+        if(/再来|重来|again/i.test(t)) return {ok:true, action:"again"};
+        return null;
+      },
+      wrongFeedback:function(){
+        return "说：再来一次、下一节，或者回主页！💪";
+      },
+      helpSpeak:function(){
+        return "你可以说：再来一次！或者：下一节！或者：回主页！";
+      },
+      idleFeedback:function(){ return "Sunny 在等你哦！👀"; },
+      idleSpeak:function(stage){
+        if(stage === 1) return "我在听，说再来一次！";
+        return "你还在吗？说再来一次、下一节，或者回主页！";
+      },
+      onCorrect:function(matched){ choose(matched.action || "home"); }
+    };
+    function buttonChoose(action){
+      if(state.await === cfg) cfg.done = true;
+      state.await = null; clearIdle(); stopListening(); cancelSpeech();
+      choose(action);
+    }
+    $("zhAgainBtn").addEventListener("click", function(){
+      buttonChoose("again");
+    });
+    $("zhNextLessonBtn").addEventListener("click", function(){
+      buttonChoose("next");
+    });
+    $("zhFinishHome").addEventListener("click", function(){
+      buttonChoose("home");
+    });
+    beginAwait(cfg);
+  }
+
+  /* math mistake book （数学错题本）: per account on this device,
+     shown on the math home screen for grown-ups */
+  var mathMistakeOpen = false;
+  function mathMistakeKey(){
+    return "sunny-math-mistakes-v1:"
+      + (auth ? String(auth.username).toLowerCase() : "");
+  }
+  function readMathMistakes(){
+    try{
+      var list = JSON.parse(
+        window.localStorage.getItem(mathMistakeKey()) || "[]");
+      return Array.isArray(list)
+        ? list.filter(function(m){ return m && m.q; }) : [];
+    }catch(e){ return []; }
+  }
+  function recordMathMistake(lesson, item, yours){
+    if(!auth) return;
+    var list = readMathMistakes();
+    var found = null;
+    list.forEach(function(m){
+      if(m.q === item.text && m.a === item.answer) found = m;
+    });
+    if(found){
+      found.count = (found.count || 1) + 1;
+      found.yours = String(yours);
+      found.date = todayKey();
+      found.lesson = lesson.title;
+      list = [found].concat(list.filter(function(m){
+        return m !== found;
+      }));
+    }else{
+      list.unshift({q:item.text, a:item.answer, yours:String(yours),
+        lesson:lesson.title, ico:lesson.ico, date:todayKey(), count:1});
+    }
+    list = list.slice(0, 60);
+    try{
+      window.localStorage.setItem(mathMistakeKey(), JSON.stringify(list));
+    }catch(e){}
+    dbgLog("math mistake recorded: " + item.text
+      + " (book now " + list.length + ")");
+  }
+  function mathMistakeSectionHTML(){
+    var list = readMathMistakes();
+    var rows = list.map(function(m){
+      return '<div class="mistake-row">'
+        + '<span class="m-pic" aria-hidden="true">' + (m.ico || "🧮")
+        + "</span>"
+        + '<span class="m-main"><span class="m-word">'
+        + zhTextHTML(m.q) + "</span>"
+        + '<span class="m-sentence" style="display:block">正确答案 '
+        + zhTextHTML(m.a) + " · 你答的是 " + zhTextHTML(m.yours || "")
+        + "</span>"
+        + '<span class="m-meta" style="display:block">'
+        + esc(m.lesson || "") + (m.date ? " · " + m.date : "")
+        + "</span></span>"
+        + '<span class="m-count">错 ×' + (m.count || 1)
+        + "</span></div>";
+    }).join("");
+    return '<section class="panel group mistake-panel'
+      + (mathMistakeOpen ? " open" : "") + '" aria-label="数学错题本">'
+      + '<button type="button" class="group-head" id="mathMistakeHead"'
+      + ' aria-expanded="' + (mathMistakeOpen ? "true" : "false") + '"'
+      + ' aria-label="数学错题本，' + list.length + '道错题。点一下'
+      + (mathMistakeOpen ? "收起" : "展开") + '">'
+      + '<span class="group-ico" aria-hidden="true">📒</span>'
+      + '<span class="group-titles"><span class="group-name">'
+      + '数学错题本</span><span class="group-sub">'
+      + "给家长看 · 答错的题目都在这里</span></span>"
+      + '<span class="group-count">' + list.length + " 道错题</span>"
+      + '<span class="group-chev" aria-hidden="true">▾</span></button>'
+      + '<div class="mistake-list">'
+      + (list.length ? rows
+          : '<div class="mistake-empty">还没有错题。答错的数学题'
+            + "会自动记在这里，方便复习。</div>")
+      + '<div class="mistake-foot"><p class="mistake-note">'
+      + "错题保存在这台设备上这个账号里，最多记60道，"
+      + "最新的在最前面。</p>"
+      + (list.length
+          ? '<button type="button" class="clear-mistakes" '
+            + 'id="clearMathMistakes">清空错题</button>'
+          : "")
+      + "</div></div></section>";
+  }
+  function bindMathMistakeSection(){
+    var head = $("mathMistakeHead");
+    if(head) head.addEventListener("click", function(){
+      mathMistakeOpen = !mathMistakeOpen;
+      var wrap = $("mathMistakeWrap");
+      if(wrap){
+        wrap.innerHTML = mathMistakeSectionHTML();
+        bindMathMistakeSection();
+      }
+      ding();
+    });
+    var clear = $("clearMathMistakes");
+    if(clear) clear.addEventListener("click", function(){
+      if(!clear.classList.contains("confirm")){
+        clear.classList.add("confirm");
+        clear.textContent = "再点一次清空";
+        setTimeout(function(){
+          if(document.body.contains(clear)){
+            clear.classList.remove("confirm");
+            clear.textContent = "清空错题";
+          }
+        }, 3500);
+        return;
+      }
+      try{ window.localStorage.removeItem(mathMistakeKey()); }catch(e){}
+      dbgLog("math mistake book cleared by grown-up");
+      var wrap = $("mathMistakeWrap");
+      if(wrap){
+        wrap.innerHTML = mathMistakeSectionHTML();
+        bindMathMistakeSection();
+      }
+      ding();
+    });
+  }
+
+
+  /* ---------- relax module （放松） ----------
+     Play time is earned with today's stars: every 10 stars
+     earned today = 1 minute of relax time, capped at 30 minutes
+     a day. The countdown runs while a game is open; used time
+     is remembered per account per day on this device, so a
+     refresh does not reset it. When time runs out the games
+     gently lock and Sunny prompts the child to earn more stars
+     in English / Math / Chinese. Relax never earns stars.
+     Cartoons link out to official platforms (no embeds). */
+  var relaxTimer = null, relaxGameCleanup = null, relaxWarned = false;
+  function relaxEarnedSec(){
+    return Math.min(30, Math.floor(todayStars() / 10)) * 60;
+  }
+  function relaxUsedKey(){
+    return "sunny-relax-v1:"
+      + (auth ? String(auth.username).toLowerCase() : "")
+      + ":" + todayKey();
+  }
+  function relaxUsedSec(){
+    try{
+      var n = parseInt(window.localStorage.getItem(relaxUsedKey()), 10);
+      return isFinite(n) && n > 0 ? n : 0;
+    }catch(e){ return 0; }
+  }
+  function relaxSaveUsed(sec){
+    try{ window.localStorage.setItem(relaxUsedKey(), String(sec)); }
+    catch(e){}
+  }
+  function relaxRemainingSec(){
+    return Math.max(0, relaxEarnedSec() - relaxUsedSec());
+  }
+  function fmtClock(sec){
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function relaxCleanup(){
+    if(relaxTimer){ clearInterval(relaxTimer); relaxTimer = null; }
+    if(relaxGameCleanup){
+      try{ relaxGameCleanup(); }catch(e){}
+      relaxGameCleanup = null;
+    }
+  }
+  function paintRelaxClocks(){
+    var text = "⏰ " + fmtClock(relaxRemainingSec());
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".relax-clock"),
+      function(el){ el.textContent = text; });
+  }
+  function startRelaxTimer(){
+    if(relaxTimer) clearInterval(relaxTimer);
+    relaxWarned = relaxRemainingSec() <= 60;
+    paintRelaxClocks();
+    relaxTimer = setInterval(function(){
+      if(document.hidden) return; /* tab away: time pauses */
+      relaxSaveUsed(relaxUsedSec() + 1);
+      var left = relaxRemainingSec();
+      paintRelaxClocks();
+      if(left === 60 && !relaxWarned){
+        relaxWarned = true;
+        speakZh("放松时间还有一分钟哦，玩完这一局就休息一下吧！", 0.95);
+      }
+      if(left <= 0) lockRelax();
+    }, 1000);
+  }
+  function lockRelax(){
+    relaxCleanup();
+    cancelSpeech();
+    setPhase("home");
+    setScene("home");
+    paintSubjectChrome();
+    sayZh("时间到啦！", "放松时间用完啦，去学习赚星星吧！⭐",
+      "放松时间用完啦！去英语、数学或者语文赚星星，就能再玩啦！");
+    main.innerHTML =
+      subjectSwitcherHTML()
+      + zhUserBarHTML()
+      + '<section class="panel finish" aria-label="放松时间用完了">'
+      + '<span class="trophy" aria-hidden="true">🔒</span>'
+      + "<h2>放松时间用完啦</h2>"
+      + '<p class="sub">今天已经放松了 <b>'
+      + Math.round(relaxUsedSec() / 60) + " 分钟</b>。</p>"
+      + '<p class="sub">每赚 <b>10 颗星星</b>，就能换 <b>1 分钟</b>'
+      + "放松时间（每天最多30分钟）。</p>"
+      + '<p class="sub">今日星星 <b>' + todayStars()
+      + "</b> · 累计 <b>" + totalStars() + "</b></p>"
+      + '<div class="action-row">'
+      + '<button type="button" class="btn primary big" data-earn="english">'
+      + "🔤 去学英语</button>"
+      + '<button type="button" class="btn teal big" data-earn="math">'
+      + "🧮 去学数学</button>"
+      + '<button type="button" class="btn purple big" data-earn="chinese">'
+      + "📖 去学语文</button></div></section>";
+    bindSubjectSwitcher(main);
+    bindZhUserBar();
+    Array.prototype.forEach.call(main.querySelectorAll("[data-earn]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          ding();
+          setSubject(btn.getAttribute("data-earn"));
+          renderHome();
+        });
+      });
+    confetti(50);
+  }
+  var RELAX_GAMES = [
+    {id:"memory", ico:"🃏", title:"记忆翻牌", sub:"翻开两张一样的牌"},
+    {id:"whack", ico:"🦉", title:"打地鼠", sub:"Sunny冒头，快点它"},
+    {id:"draw", ico:"🎨", title:"画画板", sub:"涂涂画画，保存作品"},
+    {id:"snake", ico:"🐍", title:"贪吃蛇", sub:"吃苹果，越长越长"}
+  ];
+  var RELAX_CARTOONS = [
+    {ico:"🐷", title:"小猪佩奇（英文版）", platform:"哔哩哔哩番剧",
+     desc:"佩奇一家的快乐生活，顺便听英语",
+     url:"https://www.bilibili.com/en/bangumi/play/ss48296"},
+    {ico:"🐶", title:"汪汪队立大功", platform:"哔哩哔哩番剧",
+     desc:"狗狗救援队出发，中文配音",
+     url:"https://www.bilibili.com/en/bangumi/play/ep479598"},
+    {ico:"👦", title:"新大头儿子和小头爸爸", platform:"CCTV少儿",
+     desc:"央视少儿官方频道",
+     url:"https://www.youtube.com/watch?v=aJibIvz70T4"},
+    {ico:"📺", title:"央视网亲子动画", platform:"央视网",
+     desc:"很多经典动画，正版免费看",
+     url:"http://donghua.cctv.com/special/qzdhzt/shouye/"}
+  ];
+  function renderRelaxHome(){
+    if(!auth || authExpired){
+      renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
+      return;
+    }
+    clearFlow(); cancelSpeech(); releaseMic(); relaxCleanup();
+    state.inWarmup = false; state.inReview = false; state.inRecap = false;
+    setPhase("home");
+    setScene("home");
+    paintSubjectChrome();
+    var left = relaxRemainingSec();
+    var earnedMin = Math.floor(relaxEarnedSec() / 60);
+    var toNext = todayStars() >= 300 ? 0 : 10 - (todayStars() % 10);
+    sayZh("放松时间！🎈",
+      left > 0
+        ? "你还有 " + fmtClock(left) + " 放松时间，玩个游戏吧！"
+        : "先去学习赚星星，再来放松哦！",
+      left > 0
+        ? "放松时间！你还有" + Math.ceil(left / 60)
+          + "分钟，玩个游戏，或者看一集动画片吧！"
+        : "放松时间还没解锁哦。先去学习，每赚十颗星星，就能换一分钟放松时间！");
+    paintStarPill();
+    var gameCards = RELAX_GAMES.map(function(g){
+      return '<button type="button" class="relax-card" data-relax-game="'
+        + g.id + '"' + (left > 0 ? "" : " disabled")
+        + ' aria-label="' + g.title + (left > 0 ? "" : "，已锁定") + '">'
+        + '<span class="r-ico" aria-hidden="true">'
+        + (left > 0 ? g.ico : "🔒") + "</span>"
+        + '<span class="r-title">' + g.title + "</span>"
+        + '<span class="r-sub">' + g.sub + "</span></button>";
+    }).join("");
+    var cartoonRows = RELAX_CARTOONS.map(function(c){
+      var inner = '<span class="row-ico" aria-hidden="true">'
+        + (left > 0 ? c.ico : "🔒") + "</span>"
+        + '<span class="row-title">' + esc(c.title)
+        + '<span class="cartoon-desc">' + esc(c.desc) + "</span></span>"
+        + '<span class="group-count">' + esc(c.platform) + "</span>"
+        + '<span class="row-go" aria-hidden="true">▶</span>';
+      return left > 0
+        ? '<a class="lesson-row cartoon-row" href="' + c.url
+          + '" target="_blank" rel="noopener noreferrer" aria-label="看'
+          + esc(c.title) + "（" + esc(c.platform) + '，新窗口打开）">'
+          + inner + "</a>"
+        : '<div class="lesson-row cartoon-row locked" aria-label="'
+          + esc(c.title) + '，已锁定">' + inner + "</div>";
+    }).join("");
+    main.innerHTML =
+      subjectSwitcherHTML()
+      + zhUserBarHTML()
+      + '<section class="panel relax-panel" aria-label="放松时间">'
+      + "<h2>🎈 放松时间</h2>"
+      + '<p class="sub">今天每赚 <b>10 颗星星</b>换 <b>1 分钟</b>放松时间，'
+      + "每天最多 30 分钟。放松不赚星星哦。</p>"
+      + '<div class="relax-stats">'
+      + '<div class="relax-stat"><span class="rs-num">⭐ '
+      + todayStars() + '</span><span class="rs-label">今日星星</span></div>'
+      + '<div class="relax-stat"><span class="rs-num">' + earnedMin
+      + ' 分钟</span><span class="rs-label">已换放松时间</span></div>'
+      + '<div class="relax-stat"><span class="rs-num">'
+      + Math.floor(relaxUsedSec() / 60)
+      + ' 分钟</span><span class="rs-label">今天已放松</span></div>'
+      + '<div class="relax-stat highlight"><span class="rs-num relax-clock">⏰ '
+      + fmtClock(left) + '</span><span class="rs-label">剩余放松时间</span></div>'
+      + "</div>"
+      + (left > 0
+          ? '<p class="sub relax-note">玩游戏时倒计时会走，'
+            + "时间用完游戏会自动锁定。"
+            + (toNext > 0
+                ? "再赚 " + toNext + " 颗星星，又能多玩1分钟！"
+                : "")
+            + "</p>"
+          : '<p class="sub relax-note">🔒 还没有放松时间。去英语、数学'
+            + "或语文赚星星吧，赚满10颗就能玩1分钟！</p>"
+            + '<div class="action-row">'
+            + '<button type="button" class="btn primary big" data-earn="english">🔤 英语</button>'
+            + '<button type="button" class="btn teal big" data-earn="math">🧮 数学</button>'
+            + '<button type="button" class="btn purple big" data-earn="chinese">📖 语文</button>'
+            + "</div>")
+      + "</section>"
+      + '<section class="panel zh-group tone1" aria-label="小游戏">'
+      + '<div class="group-head"><span class="group-ico" aria-hidden="true">🎮</span>'
+      + '<span class="group-titles"><span class="group-name">小游戏</span>'
+      + '<span class="group-sub">在页面里直接玩，倒计时会走</span></span></div>'
+      + '<div class="relax-grid">' + gameCards + "</div></section>"
+      + '<section class="panel zh-group tone2" aria-label="动画片">'
+      + '<div class="group-head"><span class="group-ico" aria-hidden="true">📺</span>'
+      + '<span class="group-titles"><span class="group-name">动画片</span>'
+      + '<span class="group-sub">点开去官方平台看（新窗口）</span></span></div>'
+      + '<div class="lesson-rows" style="display:flex">' + cartoonRows
+      + "</div></section>"
+      + '<p class="grownups">家长看这里：放松时间用今日星星兑换'
+      + "（10星=1分钟，每天上限30分钟），已用时间按账号按天记在这台设备上，"
+      + "刷新不会清零。玩内置游戏时倒计时运行，切到后台暂停，"
+      + "时间用完自动锁定并提示去学习。动画片链接到哔哩哔哩番剧、"
+      + "CCTV少儿和央视网等官方平台（部分内容可能需要会员或受地区限制），"
+      + "在外部平台观看的时间无法计时，请家长陪同把关。放松不产生星星。</p>";
+    bindSubjectSwitcher(main);
+    bindZhUserBar();
+    Array.prototype.forEach.call(main.querySelectorAll("[data-relax-game]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          ding();
+          openRelaxGame(btn.getAttribute("data-relax-game"));
+        });
+      });
+    Array.prototype.forEach.call(main.querySelectorAll("[data-earn]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          ding();
+          setSubject(btn.getAttribute("data-earn"));
+          renderHome();
+        });
+      });
+  }
+  function openRelaxGame(id){
+    if(relaxRemainingSec() <= 0){ lockRelax(); return; }
+    var game = null;
+    RELAX_GAMES.forEach(function(g){ if(g.id === id) game = g; });
+    if(!game) return;
+    clearFlow(); cancelSpeech(); relaxCleanup();
+    setPhase("home");
+    setScene("home");
+    paintSubjectChrome();
+    setBubble(game.title + " " + game.ico, game.sub + "！");
+    speakZh(game.title + "！" + game.sub + "！", 0.95);
+    main.innerHTML =
+      '<section class="panel relax-game" aria-label="' + game.title + '">'
+      + '<div class="q-head"><span class="stage-tag">' + game.ico + " "
+      + game.title + "</span>"
+      + '<span class="stage-tag relax-clock-tag">剩余 '
+      + '<span class="relax-clock">⏰ ' + fmtClock(relaxRemainingSec())
+      + "</span></span>"
+      + '<button type="button" class="btn" id="relaxBackBtn">'
+      + "⬅ 回放松主页</button></div>"
+      + '<div id="relaxGameBox"></div></section>';
+    $("relaxBackBtn").addEventListener("click", function(){
+      ding(); renderRelaxHome();
+    });
+    var box = $("relaxGameBox");
+    if(id === "memory") relaxGameCleanup = initMemoryGame(box);
+    else if(id === "whack") relaxGameCleanup = initWhackGame(box);
+    else if(id === "draw") relaxGameCleanup = initDrawGame(box);
+    else if(id === "snake") relaxGameCleanup = initSnakeGame(box);
+    startRelaxTimer();
+  }
+  function initMemoryGame(box){
+    var emojis = ["🍎", "🐶", "🌻", "🚗", "🐱", "🍓"];
+    var cards, open, matched, moves, lock;
+    function setup(){
+      cards = shuffle(emojis.concat(emojis));
+      open = []; matched = 0; moves = 0; lock = false;
+      box.innerHTML =
+        '<p class="game-status" id="memStatus">翻开两张一样的牌！</p>'
+        + '<div class="memory-grid">'
+        + cards.map(function(e, i){
+            return '<button type="button" class="memory-card" data-i="'
+              + i + '" aria-label="第' + (i + 1) + '张牌">'
+              + '<span class="mem-face">❓</span></button>';
+          }).join("")
+        + "</div>"
+        + '<div class="action-row"><button type="button" '
+        + 'class="btn big" id="memAgain">🔁 重新洗牌</button></div>';
+      Array.prototype.forEach.call(box.querySelectorAll(".memory-card"),
+        function(btn){
+          btn.addEventListener("click", function(){
+            flip(parseInt(btn.getAttribute("data-i"), 10), btn);
+          });
+        });
+      $("memAgain").addEventListener("click", function(){
+        ding(); setup();
+      });
+    }
+    function flip(i, btn){
+      if(lock || btn.classList.contains("flipped")
+          || btn.classList.contains("matched")) return;
+      btn.classList.add("flipped");
+      btn.querySelector(".mem-face").textContent = cards[i];
+      ding();
+      open.push({i:i, btn:btn});
+      if(open.length < 2) return;
+      moves++;
+      var a = open[0], b = open[1];
+      open = [];
+      if(cards[a.i] === cards[b.i]){
+        a.btn.classList.add("matched");
+        b.btn.classList.add("matched");
+        matched++;
+        chime();
+        $("memStatus").textContent = matched >= emojis.length
+          ? "🎉 全部找到啦！一共翻了 " + moves + " 次！"
+          : "找到一对！还剩 " + (emojis.length - matched) + " 对";
+        if(matched >= emojis.length){
+          confetti(90);
+          speakZh("全部找到啦！你的记性真好！", 0.95);
+        }
+      }else{
+        lock = true;
+        $("memStatus").textContent = "不一样，再想想它们在哪儿…";
+        setTimeout(function(){
+          [a, b].forEach(function(x){
+            x.btn.classList.remove("flipped");
+            x.btn.querySelector(".mem-face").textContent = "❓";
+          });
+          lock = false;
+        }, 800);
+      }
+    }
+    setup();
+    return function(){};
+  }
+  function initWhackGame(box){
+    var score, timeLeft, moleAt, spawnTimer, tickTimer, playing;
+    function setup(){
+      score = 0; timeLeft = 45; moleAt = -1; playing = true;
+      box.innerHTML =
+        '<p class="game-status" id="whackStatus">Sunny冒头就点它！'
+        + "得分 0 · 还剩 45 秒</p>"
+        + '<div class="whack-grid">'
+        + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function(i){
+            return '<button type="button" class="whack-hole" data-i="'
+              + i + '" aria-label="洞' + (i + 1) + '">'
+              + '<span class="whack-face">🕳️</span></button>';
+          }).join("")
+        + "</div>"
+        + '<div class="action-row"><button type="button" '
+        + 'class="btn big" id="whackAgain">🔁 再来一局</button></div>';
+      Array.prototype.forEach.call(box.querySelectorAll(".whack-hole"),
+        function(btn){
+          btn.addEventListener("click", function(){
+            hit(parseInt(btn.getAttribute("data-i"), 10), btn);
+          });
+        });
+      $("whackAgain").addEventListener("click", function(){
+        ding(); stop(); setup();
+      });
+      spawn();
+      tickTimer = setInterval(function(){
+        if(!playing) return;
+        timeLeft--;
+        paint();
+        if(timeLeft <= 0) finish();
+      }, 1000);
+    }
+    function paint(){
+      var el = $("whackStatus");
+      if(el) el.textContent = playing
+        ? "Sunny冒头就点它！得分 " + score + " · 还剩 " + timeLeft + " 秒"
+        : "🎉 时间到！你打中了 " + score + " 次！";
+    }
+    function spawn(){
+      if(!playing) return;
+      var holes = box.querySelectorAll(".whack-hole");
+      holes.forEach(function(h){
+        h.classList.remove("mole");
+        h.querySelector(".whack-face").textContent = "🕳️";
+      });
+      moleAt = ri(0, 8);
+      var hole = holes[moleAt];
+      if(hole){
+        hole.classList.add("mole");
+        hole.querySelector(".whack-face").textContent = "🦉";
+      }
+      var delay = Math.max(480, 950 - score * 22);
+      spawnTimer = setTimeout(spawn, delay);
+    }
+    function hit(i, btn){
+      if(!playing) return;
+      if(i === moleAt){
+        score++;
+        ding();
+        btn.classList.remove("mole");
+        btn.querySelector(".whack-face").textContent = "⭐";
+        moleAt = -1;
+        paint();
+      }else{
+        sillySound();
+      }
+    }
+    function finish(){
+      playing = false;
+      stop();
+      paint();
+      confetti(70);
+      speakZh("时间到！你打中了" + score + "次，手真快！", 0.95);
+    }
+    function stop(){
+      if(spawnTimer){ clearTimeout(spawnTimer); spawnTimer = null; }
+      if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+    }
+    setup();
+    return function(){ playing = false; stop(); };
+  }
+  function initDrawGame(box){
+    var colors = ["#25304d", "#ff6b6b", "#ff9f1c", "#ffc93c",
+      "#3ecf6f", "#12b5a5", "#4dabf7", "#7c5cff", "#ff8fab"];
+    box.innerHTML =
+      '<div class="draw-tools" role="group" aria-label="画笔颜色">'
+      + colors.map(function(c, i){
+          return '<button type="button" class="draw-color'
+            + (i === 0 ? " on" : "") + '" data-color="' + c
+            + '" style="background:' + c + '" aria-label="颜色'
+            + (i + 1) + '"></button>';
+        }).join("")
+      + '<button type="button" class="btn draw-tool" id="drawSize">'
+      + "笔粗：中</button>"
+      + '<button type="button" class="btn draw-tool" id="drawClear">'
+      + "🧹 清空</button>"
+      + '<button type="button" class="btn draw-tool" id="drawSave">'
+      + "💾 保存图画</button></div>"
+      + '<canvas id="drawCanvas" width="880" height="560" '
+      + 'aria-label="画画板"></canvas>';
+    var canvas = $("drawCanvas");
+    var ctx2 = canvas.getContext("2d");
+    ctx2.fillStyle = "#ffffff";
+    ctx2.fillRect(0, 0, canvas.width, canvas.height);
+    ctx2.lineCap = "round";
+    ctx2.lineJoin = "round";
+    var color = colors[0], sizes = [5, 12, 24], sizeIdx = 1;
+    var sizeNames = ["细", "中", "粗"];
+    var drawing = false, last = null;
+    function pos(ev){
+      var r = canvas.getBoundingClientRect();
+      return {
+        x:(ev.clientX - r.left) * canvas.width / r.width,
+        y:(ev.clientY - r.top) * canvas.height / r.height
+      };
+    }
+    function down(ev){
+      ev.preventDefault();
+      drawing = true;
+      last = pos(ev);
+      ctx2.strokeStyle = color;
+      ctx2.lineWidth = sizes[sizeIdx];
+      ctx2.beginPath();
+      ctx2.moveTo(last.x, last.y);
+      ctx2.lineTo(last.x + 0.1, last.y + 0.1);
+      ctx2.stroke();
+    }
+    function move(ev){
+      if(!drawing) return;
+      ev.preventDefault();
+      var p = pos(ev);
+      ctx2.strokeStyle = color;
+      ctx2.lineWidth = sizes[sizeIdx];
+      ctx2.beginPath();
+      ctx2.moveTo(last.x, last.y);
+      ctx2.lineTo(p.x, p.y);
+      ctx2.stroke();
+      last = p;
+    }
+    function up(){ drawing = false; }
+    canvas.addEventListener("pointerdown", down);
+    canvas.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    Array.prototype.forEach.call(box.querySelectorAll(".draw-color"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          color = btn.getAttribute("data-color");
+          Array.prototype.forEach.call(
+            box.querySelectorAll(".draw-color"),
+            function(b){ b.classList.toggle("on", b === btn); });
+          ding();
+        });
+      });
+    $("drawSize").addEventListener("click", function(){
+      sizeIdx = (sizeIdx + 1) % sizes.length;
+      this.textContent = "笔粗：" + sizeNames[sizeIdx];
+      ding();
+    });
+    $("drawClear").addEventListener("click", function(){
+      ctx2.fillStyle = "#ffffff";
+      ctx2.fillRect(0, 0, canvas.width, canvas.height);
+      ding();
+    });
+    $("drawSave").addEventListener("click", function(){
+      var a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = "sunny-drawing.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      ding();
+    });
+    return function(){
+      window.removeEventListener("pointerup", up);
+    };
+  }
+  function initSnakeGame(box){
+    var N = 18, cell = 20;
+    box.innerHTML =
+      '<p class="game-status" id="snakeStatus">吃苹果，别撞墙！得分 0</p>'
+      + '<canvas id="snakeCanvas" width="' + (N * cell)
+      + '" height="' + (N * cell) + '" aria-label="贪吃蛇"></canvas>'
+      + '<div class="snake-pad" role="group" aria-label="方向">'
+      + '<span></span><button type="button" class="btn snake-btn" '
+      + 'data-dir="up" aria-label="上">⬆️</button><span></span>'
+      + '<button type="button" class="btn snake-btn" data-dir="left" '
+      + 'aria-label="左">⬅️</button>'
+      + '<button type="button" class="btn snake-btn" data-dir="down" '
+      + 'aria-label="下">⬇️</button>'
+      + '<button type="button" class="btn snake-btn" data-dir="right" '
+      + 'aria-label="右">➡️</button></div>'
+      + '<div class="action-row"><button type="button" '
+      + 'class="btn big" id="snakeAgain">🔁 重新开始</button></div>';
+    var canvas = $("snakeCanvas");
+    var ctx2 = canvas.getContext("2d");
+    var snake, dir, nextDir, food, score, timer, alive;
+    function placeFood(){
+      do{
+        food = {x:ri(0, N - 1), y:ri(0, N - 1)};
+      }while(snake.some(function(p){
+        return p.x === food.x && p.y === food.y;
+      }));
+    }
+    function draw(){
+      ctx2.fillStyle = "#eaffef";
+      ctx2.fillRect(0, 0, canvas.width, canvas.height);
+      ctx2.font = (cell - 2) + "px serif";
+      ctx2.textAlign = "center";
+      ctx2.textBaseline = "middle";
+      ctx2.fillText("🍎", food.x * cell + cell / 2,
+        food.y * cell + cell / 2 + 1);
+      snake.forEach(function(p, i){
+        ctx2.fillStyle = i === 0 ? "#12b5a5" : "#3ecf6f";
+        ctx2.beginPath();
+        ctx2.arc(p.x * cell + cell / 2, p.y * cell + cell / 2,
+          cell / 2 - 1.5, 0, Math.PI * 2);
+        ctx2.fill();
+      });
+      if(!alive){
+        ctx2.fillStyle = "rgba(37,48,77,.55)";
+        ctx2.fillRect(0, 0, canvas.width, canvas.height);
+        ctx2.fillStyle = "#ffffff";
+        ctx2.font = "900 34px sans-serif";
+        ctx2.fillText("游戏结束", canvas.width / 2, canvas.height / 2);
+      }
+    }
+    function paint(){
+      var el = $("snakeStatus");
+      if(el) el.textContent = alive
+        ? "吃苹果，别撞墙！得分 " + score
+        : "🎉 游戏结束！你吃了 " + score + " 个苹果！";
+    }
+    function step(){
+      if(!alive) return;
+      dir = nextDir;
+      var head = {x:snake[0].x + dir.x, y:snake[0].y + dir.y};
+      if(head.x < 0 || head.y < 0 || head.x >= N || head.y >= N
+          || snake.some(function(p){
+            return p.x === head.x && p.y === head.y;
+          })){
+        alive = false;
+        sillySound();
+        draw(); paint();
+        speakZh("游戏结束！你吃了" + score + "个苹果！", 0.95);
+        return;
+      }
+      snake.unshift(head);
+      if(head.x === food.x && head.y === food.y){
+        score++;
+        ding();
+        placeFood();
+        paint();
+      }else snake.pop();
+      draw();
+    }
+    function setDir(name){
+      var dirs = {up:{x:0, y:-1}, down:{x:0, y:1},
+        left:{x:-1, y:0}, right:{x:1, y:0}};
+      var d = dirs[name];
+      if(!d) return;
+      if(snake.length > 1 && d.x === -dir.x && d.y === -dir.y) return;
+      nextDir = d;
+    }
+    function onKey(ev){
+      var map = {ArrowUp:"up", ArrowDown:"down",
+        ArrowLeft:"left", ArrowRight:"right"};
+      if(map[ev.key]){ ev.preventDefault(); setDir(map[ev.key]); }
+    }
+    function setup(){
+      snake = [{x:8, y:9}, {x:7, y:9}, {x:6, y:9}];
+      dir = {x:1, y:0}; nextDir = dir;
+      score = 0; alive = true;
+      placeFood();
+      draw(); paint();
+      if(timer) clearInterval(timer);
+      timer = setInterval(step, 170);
+    }
+    Array.prototype.forEach.call(box.querySelectorAll("[data-dir]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          setDir(btn.getAttribute("data-dir"));
+        });
+      });
+    $("snakeAgain").addEventListener("click", function(){
+      ding(); setup();
+    });
+    document.addEventListener("keydown", onKey);
+    setup();
+    return function(){
+      if(timer) clearInterval(timer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }
+
+
   /* ---------- top bar ---------- */
   $("homeBtn").addEventListener("click", function(){ renderHome(); });
   $("soundBtn").addEventListener("click", function(){
@@ -31872,14 +35367,22 @@
     if(!state.soundOn){
       cancelSpeech();
       resumeFlow(false); /* keep listening / keep moving, just silently */
+    }else if(state.subject !== "english"){
+      speakZh("声音打开啦！你好！", 0.95, function(){ resumeFlow(true); });
     }else{
       speak("Sound on! Hi!", INTRO_RATE, function(){ resumeFlow(true); });
     }
   });
   $("hearBtn").addEventListener("click", function(){
-    /* replay the last line as one utterance at the same rate */
-    speak(state.lastSaySegs || state.lastSay,
-      state.lastSayRate || INTRO_RATE, function(){ resumeFlow(false); });
+    /* replay the last line as one utterance at the same rate,
+       in the same voice (Jennifer for English, zh-CN otherwise) */
+    if(state.lastSayLang === "zh"){
+      speakZh(state.lastSay, state.lastSayRate || 0.95,
+        function(){ resumeFlow(false); });
+    }else{
+      speak(state.lastSaySegs || state.lastSay,
+        state.lastSayRate || INTRO_RATE, function(){ resumeFlow(false); });
+    }
   });
 
   function paintVoiceToggle(){
@@ -31904,6 +35407,8 @@
   /* logged in: straight home, then refresh mistakes from the cloud;
      logged out: renderHome shows the login screen */
   loadDifficulty(); /* remembered difficulty for this account/device */
+  loadSubject(); /* remembered subject: English / 数学 / 语文 / 放松 */
+  pickZhVoice();
   renderHome();
   if(auth && !authExpired){ loadMistakesFromCloud(); loadStarsFromCloud(); }
 })();
