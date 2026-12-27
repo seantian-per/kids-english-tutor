@@ -130,6 +130,19 @@
     transition:transform .12s ease;display:flex;flex-direction:column;align-items:flex-start;width:100%;}
   .lesson-card:hover{transform:translateY(-4px) rotate(-.4deg);}
   .lesson-card:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(37,48,77,.9);}
+  /* rotating card colours so all 13 lessons look cheerful and distinct */
+  .lesson-card.tone0{background:linear-gradient(160deg,#fff6d8,#ffe3a3);}
+  .lesson-card.tone1{background:linear-gradient(160deg,#e2fbff,#b8ecff);}
+  .lesson-card.tone2{background:linear-gradient(160deg,#ffe9f3,#ffc7dd);}
+  .lesson-card.tone3{background:linear-gradient(160deg,#eaffef,#b8f0c8);}
+  .lesson-card.tone4{background:linear-gradient(160deg,#f0eaff,#d3c2ff);}
+  .lesson-card.tone5{background:linear-gradient(160deg,#fff0e0,#ffc9a3);}
+  .lesson-card.tone0 .go{background:var(--coral);}
+  .lesson-card.tone1 .go{background:var(--purple);}
+  .lesson-card.tone2 .go{background:var(--teal);}
+  .lesson-card.tone3 .go{background:#2f9e44;}
+  .lesson-card.tone4 .go{background:#e64980;}
+  .lesson-card.tone5 .go{background:#e07b00;}
   .lesson-card.a{background:linear-gradient(160deg,#fff6d8,#ffe3a3);}
   .lesson-card.e{background:linear-gradient(160deg,#e2fbff,#b8ecff);}
   .lesson-card.faces{background:linear-gradient(160deg,#ffe9f3,#ffc7dd);}
@@ -175,6 +188,17 @@
   .focus-word{font-family:"Baloo 2",inherit;font-size:clamp(52px,11vw,84px);font-weight:800;line-height:1.05;margin:2px 0 4px;}
   .focus-word .vowel{color:var(--coral);}
   .focus-sentence{font-family:"Baloo 2",inherit;font-size:clamp(34px,7.5vw,54px);font-weight:800;line-height:1.15;margin:6px 0;}
+  .talk-pic{font-size:96px;}
+  /* counting lesson: several kitten emojis must fit on one line */
+  .panel.count .word-card .pic{font-size:30px;line-height:1.5;letter-spacing:1px;min-height:90px;display:grid;place-items:center;}
+  .panel.count .focus-pic{font-size:clamp(42px,11vw,62px);letter-spacing:3px;}
+  .panel.count .talk-pic{font-size:54px;letter-spacing:3px;}
+  .panel.count .option-card .pic{font-size:32px;line-height:1.4;letter-spacing:2px;min-height:70px;display:grid;place-items:center;}
+  /* colour lessons: a colour dot plus a bird/fruit emoji */
+  .panel.colors .word-card .pic{font-size:52px;}
+  .panel.colors .focus-pic{font-size:clamp(84px,20vw,132px);}
+  .panel.colors .talk-pic{font-size:84px;}
+  .panel.colors .option-card .pic{font-size:54px;}
   .dots{display:flex;gap:8px;justify-content:center;margin:14px 0 4px;}
   .dots span{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--ink);}
   .dots span.on{background:var(--sun);}
@@ -243,7 +267,7 @@
     white-space:pre-wrap;word-break:break-word;}
 
   @media (max-width:900px){
-    .lesson-grid{grid-template-columns:1fr;}
+    .lesson-grid{grid-template-columns:repeat(2,1fr);}
   }
   @media (max-width:720px){
     .stage{grid-template-columns:1fr;justify-items:center;}
@@ -251,7 +275,15 @@
     .bubble{margin:-6px 0 0;width:100%;text-align:center;}
     .bubble::before{left:50%;bottom:auto;top:-20px;transform:translateX(-50%) rotate(135deg);}
     .listen-row{justify-content:center;}
-    .lesson-grid{grid-template-columns:1fr;}
+    .lesson-grid{grid-template-columns:repeat(2,1fr);gap:12px;}
+    .lesson-card{padding:16px 14px;border-radius:24px;}
+    .lesson-card .tag{font-size:12px;padding:3px 10px;}
+    .lesson-card h3{font-size:23px;}
+    .lesson-card .sound{font-size:15px;margin-bottom:8px;}
+    .lesson-card .sound b{font-size:17px;}
+    .word-row{font-size:25px;margin-bottom:12px;}
+    .lesson-card .go{font-size:16px;padding:8px 14px;}
+    .panel.count .word-card .pic{font-size:25px;}
     .how{grid-template-columns:1fr;}
     .panel{padding:20px 16px;}
     .word-grid{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));}
@@ -461,6 +493,437 @@
           ],
           reply:"Thank you for telling me!" }
       ]
+    },
+    {
+      id:"baby-animals", kind:"sentence", num:4, title:"Baby Animals",
+      cardLine:"<b>puppy, kitten…</b> So cute!",
+      learnLine:"Look at the baby animals! Sunny will say each word. Say them with me!",
+      intro:"Lesson four! Baby animals! They are so cute! Listen to my five words!",
+      words:[
+        {word:"puppy", pic:"🐶", sentence:"The puppy can run.", blend:"pu… ppy…",
+         hint:"Pop your lips. P-p-puppy!",
+         say:"puppy! Look! The puppy can run. Puppy!"},
+        {word:"kitten", pic:"🐱", sentence:"The kitten is small.", blend:"ki… tten…",
+         hint:"Little cat… kitten!",
+         say:"kitten! Look! The kitten is small. Kitten!"},
+        {word:"chick", pic:"🐤", sentence:"The chick is yellow.", blend:"ch… ick…",
+         hint:"Cheep cheep! Chick!",
+         say:"chick! Cheep, cheep! The chick is yellow. Chick!"},
+        {word:"duckling", pic:"🦆", sentence:"The duckling can swim.", blend:"duck… ling…",
+         hint:"Quack quack! Duckling!",
+         say:"duckling! Quack, quack! The duckling can swim. Duckling!"},
+        {word:"lamb", pic:"🐑", sentence:"The lamb is soft.", blend:"la… mb…",
+         hint:"Baa baa! Lamb!",
+         say:"lamb! Baa, baa! The lamb is soft. Lamb!"}
+      ],
+      talk:[
+        { q:"Who can swim?", pic:"🦆", answer:"duckling",
+          prompt:"Look! Who can swim?",
+          hint:"Quack, quack! In the water…",
+          options:[
+            {pic:"🐶", text:"The puppy can swim.", keys:["puppy"]},
+            {pic:"🦆", text:"The duckling can swim.", keys:["duckling"]},
+            {pic:"🐑", text:"The lamb can swim.", keys:["lamb"]}
+          ],
+          reply:"Yes! Splash splash!" },
+        { q:"Which baby animal do you like?", pic:"💛",
+          prompt:"Now you! Which baby animal do you like?",
+          options:[
+            {pic:"🐶", text:"I like the puppy.", keys:["puppy"], after:"Woof woof! Me too!"},
+            {pic:"🐱", text:"I like the kitten.", keys:["kitten"], after:"Meow! So cute!"},
+            {pic:"🐤", text:"I like the chick.", keys:["chick"], after:"Cheep cheep! Lovely!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"fruit", kind:"sentence", num:5, title:"Fruit",
+      cardLine:"<b>apple, banana…</b> Yummy fruit!",
+      learnLine:"Look at the fruit! Sunny will say each word. Say them with me!",
+      intro:"Lesson five! Fruit! Yummy, yummy! Listen to my five words!",
+      words:[
+        {word:"apple", pic:"🍎", sentence:"The apple is red.", blend:"a… pple…",
+         hint:"Open wide. A, a, apple!",
+         say:"apple! Look! The apple is red. Apple!"},
+        {word:"banana", pic:"🍌", sentence:"The banana is yellow.", blend:"ba… na… na…",
+         hint:"Ba-na-na! Banana!",
+         say:"banana! Look! The banana is yellow. Banana!"},
+        {word:"orange", pic:"🍊", sentence:"I eat an orange.", blend:"o… range…",
+         hint:"Round and juicy… orange!",
+         say:"orange! Look! I eat an orange. Orange!"},
+        {word:"pear", pic:"🍐", sentence:"The pear is green.", blend:"p… ear…",
+         hint:"Pop your lips. P-pear!",
+         say:"pear! Look! The pear is green. Pear!"},
+        {word:"grape", pic:"🍇", sentence:"This grape is purple.", blend:"gr… ape…",
+         hint:"Grr… grape!",
+         say:"grape! Look! This grape is purple. Grape!"}
+      ],
+      talk:[
+        { q:"What colour is the banana?", pic:"🍌", answer:"yellow",
+          prompt:"Look at the banana. What colour is the banana?",
+          hint:"Like the sun…",
+          options:[
+            {pic:"🔴", text:"It is red.", keys:["red"]},
+            {pic:"🟡", text:"It is yellow.", keys:["yellow"]},
+            {pic:"🟢", text:"It is green.", keys:["green"]}
+          ],
+          reply:"Yes! Yellow like the sun!" },
+        { q:"Which fruit do you like?", pic:"🧺",
+          prompt:"Now you! Which fruit do you like?",
+          options:[
+            {pic:"🍎", text:"I like apples.", keys:["apple"], after:"Crunch crunch! Yummy!"},
+            {pic:"🍌", text:"I like bananas.", keys:["banana"], after:"Me too! Yummy!"},
+            {pic:"🍇", text:"I like grapes.", keys:["grape"], after:"Sweet and juicy!"}
+          ],
+          reply:"Yummy! Good talking!" }
+      ]
+    },
+    {
+      id:"getting-dressed", kind:"sentence", num:6, title:"Getting Dressed",
+      cardLine:"<b>shirt, pants…</b> Let's get dressed!",
+      learnLine:"Look at the clothes! Sunny will say each word. Say them with me!",
+      intro:"Lesson six! Getting dressed! Time to put on our clothes! Listen to my five words!",
+      words:[
+        {word:"shirt", pic:"👕", sentence:"I wear a shirt.", blend:"sh… irt…",
+         hint:"Shh… shirt!",
+         say:"shirt! Look! I wear a shirt. Shirt!"},
+        {word:"pants", pic:"👖", sentence:"I wear pants.", blend:"pa… nts…",
+         hint:"Pop your lips. P-pants!",
+         say:"pants! Look! I wear pants. Pants!"},
+        {word:"shoes", pic:"👟", sentence:"My shoes are blue.", blend:"sh… oes…",
+         hint:"Shh… shoes! On your feet!",
+         say:"shoes! Look! My shoes are blue. Shoes!"},
+        {word:"socks", pic:"🧦", sentence:"My socks are warm.", blend:"so… cks…",
+         hint:"Sss… socks!",
+         say:"socks! Look! My socks are warm. Socks!"},
+        {word:"hat", pic:"🧢", sentence:"I wear a hat.", blend:"h… a… t…",
+         hint:"Breathe out. Hhh-at, hat!",
+         say:"hat! Look! I wear a hat. Hat!"}
+      ],
+      talk:[
+        { q:"What do you wear on your feet?", pic:"👟", answer:"shoes",
+          prompt:"Think! What do you wear on your feet?",
+          hint:"On your feet… you walk in them!",
+          options:[
+            {pic:"🧢", text:"I wear a hat.", keys:["hat"]},
+            {pic:"👟", text:"I wear shoes.", keys:["shoes"]},
+            {pic:"👕", text:"I wear a shirt.", keys:["shirt"]}
+          ],
+          reply:"Yes! Shoes on your feet!" },
+        { q:"What colour is your shirt?", pic:"👕",
+          prompt:"Now you! What colour is your shirt?",
+          options:[
+            {pic:"🔴", text:"My shirt is red.", keys:["red"], after:"Red! Lovely!"},
+            {pic:"🔵", text:"My shirt is blue.", keys:["blue"], after:"Blue like the sky!"},
+            {pic:"🟢", text:"My shirt is green.", keys:["green"], after:"Green like the grass!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"bird-goes-home", kind:"sentence", num:7, title:"Bird Goes Home",
+      cardLine:"<b>bird, tree, nest…</b> Fly home!",
+      learnLine:"Look! A little bird! Sunny will say each word. Say them with me!",
+      intro:"Lesson seven! Bird goes home! Flap, flap, flap! Listen to my five words!",
+      words:[
+        {word:"bird", pic:"🐦", sentence:"The bird can fly.", blend:"b… ird…",
+         hint:"Flap flap! Bird!",
+         say:"bird! Look! The bird can fly. Bird!"},
+        {word:"tree", pic:"🌳", sentence:"The tree is tall.", blend:"tr… ee…",
+         hint:"Tall, tall tree!",
+         say:"tree! Look! The tree is tall. Tree!"},
+        {word:"nest", pic:"🪺", sentence:"The nest is in the tree.", blend:"ne… st…",
+         hint:"The bird sleeps here… nest!",
+         say:"nest! Look! The nest is in the tree. Nest!"},
+        {word:"sky", pic:"🌤️", sentence:"The sky is blue.", blend:"sk… y…",
+         hint:"Look up! Sky!",
+         say:"sky! Look up! The sky is blue. Sky!"},
+        {word:"home", pic:"🏠", sentence:"Now the bird is home.", blend:"h… ome…",
+         hint:"Home sweet home!",
+         say:"home! Look! Now the bird is home. Home!"}
+      ],
+      talk:[
+        { q:"Where is the nest?", pic:"🪺", answer:"tree",
+          prompt:"Look! Where is the nest?",
+          hint:"Up, up, up in the green…",
+          options:[
+            {pic:"🌳", text:"In the tree.", keys:["tree"]},
+            {pic:"🌤️", text:"In the sky.", keys:["sky"]},
+            {pic:"🏠", text:"In the home.", keys:["home"]}
+          ],
+          reply:"Yes! In the tall tree!" },
+        { q:"Can you fly like a bird?", pic:"🐦",
+          prompt:"Now you! Can you fly like a bird?",
+          options:[
+            {pic:"🪽", text:"Yes, I can!", keys:["yes","yeah"], after:"Flap flap flap! Whee!"},
+            {pic:"🙂", text:"No, I can't.", keys:["no","nope"], after:"Me neither! We can jump!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"counting-kittens", kind:"count", num:8, title:"Counting Kittens",
+      cardLine:"<b>one, two, three…</b> Count the kittens!",
+      cardPics:"1️⃣2️⃣3️⃣4️⃣5️⃣",
+      learnLine:"Count the kittens with Sunny! Say the numbers with me!",
+      intro:"Lesson eight! Counting kittens! One, two, three… Listen to my five words!",
+      gameBubble:"Listen… How many kittens? Say: {word}! Or tap the right picture!",
+      gamePrompt:"Listen! How many kittens are there? Say… {word}!",
+      gameWrong:"That's {word}!",
+      gameTap:"the right picture",
+      gameYes:"Yes! That's {word}!",
+      words:[
+        {word:"one", pic:"🐱", sentence:"One kitten is here.", blend:"w… un…",
+         hint:"One finger up! One!",
+         say:"one! Count with me. One kitten. One!"},
+        {word:"two", pic:"🐱🐱", sentence:"Two kittens play.", blend:"t… oo…",
+         hint:"One, two! Two!",
+         say:"two! Count with me. One, two! Two kittens. Two!"},
+        {word:"three", pic:"🐱🐱🐱", sentence:"Three kittens run.", blend:"th… ree…",
+         hint:"Tongue out a little. Three!",
+         say:"three! Count with me. One, two, three! Three kittens. Three!"},
+        {word:"four", pic:"🐱🐱🐱🐱", sentence:"Four kittens jump.", blend:"f… or…",
+         hint:"One, two, three, four!",
+         say:"four! Count with me. One, two, three, four! Four kittens. Four!"},
+        {word:"five", pic:"🐱🐱🐱🐱🐱", sentence:"Five kittens sleep.", blend:"f… ive…",
+         hint:"All five fingers! Five!",
+         say:"five! Count with me. One, two, three, four, five! Five kittens. Five!"}
+      ],
+      talk:[
+        { q:"How many kittens?", pic:"🐱🐱🐱", answer:"three",
+          prompt:"Count with me! How many kittens?",
+          hint:"One, two…",
+          options:[
+            {pic:"🐱🐱", text:"Two kittens.", keys:["two"]},
+            {pic:"🐱🐱🐱", text:"Three kittens.", keys:["three"]},
+            {pic:"🐱🐱🐱🐱", text:"Four kittens.", keys:["four"]}
+          ],
+          reply:"Yes! One, two, three!" },
+        { q:"Can you count to five?", pic:"🖐️",
+          prompt:"Now you! Can you count to five?",
+          options:[
+            {pic:"⭐", text:"Yes, I can!", keys:["yes","yeah","can","one","five"], after:"Let's count! One, two, three, four, five!"},
+            {pic:"🤝", text:"Let's count together!", keys:["count","together"], after:"Okay! One, two, three, four, five!"}
+          ],
+          reply:"Super counting!" }
+      ]
+    },
+    {
+      id:"going-places", kind:"sentence", num:9, title:"Going Places",
+      cardLine:"<b>bus, car, train…</b> Let's go!",
+      learnLine:"Look! We are going places! Sunny will say each word. Say them with me!",
+      intro:"Lesson nine! Going places! Vroom vroom! Listen to my five words!",
+      words:[
+        {word:"bus", pic:"🚌", sentence:"The bus is big.", blend:"b… us…",
+         hint:"Beep beep! Bus!",
+         say:"bus! Look! The bus is big. Bus!"},
+        {word:"car", pic:"🚗", sentence:"The car is red.", blend:"c… ar…",
+         hint:"Vroom vroom! Car!",
+         say:"car! Vroom vroom! The car is red. Car!"},
+        {word:"train", pic:"🚆", sentence:"The train is long.", blend:"tr… ain…",
+         hint:"Choo choo! Train!",
+         say:"train! Choo choo! The train is long. Train!"},
+        {word:"boat", pic:"⛵", sentence:"The boat is on the water.", blend:"b… oat…",
+         hint:"Splash splash! Boat!",
+         say:"boat! Look! The boat is on the water. Boat!"},
+        {word:"bike", pic:"🚲", sentence:"I ride a bike.", blend:"b… ike…",
+         hint:"Ring ring! Bike!",
+         say:"bike! Ring ring! I ride a bike. Bike!"}
+      ],
+      talk:[
+        { q:"What goes on the water?", pic:"⛵", answer:"boat",
+          prompt:"Think! What goes on the water?",
+          hint:"Splash, splash, on the water…",
+          options:[
+            {pic:"🚌", text:"The bus.", keys:["bus"]},
+            {pic:"⛵", text:"The boat.", keys:["boat"]},
+            {pic:"🚆", text:"The train.", keys:["train"]}
+          ],
+          reply:"Yes! Splash splash!" },
+        { q:"How do you go to school?", pic:"🏫",
+          prompt:"Now you! How do you go to school?",
+          options:[
+            {pic:"🚌", text:"I go by bus.", keys:["bus"], after:"Beep beep! Off we go!"},
+            {pic:"🚗", text:"I go by car.", keys:["car"], after:"Vroom vroom!"},
+            {pic:"🚲", text:"I go by bike.", keys:["bike"], after:"Ring ring! Whee!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"hamster-home", kind:"sentence", num:10, title:"Hamster Home",
+      cardLine:"<b>hamster, house…</b> A cosy home!",
+      learnLine:"Look at the little hamster! Sunny will say each word. Say them with me!",
+      intro:"Lesson ten! Hamster home! A little hamster in a cosy house! Listen to my five words!",
+      words:[
+        {word:"hamster", pic:"🐹", sentence:"The hamster is small.", blend:"ham… ster…",
+         hint:"Small and round… hamster!",
+         say:"hamster! Look! The hamster is small. Hamster!"},
+        {word:"house", pic:"🏠", sentence:"The house is cosy.", blend:"h… ouse…",
+         hint:"Breathe out. Hhh-ouse, house!",
+         say:"house! Look! The house is cosy. House!"},
+        {word:"wheel", pic:"🎡", sentence:"It runs on the wheel.", blend:"wh… eel…",
+         hint:"Round and round… wheel!",
+         say:"wheel! Look! It runs on the wheel. Wheel!"},
+        {word:"food", pic:"🥕", sentence:"It eats its food.", blend:"f… ood…",
+         hint:"Yum yum! Food!",
+         say:"food! Yum yum! It eats its food. Food!"},
+        {word:"water", pic:"💧", sentence:"It drinks water.", blend:"wa… ter…",
+         hint:"Drip drop! Water!",
+         say:"water! Drip drop! It drinks water. Water!"}
+      ],
+      talk:[
+        { q:"What does the hamster run on?", pic:"🎡", answer:"wheel",
+          prompt:"Look! What does the hamster run on?",
+          hint:"Round and round it goes…",
+          options:[
+            {pic:"🎡", text:"The wheel.", keys:["wheel"]},
+            {pic:"🏠", text:"The house.", keys:["house"]},
+            {pic:"🥕", text:"The food.", keys:["food"]}
+          ],
+          reply:"Yes! Round and round!" },
+        { q:"Do you like hamsters?", pic:"🐹",
+          prompt:"Now you! Do you like hamsters?",
+          options:[
+            {pic:"🐹", text:"Yes, I do!", keys:["yes","yeah"], after:"Me too! So cute!"},
+            {pic:"🙂", text:"No, I don't.", keys:["no","nope"], after:"That's okay!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"bird-colors", kind:"colors", num:11, title:"Bird Colors",
+      cardLine:"<b>red, blue, yellow…</b> Colourful birds!",
+      cardPics:"🔴🔵🟡🟢⚫",
+      learnLine:"Look at the colourful birds! Sunny will say each colour. Say them with me!",
+      intro:"Lesson eleven! Bird colours! Red, blue, yellow… Listen to my five words!",
+      gameBubble:"Listen… say the colour! Or tap the {word} bird!",
+      gamePrompt:"Listen! Which bird is {word}? Say… {word}!",
+      gameTap:"the {word} bird",
+      gameYes:"Yes! The {word} bird!",
+      words:[
+        {word:"red", pic:"🔴🐦", sentence:"The bird is red.", blend:"r… e… d…",
+         hint:"Short e. E, e, red!",
+         say:"red! Look! The bird is red. Red!"},
+        {word:"blue", pic:"🔵🐦", sentence:"The bird is blue.", blend:"bl… ue…",
+         hint:"Blue like the sky!",
+         say:"blue! Look! The bird is blue. Blue!"},
+        {word:"yellow", pic:"🟡🐦", sentence:"The bird is yellow.", blend:"yel… low…",
+         hint:"Yellow like the sun!",
+         say:"yellow! Look! The bird is yellow. Yellow!"},
+        {word:"green", pic:"🟢🐦", sentence:"The bird is green.", blend:"gr… een…",
+         hint:"Green like the grass!",
+         say:"green! Look! The bird is green. Green!"},
+        {word:"black", pic:"⚫🐦", sentence:"The bird is black.", blend:"bl… ack…",
+         hint:"Black like the night!",
+         say:"black! Look! The bird is black. Black!"}
+      ],
+      talk:[
+        { q:"What colour is this bird?", pic:"🔵🐦", answer:"blue",
+          prompt:"Look at this bird. What colour is this bird?",
+          hint:"Like the sky…",
+          options:[
+            {pic:"🔴🐦", text:"It is red.", keys:["red"]},
+            {pic:"🔵🐦", text:"It is blue.", keys:["blue"]},
+            {pic:"🟡🐦", text:"It is yellow.", keys:["yellow"]}
+          ],
+          reply:"Yes! Blue like the sky!" },
+        { q:"Which colour do you like?", pic:"🌈",
+          prompt:"Now you! Which colour do you like?",
+          options:[
+            {pic:"🔴", text:"I like red.", keys:["red"], after:"Red! Lovely!"},
+            {pic:"🔵", text:"I like blue.", keys:["blue"], after:"Blue! Lovely!"},
+            {pic:"🟢", text:"I like green.", keys:["green"], after:"Green! Lovely!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"fruit-colors", kind:"colors", num:12, title:"Fruit Colors",
+      cardLine:"<b>red, yellow, green…</b> Colourful fruit!",
+      learnLine:"Look at the colourful fruit! Sunny will say each colour. Say them with me!",
+      intro:"Lesson twelve! Fruit colours! Yummy colours! Listen to my five words!",
+      gameBubble:"Listen… say the colour! Or tap the {word} fruit!",
+      gamePrompt:"Listen! Which fruit is {word}? Say… {word}!",
+      gameTap:"the {word} fruit",
+      gameYes:"Yes! The {word} fruit!",
+      words:[
+        {word:"red", pic:"🔴🍎", sentence:"The apple is red.", blend:"r… e… d…",
+         hint:"Short e. E, e, red!",
+         say:"red! Look! The apple is red. Red!"},
+        {word:"yellow", pic:"🟡🍌", sentence:"The banana is yellow.", blend:"yel… low…",
+         hint:"Yellow like the sun!",
+         say:"yellow! Look! The banana is yellow. Yellow!"},
+        {word:"green", pic:"🟢🍐", sentence:"The pear is green.", blend:"gr… een…",
+         hint:"Green like the grass!",
+         say:"green! Look! The pear is green. Green!"},
+        {word:"purple", pic:"🟣🍇", sentence:"The grape is purple.", blend:"pur… ple…",
+         hint:"Pop your lips. P-purple!",
+         say:"purple! Look! The grape is purple. Purple!"},
+        {word:"orange", pic:"🟠🍊", sentence:"The orange is orange.", blend:"o… range…",
+         hint:"The fruit is orange, and the colour is orange!",
+         say:"orange! Look! The orange is orange. Orange!"}
+      ],
+      talk:[
+        { q:"What colour is the grape?", pic:"🍇", answer:"purple",
+          prompt:"Look at the grape. What colour is the grape?",
+          hint:"Not red, not green…",
+          options:[
+            {pic:"🟣", text:"It is purple.", keys:["purple"]},
+            {pic:"🟢", text:"It is green.", keys:["green"]},
+            {pic:"🔴", text:"It is red.", keys:["red"]}
+          ],
+          reply:"Yes! Purple grapes, yummy!" },
+        { q:"Which fruit do you like?", pic:"🧺",
+          prompt:"Now you! Which fruit do you like?",
+          options:[
+            {pic:"🍎", text:"I like apples.", keys:["apple"], after:"Crunch crunch! Yummy!"},
+            {pic:"🍌", text:"I like bananas.", keys:["banana"], after:"Me too! Yummy!"},
+            {pic:"🍊", text:"I like oranges.", keys:["orange"], after:"Sweet and juicy!"}
+          ],
+          reply:"Yummy! Good talking!" }
+      ]
+    },
+    {
+      id:"carlos-school", kind:"sentence", num:13, title:"Carlos Goes to School",
+      cardLine:"<b>school, book, bag…</b> Off to school!",
+      learnLine:"Carlos is going to school! Sunny will say each word. Say them with me!",
+      intro:"Lesson thirteen! Carlos goes to school! Off we go! Listen to my five words!",
+      words:[
+        {word:"school", pic:"🏫", sentence:"I go to school.", blend:"sch… ool…",
+         hint:"Sss… school!",
+         say:"school! Look! I go to school. School!"},
+        {word:"book", pic:"📚", sentence:"I read a book.", blend:"b… ook…",
+         hint:"Pop your lips. B-book!",
+         say:"book! Look! I read a book. Book!"},
+        {word:"bag", pic:"🎒", sentence:"My bag is blue.", blend:"b… a… g…",
+         hint:"Smile a little. A, a, bag!",
+         say:"bag! Look! My bag is blue. Bag!"},
+        {word:"pencil", pic:"✏️", sentence:"I write with a pencil.", blend:"pen… cil…",
+         hint:"Write, write… pencil!",
+         say:"pencil! Look! I write with a pencil. Pencil!"},
+        {word:"teacher", pic:"👩‍🏫", sentence:"My teacher is kind.", blend:"teach… er…",
+         hint:"Hello, teacher!",
+         say:"teacher! Look! My teacher is kind. Teacher!"}
+      ],
+      talk:[
+        { q:"What do you write with?", pic:"✏️", answer:"pencil",
+          prompt:"Think! What do you write with?",
+          hint:"Write, write, write…",
+          options:[
+            {pic:"📚", text:"A book.", keys:["book"]},
+            {pic:"✏️", text:"A pencil.", keys:["pencil"]},
+            {pic:"🎒", text:"A bag.", keys:["bag"]}
+          ],
+          reply:"Yes! Write with a pencil!" },
+        { q:"Do you like school?", pic:"🏫",
+          prompt:"Now you! Do you like school?",
+          options:[
+            {pic:"🏫", text:"Yes, I do!", keys:["yes","yeah"], after:"Me too! School is fun!"},
+            {pic:"🙂", text:"No, I don't.", keys:["no","nope"], after:"That's okay. Sunny likes learning with you!"}
+          ],
+          reply:"Good talking!" }
+      ]
     }
   ];
 
@@ -477,10 +940,28 @@
     apple:["appel","aple","appo"], bed:["bad"], pen:["pan"], red:["read","rad"],
     ten:["tan","tin"], hen:["han"],
     happy:["happie","hapy"], sad:["sed"], angry:["angree","hungry"],
-    sleepy:["sleepie","sweepy"], surprised:["surprise","suprised","surprized"]
+    sleepy:["sleepie","sweepy"], surprised:["surprise","suprised","surprized"],
+    puppy:["puppie","papi"], kitten:["kiten","kitty"], chick:["chik"],
+    duckling:["ducklin","ducking"], lamb:["lam"],
+    banana:["bananna","nana"], orange:["oringe"], pear:["pair","pare"],
+    grape:["graip"], shirt:["shurt"], pants:["pant"], shoes:["shoe","shoos"],
+    socks:["sock"], bird:["burd"], tree:["three"], nest:["next"], sky:["skai"],
+    home:["hom"], one:["won","wan"], two:["to","too","tu"],
+    three:["tree","free","fwee"], four:["for","fore"], five:["fife","fyve"],
+    bus:["buss"], car:["kar"], train:["trane"], boat:["bote"], bike:["byke"],
+    hamster:["hamsta","hampster"], house:["howse"], wheel:["weel","will"],
+    food:["fud"], water:["wata","wotter"], blue:["bloo","blew"],
+    yellow:["yello","yelow"], green:["grin","grean"], black:["blak"],
+    purple:["purpel","purpul"], school:["skool","scool"], book:["buk"],
+    pencil:["pensil","pencle"], teacher:["teacha","teecher"]
   };
   /* a different lesson word is evidence of a wrong answer, never a fuzzy match */
-  var KNOWN_WORDS = {cat:1,map:1,bag:1,hat:1,apple:1,bed:1,pen:1,red:1,ten:1,hen:1,yes:1,no:1,happy:1,sad:1,angry:1,sleepy:1,surprised:1};
+  var KNOWN_WORDS = {cat:1,map:1,bag:1,hat:1,apple:1,bed:1,pen:1,red:1,ten:1,hen:1,yes:1,no:1,happy:1,sad:1,angry:1,sleepy:1,surprised:1,
+    puppy:1,kitten:1,chick:1,duckling:1,lamb:1,banana:1,orange:1,pear:1,grape:1,
+    shirt:1,pants:1,shoes:1,socks:1,bird:1,tree:1,nest:1,sky:1,home:1,
+    one:1,two:1,three:1,four:1,five:1,bus:1,car:1,train:1,boat:1,bike:1,
+    hamster:1,house:1,wheel:1,food:1,water:1,blue:1,yellow:1,green:1,black:1,
+    purple:1,school:1,book:1,pencil:1,teacher:1};
 
   /* ---------- state ---------- */
   var savedAccent = null;
@@ -689,8 +1170,9 @@
     }
     return d[m][n];
   }
+  var DIGIT_WORDS = {"1":"one","2":"two","3":"three","4":"four","5":"five","10":"ten"};
   function tokenMatches(token, target){
-    if(token === "10") token = "ten";
+    if(DIGIT_WORDS[token]) token = DIGIT_WORDS[token];
     if(token === target) return true;
     var aliases = WORD_ALIASES[target] || [];
     if(aliases.indexOf(token) > -1) return true;
@@ -1336,8 +1818,9 @@
     say("Hi! I'm Sunny!", "Let's play and learn English together! Pick a lesson!",
         "Hi! I'm Sunny! Let's play and learn English together! Pick a lesson!");
     var cards = LESSONS.map(function(L,i){
-      var pics = L.words.map(function(w){ return "<span>"+w.pic+"</span>"; }).join("");
-      return '<button type="button" class="lesson-card '+L.id+'" data-lesson="'+i+'" aria-label="Start lesson '+L.num+', '+L.title+'">'
+      var pics = L.cardPics ? "<span>"+L.cardPics+"</span>"
+        : L.words.map(function(w){ return "<span>"+w.pic+"</span>"; }).join("");
+      return '<button type="button" class="lesson-card tone'+(i%6)+" "+L.id+'" data-lesson="'+i+'" aria-label="Start lesson '+L.num+', '+L.title+'">'
         + '<span class="tag">LESSON '+L.num+'</span>'
         + "<h3>"+L.title+"</h3>"
         + '<p class="sound">'+(L.cardLine || ("<b>"+L.sound+", "+L.sound+"</b> … "+L.soundWord+"!"))+"</p>"
@@ -1346,7 +1829,7 @@
     }).join("");
     main.innerHTML =
       '<section class="panel"><h2>Pick a lesson! 🎈</h2>'
-      + '<p class="sub">Five new words, talking, and a game. About five minutes.</p>'
+      + '<p class="sub">'+LESSONS.length+' lessons to play! Each one has five words, talking, and a game.</p>'
       + '<div class="lesson-grid">'+cards+"</div>"
       + '<div class="how">'
       +   '<div><span class="big-ico">👂</span>1. Listen to Sunny</div>'
@@ -1391,11 +1874,12 @@
         + '<span class="tap-hint">👂 listen…</span></div>';
     }).join("");
     main.innerHTML =
-      '<section class="panel"><h2>👀 Learn the words</h2>'
+      '<section class="panel '+(L.kind||"")+'"><h2>👀 Learn the words</h2>'
       + '<p class="sub" id="learnSub">Listen! Sunny will say each word.</p>'
       + '<div class="word-grid">'+cards+"</div></section>";
     setBubble("Lesson "+L.num+": "+L.title+"!",
-      L.kind === "faces" ? "Look at the faces! Sunny will say each word. Say them with me!"
+      L.learnLine ? L.learnLine
+      : L.kind === "faces" ? "Look at the faces! Sunny will say each word. Say them with me!"
                          : "Listen! Sunny will say each word. Say them with me!");
     speak(L.intro, 0.82, function(){ playWord(0); });
     state.learnResume = function(){ playWord(0); };
@@ -1457,7 +1941,7 @@
       ? "Show me " + aAn(w.word) + " " + w.word + " face! Say: " + w.word + "!"
       : "Say: " + w.word + "!");
     main.innerHTML =
-      '<section class="panel"><h2>🎤 Say it after Sunny</h2>'
+      '<section class="panel '+(L.kind||"")+'"><h2>🎤 Say it after Sunny</h2>'
       + dotsHTML(L.words.length, state.repeatIdx)
       + '<div class="focus-card">'
       + '<button type="button" class="focus-pic" id="focusPic" aria-label="Hear the word '+w.word+' again">'+w.pic+"</button>"
@@ -1527,9 +2011,9 @@
         + '<span class="label">'+esc(o.text)+"</span></div>";
     }).join("");
     main.innerHTML =
-      '<section class="panel"><h2>💬 Talk with Sunny</h2>'
+      '<section class="panel '+(L.kind||"")+'"><h2>💬 Talk with Sunny</h2>'
       + dotsHTML(L.talk.length, state.talkIdx)
-      + '<div class="focus-card"><span class="focus-pic" style="font-size:96px" aria-hidden="true">'+t.pic+"</span>"
+      + '<div class="focus-card"><span class="focus-pic talk-pic" aria-hidden="true">'+t.pic+"</span>"
       + '<div class="focus-sentence">'+esc(t.q)+"</div></div>"
       + '<div class="options">'+opts+"</div>"
       + listenBarHTML()
@@ -1612,8 +2096,17 @@
     var L = state.lesson, target = state.gameRounds[state.gameIdx];
     var faces = L.kind === "faces";
     var faceSuffix = faces ? " face" : "";
+    function fill(tpl, word){ return tpl.split("{word}").join(word); }
+    function wrongLabel(word){
+      return L.gameWrong ? fill(L.gameWrong, word) : "the " + word + faceSuffix;
+    }
+    var tapLabel = L.gameTap ? fill(L.gameTap, target.word)
+      : "the " + target.word + faceSuffix + " picture";
+    var yesText = L.gameYes ? fill(L.gameYes, target.word)
+      : "Yes! The " + target.word + faceSuffix + "!";
     setPhase("game");
-    setBubble("Game time! 🎮", faces
+    setBubble("Game time! 🎮", L.gameBubble ? fill(L.gameBubble, target.word)
+      : faces
       ? "Listen… say: " + target.word + "! Or tap the " + target.word + " face!"
       : "Listen… say: " + target.word + "! Or tap the picture!");
     var others = shuffle(L.words.filter(function(w){ return w.word !== target.word; })).slice(0,2);
@@ -1626,7 +2119,7 @@
         + '<span class="label game-label">&nbsp;</span></button>';
     }).join("");
     main.innerHTML =
-      '<section class="panel"><h2>🎮 Listen and say!</h2>'
+      '<section class="panel '+(L.kind||"")+'"><h2>🎮 Listen and say!</h2>'
       + dotsHTML(state.gameRounds.length, state.gameIdx)
       + '<p class="sub" style="text-align:center">Round '+(state.gameIdx+1)+" of "+state.gameRounds.length+"</p>"
       + '<div class="options">'+cards+"</div>"
@@ -1636,7 +2129,8 @@
       + "</section>";
     var cfg = {
       listenText: "I'm listening… say “" + target.word + "”!",
-      promptSpeak: faces
+      promptSpeak: L.gamePrompt ? fill(L.gamePrompt, target.word)
+        : faces
         ? "Listen! Which one is the " + target.word + " face? Say… " + target.word + "!"
         : "Listen! Which picture is the " + target.word + "? Say… " + target.word + "!",
       check: function(alts){
@@ -1650,21 +2144,21 @@
       },
       wrongFeedback: function(n, info){
         return info && info.wrongWord
-          ? "That's the " + info.wrongWord + faceSuffix + "! Listen again. 💪"
+          ? "That's " + wrongLabel(info.wrongWord) + "! Listen again. 💪"
           : "Oops! Listen again. You can do it! 💪";
       },
       helpSpeak: function(n, info){
         var lead = info && info.wrongWord
-          ? "That's the " + info.wrongWord + faceSuffix + "! " : "Oops! ";
+          ? "That's " + wrongLabel(info.wrongWord) + "! " : "Oops! ";
         if(n >= 2) return lead + "Listen slowly. " + target.blend + " " + target.word
-          + ". Say " + target.word + "! Or tap the " + target.word + faceSuffix + " picture!";
-        return lead + "Listen. Tap the " + target.word + faceSuffix + ", or say: " + target.word + "!";
+          + ". Say " + target.word + "! Or tap " + tapLabel + "!";
+        return lead + "Listen. Tap " + tapLabel + ", or say: " + target.word + "!";
       },
       idleSpeak: function(stage){
         if(stage === 1) return "I'm listening… say " + target.word + "!";
         if(stage === 2) return "Hellooo! Where are you? Say it with me: " + target.word + "!";
         return "Listen… " + target.blend + " " + target.word + "! Say " + target.word
-          + ", or tap the " + target.word + faceSuffix + " picture!";
+          + ", or tap " + tapLabel + "!";
       },
       onCorrect: function(){
         var card = main.querySelector('[data-game="'+target.word+'"]');
@@ -1675,8 +2169,8 @@
         state.unitsDone++; updateProgress();
         var msg = praise();
         praiseAdvance({
-          title: msg, text: "Yes! The " + target.word + faceSuffix + "!",
-          speak: msg + " Yes! The " + target.word + faceSuffix + "!", confetti: 55,
+          title: msg, text: yesText,
+          speak: msg + " " + yesText, confetti: 55,
           next: function(){
             if(state.gameIdx < state.gameRounds.length-1){ state.gameIdx++; renderGame(); }
             else { renderFinish(); }
