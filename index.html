@@ -16,7 +16,7 @@
     --teal:#12b5a5; --purple:#7c5cff; --pink:#ff8fab; --green:#3ecf6f; --card:#ffffff;
     --shadow:0 6px 0 rgba(37,48,77,.16), 0 18px 34px rgba(37,48,77,.14);
   }
-  html,body{margin:0;padding:0;}
+  html,body{margin:0;padding:0;overflow-x:clip;}
   body{
     font-family:"Nunito","Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;
     color:var(--ink); min-height:100dvh; overflow-x:hidden;
@@ -34,7 +34,7 @@
   .c2{width:104px;height:30px;top:150px;left:-130px;animation-duration:64s;animation-delay:-30s;opacity:.75;}
   .c3{width:190px;height:48px;top:26px;left:-220px;animation-duration:80s;animation-delay:-55s;opacity:.6;}
   @keyframes drift{to{transform:translateX(calc(100vw + 460px));}}
-  .hills{position:fixed;left:0;right:0;bottom:-70px;height:190px;z-index:0;pointer-events:none;}
+  .hills{position:fixed;left:0;right:0;bottom:-70px;height:190px;z-index:0;pointer-events:none;overflow:hidden;}
   .hills::before,.hills::after{content:"";position:absolute;border-radius:50%;}
   .hills::before{width:75vw;height:220px;left:-18vw;bottom:-60px;background:#8fe388;}
   .hills::after{width:80vw;height:240px;right:-22vw;bottom:-80px;background:#63d67c;}
@@ -125,9 +125,9 @@
     padding:24px;box-shadow:var(--shadow);margin-top:18px;backdrop-filter:blur(3px);}
   .panel h2{font-family:"Baloo 2",inherit;font-size:clamp(26px,4.4vw,36px);margin:0 0 4px;line-height:1.12;}
   .panel .sub{font-size:19px;font-weight:800;color:#54617f;margin:0 0 18px;}
-  .lesson-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .lesson-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
   .lesson-card{border:4px solid var(--ink);border-radius:30px;padding:22px;text-align:left;box-shadow:0 7px 0 rgba(37,48,77,.9);
-    transition:transform .12s ease;display:flex;flex-direction:column;align-items:flex-start;width:100%;}
+    transition:transform .12s ease;display:flex;flex-direction:column;align-items:flex-start;width:100%;min-width:0;}
   .lesson-card:hover{transform:translateY(-4px) rotate(-.4deg);}
   .lesson-card:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(37,48,77,.9);}
   /* rotating card colours so every lesson card looks cheerful and distinct */
@@ -156,7 +156,7 @@
   .lesson-card.e .go{background:var(--purple);}
   .lesson-card.faces .go{background:var(--teal);}
 
-  /* home groups (Basic Learning, RAZ-A, future RAZ-B / RAZ-C …) */
+  /* home groups (Basic Pronunciation, RAZ-A, future RAZ-B / RAZ-C …) */
   .panel.group-basic{background:rgba(255,248,222,.94);}
   .panel.group-raz-a{background:rgba(228,248,255,.94);}
   .group-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
@@ -216,6 +216,11 @@
   .panel.colors .focus-pic{font-size:clamp(84px,20vw,132px);}
   .panel.colors .talk-pic{font-size:84px;}
   .panel.colors .option-card .pic{font-size:54px;}
+  /* two-emoji pictures (piggy bank, cat and box…) */
+  .panel.wide .word-card .pic{font-size:52px;}
+  .panel.wide .focus-pic{font-size:clamp(84px,20vw,132px);}
+  .panel.wide .talk-pic{font-size:84px;}
+  .panel.wide .option-card .pic{font-size:54px;}
   .dots{display:flex;gap:8px;justify-content:center;margin:14px 0 4px;}
   .dots span{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--ink);}
   .dots span.on{background:var(--sun);}
@@ -284,7 +289,7 @@
     white-space:pre-wrap;word-break:break-word;}
 
   @media (max-width:900px){
-    .lesson-grid{grid-template-columns:repeat(2,1fr);}
+    .lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   }
   @media (max-width:720px){
     .stage{grid-template-columns:1fr;justify-items:center;}
@@ -292,7 +297,7 @@
     .bubble{margin:-6px 0 0;width:100%;text-align:center;}
     .bubble::before{left:50%;bottom:auto;top:-20px;transform:translateX(-50%) rotate(135deg);}
     .listen-row{justify-content:center;}
-    .lesson-grid{grid-template-columns:repeat(2,1fr);gap:12px;}
+    .lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
     .lesson-card{padding:16px 14px;border-radius:24px;}
     .lesson-card .tag{font-size:12px;padding:3px 10px;}
     .lesson-card h3{font-size:23px;}
@@ -416,7 +421,7 @@
      add one entry here (id "raz-b", title "RAZ-B", …) and give its
      lessons group:"raz-b" — headings, counts and numbering follow. */
   var GROUPS = [
-    {id:"basic", short:"BASIC", title:"Basic Learning", ico:"🔤",
+    {id:"basic", short:"BASIC", title:"Basic Pronunciation", ico:"🔤",
      sub:"Short vowels — listen, say it out loud, earn stars!",
      chips:["a","e","i","o","u"]},
     {id:"raz-a", short:"RAZ-A", title:"RAZ-A", ico:"📚",
@@ -1070,6 +1075,1266 @@
           ],
           reply:"Good talking!" }
       ]
+    },
+    {
+      id:"i-can", kind:"sentence", group:"raz-a", num:12, title:"I Can",
+      cardLine:"<b>jump, swim, sing…</b> I can do it!",
+      learnLine:"Look what Sunny can do! Sunny will say each word. Say them with me!",
+      intro:"Lesson twelve! I can! Jump, swim, sing… Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"jump", pic:"🤸", sentence:"I can jump.", blend:"j… ump…",
+         hint:"Up, up, up! Jump!",
+         say:"jump! Boing, boing! I can jump. Jump!"},
+        {word:"swim", pic:"🏊", sentence:"I can swim.", blend:"sw… im…",
+         hint:"Splash splash! Swim!",
+         say:"swim! Splash, splash! I can swim. Swim!"},
+        {word:"sing", pic:"🎤", sentence:"I can sing.", blend:"s… ing…",
+         hint:"La la la! Sing!",
+         say:"sing! La, la, la! I can sing. Sing!"},
+        {word:"dance", pic:"💃", sentence:"I can dance.", blend:"d… ance…",
+         hint:"Wiggle wiggle! Dance!",
+         say:"dance! Wiggle, wiggle! I can dance. Dance!"},
+        {word:"read", pic:"📖", sentence:"I can read.", blend:"r… ead…",
+         hint:"Open the book… read!",
+         say:"read! Look at the book. I can read. Read!"}
+      ],
+      talk:[
+        { q:"What can the fish do?", pic:"🐟", answer:"swim",
+          prompt:"Look at the fish. What can the fish do?",
+          hint:"Splash, splash, in the water…",
+          options:[
+            {pic:"🤸", text:"It can jump.", keys:["jump"]},
+            {pic:"🏊", text:"It can swim.", keys:["swim"]},
+            {pic:"📖", text:"It can read.", keys:["read"]}
+          ],
+          reply:"Yes! Splash splash!" },
+        { q:"What can you do?", pic:"⭐",
+          prompt:"Now you! What can you do?",
+          options:[
+            {pic:"🤸", text:"I can jump.", keys:["jump"], after:"Boing boing! Me too!"},
+            {pic:"🎤", text:"I can sing.", keys:["sing"], after:"La la la! Lovely!"},
+            {pic:"💃", text:"I can dance.", keys:["dance"], after:"Wiggle wiggle! Whee!"}
+          ],
+          reply:"Wow! Good talking!" }
+      ]
+    },
+    {
+      id:"save-money", kind:"wide", group:"raz-a", num:13, title:"I Save Money",
+      cardLine:"<b>coin, money, bank…</b> Save, save, save!",
+      cardPics:"🪙💵🐷🫙🧸",
+      learnLine:"Look at the coins! Sunny will say each word. Say them with me!",
+      intro:"Lesson thirteen! I save money! Clink, clink! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"coin", pic:"🪙", sentence:"I have one coin.", blend:"c… oin…",
+         hint:"Clink clink! Coin!",
+         say:"coin! Clink, clink! I have one coin. Coin!"},
+        {word:"money", pic:"💵", sentence:"This is my money.", blend:"mo… ney…",
+         hint:"Money, money!",
+         say:"money! Look! This is my money. Money!"},
+        {word:"bank", pic:"🐷🪙", sentence:"Coins go in my piggy bank.", blend:"b… ank…",
+         hint:"The piggy bank says: thank you!",
+         say:"bank! Look! Coins go in my piggy bank. Bank!"},
+        {word:"save", pic:"🫙", sentence:"I save my coins.", blend:"s… ave…",
+         hint:"Save, save, save!",
+         say:"save! One coin, two coins… I save my coins. Save!"},
+        {word:"buy", pic:"🧸", sentence:"I buy a toy.", blend:"b… uy…",
+         hint:"A toy for me! Buy!",
+         say:"buy! Look! I buy a toy. Buy!"}
+      ],
+      talk:[
+        { q:"What is this?", pic:"🪙", answer:"coin",
+          prompt:"Look! What is this?",
+          hint:"Clink, clink! It is round…",
+          options:[
+            {pic:"🪙", text:"It is a coin.", keys:["coin"]},
+            {pic:"💵", text:"It is money.", keys:["money"]},
+            {pic:"🐷", text:"It is a bank.", keys:["bank"]}
+          ],
+          reply:"Yes! Clink clink!" },
+        { q:"What do you want to buy?", pic:"🛍️",
+          prompt:"Now you! What do you want to buy?",
+          options:[
+            {pic:"🧸", text:"I want a toy.", keys:["toy"], after:"A cuddly toy! Lovely!"},
+            {pic:"📚", text:"I want a book.", keys:["book"], after:"A story book! Lovely!"},
+            {pic:"🍎", text:"I want an apple.", keys:["apple"], after:"Yummy! Good choice!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"set-the-table", kind:"wide", group:"raz-a", num:14, title:"I Set the Table",
+      cardLine:"<b>plate, cup, spoon…</b> Time to eat!",
+      cardPics:"🍽️🥤🥄🍴🪑",
+      learnLine:"Look at the table! Sunny will say each word. Say them with me!",
+      intro:"Lesson fourteen! I set the table! Time to eat! Listen to my five words!",
+      words:[
+        {word:"plate", pic:"🍽️", sentence:"The plate is round.", blend:"pl… ate…",
+         hint:"Round and flat… plate!",
+         say:"plate! Look! The plate is round. Plate!"},
+        {word:"cup", pic:"🥤", sentence:"I drink from a cup.", blend:"c… up…",
+         hint:"Sip, sip… cup!",
+         say:"cup! Sip, sip! I drink from a cup. Cup!"},
+        {word:"spoon", pic:"🥄", sentence:"I eat soup with a spoon.", blend:"sp… oon…",
+         hint:"Scoop, scoop… spoon!",
+         say:"spoon! Look! I eat soup with a spoon. Spoon!"},
+        {word:"fork", pic:"🍴", sentence:"I eat cake with a fork.", blend:"f… ork…",
+         hint:"Poke, poke… fork!",
+         say:"fork! Look! I eat cake with a fork. Fork!"},
+        {word:"table", pic:"🪑🍽️", sentence:"We eat at the table.", blend:"ta… ble…",
+         hint:"Sit down at the table!",
+         say:"table! Look! We eat at the table. Table!"}
+      ],
+      talk:[
+        { q:"What do you eat soup with?", pic:"🍲", answer:"spoon",
+          prompt:"Think! What do you eat soup with?",
+          hint:"Scoop, scoop, scoop…",
+          options:[
+            {pic:"🥄", text:"A spoon.", keys:["spoon"]},
+            {pic:"🍴", text:"A fork.", keys:["fork"]},
+            {pic:"🥤", text:"A cup.", keys:["cup"]}
+          ],
+          reply:"Yes! Scoop scoop!" },
+        { q:"What do you want to eat?", pic:"🍽️",
+          prompt:"Now you! What do you want to eat?",
+          options:[
+            {pic:"🍰", text:"I want cake.", keys:["cake"], after:"Yummy cake!"},
+            {pic:"🍎", text:"I want an apple.", keys:["apple"], after:"Crunch crunch!"},
+            {pic:"🍲", text:"I want soup.", keys:["soup"], after:"Warm soup! Yum!"}
+          ],
+          reply:"Yummy! Good talking!" }
+      ]
+    },
+    {
+      id:"he-runs", kind:"sentence", group:"raz-a", num:15, title:"He Runs",
+      cardLine:"<b>run, walk, jump…</b> Go, go, go!",
+      learnLine:"Look at him go! Sunny will say each word. Say them with me!",
+      intro:"Lesson fifteen! He runs! Ready, steady, go! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"run", pic:"🏃", sentence:"He can run fast.", blend:"r… un…",
+         hint:"Run, run, run! Fast!",
+         say:"run! Look! He can run fast. Run!"},
+        {word:"walk", pic:"🚶", sentence:"He can walk.", blend:"w… alk…",
+         hint:"Step, step, step… walk!",
+         say:"walk! Step, step! He can walk. Walk!"},
+        {word:"jump", pic:"🤸", sentence:"He can jump high.", blend:"j… ump…",
+         hint:"Up, up, up! Jump!",
+         say:"jump! Boing! He can jump high. Jump!"},
+        {word:"hop", pic:"🐰", sentence:"He can hop.", blend:"h… op…",
+         hint:"Hop like a bunny!",
+         say:"hop! Hop, hop! He can hop. Hop!"},
+        {word:"skip", pic:"🪢", sentence:"He can skip.", blend:"sk… ip…",
+         hint:"Skip, skip, skip!",
+         say:"skip! Look! He can skip. Skip!"}
+      ],
+      talk:[
+        { q:"What can he do?", pic:"🏃", answer:"run",
+          prompt:"Look at him! What can he do?",
+          hint:"Fast, fast, fast…",
+          options:[
+            {pic:"🏃", text:"He can run.", keys:["run"]},
+            {pic:"🚶", text:"He can walk.", keys:["walk"]},
+            {pic:"🪢", text:"He can skip.", keys:["skip"]}
+          ],
+          reply:"Yes! Run, run, run!" },
+        { q:"Can you hop like a bunny?", pic:"🐰",
+          prompt:"Now you! Can you hop like a bunny?",
+          options:[
+            {pic:"⭐", text:"Yes, I can!", keys:["yes","yeah"], after:"Hop, hop, hop! Whee!"},
+            {pic:"🙂", text:"No, I can't.", keys:["no","nope"], after:"That's okay. We can walk!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"hot-and-cold", kind:"sentence", group:"raz-a", num:16, title:"Hot and Cold",
+      cardLine:"<b>hot, cold, warm…</b> Brrr! Ouch!",
+      learnLine:"Hot or cold? Sunny will say each word. Say them with me!",
+      intro:"Lesson sixteen! Hot and cold! Ouch! Brrr! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"hot", pic:"🥵", sentence:"I am hot.", blend:"h… ot…",
+         hint:"Ouch, hot! Fan, fan, fan!",
+         say:"hot! Phew! I am hot. Hot!"},
+        {word:"cold", pic:"🥶", sentence:"I am cold.", blend:"c… old…",
+         hint:"Brrr! Shiver, shiver… cold!",
+         say:"cold! Brrr! I am cold. Cold!"},
+        {word:"warm", pic:"☀️", sentence:"The sun is warm.", blend:"w… arm…",
+         hint:"Warm and cosy…",
+         say:"warm! Look! The sun is warm. Warm!"},
+        {word:"cool", pic:"🌬️", sentence:"The wind is cool.", blend:"c… ool…",
+         hint:"Whoosh! Cool wind!",
+         say:"cool! Whoosh! The wind is cool. Cool!"},
+        {word:"ice", pic:"🧊", sentence:"The ice is cold.", blend:"i… ce…",
+         hint:"Slippery ice! Brrr!",
+         say:"ice! Look! The ice is cold. Ice!"}
+      ],
+      talk:[
+        { q:"Is the ice hot or cold?", pic:"🧊", answer:"cold",
+          prompt:"Look at the ice. Is the ice hot or cold?",
+          hint:"Brrr! Touch it…",
+          options:[
+            {pic:"🥵", text:"It is hot.", keys:["hot"]},
+            {pic:"🥶", text:"It is cold.", keys:["cold"]},
+            {pic:"☀️", text:"It is warm.", keys:["warm"]}
+          ],
+          reply:"Yes! Brrr, cold ice!" },
+        { q:"Do you like hot soup?", pic:"🍲",
+          prompt:"Now you! Do you like hot soup?",
+          options:[
+            {pic:"🍲", text:"Yes, I do!", keys:["yes","yeah"], after:"Yum! Blow on it first!"},
+            {pic:"🙂", text:"No, I don't.", keys:["no","nope"], after:"That's okay!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"see-my-colors", kind:"colors", group:"raz-a", num:17, title:"I See My Colors",
+      cardLine:"<b>pink, brown, white…</b> Colours everywhere!",
+      cardPics:"🩷🤎🤍🩶🖤",
+      learnLine:"Look at the colours! Sunny will say each colour. Say them with me!",
+      intro:"Lesson seventeen! I see my colours! Pink, brown, white… Listen to my five words!",
+      gameBubble:"Listen… say the colour! Or tap the {word} one!",
+      gamePrompt:"Listen! Which one is {word}? Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} one",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"pink", pic:"🩷🌸", sentence:"I see a pink flower.", blend:"p… ink…",
+         hint:"Pink like a flower!",
+         say:"pink! Look! I see a pink flower. Pink!"},
+        {word:"brown", pic:"🤎🐻", sentence:"I see a brown bear.", blend:"br… own…",
+         hint:"Brown like a bear!",
+         say:"brown! Look! I see a brown bear. Brown!"},
+        {word:"white", pic:"🤍🐰", sentence:"I see a white rabbit.", blend:"wh… ite…",
+         hint:"White like snow!",
+         say:"white! Look! I see a white rabbit. White!"},
+        {word:"gray", pic:"🩶🐘", sentence:"I see a gray elephant.", blend:"gr… ay…",
+         hint:"Gray like an elephant!",
+         say:"gray! Look! I see a gray elephant. Gray!"},
+        {word:"black", pic:"🖤🐱", sentence:"I see a black cat.", blend:"bl… ack…",
+         hint:"Black like the night!",
+         say:"black! Look! I see a black cat. Black!"}
+      ],
+      talk:[
+        { q:"What colour is the elephant?", pic:"🐘", answer:"gray",
+          prompt:"Look at the elephant. What colour is the elephant?",
+          hint:"Not pink, not brown…",
+          options:[
+            {pic:"🩷", text:"It is pink.", keys:["pink"]},
+            {pic:"🩶", text:"It is gray.", keys:["gray"]},
+            {pic:"🤎", text:"It is brown.", keys:["brown"]}
+          ],
+          reply:"Yes! A big gray elephant!" },
+        { q:"Which colour do you like?", pic:"🌈",
+          prompt:"Now you! Which colour do you like?",
+          options:[
+            {pic:"🩷", text:"I like pink.", keys:["pink"], after:"Pink! Lovely!"},
+            {pic:"🤍", text:"I like white.", keys:["white"], after:"White! Lovely!"},
+            {pic:"🖤", text:"I like black.", keys:["black"], after:"Black! Lovely!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"in-and-out", kind:"wide", group:"raz-a", num:18, title:"In and Out",
+      cardLine:"<b>in, out, up, down…</b> Where is the cat?",
+      cardPics:"🐱📦⬆️⬇️🪑",
+      learnLine:"Where is the cat? Sunny will say each word. Say them with me!",
+      intro:"Lesson eighteen! In and out! Where is the cat? Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"in", pic:"🐱📦", sentence:"The cat is in the box.", blend:"i… n…",
+         hint:"In the box! Peekaboo!",
+         say:"in! Look! The cat is in the box. In!"},
+        {word:"out", pic:"📦🐱", sentence:"The cat is out of the box.", blend:"ou… t…",
+         hint:"Out it comes!",
+         say:"out! Look! The cat is out of the box. Out!"},
+        {word:"up", pic:"🐱⬆️", sentence:"The cat goes up.", blend:"u… p…",
+         hint:"Up, up, up!",
+         say:"up! Look! The cat goes up. Up!"},
+        {word:"down", pic:"🐱⬇️", sentence:"The cat goes down.", blend:"d… own…",
+         hint:"Down, down, down!",
+         say:"down! Look! The cat goes down. Down!"},
+        {word:"on", pic:"🐱🪑", sentence:"The cat is on the chair.", blend:"o… n…",
+         hint:"On the chair! Sit, cat, sit!",
+         say:"on! Look! The cat is on the chair. On!"}
+      ],
+      talk:[
+        { q:"Where is the cat?", pic:"🐱📦", answer:"in",
+          prompt:"Look! Where is the cat?",
+          hint:"Peekaboo! In the…",
+          options:[
+            {pic:"🐱📦", text:"In the box.", keys:["in"]},
+            {pic:"📦🐱", text:"Out of the box.", keys:["out"]},
+            {pic:"🐱🪑", text:"On the chair.", keys:["on"]}
+          ],
+          reply:"Yes! Peekaboo!" },
+        { q:"Where do you want the cat?", pic:"🐱",
+          prompt:"Now you! Where do you want the cat?",
+          options:[
+            {pic:"🐱📦", text:"In the box.", keys:["in"], after:"Peekaboo! In the box!"},
+            {pic:"🐱🪑", text:"On the chair.", keys:["on"], after:"Sit, cat, sit!"},
+            {pic:"🐱⬆️", text:"Up, up, up!", keys:["up"], after:"Up, up, up! Whee!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"mom-and-i", kind:"sentence", group:"raz-a", num:19, title:"Mom and I",
+      cardLine:"<b>mom, love, hug…</b> I love my mom!",
+      learnLine:"Mom and me! Sunny will say each word. Say them with me!",
+      intro:"Lesson nineteen! Mom and I! I love my mom! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"mom", pic:"👩", sentence:"I love my mom.", blend:"m… om…",
+         hint:"Hello, Mom!",
+         say:"mom! Look! I love my mom. Mom!"},
+        {word:"love", pic:"❤️", sentence:"I love you, Mom!", blend:"l… ove…",
+         hint:"Big love! Mwah!",
+         say:"love! I love you, Mom! Love!"},
+        {word:"hug", pic:"🤗", sentence:"Mom gives me a hug.", blend:"h… ug…",
+         hint:"Squeeze! A big hug!",
+         say:"hug! Squeeze! Mom gives me a hug. Hug!"},
+        {word:"kiss", pic:"😘", sentence:"Mom gives me a kiss.", blend:"k… iss…",
+         hint:"Mwah! A kiss!",
+         say:"kiss! Mwah! Mom gives me a kiss. Kiss!"},
+        {word:"smile", pic:"😊", sentence:"Mom has a big smile.", blend:"sm… ile…",
+         hint:"Smile big! Like this!",
+         say:"smile! Look! Mom has a big smile. Smile!"}
+      ],
+      talk:[
+        { q:"What does Mom give you?", pic:"🤗", answer:"hug",
+          prompt:"Look! What does Mom give you?",
+          hint:"Squeeze, squeeze…",
+          options:[
+            {pic:"🤗", text:"A hug.", keys:["hug"]},
+            {pic:"😘", text:"A kiss.", keys:["kiss"]},
+            {pic:"😊", text:"A smile.", keys:["smile"]}
+          ],
+          reply:"Yes! A big hug!" },
+        { q:"Do you love your mom?", pic:"❤️",
+          prompt:"Now you! Do you love your mom?",
+          options:[
+            {pic:"❤️", text:"Yes, I do!", keys:["yes","yeah"], after:"Me too! Moms are the best!"},
+            {pic:"🤗", text:"Yes! Big hug!", keys:["hug"], after:"Squeeze! Lovely!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"maria-school", kind:"sentence", group:"raz-a", num:20, title:"Maria Goes to School",
+      cardLine:"<b>school, friend, teacher…</b> Maria's day!",
+      learnLine:"Maria is at school! Sunny will say each word. Say them with me!",
+      intro:"Lesson twenty! Maria goes to school! Off she goes! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"school", pic:"🏫", sentence:"Maria goes to school.", blend:"sch… ool…",
+         hint:"Sss… school!",
+         say:"school! Look! Maria goes to school. School!"},
+        {word:"friend", pic:"👭", sentence:"Maria has a friend.", blend:"fr… iend…",
+         hint:"Hello, friend!",
+         say:"friend! Look! Maria has a friend. Friend!"},
+        {word:"teacher", pic:"👩‍🏫", sentence:"Maria likes her teacher.", blend:"teach… er…",
+         hint:"Hello, teacher!",
+         say:"teacher! Look! Maria likes her teacher. Teacher!"},
+        {word:"book", pic:"📖", sentence:"Maria reads a book.", blend:"b… ook…",
+         hint:"Pop your lips. B-book!",
+         say:"book! Look! Maria reads a book. Book!"},
+        {word:"play", pic:"⚽", sentence:"Maria can play.", blend:"pl… ay…",
+         hint:"Play, play, play! Whee!",
+         say:"play! Look! Maria can play. Play!"}
+      ],
+      talk:[
+        { q:"Who does Maria play with?", pic:"⚽", answer:"friend",
+          prompt:"Look! Who does Maria play with?",
+          hint:"Hello, hello, my…",
+          options:[
+            {pic:"👭", text:"Her friend.", keys:["friend"]},
+            {pic:"👩‍🏫", text:"Her teacher.", keys:["teacher"]},
+            {pic:"📖", text:"Her book.", keys:["book"]}
+          ],
+          reply:"Yes! Friends play together!" },
+        { q:"What do you do at school?", pic:"🏫",
+          prompt:"Now you! What do you do at school?",
+          options:[
+            {pic:"📖", text:"I read.", keys:["read"], after:"Story time! Lovely!"},
+            {pic:"⚽", text:"I play.", keys:["play"], after:"Play time! Whee!"},
+            {pic:"🎵", text:"I sing.", keys:["sing"], after:"La la la! Lovely!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"maria-pumpkins", kind:"count", group:"raz-a", num:21, title:"Maria Counts Pumpkins",
+      cardLine:"<b>one, two, three…</b> Count the pumpkins!",
+      cardPics:"1️⃣2️⃣3️⃣4️⃣5️⃣",
+      learnLine:"Count the pumpkins with Sunny! Say the numbers with me!",
+      intro:"Lesson twenty-one! Maria counts pumpkins! One, two, three… Listen to my five words!",
+      gameBubble:"Listen… How many pumpkins? Say: {word}! Or tap the right picture!",
+      gamePrompt:"Listen! How many pumpkins are there? Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the right picture",
+      gameYes:"Yes! That's {word}!",
+      words:[
+        {word:"one", pic:"🎃", sentence:"One pumpkin sits here.", blend:"w… un…",
+         hint:"One finger up! One!",
+         say:"one! Count with me. One pumpkin. One!"},
+        {word:"two", pic:"🎃🎃", sentence:"Two pumpkins are big.", blend:"t… oo…",
+         hint:"One, two! Two!",
+         say:"two! Count with me. One, two! Two pumpkins. Two!"},
+        {word:"three", pic:"🎃🎃🎃", sentence:"Three pumpkins are round.", blend:"th… ree…",
+         hint:"Tongue out a little. Three!",
+         say:"three! Count with me. One, two, three! Three pumpkins. Three!"},
+        {word:"four", pic:"🎃🎃🎃🎃", sentence:"Four pumpkins are orange.", blend:"f… or…",
+         hint:"One, two, three, four!",
+         say:"four! Count with me. One, two, three, four! Four pumpkins. Four!"},
+        {word:"five", pic:"🎃🎃🎃🎃🎃", sentence:"Five pumpkins smile.", blend:"f… ive…",
+         hint:"All five fingers! Five!",
+         say:"five! Count with me. One, two, three, four, five! Five pumpkins. Five!"}
+      ],
+      talk:[
+        { q:"How many pumpkins?", pic:"🎃🎃🎃🎃", answer:"four",
+          prompt:"Count with me! How many pumpkins?",
+          hint:"One, two, three…",
+          options:[
+            {pic:"🎃🎃🎃", text:"Three pumpkins.", keys:["three"]},
+            {pic:"🎃🎃🎃🎃", text:"Four pumpkins.", keys:["four"]},
+            {pic:"🎃🎃🎃🎃🎃", text:"Five pumpkins.", keys:["five"]}
+          ],
+          reply:"Yes! One, two, three, four!" },
+        { q:"Shall we count together?", pic:"🎃",
+          prompt:"Now you! Shall we count together?",
+          options:[
+            {pic:"⭐", text:"Yes! Let's count!", keys:["yes","yeah","count"], after:"One, two, three, four, five!"},
+            {pic:"🖐️", text:"I can count!", keys:["can","one","five"], after:"Wow! One, two, three, four, five!"}
+          ],
+          reply:"Super counting!" }
+      ]
+    },
+    {
+      id:"my-face", kind:"sentence", group:"raz-a", num:22, title:"My Face",
+      cardLine:"<b>eyes, nose, mouth…</b> This is my face!",
+      learnLine:"Look at my face! Sunny will say each word. Say them with me!",
+      intro:"Lesson twenty-two! My face! Eyes, nose, mouth… Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"eyes", pic:"👀", sentence:"These are my eyes.", blend:"eye… z…",
+         hint:"Blink, blink! Eyes!",
+         say:"eyes! Look! These are my eyes. Eyes!"},
+        {word:"nose", pic:"👃", sentence:"This is my nose.", blend:"n… ose…",
+         hint:"Sniff, sniff! Nose!",
+         say:"nose! Look! This is my nose. Nose!"},
+        {word:"mouth", pic:"👄", sentence:"This is my mouth.", blend:"m… ou… th…",
+         hint:"Open wide! Mouth!",
+         say:"mouth! Look! This is my mouth. Mouth!"},
+        {word:"ears", pic:"👂", sentence:"These are my ears.", blend:"ear… z…",
+         hint:"Listen, listen! Ears!",
+         say:"ears! Look! These are my ears. Ears!"},
+        {word:"hair", pic:"💇", sentence:"This is my hair.", blend:"h… air…",
+         hint:"On my head! Hair!",
+         say:"hair! Look! This is my hair. Hair!"}
+      ],
+      talk:[
+        { q:"What do you see with?", pic:"👀", answer:"eyes",
+          prompt:"Look! What do you see with?",
+          hint:"Blink, blink…",
+          options:[
+            {pic:"👀", text:"My eyes.", keys:["eyes"]},
+            {pic:"👃", text:"My nose.", keys:["nose"]},
+            {pic:"👄", text:"My mouth.", keys:["mouth"]}
+          ],
+          reply:"Yes! Blink, blink, eyes!" },
+        { q:"Which one can you wiggle?", pic:"😜",
+          prompt:"Now you! Which one can you wiggle?",
+          options:[
+            {pic:"👃", text:"My nose!", keys:["nose"], after:"Wiggle, wiggle, nose!"},
+            {pic:"👂", text:"My ears!", keys:["ears"], after:"Wiggle, wiggle, ears!"},
+            {pic:"👄", text:"My mouth!", keys:["mouth"], after:"Wiggle, wiggle, mouth!"}
+          ],
+          reply:"Silly face! Good talking!" }
+      ]
+    },
+    {
+      id:"opposites", kind:"sentence", group:"raz-a", num:23, title:"Opposites",
+      cardLine:"<b>big, small, fast, slow…</b> Opposites!",
+      learnLine:"Big or small? Fast or slow? Sunny will say each word. Say them with me!",
+      intro:"Lesson twenty-three! Opposites! Big and small, fast and slow… Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"big", pic:"🐘", sentence:"The elephant is big.", blend:"b… ig…",
+         hint:"Arms out wide! Big!",
+         say:"big! Look! The elephant is big. Big!"},
+        {word:"small", pic:"🐭", sentence:"The mouse is small.", blend:"sm… all…",
+         hint:"Tiny, tiny… small!",
+         say:"small! Look! The mouse is small. Small!"},
+        {word:"fast", pic:"🏎️", sentence:"The car is fast.", blend:"f… ast…",
+         hint:"Zoom, zoom! Fast!",
+         say:"fast! Zoom! The car is fast. Fast!"},
+        {word:"slow", pic:"🐢", sentence:"The turtle is slow.", blend:"sl… ow…",
+         hint:"Slowly, slowly… slow!",
+         say:"slow! Look! The turtle is slow. Slow!"},
+        {word:"happy", pic:"😊", sentence:"I am happy.", blend:"ha… ppy…",
+         hint:"Smile big! Happy!",
+         say:"happy! Look at my face. I am happy. Happy!"}
+      ],
+      talk:[
+        { q:"Is the turtle fast or slow?", pic:"🐢", answer:"slow",
+          prompt:"Look at the turtle. Is the turtle fast or slow?",
+          hint:"Slowly, slowly…",
+          options:[
+            {pic:"🏎️", text:"It is fast.", keys:["fast"]},
+            {pic:"🐢", text:"It is slow.", keys:["slow"]},
+            {pic:"🐘", text:"It is big.", keys:["big"]}
+          ],
+          reply:"Yes! Slow and steady, turtle!" },
+        { q:"Are you happy today?", pic:"😊",
+          prompt:"Now you! Are you happy today?",
+          options:[
+            {pic:"😊", text:"Yes, I am happy!", keys:["yes","yeah","happy"], after:"Hooray! Happy, happy!"},
+            {pic:"🙂", text:"No, not today.", keys:["no","nope"], after:"That's okay. Sunny is here!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"shapes-in-nature", kind:"sentence", group:"raz-a", num:24, title:"Shapes in Nature",
+      cardLine:"<b>circle, square, star…</b> Shapes everywhere!",
+      learnLine:"Look at the shapes! Sunny will say each word. Say them with me!",
+      intro:"Lesson twenty-four! Shapes in nature! Circle, square, triangle… Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"circle", pic:"🔵", sentence:"The sun is a circle.", blend:"cir… cle…",
+         hint:"Round and round! Circle!",
+         say:"circle! Look! The sun is a circle. Circle!"},
+        {word:"square", pic:"🟦", sentence:"I see a square window.", blend:"squ… are…",
+         hint:"Four sides! Square!",
+         say:"square! Look! I see a square window. Square!"},
+        {word:"triangle", pic:"🔺", sentence:"The mountain is a triangle.", blend:"tri… an… gle…",
+         hint:"Three sides! Triangle!",
+         say:"triangle! Look! The mountain is a triangle. Triangle!"},
+        {word:"star", pic:"⭐", sentence:"I see a star in the sky.", blend:"st… ar…",
+         hint:"Twinkle, twinkle! Star!",
+         say:"star! Look! I see a star in the sky. Star!"},
+        {word:"heart", pic:"❤️", sentence:"The leaf is a heart.", blend:"h… eart…",
+         hint:"I love you! Heart!",
+         say:"heart! Look! The leaf is a heart. Heart!"}
+      ],
+      talk:[
+        { q:"What shape is the sun?", pic:"☀️", answer:"circle",
+          prompt:"Look at the sun. What shape is the sun?",
+          hint:"Round and round…",
+          options:[
+            {pic:"🔵", text:"A circle.", keys:["circle"]},
+            {pic:"🟦", text:"A square.", keys:["square"]},
+            {pic:"⭐", text:"A star.", keys:["star"]}
+          ],
+          reply:"Yes! A round, round circle!" },
+        { q:"Which shape do you like?", pic:"🌈",
+          prompt:"Now you! Which shape do you like?",
+          options:[
+            {pic:"🔵", text:"I like circles.", keys:["circle"], after:"Round and round! Lovely!"},
+            {pic:"⭐", text:"I like stars.", keys:["star"], after:"Twinkle, twinkle! Lovely!"},
+            {pic:"❤️", text:"I like hearts.", keys:["heart"], after:"I love hearts too!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"spring-weather", kind:"sentence", group:"raz-a", num:25, title:"Spring Weather",
+      cardLine:"<b>rain, sun, wind…</b> Spring is here!",
+      learnLine:"Spring weather! Sunny will say each word. Say them with me!",
+      intro:"Lesson twenty-five! Spring weather! Rain, sun, wind… Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"rain", pic:"🌧️", sentence:"The rain falls down.", blend:"r… ain…",
+         hint:"Drip, drop! Rain!",
+         say:"rain! Drip, drop! The rain falls down. Rain!"},
+        {word:"sun", pic:"☀️", sentence:"The sun is warm.", blend:"s… un…",
+         hint:"Warm and bright! Sun!",
+         say:"sun! Look! The sun is warm. Sun!"},
+        {word:"wind", pic:"🌬️", sentence:"The wind blows.", blend:"w… ind…",
+         hint:"Whoosh! Wind!",
+         say:"wind! Whoosh! The wind blows. Wind!"},
+        {word:"cloud", pic:"☁️", sentence:"I see a cloud.", blend:"cl… oud…",
+         hint:"Soft and white! Cloud!",
+         say:"cloud! Look! I see a cloud. Cloud!"},
+        {word:"flower", pic:"🌸", sentence:"The flower is pink.", blend:"flow… er…",
+         hint:"Smell the flower! Flower!",
+         say:"flower! Look! The flower is pink. Flower!"}
+      ],
+      talk:[
+        { q:"What falls from the sky?", pic:"🌧️", answer:"rain",
+          prompt:"Look up! What falls from the sky?",
+          hint:"Drip, drop…",
+          options:[
+            {pic:"🌧️", text:"Rain.", keys:["rain"]},
+            {pic:"☀️", text:"The sun.", keys:["sun"]},
+            {pic:"🌸", text:"A flower.", keys:["flower"]}
+          ],
+          reply:"Yes! Drip, drop, rain!" },
+        { q:"What do you like, sun or rain?", pic:"🌦️",
+          prompt:"Now you! What do you like, sun or rain?",
+          options:[
+            {pic:"☀️", text:"I like the sun.", keys:["sun"], after:"Warm and bright! Lovely!"},
+            {pic:"🌧️", text:"I like the rain.", keys:["rain"], after:"Splash, splash! Lovely!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"rabbits", kind:"sentence", group:"raz-a", num:26, title:"Rabbits",
+      cardLine:"<b>rabbit, carrot, hop…</b> Hop, hop, hop!",
+      learnLine:"Look at the rabbit! Sunny will say each word. Say them with me!",
+      intro:"Lesson twenty-six! Rabbits! Hop, hop, hop! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"rabbit", pic:"🐰", sentence:"I see a rabbit.", blend:"rab… bit…",
+         hint:"Long ears! Rabbit!",
+         say:"rabbit! Look! I see a rabbit. Rabbit!"},
+        {word:"ears", pic:"👂", sentence:"The rabbit has long ears.", blend:"ear… z…",
+         hint:"Long, long ears!",
+         say:"ears! Look! The rabbit has long ears. Ears!"},
+        {word:"carrot", pic:"🥕", sentence:"The rabbit eats a carrot.", blend:"car… rot…",
+         hint:"Crunch, crunch! Carrot!",
+         say:"carrot! Crunch! The rabbit eats a carrot. Carrot!"},
+        {word:"hop", pic:"🦘", sentence:"The rabbit can hop.", blend:"h… op…",
+         hint:"Hop, hop, hop!",
+         say:"hop! Boing! The rabbit can hop. Hop!"},
+        {word:"soft", pic:"🪶", sentence:"The rabbit is soft.", blend:"s… oft…",
+         hint:"Soft and cosy… soft!",
+         say:"soft! Look! The rabbit is soft. Soft!"}
+      ],
+      talk:[
+        { q:"What does the rabbit eat?", pic:"🐰", answer:"carrot",
+          prompt:"Look at the rabbit. What does the rabbit eat?",
+          hint:"Crunch, crunch…",
+          options:[
+            {pic:"🥕", text:"A carrot.", keys:["carrot"]},
+            {pic:"🐟", text:"A fish.", keys:["fish"]},
+            {pic:"🍰", text:"A cake.", keys:["cake"]}
+          ],
+          reply:"Yes! Crunch, crunch, carrot!" },
+        { q:"Can you hop like a rabbit?", pic:"🐰",
+          prompt:"Now you! Can you hop like a rabbit?",
+          options:[
+            {pic:"⭐", text:"Yes, I can hop!", keys:["yes","yeah","hop"], after:"Hop, hop, hop! Whee!"},
+            {pic:"🙂", text:"No, I can't.", keys:["no","nope"], after:"That's okay. We can walk!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"my-hair", kind:"sentence", group:"raz-a", num:27, title:"My Hair",
+      cardLine:"<b>hair, long, short…</b> Brush, brush!",
+      learnLine:"Look at my hair! Sunny will say each word. Say them with me!",
+      intro:"Lesson twenty-seven! My hair! Long or short? Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"hair", pic:"💇", sentence:"This is my hair.", blend:"h… air…",
+         hint:"On my head! Hair!",
+         say:"hair! Look! This is my hair. Hair!"},
+        {word:"long", pic:"👩", sentence:"My hair is long.", blend:"l… ong…",
+         hint:"Long, long, long!",
+         say:"long! Look! My hair is long. Long!"},
+        {word:"short", pic:"👦", sentence:"My hair is short.", blend:"sh… ort…",
+         hint:"Short and neat! Short!",
+         say:"short! Look! My hair is short. Short!"},
+        {word:"brush", pic:"🪮", sentence:"I brush my hair.", blend:"br… ush…",
+         hint:"Brush, brush, brush!",
+         say:"brush! Look! I brush my hair. Brush!"},
+        {word:"wash", pic:"🛁", sentence:"I wash my hair.", blend:"w… ash…",
+         hint:"Splash, splash! Wash!",
+         say:"wash! Splash! I wash my hair. Wash!"}
+      ],
+      talk:[
+        { q:"What do you brush?", pic:"🪮", answer:"hair",
+          prompt:"Look! What do you brush?",
+          hint:"Brush, brush… on my head!",
+          options:[
+            {pic:"💇", text:"My hair.", keys:["hair"]},
+            {pic:"🐶", text:"My dog.", keys:["dog"]},
+            {pic:"📖", text:"My book.", keys:["book"]}
+          ],
+          reply:"Yes! Brush, brush, hair!" },
+        { q:"Is your hair long or short?", pic:"💇",
+          prompt:"Now you! Is your hair long or short?",
+          options:[
+            {pic:"👩", text:"My hair is long.", keys:["long"], after:"Long, long hair! Lovely!"},
+            {pic:"👦", text:"My hair is short.", keys:["short"], after:"Short hair! Lovely!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"my-dog", kind:"wide", group:"raz-a", num:28, title:"My Dog",
+      cardLine:"<b>dog, tail, bark…</b> Woof, woof!",
+      cardPics:"🐶🐕🔊🏃👧",
+      learnLine:"Look at my dog! Sunny will say each word. Say them with me!",
+      intro:"Lesson twenty-eight! My dog! Woof, woof! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"dog", pic:"🐶", sentence:"This is my dog.", blend:"d… og…",
+         hint:"Woof woof! Dog!",
+         say:"dog! Look! This is my dog. Dog!"},
+        {word:"tail", pic:"🐕", sentence:"My dog has a tail.", blend:"t… ail…",
+         hint:"Wag, wag! Tail!",
+         say:"tail! Wag, wag! My dog has a tail. Tail!"},
+        {word:"bark", pic:"🐶🔊", sentence:"My dog can bark.", blend:"b… ark…",
+         hint:"Woof, woof! Bark!",
+         say:"bark! Woof, woof! My dog can bark. Bark!"},
+        {word:"run", pic:"🏃", sentence:"My dog can run.", blend:"r… un…",
+         hint:"Run, run, run! Fast!",
+         say:"run! Look! My dog can run. Run!"},
+        {word:"friend", pic:"👧🐶", sentence:"My dog is my friend.", blend:"fr… iend…",
+         hint:"Hello, friend!",
+         say:"friend! Look! My dog is my friend. Friend!"}
+      ],
+      talk:[
+        { q:"What can my dog do?", pic:"🐶🔊", answer:"bark",
+          prompt:"Listen! What can my dog do?",
+          hint:"Woof, woof…",
+          options:[
+            {pic:"🐶🔊", text:"He can bark.", keys:["bark"]},
+            {pic:"🏃", text:"He can run.", keys:["run"]},
+            {pic:"😴", text:"He can sleep.", keys:["sleep"]}
+          ],
+          reply:"Yes! Woof, woof, bark!" },
+        { q:"Do you like dogs?", pic:"🐶",
+          prompt:"Now you! Do you like dogs?",
+          options:[
+            {pic:"🐶", text:"Yes, I do!", keys:["yes","yeah"], after:"Woof woof! Dogs are fun!"},
+            {pic:"🙂", text:"No, I don't.", keys:["no","nope"], after:"That's okay!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"the-forest", kind:"sentence", group:"raz-a", num:29, title:"The Forest",
+      cardLine:"<b>tree, bear, owl…</b> In the forest!",
+      learnLine:"We are in the forest! Sunny will say each word. Say them with me!",
+      intro:"Lesson twenty-nine! The forest! Trees and animals… Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"tree", pic:"🌳", sentence:"The tree is tall.", blend:"tr… ee…",
+         hint:"Tall, tall tree!",
+         say:"tree! Look! The tree is tall. Tree!"},
+        {word:"leaf", pic:"🍃", sentence:"The leaf is green.", blend:"l… eaf…",
+         hint:"Green leaf! Leaf!",
+         say:"leaf! Look! The leaf is green. Leaf!"},
+        {word:"bear", pic:"🐻", sentence:"The bear is big.", blend:"b… ear…",
+         hint:"Big bear! Grrr!",
+         say:"bear! Look! The bear is big. Bear!"},
+        {word:"owl", pic:"🦉", sentence:"The owl can fly.", blend:"ow… l…",
+         hint:"Hoot, hoot! Owl!",
+         say:"owl! Hoot, hoot! The owl can fly. Owl!"},
+        {word:"fox", pic:"🦊", sentence:"The fox is red.", blend:"f… ox…",
+         hint:"Red fox! Fox!",
+         say:"fox! Look! The fox is red. Fox!"}
+      ],
+      talk:[
+        { q:"Who can fly?", pic:"🌳", answer:"owl",
+          prompt:"Look in the forest. Who can fly?",
+          hint:"Hoot, hoot…",
+          options:[
+            {pic:"🦉", text:"The owl.", keys:["owl"]},
+            {pic:"🐻", text:"The bear.", keys:["bear"]},
+            {pic:"🦊", text:"The fox.", keys:["fox"]}
+          ],
+          reply:"Yes! Fly, owl, fly!" },
+        { q:"Which animal do you like?", pic:"🌳",
+          prompt:"Now you! Which animal do you like?",
+          options:[
+            {pic:"🐻", text:"I like the bear.", keys:["bear"], after:"A big bear! Lovely!"},
+            {pic:"🦉", text:"I like the owl.", keys:["owl"], after:"Hoot, hoot! Lovely!"},
+            {pic:"🦊", text:"I like the fox.", keys:["fox"], after:"A red fox! Lovely!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"pond-animals", kind:"sentence", group:"raz-a", num:30, title:"Pond Animals",
+      cardLine:"<b>frog, duck, fish…</b> Splash, splash!",
+      learnLine:"Look at the pond animals! Sunny will say each word. Say them with me!",
+      intro:"Lesson thirty! Pond animals! Splash, splash! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"frog", pic:"🐸", sentence:"The frog can jump.", blend:"fr… og…",
+         hint:"Ribbit! Frog!",
+         say:"frog! Ribbit! The frog can jump. Frog!"},
+        {word:"duck", pic:"🦆", sentence:"The duck can swim.", blend:"d… uck…",
+         hint:"Quack, quack! Duck!",
+         say:"duck! Quack, quack! The duck can swim. Duck!"},
+        {word:"fish", pic:"🐟", sentence:"The fish is small.", blend:"f… ish…",
+         hint:"Swim, swim! Fish!",
+         say:"fish! Look! The fish is small. Fish!"},
+        {word:"turtle", pic:"🐢", sentence:"The turtle is slow.", blend:"tur… tle…",
+         hint:"Slowly, slowly… turtle!",
+         say:"turtle! Look! The turtle is slow. Turtle!"},
+        {word:"pond", pic:"💧", sentence:"I see a pond.", blend:"p… ond…",
+         hint:"Splash! Pond!",
+         say:"pond! Look! I see a pond. Pond!"}
+      ],
+      talk:[
+        { q:"Who can jump?", pic:"💧", answer:"frog",
+          prompt:"Look at the pond. Who can jump?",
+          hint:"Ribbit, ribbit…",
+          options:[
+            {pic:"🐸", text:"The frog.", keys:["frog"]},
+            {pic:"🐟", text:"The fish.", keys:["fish"]},
+            {pic:"🐢", text:"The turtle.", keys:["turtle"]}
+          ],
+          reply:"Yes! Jump, frog, jump!" },
+        { q:"What can you do?", pic:"🦆",
+          prompt:"Now you! What can you do?",
+          options:[
+            {pic:"🏊", text:"I can swim.", keys:["swim"], after:"Splash, splash! Super!"},
+            {pic:"🤸", text:"I can jump.", keys:["jump"], after:"Boing! Super!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"my-room", kind:"sentence", group:"raz-a", num:31, title:"My Room",
+      cardLine:"<b>bed, chair, desk…</b> This is my room!",
+      learnLine:"Look at my room! Sunny will say each word. Say them with me!",
+      intro:"Lesson thirty-one! My room! Bed, chair, desk… Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"bed", pic:"🛏️", sentence:"This is my bed.", blend:"b… ed…",
+         hint:"Sleepy time! Bed!",
+         say:"bed! Look! This is my bed. Bed!"},
+        {word:"chair", pic:"🪑", sentence:"I sit on my chair.", blend:"ch… air…",
+         hint:"Sit down! Chair!",
+         say:"chair! Look! I sit on my chair. Chair!"},
+        {word:"desk", pic:"🖥️", sentence:"I read at my desk.", blend:"d… esk…",
+         hint:"Read, read! Desk!",
+         say:"desk! Look! I read at my desk. Desk!"},
+        {word:"lamp", pic:"💡", sentence:"I see a lamp.", blend:"l… amp…",
+         hint:"Bright light! Lamp!",
+         say:"lamp! Look! I see a lamp. Lamp!"},
+        {word:"door", pic:"🚪", sentence:"This is my door.", blend:"d… oor…",
+         hint:"Knock, knock! Door!",
+         say:"door! Knock, knock! This is my door. Door!"}
+      ],
+      talk:[
+        { q:"Where do you sleep?", pic:"🌙", answer:"bed",
+          prompt:"Look at my room. Where do you sleep?",
+          hint:"Sleepy time…",
+          options:[
+            {pic:"🛏️", text:"In my bed.", keys:["bed"]},
+            {pic:"🪑", text:"On my chair.", keys:["chair"]},
+            {pic:"🖥️", text:"At my desk.", keys:["desk"]}
+          ],
+          reply:"Yes! Cosy bed! Sleep tight!" },
+        { q:"What do you do in your room?", pic:"🚪",
+          prompt:"Now you! What do you do in your room?",
+          options:[
+            {pic:"📖", text:"I read.", keys:["read"], after:"Story time! Lovely!"},
+            {pic:"⚽", text:"I play.", keys:["play"], after:"Play time! Whee!"},
+            {pic:"😴", text:"I sleep.", keys:["sleep"], after:"Sleep tight! Shh…"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"what-i-like", kind:"sentence", group:"raz-a", num:32, title:"What I Like",
+      cardLine:"<b>apple, dog, cake…</b> I like it!",
+      learnLine:"What do I like? Sunny will say each word. Say them with me!",
+      intro:"Lesson thirty-two! What I like! Apple, dog, cake… Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"apple", pic:"🍎", sentence:"I like apples.", blend:"a… pple…",
+         hint:"Crunch! Apple!",
+         say:"apple! Look! I like apples. Apple!"},
+        {word:"dog", pic:"🐶", sentence:"I like dogs.", blend:"d… og…",
+         hint:"Woof woof! Dog!",
+         say:"dog! Look! I like dogs. Dog!"},
+        {word:"book", pic:"📖", sentence:"I like books.", blend:"b… ook…",
+         hint:"Read, read! Book!",
+         say:"book! Look! I like books. Book!"},
+        {word:"ball", pic:"⚽", sentence:"I like my ball.", blend:"b… all…",
+         hint:"Bounce, bounce! Ball!",
+         say:"ball! Bounce! I like my ball. Ball!"},
+        {word:"cake", pic:"🍰", sentence:"I like cake.", blend:"c… ake…",
+         hint:"Yummy cake! Cake!",
+         say:"cake! Yum! I like cake. Cake!"}
+      ],
+      talk:[
+        { q:"What is red and yummy?", pic:"🍎", answer:"apple",
+          prompt:"Look! What is red and yummy?",
+          hint:"Crunch, crunch…",
+          options:[
+            {pic:"🍎", text:"An apple.", keys:["apple"]},
+            {pic:"⚽", text:"A ball.", keys:["ball"]},
+            {pic:"🍰", text:"A cake.", keys:["cake"]}
+          ],
+          reply:"Yes! Crunchy apple! Yum!" },
+        { q:"What do you like?", pic:"❤️",
+          prompt:"Now you! What do you like?",
+          options:[
+            {pic:"🍎", text:"I like apples.", keys:["apple"], after:"Crunch! Yummy!"},
+            {pic:"🐶", text:"I like dogs.", keys:["dog"], after:"Woof woof! Lovely!"},
+            {pic:"🍰", text:"I like cake.", keys:["cake"], after:"Yum yum! Lovely!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"make-sounds", kind:"sentence", group:"raz-a", num:33, title:"We Can Make Sounds",
+      cardLine:"<b>clap, stomp, sing…</b> Make a sound!",
+      learnLine:"We can make sounds! Sunny will say each word. Say them with me!",
+      intro:"Lesson thirty-three! We can make sounds! Clap, stomp, sing… Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"clap", pic:"👏", sentence:"I can clap my hands.", blend:"cl… ap…",
+         hint:"Clap, clap, clap!",
+         say:"clap! Look! I can clap my hands. Clap!"},
+        {word:"stomp", pic:"🦶", sentence:"I can stomp my feet.", blend:"st… omp…",
+         hint:"Stomp, stomp, stomp!",
+         say:"stomp! Look! I can stomp my feet. Stomp!"},
+        {word:"sing", pic:"🎤", sentence:"I can sing a song.", blend:"s… ing…",
+         hint:"La la la! Sing!",
+         say:"sing! La la la! I can sing a song. Sing!"},
+        {word:"shout", pic:"📣", sentence:"I can shout, hooray!", blend:"sh… out…",
+         hint:"Hooray! Shout!",
+         say:"shout! Hooray! I can shout, hooray! Shout!"},
+        {word:"whisper", pic:"🤫", sentence:"I can whisper, shh.", blend:"whis… per…",
+         hint:"Shh… whisper!",
+         say:"whisper. Shh… I can whisper, shh. Whisper."}
+      ],
+      talk:[
+        { q:"Which sound is quiet?", pic:"🤫", answer:"whisper",
+          prompt:"Listen! Which sound is quiet?",
+          hint:"Shh… very quiet…",
+          options:[
+            {pic:"🤫", text:"Whisper.", keys:["whisper"]},
+            {pic:"📣", text:"Shout.", keys:["shout"]},
+            {pic:"🎤", text:"Sing.", keys:["sing"]}
+          ],
+          reply:"Yes! Shh… whisper!" },
+        { q:"What sound can you make?", pic:"🎵",
+          prompt:"Now you! What sound can you make?",
+          options:[
+            {pic:"👏", text:"I can clap.", keys:["clap"], after:"Clap, clap, clap!"},
+            {pic:"🎤", text:"I can sing.", keys:["sing"], after:"La la la! Lovely!"},
+            {pic:"🦶", text:"I can stomp.", keys:["stomp"], after:"Stomp, stomp, stomp!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"my-bear", kind:"wide", group:"raz-a", num:34, title:"This Is My Bear",
+      cardLine:"<b>bear, soft, brown…</b> Hug my bear!",
+      cardPics:"🐻🧸🤎🤗😴",
+      learnLine:"This is my bear! Sunny will say each word. Say them with me!",
+      intro:"Lesson thirty-four! This is my bear! Soft and brown… Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"bear", pic:"🐻", sentence:"This is my bear.", blend:"b… ear…",
+         hint:"Hello, bear!",
+         say:"bear! Look! This is my bear. Bear!"},
+        {word:"soft", pic:"🧸", sentence:"My bear is soft.", blend:"s… oft…",
+         hint:"Soft and cosy… soft!",
+         say:"soft! Look! My bear is soft. Soft!"},
+        {word:"brown", pic:"🤎🐻", sentence:"My bear is brown.", blend:"br… own…",
+         hint:"Brown bear! Brown!",
+         say:"brown! Look! My bear is brown. Brown!"},
+        {word:"hug", pic:"🤗", sentence:"I hug my bear.", blend:"h… ug…",
+         hint:"Big hug! Hug!",
+         say:"hug! Look! I hug my bear. Hug!"},
+        {word:"sleep", pic:"😴", sentence:"My bear can sleep.", blend:"sl… eep…",
+         hint:"Sleep tight! Shh…",
+         say:"sleep. Shh… My bear can sleep. Sleep."}
+      ],
+      talk:[
+        { q:"What colour is my bear?", pic:"🐻", answer:"brown",
+          prompt:"Look at my bear. What colour is my bear?",
+          hint:"Not pink, not black…",
+          options:[
+            {pic:"🤎", text:"It is brown.", keys:["brown"]},
+            {pic:"🩷", text:"It is pink.", keys:["pink"]},
+            {pic:"⚫", text:"It is black.", keys:["black"]}
+          ],
+          reply:"Yes! A soft brown bear!" },
+        { q:"What do you do with your bear?", pic:"🧸",
+          prompt:"Now you! What do you do with your bear?",
+          options:[
+            {pic:"🤗", text:"I hug my bear.", keys:["hug"], after:"Big hug! Lovely!"},
+            {pic:"😴", text:"I sleep with my bear.", keys:["sleep"], after:"Sleep tight! Shh…"},
+            {pic:"⚽", text:"I play with my bear.", keys:["play"], after:"Play time! Whee!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"rainstorm", kind:"sentence", group:"raz-a", num:35, title:"The Rainstorm",
+      cardLine:"<b>rain, thunder, umbrella…</b> Boom! Splash!",
+      learnLine:"A rainstorm is coming! Sunny will say each word. Say them with me!",
+      intro:"Lesson thirty-five! The rainstorm! Boom! Splash! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"rain", pic:"🌧️", sentence:"I see rain.", blend:"r… ain…",
+         hint:"Drip, drop! Rain!",
+         say:"rain! Drip, drop! I see rain. Rain!"},
+        {word:"thunder", pic:"🌩️", sentence:"I hear thunder.", blend:"thun… der…",
+         hint:"Boom, boom! Thunder!",
+         say:"thunder! Boom! I hear thunder. Thunder!"},
+        {word:"lightning", pic:"⚡", sentence:"I see lightning.", blend:"light… ning…",
+         hint:"Flash! Lightning!",
+         say:"lightning! Flash! I see lightning. Lightning!"},
+        {word:"wet", pic:"💦", sentence:"I am wet.", blend:"w… et…",
+         hint:"Splash! Wet!",
+         say:"wet! Splash! I am wet. Wet!"},
+        {word:"umbrella", pic:"☂️", sentence:"I have an umbrella.", blend:"um… brel… la…",
+         hint:"Up it goes! Umbrella!",
+         say:"umbrella! Look! I have an umbrella. Umbrella!"}
+      ],
+      talk:[
+        { q:"What do you hear?", pic:"🌩️", answer:"thunder",
+          prompt:"Listen! What do you hear?",
+          hint:"Boom, boom…",
+          options:[
+            {pic:"🌩️", text:"Thunder.", keys:["thunder"]},
+            {pic:"🌧️", text:"Rain.", keys:["rain"]},
+            {pic:"☂️", text:"An umbrella.", keys:["umbrella"]}
+          ],
+          reply:"Yes! Boom, boom, thunder!" },
+        { q:"Do you like rain?", pic:"🌧️",
+          prompt:"Now you! Do you like rain?",
+          options:[
+            {pic:"🌧️", text:"Yes, I do!", keys:["yes","yeah"], after:"Splash, splash! Fun!"},
+            {pic:"🙂", text:"No, I don't.", keys:["no","nope"], after:"That's okay. Stay dry!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"up-and-down", kind:"sentence", group:"raz-a", num:36, title:"Up and Down",
+      cardLine:"<b>up, down, high, low…</b> Up, up, up!",
+      learnLine:"Up and down! Sunny will say each word. Say them with me!",
+      intro:"Lesson thirty-six! Up and down! Up, up, up… down, down, down! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"up", pic:"⬆️", sentence:"I look up.", blend:"u… p…",
+         hint:"Up, up, up!",
+         say:"up! Look! I look up. Up!"},
+        {word:"down", pic:"⬇️", sentence:"I look down.", blend:"d… own…",
+         hint:"Down, down, down!",
+         say:"down! Look! I look down. Down!"},
+        {word:"high", pic:"🎈", sentence:"The balloon is high.", blend:"h… igh…",
+         hint:"High in the sky! High!",
+         say:"high! Look! The balloon is high. High!"},
+        {word:"low", pic:"🐢", sentence:"The turtle is low.", blend:"l… ow…",
+         hint:"Low, low, low!",
+         say:"low! Look! The turtle is low. Low!"},
+        {word:"jump", pic:"🤸", sentence:"I can jump.", blend:"j… ump…",
+         hint:"Up, up, up! Jump!",
+         say:"jump! Boing! I can jump. Jump!"}
+      ],
+      talk:[
+        { q:"Where is the balloon?", pic:"🎈", answer:"high",
+          prompt:"Look at the balloon. Where is the balloon?",
+          hint:"High in the sky…",
+          options:[
+            {pic:"🎈", text:"It is high.", keys:["high"]},
+            {pic:"🐢", text:"It is low.", keys:["low"]},
+            {pic:"⬇️", text:"It is down.", keys:["down"]}
+          ],
+          reply:"Yes! High, high balloon!" },
+        { q:"Can you jump high?", pic:"🤸",
+          prompt:"Now you! Can you jump high?",
+          options:[
+            {pic:"⭐", text:"Yes, I can jump!", keys:["yes","yeah","jump"], after:"Boing! Up, up, up!"},
+            {pic:"🏃", text:"I can run.", keys:["run"], after:"Run, run, run! Whee!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"these-shoes", kind:"wide", group:"raz-a", num:37, title:"These Shoes",
+      cardLine:"<b>shoes, red, blue…</b> Which shoes?",
+      cardPics:"👟🔴🔵🥾🩰",
+      learnLine:"Look at these shoes! Sunny will say each word. Say them with me!",
+      intro:"Lesson thirty-seven! These shoes! Red shoes, blue shoes… Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"shoes", pic:"👟", sentence:"These are my shoes.", blend:"sh… oes…",
+         hint:"On my feet! Shoes!",
+         say:"shoes! Look! These are my shoes. Shoes!"},
+        {word:"red", pic:"🔴👟", sentence:"These shoes are red.", blend:"r… ed…",
+         hint:"Red shoes! Red!",
+         say:"red! Look! These shoes are red. Red!"},
+        {word:"blue", pic:"🔵👟", sentence:"These shoes are blue.", blend:"bl… ue…",
+         hint:"Blue shoes! Blue!",
+         say:"blue! Look! These shoes are blue. Blue!"},
+        {word:"big", pic:"🥾", sentence:"These shoes are big.", blend:"b… ig…",
+         hint:"Big, big shoes!",
+         say:"big! Look! These shoes are big. Big!"},
+        {word:"small", pic:"🩰", sentence:"These shoes are small.", blend:"sm… all…",
+         hint:"Tiny shoes! Small!",
+         say:"small! Look! These shoes are small. Small!"}
+      ],
+      talk:[
+        { q:"What colour are these shoes?", pic:"🔴👟", answer:"red",
+          prompt:"Look at these shoes. What colour are these shoes?",
+          hint:"Not blue…",
+          options:[
+            {pic:"🔴👟", text:"They are red.", keys:["red"]},
+            {pic:"🔵👟", text:"They are blue.", keys:["blue"]},
+            {pic:"🥾", text:"They are big.", keys:["big"]}
+          ],
+          reply:"Yes! Red shoes! Lovely!" },
+        { q:"Which shoes do you like?", pic:"👟",
+          prompt:"Now you! Which shoes do you like?",
+          options:[
+            {pic:"🔴👟", text:"I like red shoes.", keys:["red"], after:"Red shoes! Lovely!"},
+            {pic:"🔵👟", text:"I like blue shoes.", keys:["blue"], after:"Blue shoes! Lovely!"},
+            {pic:"🥾", text:"I like big shoes.", keys:["big"], after:"Big shoes! Stomp, stomp!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"what-lives-here", kind:"sentence", group:"raz-a", num:38, title:"What Lives Here",
+      cardLine:"<b>bird, fish, frog, bee…</b> Who lives here?",
+      learnLine:"Who lives here? Sunny will say each word. Say them with me!",
+      intro:"Lesson thirty-eight! What lives here? Bird, fish, frog… Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"bird", pic:"🐦", sentence:"The bird lives in a tree.", blend:"b… ird…",
+         hint:"Tweet, tweet! Bird!",
+         say:"bird! Tweet, tweet! The bird lives in a tree. Bird!"},
+        {word:"fish", pic:"🐟", sentence:"The fish lives in water.", blend:"f… ish…",
+         hint:"Swim, swim! Fish!",
+         say:"fish! Look! The fish lives in water. Fish!"},
+        {word:"frog", pic:"🐸", sentence:"The frog lives by the pond.", blend:"fr… og…",
+         hint:"Ribbit! Frog!",
+         say:"frog! Ribbit! The frog lives by the pond. Frog!"},
+        {word:"bee", pic:"🐝", sentence:"The bee lives in a hive.", blend:"b… ee…",
+         hint:"Buzz, buzz! Bee!",
+         say:"bee! Buzz, buzz! The bee lives in a hive. Bee!"},
+        {word:"ant", pic:"🐜", sentence:"The ant lives in a hill.", blend:"a… nt…",
+         hint:"Tiny ant! Ant!",
+         say:"ant! Look! The ant lives in a hill. Ant!"}
+      ],
+      talk:[
+        { q:"Who lives in a tree?", pic:"🌳", answer:"bird",
+          prompt:"Look at the tree. Who lives in a tree?",
+          hint:"Tweet, tweet…",
+          options:[
+            {pic:"🐦", text:"The bird.", keys:["bird"]},
+            {pic:"🐟", text:"The fish.", keys:["fish"]},
+            {pic:"🐜", text:"The ant.", keys:["ant"]}
+          ],
+          reply:"Yes! Tweet, tweet, bird!" },
+        { q:"Which animal do you like?", pic:"🌳",
+          prompt:"Now you! Which animal do you like?",
+          options:[
+            {pic:"🐦", text:"I like the bird.", keys:["bird"], after:"Tweet, tweet! Lovely!"},
+            {pic:"🐝", text:"I like the bee.", keys:["bee"], after:"Buzz, buzz! Lovely!"},
+            {pic:"🐸", text:"I like the frog.", keys:["frog"], after:"Ribbit! Lovely!"}
+          ],
+          reply:"Good talking!" }
+      ]
     }
   ];
 
@@ -1103,7 +2368,28 @@
     pig:["pigg"], sit:["sitt"], fish:["fiss","fis"], milk:["melk","mil"],
     pin:["pinn"], dog:["dogg","dawg"], hot:["hott"], box:["boks"],
     top:["topp"], mop:["mopp"], sun:["son","sunn"], cup:["cupp"],
-    bug:["bugg"], run:["runn"]
+    bug:["bugg"], run:["runn"],
+    jump:["jamp"], swim:["swin"], sing:["sin"], dance:["dans"], read:["reed"],
+    coin:["coyn"], money:["mony","many"], bank:["bang"], save:["saive"],
+    buy:["by","bye"], plate:["plait"], spoon:["spun"], fork:["for"],
+    table:["tabel"], walk:["wok"], hop:["hopp"], skip:["skipp"],
+    cold:["code"], warm:["worm"], cool:["kool"], ice:["ise","eyes"],
+    pink:["pinnk"], brown:["browm"], white:["wite"], gray:["grey"],
+    in:["inn"], out:["owt"], up:["upp"], down:["dawn"], on:["onn"],
+    mom:["mum","mama","mommy","mummy"], love:["luv"], hug:["hugg"],
+    smile:["smil"], friend:["frend","friends"], play:["plai"],
+    eyes:["ice","eye","ise"], nose:["knows","noes","noz"],
+    mouth:["mouse","mouf"], ears:["ear","eers"], hair:["hare","here"],
+    big:["pig"], circle:["cirkel","sircle"], triangle:["triangel","tryangle"],
+    rain:["reign"], flower:["flour","flowr"], cloud:["clowd"],
+    rabbit:["rabit","wabbit"], carrot:["carot","karrot"],
+    brush:["bush"], wash:["watch","wosh"], tail:["tale"],
+    bark:["back"], leaf:["leef","leave"], bear:["bare"],
+    owl:["owel","howl"], fox:["focks","box"], frog:["fog","frock"],
+    duck:["duk","ducky"], turtle:["turtel"], pond:["pon"],
+    chair:["chare"], lamp:["lamb"], whisper:["wisper","whispa"],
+    thunder:["thunda"], lightning:["light","lightening","lightnin"],
+    umbrella:["ambrella","umbella"], high:["hi"], slow:["snow"]
   };
   /* a different lesson word is evidence of a wrong answer, never a fuzzy match */
   var KNOWN_WORDS = {cat:1,map:1,bag:1,hat:1,apple:1,bed:1,pen:1,red:1,ten:1,hen:1,yes:1,no:1,happy:1,sad:1,angry:1,sleepy:1,surprised:1,
@@ -1113,7 +2399,19 @@
     hamster:1,house:1,wheel:1,food:1,water:1,blue:1,yellow:1,green:1,black:1,
     purple:1,school:1,book:1,pencil:1,teacher:1,
     pig:1,sit:1,fish:1,milk:1,pin:1,dog:1,hot:1,box:1,top:1,mop:1,
-    sun:1,cup:1,bug:1,run:1};
+    sun:1,cup:1,bug:1,run:1,
+    jump:1,swim:1,sing:1,dance:1,read:1,coin:1,money:1,bank:1,save:1,buy:1,
+    plate:1,spoon:1,fork:1,table:1,walk:1,hop:1,skip:1,
+    cold:1,warm:1,cool:1,ice:1,pink:1,brown:1,white:1,gray:1,grey:1,
+    in:1,out:1,up:1,down:1,on:1,mom:1,love:1,hug:1,kiss:1,smile:1,
+    friend:1,play:1,
+    eyes:1,nose:1,mouth:1,ears:1,hair:1,big:1,small:1,fast:1,slow:1,
+    circle:1,square:1,triangle:1,star:1,heart:1,rain:1,wind:1,cloud:1,
+    flower:1,rabbit:1,carrot:1,soft:1,long:1,short:1,brush:1,wash:1,
+    tail:1,bark:1,leaf:1,bear:1,owl:1,fox:1,frog:1,duck:1,turtle:1,
+    pond:1,chair:1,desk:1,lamp:1,door:1,ball:1,cake:1,clap:1,stomp:1,
+    shout:1,whisper:1,sleep:1,thunder:1,lightning:1,light:1,wet:1,
+    umbrella:1,high:1,low:1,bee:1,ant:1};
 
   /* ---------- state ---------- */
   var savedAccent = null;
