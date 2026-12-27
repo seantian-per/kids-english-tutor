@@ -278,6 +278,26 @@
   .parent-btn.holding .hold-fill{animation:holdfill 1.5s linear forwards;}
   @keyframes holdfill{to{width:100%;}}
 
+  /* visible grown-ups' Skip pill, stacked above the ••• button:
+     easy for a parent to find, small and in the corner so little
+     hands are unlikely to tap it by accident */
+  .skip-btn{position:fixed;right:14px;z-index:60;min-height:40px;
+    bottom:calc(68px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:rgba(255,255,255,.94);border:2px solid rgba(37,48,77,.55);
+    border-radius:999px;padding:7px 15px;color:var(--ink);
+    font-size:15px;font-weight:900;box-shadow:0 3px 0 rgba(37,48,77,.45);
+    user-select:none;-webkit-user-select:none;}
+  .skip-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(37,48,77,.45);}
+
+  /* word -> phrase -> sentence build-up indicator */
+  .build-steps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+  .build-steps span{display:inline-flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,.75);border:3px solid rgba(37,48,77,.3);
+    border-radius:999px;padding:5px 14px;font-weight:900;font-size:16px;color:#5a6785;}
+  .build-steps span.now{background:var(--sun);border-color:var(--ink);color:var(--ink);
+    box-shadow:0 3px 0 rgba(37,48,77,.9);}
+  .build-steps span.done{background:#e4ffe9;border-color:var(--ink);color:var(--ink);}
+
   #confetti{position:fixed;inset:0;z-index:50;pointer-events:none;}
   .float-star{position:fixed;z-index:51;font-size:40px;pointer-events:none;animation:floatup 1.15s ease-out forwards;}
   @keyframes floatup{to{transform:translateY(-150px) rotate(30deg) scale(1.4);opacity:0;}}
@@ -316,7 +336,7 @@
   .row-words{color:#54617f;font-size:16px;flex:none;white-space:nowrap;}
   .row-go{font-size:20px;color:var(--coral);flex:none;}
 
-  /* sentence-first item panel: IPA, breakdown, word strip */
+  /* item panel: word/phrase/sentence build-up, IPA, breakdown */
   .ipa{color:var(--purple);font-weight:900;}
   .stage-tag{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;
     padding:4px 16px;font-weight:900;font-size:16px;vertical-align:middle;
@@ -477,6 +497,8 @@
 
 <button type="button" class="parent-btn" id="parentBtn" style="display:none"
   aria-label="For grown-ups: press and hold to move on" title="For grown-ups: press and hold to move on">•••<span class="hold-fill" aria-hidden="true"></span></button>
+<button type="button" class="skip-btn" id="skipBtn" style="display:none"
+  aria-label="Skip this one (for grown-ups)" title="Skip this one — for grown-ups / debugging">Skip ⏭</button>
 
 <script>
 (function(){
@@ -491,17 +513,19 @@
      Item fields: word, ipa, pic, sentence (model sentence, read x3),
      blend (sound/syllable breakdown), hint. Phrase/stress items add
      disp (display text), keys (words that must be heard), hl
-     (letters to highlight). */
+     (letters to highlight). Listen & Say builds up gradually per
+     item: word -> short phrase (cut from the sentence, or disp for
+     linking items) -> full sentence, each modelled x3. */
   var GROUPS = [
     {id:"basic", short:"BASIC", title:"Basic Pronunciation", ico:"🔤",
-     sub:"Vowels, consonants, stress and linking — listen ×3, then say it!"},
+     sub:"Vowels, consonants, stress and linking — word, phrase, sentence!"},
     {id:"raz-a", short:"RAZ-A", title:"RAZ-A", ico:"📚",
-     sub:"Level A story sentences — listen ×3, say it, then learn the words!"}
+     sub:"Level A stories — word first, then a phrase, then the sentence!"}
   ];
   var LESSONS = [
     {
       id:"short-a", group:"basic", num:1, title:"Short A /æ/", ico:"🍎", hl:"a",
-      intro:"Short A! A, a, apple! Listen to my sentences, then say them with me!",
+      intro:"Short A! A, a, apple! Word first, then a phrase, then the sentence!",
       words:[
         {word:"cat", ipa:"/kæt/", pic:"🐱", sentence:"The cat is sleeping on the mat.", blend:"c… a… t…", hint:"Open your mouth wide. A, a, cat!"},
         {word:"map", ipa:"/mæp/", pic:"🗺️", sentence:"Look at the map on the wall.", blend:"m… a… p…", hint:"Lips together at the end. Map!"},
@@ -518,7 +542,7 @@
     },
     {
       id:"short-e", group:"basic", num:2, title:"Short E /e/", ico:"🥚", hl:"e",
-      intro:"Short E! E, e, egg! Listen to my sentences, then say them with me!",
+      intro:"Short E! E, e, egg! Word first, then a phrase, then the sentence!",
       words:[
         {word:"bed", ipa:"/bed/", pic:"🛏️", sentence:"The bed is soft and warm.", blend:"b… e… d…", hint:"Short e. E, e, bed!"},
         {word:"pen", ipa:"/pen/", pic:"🖊️", sentence:"I write with a pen.", blend:"p… e… n…", hint:"Lips pop at the start. Pen!"},
@@ -535,7 +559,7 @@
     },
     {
       id:"short-i", group:"basic", num:3, title:"Short I /ɪ/", ico:"🐷", hl:"i",
-      intro:"Short I! I, i, pig! Listen to my sentences, then say them with me!",
+      intro:"Short I! I, i, pig! Word first, then a phrase, then the sentence!",
       words:[
         {word:"pig", ipa:"/pɪɡ/", pic:"🐷", sentence:"The pig is pink and fat.", blend:"p… i… g…", hint:"Short i. I, i, pig!"},
         {word:"fish", ipa:"/fɪʃ/", pic:"🐟", sentence:"The fish swims in the river.", blend:"f… i… sh…", hint:"Shh at the end. Fish!"},
@@ -552,7 +576,7 @@
     },
     {
       id:"short-o", group:"basic", num:4, title:"Short O /ɒ/", ico:"🐶", hl:"o",
-      intro:"Short O! O, o, dog! Listen to my sentences, then say them with me!",
+      intro:"Short O! O, o, dog! Word first, then a phrase, then the sentence!",
       words:[
         {word:"dog", ipa:"/dɒɡ/", pic:"🐶", sentence:"The dog runs in the park.", blend:"d… o… g…", hint:"Woof woof! Dog!"},
         {word:"hot", ipa:"/hɒt/", pic:"🔥", sentence:"The soup is too hot.", blend:"h… o… t…", hint:"Ouch, hot! Blow on it… hot!"},
@@ -569,7 +593,7 @@
     },
     {
       id:"short-u", group:"basic", num:5, title:"Short U /ʌ/", ico:"☀️", hl:"u",
-      intro:"Short U! U, u, sun! Listen to my sentences, then say them with me!",
+      intro:"Short U! U, u, sun! Word first, then a phrase, then the sentence!",
       words:[
         {word:"sun", ipa:"/sʌn/", pic:"☀️", sentence:"The sun is shining today.", blend:"s… u… n…", hint:"Sss… sunny sun!"},
         {word:"bus", ipa:"/bʌs/", pic:"🚌", sentence:"The bus stops near my school.", blend:"b… u… s…", hint:"Beep beep! Bus!"},
@@ -586,7 +610,7 @@
     },
     {
       id:"long-a", group:"basic", num:6, title:"Long A a_e /eɪ/", ico:"🎂", hl:"a",
-      intro:"Long A! A says its name: cake, name, game! Listen and say the sentences with me!",
+      intro:"Long A! A says its name: cake, name, game! Word first, then a phrase, then the sentence!",
       words:[
         {word:"cake", ipa:"/keɪk/", pic:"🎂", sentence:"We eat cake on my birthday.", blend:"c… a… ke…", hint:"A says its name. Cake!"},
         {word:"name", ipa:"/neɪm/", pic:"🏷️", sentence:"My name is Sunny.", blend:"n… a… me…", hint:"Name! What's your name?"},
@@ -603,7 +627,7 @@
     },
     {
       id:"long-i", group:"basic", num:7, title:"Long I i_e /aɪ/", ico:"🚲", hl:"i",
-      intro:"Long I! I says its name: bike, kite, five! Listen and say the sentences with me!",
+      intro:"Long I! I says its name: bike, kite, five! Word first, then a phrase, then the sentence!",
       words:[
         {word:"bike", ipa:"/baɪk/", pic:"🚲", sentence:"I ride my bike to school.", blend:"b… i… ke…", hint:"Ring ring! Bike!"},
         {word:"kite", ipa:"/kaɪt/", pic:"🪁", sentence:"The kite flies high in the wind.", blend:"k… i… te…", hint:"High kite!"},
@@ -620,7 +644,7 @@
     },
     {
       id:"long-o", group:"basic", num:8, title:"Long O o_e /əʊ/", ico:"🏠", hl:"o",
-      intro:"Long O! O says its name: home, nose, rose! Listen and say the sentences with me!",
+      intro:"Long O! O says its name: home, nose, rose! Word first, then a phrase, then the sentence!",
       words:[
         {word:"home", ipa:"/həʊm/", pic:"🏠", sentence:"I go home after school.", blend:"h… o… me…", hint:"Home sweet home!"},
         {word:"nose", ipa:"/nəʊz/", pic:"👃", sentence:"Touch your nose, please.", blend:"n… o… se…", hint:"Touch your nose!"},
@@ -637,7 +661,7 @@
     },
     {
       id:"long-u", group:"basic", num:9, title:"Long U u_e /juː/", ico:"🎵", hl:"u",
-      intro:"Long U! U says its name: music, cute, huge! Listen and say the sentences with me!",
+      intro:"Long U! U says its name: music, cute, huge! Word first, then a phrase, then the sentence!",
       words:[
         {word:"cube", ipa:"/kjuːb/", pic:"🧊", sentence:"The cube is made of ice.", blend:"c… u… be…", hint:"Ice cube!"},
         {word:"cute", ipa:"/kjuːt/", pic:"🐰", sentence:"The baby rabbit is so cute.", blend:"c… u… te…", hint:"So cute!"},
@@ -654,7 +678,7 @@
     },
     {
       id:"ee-ea", group:"basic", num:10, title:"Vowel Teams ee/ea /iː/", ico:"🌳",
-      intro:"Ee and ea say ee! Tree, bee, sea, tea! Listen and say the sentences with me!",
+      intro:"Ee and ea say ee! Tree, bee, sea, tea! Word first, then a phrase, then the sentence!",
       words:[
         {word:"tree", ipa:"/triː/", pic:"🌳", sentence:"The tree is tall and green.", blend:"tr… ee…", hint:"Tall tree!", hl:"ee"},
         {word:"bee", ipa:"/biː/", pic:"🐝", sentence:"The bee makes sweet honey.", blend:"b… ee…", hint:"Buzz buzz! Bee!", hl:"ee"},
@@ -671,7 +695,7 @@
     },
     {
       id:"ai-ay", group:"basic", num:11, title:"Vowel Teams ai/ay /eɪ/", ico:"🌧️",
-      intro:"Ai and ay say ay! Rain, train, day, play! Listen and say the sentences with me!",
+      intro:"Ai and ay say ay! Rain, train, day, play! Word first, then a phrase, then the sentence!",
       words:[
         {word:"rain", ipa:"/reɪn/", pic:"🌧️", sentence:"Rain falls from the clouds.", blend:"r… ai… n…", hint:"Pitter patter! Rain!", hl:"ai"},
         {word:"train", ipa:"/treɪn/", pic:"🚆", sentence:"The train goes very fast.", blend:"tr… ai… n…", hint:"Choo choo! Train!", hl:"ai"},
@@ -688,7 +712,7 @@
     },
     {
       id:"oa-ow", group:"basic", num:12, title:"Vowel Teams oa/ow /əʊ/", ico:"⛵",
-      intro:"Oa and ow say oh! Boat, coat, snow, rainbow! Listen and say the sentences with me!",
+      intro:"Oa and ow say oh! Boat, coat, snow, rainbow! Word first, then a phrase, then the sentence!",
       words:[
         {word:"boat", ipa:"/bəʊt/", pic:"⛵", sentence:"The boat sails on the lake.", blend:"b… oa… t…", hint:"Sail sail! Boat!", hl:"oa"},
         {word:"coat", ipa:"/kəʊt/", pic:"🧥", sentence:"Put on your coat, it is cold.", blend:"c… oa… t…", hint:"Warm coat!", hl:"oa"},
@@ -705,7 +729,7 @@
     },
     {
       id:"oi-oy", group:"basic", num:13, title:"Diphthongs oi/oy /ɔɪ/", ico:"🪙",
-      intro:"Oi and oy! Coin, boy, toy, enjoy! Listen and say the sentences with me!",
+      intro:"Oi and oy! Coin, boy, toy, enjoy! Word first, then a phrase, then the sentence!",
       words:[
         {word:"coin", ipa:"/kɔɪn/", pic:"🪙", sentence:"I found a coin on the floor.", blend:"c… oi… n…", hint:"Shiny coin!", hl:"oi"},
         {word:"oil", ipa:"/ɔɪl/", pic:"🫗", sentence:"Put oil in the pan.", blend:"oi… l…", hint:"Sizzle! Oil!", hl:"oi"},
@@ -722,7 +746,7 @@
     },
     {
       id:"ou-ow", group:"basic", num:14, title:"Diphthongs ou/ow /aʊ/", ico:"🏠",
-      intro:"Ou and ow say ow! House, mouse, cow, flower! Listen and say the sentences with me!",
+      intro:"Ou and ow say ow! House, mouse, cow, flower! Word first, then a phrase, then the sentence!",
       words:[
         {word:"house", ipa:"/haʊs/", pic:"🏠", sentence:"Our house is near the park.", blend:"h… ou… se…", hint:"Our house!", hl:"ou"},
         {word:"mouse", ipa:"/maʊs/", pic:"🐭", sentence:"The mouse likes cheese.", blend:"m… ou… se…", hint:"Squeak! Mouse!", hl:"ou"},
@@ -739,7 +763,7 @@
     },
     {
       id:"r-ar", group:"basic", num:15, title:"R-controlled ar /ɑː/", ico:"🚗", hl:"ar",
-      intro:"Ar says ah! Car, star, farm, garden! Listen and say the sentences with me!",
+      intro:"Ar says ah! Car, star, farm, garden! Word first, then a phrase, then the sentence!",
       words:[
         {word:"car", ipa:"/kɑː/", pic:"🚗", sentence:"Dad drives a red car.", blend:"c… ar…", hint:"Beep beep! Car!"},
         {word:"star", ipa:"/stɑː/", pic:"⭐", sentence:"I see a star in the sky.", blend:"st… ar…", hint:"Twinkle twinkle! Star!"},
@@ -756,7 +780,7 @@
     },
     {
       id:"r-er-ir-ur", group:"basic", num:16, title:"R-controlled er/ir/ur /ɜː/", ico:"🐦",
-      intro:"Er, ir and ur say er! Bird, girl, nurse, turtle! Listen and say the sentences with me!",
+      intro:"Er, ir and ur say er! Bird, girl, nurse, turtle! Word first, then a phrase, then the sentence!",
       words:[
         {word:"her", ipa:"/hɜː/", pic:"👧", sentence:"Her bag is pink.", blend:"h… er…", hint:"Her bag!", hl:"er"},
         {word:"bird", ipa:"/bɜːd/", pic:"🐦", sentence:"The bird sings in the morning.", blend:"b… ir… d…", hint:"Tweet tweet! Bird!", hl:"ir"},
@@ -773,7 +797,7 @@
     },
     {
       id:"r-or", group:"basic", num:17, title:"R-controlled or /ɔː/", ico:"🐴", hl:"or",
-      intro:"Or says or! Horse, fork, morning, story! Listen and say the sentences with me!",
+      intro:"Or says or! Horse, fork, morning, story! Word first, then a phrase, then the sentence!",
       words:[
         {word:"horse", ipa:"/hɔːs/", pic:"🐴", sentence:"The horse runs fast.", blend:"h… or… se…", hint:"Clip clop! Horse!"},
         {word:"fork", ipa:"/fɔːk/", pic:"🍴", sentence:"I eat with a fork.", blend:"f… or… k…", hint:"Fork and knife!"},
@@ -824,7 +848,7 @@
     },
     {
       id:"sh-ch-th", group:"basic", num:20, title:"Sounds sh, ch and th", ico:"🚢",
-      intro:"Sh, ch and th! Ship, chair, three, mother! Listen and say the sentences with me!",
+      intro:"Sh, ch and th! Ship, chair, three, mother! Word first, then a phrase, then the sentence!",
       words:[
         {word:"ship", ipa:"/ʃɪp/", pic:"🚢", sentence:"The ship sails on the sea.", blend:"sh… i… p…", hint:"Shh-ship! Quiet sound!", hl:"sh"},
         {word:"shoe", ipa:"/ʃuː/", pic:"👟", sentence:"My shoe is too small.", blend:"sh… oe…", hint:"Shh-shoe!", hl:"sh"},
@@ -875,7 +899,7 @@
     },
     {
       id:"w-y-h", group:"basic", num:23, title:"Sounds w, y and h", ico:"💧",
-      intro:"W, y and h! Water, yoghurt, happy, honey! Listen and say the sentences with me!",
+      intro:"W, y and h! Water, yoghurt, happy, honey! Word first, then a phrase, then the sentence!",
       words:[
         {word:"water", ipa:"/ˈwɔː.tə/", pic:"💧", sentence:"Drink water every day.", blend:"wa… ter…", hint:"Www-water! Round lips!", hl:"w"},
         {word:"wolf", ipa:"/wʊlf/", pic:"🐺", sentence:"The wolf howls at the moon.", blend:"w… ol… f…", hint:"Awoo! Wolf!", hl:"w"},
@@ -892,7 +916,7 @@
     },
     {
       id:"blends-bl-cl-fl", group:"basic", num:24, title:"Blends bl, cl and fl", ico:"🔵",
-      intro:"Bl, cl and fl run together! Blue, clap, flag, floor! Listen and say the sentences with me!",
+      intro:"Bl, cl and fl run together! Blue, clap, flag, floor! Word first, then a phrase, then the sentence!",
       words:[
         {word:"blue", ipa:"/bluː/", pic:"🔵", sentence:"The sky is blue today.", blend:"bl… ue…", hint:"Bl-blue!", hl:"bl"},
         {word:"black", ipa:"/blæk/", pic:"⚫", sentence:"The cat is black.", blend:"bl… a… ck…", hint:"Black cat!", hl:"bl"},
@@ -909,7 +933,7 @@
     },
     {
       id:"blends-br-cr-dr", group:"basic", num:25, title:"Blends br, cr and dr", ico:"🍞",
-      intro:"Br, cr and dr run together! Bread, crab, dragon, drum! Listen and say the sentences with me!",
+      intro:"Br, cr and dr run together! Bread, crab, dragon, drum! Word first, then a phrase, then the sentence!",
       words:[
         {word:"bread", ipa:"/bred/", pic:"🍞", sentence:"I eat bread for breakfast.", blend:"br… ea… d…", hint:"Br-bread!", hl:"br"},
         {word:"bridge", ipa:"/brɪdʒ/", pic:"🌉", sentence:"We walk over the bridge.", blend:"br… i… dge…", hint:"Over the bridge!", hl:"br"},
@@ -926,7 +950,7 @@
     },
     {
       id:"blends-st-sp-sk", group:"basic", num:26, title:"Blends st, sp and sk", ico:"⭐",
-      intro:"St, sp and sk run together! Stop, spoon, sky, skip! Listen and say the sentences with me!",
+      intro:"St, sp and sk run together! Stop, spoon, sky, skip! Word first, then a phrase, then the sentence!",
       words:[
         {word:"stop", ipa:"/stɒp/", pic:"🛑", sentence:"Stop at the red light.", blend:"st… o… p…", hint:"St-stop!", hl:"st"},
         {word:"stairs", ipa:"/steəz/", pic:"🪜", sentence:"Walk up the stairs slowly.", blend:"st… airs…", hint:"Up the stairs!", hl:"st"},
@@ -943,7 +967,7 @@
     },
     {
       id:"word-stress", group:"basic", num:27, title:"Word Stress", ico:"🦒",
-      intro:"Word stress! One part is BIG and strong: KIT-ten, ba-NA-na! Listen and say the sentences with me!",
+      intro:"Word stress! One part is BIG and strong: KIT-ten, ba-NA-na! Word first, then a phrase, then the sentence!",
       words:[
         {word:"kitten", ipa:"/ˈkɪt.ən/", pic:"🐱", sentence:"The kitten plays with yarn.", blend:"KIT… ten…", hint:"Big, little: KIT-ten!", hl:"ki"},
         {word:"puppy", ipa:"/ˈpʌp.i/", pic:"🐶", sentence:"The puppy wags its tail.", blend:"PU… ppy…", hint:"Big, little: PU-ppy!", hl:"pu"},
@@ -960,7 +984,7 @@
     },
     {
       id:"sentence-stress", group:"basic", num:28, title:"Sentence Stress", ico:"📣",
-      intro:"Sentence stress! Some words are BIG and strong: the DOG is running! Listen and say them with me!",
+      intro:"Sentence stress! Some words are BIG and strong: the DOG is running! Word first, then a phrase, then the sentence!",
       words:[
         {word:"dog", ipa:"/dɒɡ/", pic:"🐶", sentence:"The dog is running.", blend:"DOG is the big word!", hint:"Say DOG loud and strong!", disp:"The DOG is running.", keys:["dog","running"], hl:"DOG"},
         {word:"cat", ipa:"/kæt/", pic:"🐱", sentence:"The cat is sleeping.", blend:"CAT is the big word!", hint:"Say CAT loud and strong!", disp:"The CAT is sleeping.", keys:["cat","sleeping"], hl:"CAT"},
@@ -994,7 +1018,7 @@
     },
     {
       id:"faces", kind:"faces", group:"raz-a", num:1, title:"Faces", ico:"😊",
-      intro:"Lesson one! Faces! How do you feel? Listen to my sentences, then say them with me!",
+      intro:"Lesson one! Faces! How do you feel? Word first, then a phrase, then the sentence!",
       words:[
         {word:"happy", ipa:"/ˈhæp.i/", pic:"😊", sentence:"I am happy.", blend:"ha… ppy…", hint:"Smile big! Happy!"},
         {word:"sad", ipa:"/sæd/", pic:"😢", sentence:"She is sad.", blend:"s… a… d…", hint:"Sad face… boo hoo. Sad!"},
@@ -1011,7 +1035,7 @@
     },
     {
       id:"baby-animals", kind:"sentence", group:"raz-a", num:2, title:"Baby Animals", ico:"🐶",
-      intro:"Lesson two! Baby animals! They are so cute! Listen to my sentences, then say them with me!",
+      intro:"Lesson two! Baby animals! They are so cute! Word first, then a phrase, then the sentence!",
       words:[
         {word:"puppy", ipa:"/ˈpʌp.i/", pic:"🐶", sentence:"The puppy can run.", blend:"pu… ppy…", hint:"Pop your lips. P-p-puppy!"},
         {word:"kitten", ipa:"/ˈkɪt.ən/", pic:"🐱", sentence:"The kitten is small.", blend:"ki… tten…", hint:"Little cat… kitten!"},
@@ -1028,7 +1052,7 @@
     },
     {
       id:"fruit", kind:"sentence", group:"raz-a", num:3, title:"Fruit", ico:"🍎",
-      intro:"Lesson three! Fruit! Yummy, yummy! Listen to my sentences, then say them with me!",
+      intro:"Lesson three! Fruit! Yummy, yummy! Word first, then a phrase, then the sentence!",
       words:[
         {word:"apple", ipa:"/ˈæp.əl/", pic:"🍎", sentence:"The apple is red.", blend:"a… pple…", hint:"Open wide. A, a, apple!"},
         {word:"banana", ipa:"/bəˈnɑː.nə/", pic:"🍌", sentence:"The banana is yellow.", blend:"ba… na… na…", hint:"Ba-na-na! Banana!"},
@@ -1045,7 +1069,7 @@
     },
     {
       id:"getting-dressed", kind:"sentence", group:"raz-a", num:4, title:"Getting Dressed", ico:"👕",
-      intro:"Lesson four! Getting dressed! Time to put on our clothes! Listen to my sentences, then say them with me!",
+      intro:"Lesson four! Getting dressed! Time to put on our clothes! Word first, then a phrase, then the sentence!",
       words:[
         {word:"shirt", ipa:"/ʃɜːt/", pic:"👕", sentence:"I wear a shirt.", blend:"sh… irt…", hint:"Shh… shirt!"},
         {word:"pants", ipa:"/pænts/", pic:"👖", sentence:"I wear pants.", blend:"pa… nts…", hint:"Pop your lips. P-pants!"},
@@ -1062,7 +1086,7 @@
     },
     {
       id:"bird-goes-home", kind:"sentence", group:"raz-a", num:5, title:"Bird Goes Home", ico:"🐦",
-      intro:"Lesson five! Bird goes home! Flap, flap, flap! Listen to my sentences, then say them with me!",
+      intro:"Lesson five! Bird goes home! Flap, flap, flap! Word first, then a phrase, then the sentence!",
       words:[
         {word:"bird", ipa:"/bɜːd/", pic:"🐦", sentence:"The bird can fly.", blend:"b… ird…", hint:"Flap flap! Bird!"},
         {word:"tree", ipa:"/triː/", pic:"🌳", sentence:"The tree is tall.", blend:"tr… ee…", hint:"Tall, tall tree!"},
@@ -1079,7 +1103,7 @@
     },
     {
       id:"counting-kittens", kind:"count", group:"raz-a", num:6, title:"Counting Kittens", ico:"🐱",
-      intro:"Lesson six! Counting kittens! One, two, three… Listen to my sentences, then say them with me!",
+      intro:"Lesson six! Counting kittens! One, two, three… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… How many kittens? Say: {word}! Or tap the right picture!",
       gamePrompt:"Listen! How many kittens are there? Say… {word}!",
       gameWrong:"That's {word}!",
@@ -1101,7 +1125,7 @@
     },
     {
       id:"going-places", kind:"sentence", group:"raz-a", num:7, title:"Going Places", ico:"🚌",
-      intro:"Lesson seven! Going places! Vroom vroom! Listen to my sentences, then say them with me!",
+      intro:"Lesson seven! Going places! Vroom vroom! Word first, then a phrase, then the sentence!",
       words:[
         {word:"bus", ipa:"/bʌs/", pic:"🚌", sentence:"The bus is big.", blend:"b… us…", hint:"Beep beep! Bus!"},
         {word:"car", ipa:"/kɑː/", pic:"🚗", sentence:"The car is red.", blend:"c… ar…", hint:"Vroom vroom! Car!"},
@@ -1118,7 +1142,7 @@
     },
     {
       id:"hamster-home", kind:"sentence", group:"raz-a", num:8, title:"Hamster Home", ico:"🐹",
-      intro:"Lesson eight! Hamster home! A little hamster in a cosy house! Listen to my sentences, then say them with me!",
+      intro:"Lesson eight! Hamster home! A little hamster in a cosy house! Word first, then a phrase, then the sentence!",
       words:[
         {word:"hamster", ipa:"/ˈhæm.stə/", pic:"🐹", sentence:"The hamster is small.", blend:"ham… ster…", hint:"Small and round… hamster!"},
         {word:"house", ipa:"/haʊs/", pic:"🏠", sentence:"The house is cosy.", blend:"h… ouse…", hint:"Breathe out. Hhh-ouse, house!"},
@@ -1135,7 +1159,7 @@
     },
     {
       id:"bird-colors", kind:"colors", group:"raz-a", num:9, title:"Bird Colors", ico:"🔴🐦",
-      intro:"Lesson nine! Bird colours! Red, blue, yellow… Listen to my sentences, then say them with me!",
+      intro:"Lesson nine! Bird colours! Red, blue, yellow… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say the colour! Or tap the {word} bird!",
       gamePrompt:"Listen! Which bird is {word}? Say… {word}!",
       gameTap:"the {word} bird",
@@ -1156,7 +1180,7 @@
     },
     {
       id:"fruit-colors", kind:"colors", group:"raz-a", num:10, title:"Fruit Colors", ico:"🔴🍎",
-      intro:"Lesson ten! Fruit colours! Yummy colours! Listen to my sentences, then say them with me!",
+      intro:"Lesson ten! Fruit colours! Yummy colours! Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say the colour! Or tap the {word} fruit!",
       gamePrompt:"Listen! Which fruit is {word}? Say… {word}!",
       gameTap:"the {word} fruit",
@@ -1177,7 +1201,7 @@
     },
     {
       id:"carlos-school", kind:"sentence", group:"raz-a", num:11, title:"Carlos Goes to School", ico:"🏫",
-      intro:"Lesson eleven! Carlos goes to school! Off we go! Listen to my sentences, then say them with me!",
+      intro:"Lesson eleven! Carlos goes to school! Off we go! Word first, then a phrase, then the sentence!",
       words:[
         {word:"school", ipa:"/skuːl/", pic:"🏫", sentence:"I go to school.", blend:"sch… ool…", hint:"Sss… school!"},
         {word:"book", ipa:"/bʊk/", pic:"📚", sentence:"I read a book.", blend:"b… ook…", hint:"Pop your lips. B-book!"},
@@ -1194,7 +1218,7 @@
     },
     {
       id:"i-can", kind:"sentence", group:"raz-a", num:12, title:"I Can", ico:"🤸",
-      intro:"Lesson twelve! I can! Jump, swim, sing… Listen to my sentences, then say them with me!",
+      intro:"Lesson twelve! I can! Jump, swim, sing… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1216,7 +1240,7 @@
     },
     {
       id:"save-money", kind:"wide", group:"raz-a", num:13, title:"I Save Money", ico:"🪙",
-      intro:"Lesson thirteen! I save money! Clink, clink! Listen to my sentences, then say them with me!",
+      intro:"Lesson thirteen! I save money! Clink, clink! Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1238,7 +1262,7 @@
     },
     {
       id:"set-the-table", kind:"wide", group:"raz-a", num:14, title:"I Set the Table", ico:"🍽️",
-      intro:"Lesson fourteen! I set the table! Time to eat! Listen to my sentences, then say them with me!",
+      intro:"Lesson fourteen! I set the table! Time to eat! Word first, then a phrase, then the sentence!",
       words:[
         {word:"plate", ipa:"/pleɪt/", pic:"🍽️", sentence:"The plate is round.", blend:"pl… ate…", hint:"Round and flat… plate!"},
         {word:"cup", ipa:"/kʌp/", pic:"🥤", sentence:"I drink from a cup.", blend:"c… up…", hint:"Sip, sip… cup!"},
@@ -1255,7 +1279,7 @@
     },
     {
       id:"he-runs", kind:"sentence", group:"raz-a", num:15, title:"He Runs", ico:"🏃",
-      intro:"Lesson fifteen! He runs! Ready, steady, go! Listen to my sentences, then say them with me!",
+      intro:"Lesson fifteen! He runs! Ready, steady, go! Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1277,7 +1301,7 @@
     },
     {
       id:"hot-and-cold", kind:"sentence", group:"raz-a", num:16, title:"Hot and Cold", ico:"🥵",
-      intro:"Lesson sixteen! Hot and cold! Ouch! Brrr! Listen to my sentences, then say them with me!",
+      intro:"Lesson sixteen! Hot and cold! Ouch! Brrr! Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1299,7 +1323,7 @@
     },
     {
       id:"see-my-colors", kind:"colors", group:"raz-a", num:17, title:"I See My Colors", ico:"🩷🌸",
-      intro:"Lesson seventeen! I see my colours! Pink, brown, white… Listen to my sentences, then say them with me!",
+      intro:"Lesson seventeen! I see my colours! Pink, brown, white… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say the colour! Or tap the {word} one!",
       gamePrompt:"Listen! Which one is {word}? Say… {word}!",
       gameWrong:"{word}",
@@ -1321,7 +1345,7 @@
     },
     {
       id:"in-and-out", kind:"wide", group:"raz-a", num:18, title:"In and Out", ico:"🐱📦",
-      intro:"Lesson eighteen! In and out! Where is the cat? Listen to my sentences, then say them with me!",
+      intro:"Lesson eighteen! In and out! Where is the cat? Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1343,7 +1367,7 @@
     },
     {
       id:"mom-and-i", kind:"sentence", group:"raz-a", num:19, title:"Mom and I", ico:"👩",
-      intro:"Lesson nineteen! Mom and I! I love my mom! Listen to my sentences, then say them with me!",
+      intro:"Lesson nineteen! Mom and I! I love my mom! Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1365,7 +1389,7 @@
     },
     {
       id:"maria-school", kind:"sentence", group:"raz-a", num:20, title:"Maria Goes to School", ico:"🏫",
-      intro:"Lesson twenty! Maria goes to school! Off she goes! Listen to my sentences, then say them with me!",
+      intro:"Lesson twenty! Maria goes to school! Off she goes! Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1387,7 +1411,7 @@
     },
     {
       id:"maria-pumpkins", kind:"count", group:"raz-a", num:21, title:"Maria Counts Pumpkins", ico:"🎃",
-      intro:"Lesson twenty-one! Maria counts pumpkins! One, two, three… Listen to my sentences, then say them with me!",
+      intro:"Lesson twenty-one! Maria counts pumpkins! One, two, three… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… How many pumpkins? Say: {word}! Or tap the right picture!",
       gamePrompt:"Listen! How many pumpkins are there? Say… {word}!",
       gameWrong:"{word}",
@@ -1409,7 +1433,7 @@
     },
     {
       id:"my-face", kind:"sentence", group:"raz-a", num:22, title:"My Face", ico:"👀",
-      intro:"Lesson twenty-two! My face! Eyes, nose, mouth… Listen to my sentences, then say them with me!",
+      intro:"Lesson twenty-two! My face! Eyes, nose, mouth… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1431,7 +1455,7 @@
     },
     {
       id:"opposites", kind:"sentence", group:"raz-a", num:23, title:"Opposites", ico:"🐘",
-      intro:"Lesson twenty-three! Opposites! Big and small, fast and slow… Listen to my sentences, then say them with me!",
+      intro:"Lesson twenty-three! Opposites! Big and small, fast and slow… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1453,7 +1477,7 @@
     },
     {
       id:"shapes-in-nature", kind:"sentence", group:"raz-a", num:24, title:"Shapes in Nature", ico:"🔵",
-      intro:"Lesson twenty-four! Shapes in nature! Circle, square, triangle… Listen to my sentences, then say them with me!",
+      intro:"Lesson twenty-four! Shapes in nature! Circle, square, triangle… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1475,7 +1499,7 @@
     },
     {
       id:"spring-weather", kind:"sentence", group:"raz-a", num:25, title:"Spring Weather", ico:"🌧️",
-      intro:"Lesson twenty-five! Spring weather! Rain, sun, wind… Listen to my sentences, then say them with me!",
+      intro:"Lesson twenty-five! Spring weather! Rain, sun, wind… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1497,7 +1521,7 @@
     },
     {
       id:"rabbits", kind:"sentence", group:"raz-a", num:26, title:"Rabbits", ico:"🐰",
-      intro:"Lesson twenty-six! Rabbits! Hop, hop, hop! Listen to my sentences, then say them with me!",
+      intro:"Lesson twenty-six! Rabbits! Hop, hop, hop! Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1519,7 +1543,7 @@
     },
     {
       id:"my-hair", kind:"sentence", group:"raz-a", num:27, title:"My Hair", ico:"💇",
-      intro:"Lesson twenty-seven! My hair! Long or short? Listen to my sentences, then say them with me!",
+      intro:"Lesson twenty-seven! My hair! Long or short? Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1541,7 +1565,7 @@
     },
     {
       id:"my-dog", kind:"wide", group:"raz-a", num:28, title:"My Dog", ico:"🐶",
-      intro:"Lesson twenty-eight! My dog! Woof, woof! Listen to my sentences, then say them with me!",
+      intro:"Lesson twenty-eight! My dog! Woof, woof! Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1563,7 +1587,7 @@
     },
     {
       id:"the-forest", kind:"sentence", group:"raz-a", num:29, title:"The Forest", ico:"🌳",
-      intro:"Lesson twenty-nine! The forest! Trees and animals… Listen to my sentences, then say them with me!",
+      intro:"Lesson twenty-nine! The forest! Trees and animals… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1585,7 +1609,7 @@
     },
     {
       id:"pond-animals", kind:"sentence", group:"raz-a", num:30, title:"Pond Animals", ico:"🐸",
-      intro:"Lesson thirty! Pond animals! Splash, splash! Listen to my sentences, then say them with me!",
+      intro:"Lesson thirty! Pond animals! Splash, splash! Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1607,7 +1631,7 @@
     },
     {
       id:"my-room", kind:"sentence", group:"raz-a", num:31, title:"My Room", ico:"🛏️",
-      intro:"Lesson thirty-one! My room! Bed, chair, desk… Listen to my sentences, then say them with me!",
+      intro:"Lesson thirty-one! My room! Bed, chair, desk… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1629,7 +1653,7 @@
     },
     {
       id:"what-i-like", kind:"sentence", group:"raz-a", num:32, title:"What I Like", ico:"🍎",
-      intro:"Lesson thirty-two! What I like! Apple, dog, cake… Listen to my sentences, then say them with me!",
+      intro:"Lesson thirty-two! What I like! Apple, dog, cake… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1651,7 +1675,7 @@
     },
     {
       id:"make-sounds", kind:"sentence", group:"raz-a", num:33, title:"We Can Make Sounds", ico:"👏",
-      intro:"Lesson thirty-three! We can make sounds! Clap, stomp, sing… Listen to my sentences, then say them with me!",
+      intro:"Lesson thirty-three! We can make sounds! Clap, stomp, sing… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1673,7 +1697,7 @@
     },
     {
       id:"my-bear", kind:"wide", group:"raz-a", num:34, title:"This Is My Bear", ico:"🐻",
-      intro:"Lesson thirty-four! This is my bear! Soft and brown… Listen to my sentences, then say them with me!",
+      intro:"Lesson thirty-four! This is my bear! Soft and brown… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1695,7 +1719,7 @@
     },
     {
       id:"rainstorm", kind:"sentence", group:"raz-a", num:35, title:"The Rainstorm", ico:"🌧️",
-      intro:"Lesson thirty-five! The rainstorm! Boom! Splash! Listen to my sentences, then say them with me!",
+      intro:"Lesson thirty-five! The rainstorm! Boom! Splash! Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1717,7 +1741,7 @@
     },
     {
       id:"up-and-down", kind:"sentence", group:"raz-a", num:36, title:"Up and Down", ico:"⬆️",
-      intro:"Lesson thirty-six! Up and down! Up, up, up… down, down, down! Listen to my sentences, then say them with me!",
+      intro:"Lesson thirty-six! Up and down! Up, up, up… down, down, down! Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1739,7 +1763,7 @@
     },
     {
       id:"these-shoes", kind:"wide", group:"raz-a", num:37, title:"These Shoes", ico:"👟",
-      intro:"Lesson thirty-seven! These shoes! Red shoes, blue shoes… Listen to my sentences, then say them with me!",
+      intro:"Lesson thirty-seven! These shoes! Red shoes, blue shoes… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1761,7 +1785,7 @@
     },
     {
       id:"what-lives-here", kind:"sentence", group:"raz-a", num:38, title:"What Lives Here", ico:"🐦",
-      intro:"Lesson thirty-eight! What lives here? Bird, fish, frog… Listen to my sentences, then say them with me!",
+      intro:"Lesson thirty-eight! What lives here? Bird, fish, frog… Word first, then a phrase, then the sentence!",
       gameBubble:"Listen… say: {word}! Or tap the picture!",
       gamePrompt:"Listen! Say… {word}!",
       gameWrong:"{word}",
@@ -1983,7 +2007,7 @@
   var state = {
     stars:0, soundOn:true, phase:"home", lesson:null,
     accent: (savedAccent === "US" ? "US" : "GB"),
-    itemIdx:0, itemStage:"sentence", talkIdx:0,
+    itemIdx:0, itemStage:"word", talkIdx:0,
     gameRounds:[], gameIdx:0,
     lessonStars:0, unitsDone:0, unitsTotal:17,
     lastSay:"Hi! I'm Sunny! Let's play and learn English together!",
@@ -2146,7 +2170,7 @@
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
       u.lang = accentLang();
-      u.rate = rate || 0.82;   /* gentle teaching pace, not rushed */
+      u.rate = rate || 0.7;   /* slow, clear teaching pace */
       u.pitch = 1.03;          /* near-natural pitch — high pitch sounds robotic */
       if(voice) u.voice = voice;
       speaking = true;
@@ -2155,7 +2179,7 @@
       u.onerror = done;
       window.speechSynthesis.speak(u);
       /* safety net: some browsers drop onend — never stall the lesson */
-      setTimeout(done, 2200 + text.length * (150 / (rate || 0.82)));
+      setTimeout(done, 2200 + text.length * (150 / (rate || 0.7)));
     }catch(e){ done(); }
   }
   function cancelSpeech(){
@@ -2310,8 +2334,9 @@
   }
   function setPhase(phase){
     state.phase = phase; updateProgress();
-    $("parentBtn").style.display =
-      (["learn","talk","game"].indexOf(phase) > -1) ? "block" : "none";
+    var inLesson = ["learn","talk","game"].indexOf(phase) > -1;
+    $("parentBtn").style.display = inLesson ? "block" : "none";
+    $("skipBtn").style.display = inLesson ? "block" : "none";
     window.scrollTo({top:0,behavior:"smooth"});
   }
   function dotsHTML(total, idx){
@@ -2377,7 +2402,7 @@
   }
   function blockedUI(){
     setListen("blocked", "🎤",
-      "Microphone is off. Grown-ups: press and hold the ••• corner button to move on.");
+      "Microphone is off. Grown-ups: tap Skip ⏭ to move on.");
   }
   function startListening(){
     var cfg = state.await;
@@ -2515,7 +2540,7 @@
          after every attempt failed, show the unavailable message. */
       setListen("blocked", "🎤",
         "语音识别暂时不可用 Speech recognition is unavailable — "
-        + "grown-ups: hold ••• to move on. Sunny keeps trying.");
+        + "grown-ups: tap Skip ⏭ to move on. Sunny keeps trying.");
     });
   }
   /* POST one recording to the ASR proxy, retrying transient failures
@@ -2649,7 +2674,7 @@
   function beginAwait(cfg){
     cfg.attempts = 0; cfg.idleStage = 0; cfg.done = false; cfg.nextIdleDelay = 6000;
     state.await = cfg;
-    speakThenListen(cfg.promptSpeak, cfg.promptRate || 0.82, cfg);
+    speakThenListen(cfg.promptSpeak, cfg.promptRate || 0.7, cfg);
   }
   function handleResult(alts, isFinal){
     var cfg = state.await;
@@ -2674,12 +2699,12 @@
       setFeedback(fh.feedback, "try");
       if(fh.showBreakdown) showBreakdown();
       pulseFocus();
-      speakThenListen(fh.speak, fh.rate || 0.68, cfg);
+      speakThenListen(fh.speak, fh.rate || 0.62, cfg);
       return;
     }
     setFeedback(cfg.wrongFeedback(cfg.attempts, info), "try");
     if(cfg.attempts >= 2) pulseFocus();
-    var rate = cfg.attempts === 1 ? 0.72 : (cfg.attempts === 2 ? 0.65 : 0.58);
+    var rate = cfg.attempts === 1 ? 0.64 : (cfg.attempts === 2 ? 0.6 : 0.55);
     speakThenListen(cfg.helpSpeak(cfg.attempts, info), rate, cfg);
   }
   function succeedFlow(cfg, matched){
@@ -2696,7 +2721,7 @@
     setListen("done", "⭐", opts.title);
     setFeedback("⭐ " + opts.title, "good");
     state.pendingNext = function(){ state.pendingNext = null; opts.next(); };
-    say(opts.title, opts.text, opts.speak, opts.rate || 0.85, function(){
+    say(opts.title, opts.text, opts.speak, opts.rate || 0.72, function(){
       setTimeout(function(){
         if(state.pendingNext){ var f = state.pendingNext; f(); }
       }, 450);
@@ -2732,13 +2757,13 @@
       cfg.nextIdleDelay = 14000;
     }
     setFeedback(cfg.idleFeedback ? cfg.idleFeedback(stage) : "Sunny is waiting for you! 👀", "try");
-    speakThenListen(cfg.idleSpeak(stage), stage === 3 ? 0.68 : 0.85, cfg);
+    speakThenListen(cfg.idleSpeak(stage), stage === 3 ? 0.6 : 0.72, cfg);
   }
   /* resume the flow after an interruption (voice toggle, sound, tab switch) */
   function resumeFlow(reprompt){
     var cfg = state.await;
     if(cfg && !cfg.done){
-      if(reprompt) speakThenListen(cfg.currentPrompt || cfg.promptSpeak, 0.82, cfg);
+      if(reprompt) speakThenListen(cfg.currentPrompt || cfg.promptSpeak, 0.7, cfg);
       else if(state.micBlocked) blockedUI();
       else { setListen("listening", "🎤", cfg.listenText); startListening(); armIdle(6000); }
       return;
@@ -2891,15 +2916,15 @@
     }).join("");
     main.innerHTML = sections
       + '<div class="how">'
-      +   '<div><span class="big-ico">👂</span>1. Listen to Sunny ×3</div>'
-      +   '<div><span class="big-ico">🎤</span>2. Say the sentence!</div>'
-      +   '<div><span class="big-ico">🔤</span>3. Learn the word + IPA</div>'
+      +   '<div><span class="big-ico">🔤</span>1. Say the word + IPA</div>'
+      +   '<div><span class="big-ico">💬</span>2. Say a short phrase</div>'
+      +   '<div><span class="big-ico">🎤</span>3. Say the whole sentence</div>'
       + "</div>"
       + '<p class="grownups">For grown-ups: tap a lesson once to start — after that Sunny listens and moves on by voice, so little hands can rest. '
-      + 'Every item: Sunny reads the sentence three times, your child repeats it once, then practises the word with its IPA and sound breakdown. '
+      + 'Every item builds up gradually: the word first (with IPA and sound breakdown), then a short phrase, then the whole sentence — Sunny reads each one three times, your child repeats it once. '
       + 'Please allow the microphone — short voice clips are sent to a speech-recognition service so Sunny can hear answers. '
-      + 'Sunny only moves on when she hears the sentence said well enough; '
-      + 'if recognition gets stuck, press and hold the small ••• button in the bottom corner.</p>';
+      + 'Sunny only moves on when she hears it said well enough; '
+      + 'if recognition gets stuck, tap the small Skip ⏭ button in the bottom corner (or press and hold •••).</p>';
     Array.prototype.forEach.call(main.querySelectorAll("[data-lesson]"), function(btn){
       btn.addEventListener("click", function(){ startLesson(parseInt(btn.getAttribute("data-lesson"),10)); });
     });
@@ -2918,13 +2943,15 @@
   }
 
   /* ---------- lesson flow ----------
-     Every item, Basic and RAZ alike, is sentence-first:
-       1. Sunny reads the model sentence three times, the child
-          repeats it once (key words must be heard to advance).
-       2. Word time: the word/phrase with IPA + sound breakdown,
-          Sunny models it inside the sentence, the child repeats it.
+     Every item, Basic and RAZ alike, builds up gradually:
+       1. Word: the single word with IPA + sound breakdown, modelled
+          three times, the child repeats it once.
+       2. Phrase: a short phrase containing the word (cut from the
+          model sentence), modelled x3, repeated once.
+       3. Sentence: the full model sentence, modelled x3, repeated
+          once (key words must be heard to advance each step).
      A miss triggers focused practice on the missed word/sound
-     (slow model, breakdown, hint), then the full sentence again,
+     (slow model, breakdown, hint), then the same step again,
      looping with escalating help until it is said well enough. */
   function startLesson(idx){
     if(state.starting) return;
@@ -2934,10 +2961,10 @@
       state.starting = false;
       clearFlow(); cancelSpeech();
       state.lesson = LESSONS[idx];
-      state.itemIdx = 0; state.itemStage = "sentence";
+      state.itemIdx = 0; state.itemStage = "word";
       state.talkIdx = 0; state.gameIdx = 0;
       state.lessonStars = 0; state.unitsDone = 0;
-      state.unitsTotal = state.lesson.words.length*2 + state.lesson.talk.length
+      state.unitsTotal = state.lesson.words.length*3 + state.lesson.talk.length
         + Math.min(6, state.lesson.words.length);
       renderItem(true);
     });
@@ -2976,27 +3003,165 @@
       + "</div>";
   }
 
+  /* Short phrase for the middle step: linking items already carry
+     their phrase in disp; every other item's phrase is the most
+     natural 2-4 word chunk of its sentence containing the target
+     word (never the whole sentence, never ending on a little
+     function word like "the" / "is" / "every"). */
+  var PHRASE_END_BAD = {the:1,a:1,an:1,is:1,are:1,am:1,was:1,were:1,to:1,
+    on:1,in:1,at:1,of:1,and:1,or:1,with:1,for:1,my:1,your:1,her:1,his:1,
+    its:1,this:1,that:1,these:1,those:1,very:1,too:1,can:1,will:1,
+    please:1,like:1,by:1,from:1,into:1,over:1,under:1,behind:1,
+    between:1,next:1,among:1,near:1,through:1,after:1,before:1,above:1,
+    below:1,about:1,every:1,each:1,has:1,have:1,had:1,do:1,does:1,
+    it:1,me:1,you:1,he:1,she:1,we:1,they:1,i:1};
+  var PHRASE_START_BAD = {is:1,are:1,am:1,and:1,or:1,of:1,me:1,us:1,him:1,them:1};
+  var PHRASE_ADJ = {red:1,blue:1,yellow:1,green:1,black:1,pink:1,purple:1,
+    orange:1,white:1,brown:1,gray:1,grey:1,big:1,small:1,long:1,short:1,
+    fast:1,slow:1,hot:1,cold:1,warm:1,cool:1,soft:1,hard:1,heavy:1,
+    light:1,sweet:1,sour:1,pretty:1,happy:1,sad:1,angry:1,sleepy:1,
+    scared:1,proud:1,shy:1,excited:1,tired:1,surprised:1,new:1,old:1,
+    good:1,kind:1,friendly:1,funny:1,sunny:1,rainy:1,windy:1,snowy:1,
+    cloudy:1,round:1,straight:1,curly:1,dry:1,wet:1,hungry:1,high:1,
+    low:1,tall:1,little:1,great:1,best:1,favourite:1,favorite:1};
+  var PHRASE_DET = {the:1,a:1,an:1,my:1,your:1,her:1,his:1,its:1,
+    this:1,that:1,these:1,those:1};
+  function tokNorm(t){
+    return t.toLowerCase().replace(/[^a-z0-9']/g,"").replace(/'/g,"");
+  }
+  function isPhraseDisp(w){
+    return !!(w.disp && norm(w.disp) !== norm(w.sentence));
+  }
+  function phraseOf(w){
+    if(isPhraseDisp(w)
+        && norm(w.disp).split(" ").length < norm(w.sentence).split(" ").length)
+      return w.disp;
+    var raw = w.sentence.replace(/[.!?]+$/,"").split(/\s+/);
+    var toks = raw.map(tokNorm), n = toks.length, idx = -1, i;
+    for(i=0;i<n;i++){
+      var t = toks[i];
+      if(t === w.word
+          || (t.length > 3 && t.charAt(t.length-1) === "s" && t.slice(0,-1) === w.word)
+          || (w.word.length > 3 && w.word.charAt(w.word.length-1) === "s"
+              && w.word.slice(0,-1) === t)){ idx = i; break; }
+    }
+    if(idx < 0 && w.keys){
+      for(i=0;i<w.keys.length && idx < 0;i++) idx = toks.indexOf(w.keys[i]);
+    }
+    if(idx < 0) return "the " + w.word;
+    if(n <= 2) return raw.join(" ");
+    /* "I am happy." -> "very happy" (not the fragment "am happy") */
+    if(n === 3 && idx === 2 && PHRASE_ADJ[w.word]
+        && (toks[1] === "am" || toks[1] === "is" || toks[1] === "are"))
+      return "very " + w.word;
+    /* "Point to the red apple." -> "Point to the apple" */
+    if(n === 5 && idx === 0 && PHRASE_DET[toks[2]] && PHRASE_ADJ[toks[3]])
+      return raw.slice(0,3).concat(raw[4]).join(" ");
+    var ideal = n <= 3 ? 2 : (n <= 6 ? 3 : 4);
+    var best = null, bestScore = Infinity, len, s, j;
+    for(len=2; len<=Math.min(4, n-1); len++){
+      for(s=Math.max(0, idx-len+1); s<=Math.min(idx, n-len); s++){
+        var win = toks.slice(s, s+len), score = Math.abs(len-ideal)*2;
+        if(PHRASE_END_BAD[win[len-1]]) score += 12;
+        if(PHRASE_START_BAD[win[0]]) score += 6;
+        if(PHRASE_ADJ[win[len-1]]
+            && !win.some(function(t){ return t==="is"||t==="are"||t==="am"; }))
+          score += 8;
+        if(PHRASE_DET[win[0]]) score -= 1;
+        if(s === idx) score -= 1;
+        for(j=s;j<s+len-1;j++) if(/,$/.test(raw[j])) score += 10;
+        if(win.indexOf("and") > 0 && win.indexOf("and") < len-1) score += 5;
+        if(win.indexOf("every") > 0 || win.indexOf("each") > 0) score += 4;
+        if(score < bestScore){
+          bestScore = score;
+          best = raw.slice(s, s+len).join(" ").replace(/,$/,"");
+        }
+      }
+    }
+    return best;
+  }
+  /* phrase step gating: the target word plus its nearest other
+     content word must be heard (little words don't count) */
+  var PHRASE_KEY_STOP = {the:1,a:1,an:1,is:1,are:1,am:1,was:1,were:1,be:1,
+    can:1,will:1,to:1,of:1,at:1,on:1,in:1,by:1,for:1,with:1,from:1,
+    into:1,like:1,my:1,your:1,her:1,his:1,its:1,this:1,that:1,these:1,
+    those:1,i:1,you:1,he:1,she:1,we:1,they:1,it:1,me:1,us:1,very:1,
+    too:1,so:1,much:1,please:1,and:1,or:1,up:1,down:1,out:1,over:1,
+    under:1,have:1,has:1,had:1,do:1,does:1,every:1,each:1,about:1,
+    above:1,below:1,after:1,before:1,near:1,among:1,through:1,
+    behind:1,between:1,next:1};
+  function phraseKeys(w, phrase){
+    if(isPhraseDisp(w)) return keysOf(w);
+    var toks = phrase.split(/\s+/).map(tokNorm);
+    var idx = toks.indexOf(w.word), other = null, bestDist = Infinity;
+    toks.forEach(function(t, i){
+      var stem = t.length > 3 && t.charAt(t.length-1) === "s"
+        ? t.slice(0,-1) : t;
+      if(!t || t === w.word || stem === w.word || PHRASE_KEY_STOP[t]) return;
+      var d = idx < 0 ? i : Math.abs(i-idx);
+      if(d < bestDist){ bestDist = d; other = t; }
+    });
+    return other ? [w.word, other] : [w.word];
+  }
+  function phraseHTML(w, phrase){
+    var keys = keysOf(w);
+    return phrase.split(" ").map(function(tok){
+      var bare = tokNorm(tok);
+      var stem = bare.length > 3 && bare.charAt(bare.length-1) === "s"
+        ? bare.slice(0,-1) : bare;
+      var hit = keys.some(function(k){ return k === bare || k === stem; });
+      return hit ? '<span class="key">' + esc(tok) + "</span>" : esc(tok);
+    }).join(" ");
+  }
+  function buildStepsHTML(stage){
+    var steps = [["word","1 · Word"],["phrase","2 · Phrase"],["sentence","3 · Sentence"]];
+    var cur = stage === "word" ? 0 : (stage === "phrase" ? 1 : 2);
+    return '<div class="build-steps" aria-hidden="true">' + steps.map(function(st, i){
+      var cls = i < cur ? "done" : (i === cur ? "now" : "");
+      return '<span class="'+cls+'">'+(i < cur ? "✓ " : "")+st[1]+"</span>";
+    }).join("") + "</div>";
+  }
+
   function renderItem(first){
     var L = state.lesson, w = L.words[state.itemIdx];
-    var stage = state.itemStage;
+    var stage = state.itemStage; /* word -> phrase -> sentence */
+    var phrase = phraseOf(w);
     setPhase("learn");
     setBubble(lessonLabel(L)+": "+L.title+"!",
-      stage === "sentence"
-        ? "Listen three times… then say the sentence with me! 🎤"
-        : "Word time! Look at the word and its sounds. 🔤");
-    var focus = stage === "sentence"
-      ? '<div class="focus-sentence">'+sentenceHTML(w)+"</div>"
-        + breakdownHTML(w, L, true)
-      : '<div class="focus-word">'+wordHTML(dispOf(w), w.hl || L.hl)+"</div>"
-        + '<p class="focus-ipa">'+esc(w.ipa)+"</p>"
-        + blendChips(w.blend)
-        + '<p class="bd-hint" style="text-align:center">'+esc(w.hint)+"</p>"
-        + '<div class="focus-sentence" style="font-size:clamp(24px,5vw,36px)">'
-        + sentenceHTML(w)+"</div>";
+      stage === "word" ? "First, the word! Listen three times… then say it! 🎤"
+      : stage === "phrase" ? "Now a phrase! Listen three times… then say it! 🎤"
+      : "Now the whole sentence! Listen three times… then say it! 🎤");
+    var linking = isPhraseDisp(w);
+    var dispWord = (w.hl && w.hl.toLowerCase() === w.word
+      && w.hl !== w.word) ? w.hl : w.word;
+    var focus;
+    if(stage === "word"){
+      focus = '<div class="focus-word">'+wordHTML(dispWord, w.hl || L.hl)+"</div>"
+        + (linking ? "" : '<p class="focus-ipa">'+esc(w.ipa)+"</p>")
+        + (linking ? "" : (w.blend.indexOf("…") > -1
+            ? blendChips(w.blend)
+            : '<p class="bd-hint" style="text-align:center">'+esc(w.blend)+"</p>"))
+        + (linking ? "" : '<p class="bd-hint" style="text-align:center">'
+            + esc(w.hint)+"</p>");
+    }else if(stage === "phrase"){
+      focus = '<div class="focus-sentence">'+phraseHTML(w, phrase)+"</div>"
+        + (linking
+            ? '<p class="focus-ipa">'+esc(w.ipa)+"</p>" + blendChips(w.blend)
+              + '<p class="bd-hint" style="text-align:center">'+esc(w.hint)+"</p>"
+            : '<p class="focus-ipa" style="font-size:clamp(22px,4.4vw,32px)">'
+              + esc(dispWord)+" "+esc(w.ipa)+"</p>"
+              + breakdownHTML(w, L, true));
+    }else{
+      focus = '<div class="focus-sentence">'+sentenceHTML(w)+"</div>"
+        + breakdownHTML(w, L, true);
+    }
     main.innerHTML =
       '<section class="panel item '+(L.kind||"")+'"><h2>'
-      + (stage === "sentence" ? "👂 Listen ×3, then say it!" : "🔤 Word time!")
+      + (stage === "word" ? "👂 Listen ×3, then say the word!"
+         : stage === "phrase" ? "👂 Listen ×3, then say the phrase!"
+         : "👂 Listen ×3, then say the sentence!")
       + ' <span class="stage-tag">'+(state.itemIdx+1)+" / "+L.words.length+"</span></h2>"
+      + buildStepsHTML(stage)
       + dotsHTML(L.words.length, state.itemIdx)
       + '<div class="focus-card">'
       + '<button type="button" class="focus-pic" id="focusPic" aria-label="Hear it again">'+w.pic+"</button>"
@@ -3007,130 +3172,159 @@
       + '<p class="heard-text" id="heardText"></p>'
       + wordStripHTML(L, state.itemIdx)
       + "</section>";
-    var cfg = stage === "sentence" ? sentenceCfg(L, w, first) : wordCfg(L, w);
+    var cfg = itemCfg(L, w, stage, first, phrase);
     $("focusPic").addEventListener("click", function(){
       if(state.await === cfg && !cfg.done){
         showBreakdown();
-        speakThenListen(cfg.modelSpeak, 0.7, cfg);
+        speakThenListen(cfg.modelSpeak, 0.62, cfg);
       }
     });
     beginAwait(cfg);
   }
 
-  function sentenceCfg(L, w, first){
-    var model = "Listen! " + w.sentence + " " + w.sentence + " " + w.sentence
-      + " Now you! Say it!";
+  /* one step of the build-up: model x3 at a slow pace, child
+     repeats once, focused practice on a miss, then the next step */
+  function itemCfg(L, w, stage, first, phrase){
+    var target = stage === "word" ? w.word
+      : stage === "phrase" ? phrase : w.sentence;
+    var targetSay = /[.!?]$/.test(target) ? target : target + ".";
+    var model = stage === "word"
+      ? "Listen! " + w.word + "! " + w.word + "! " + w.word
+        + "! Now you say: " + w.word + "!"
+      : "Listen! " + targetSay + " " + targetSay + " " + targetSay
+        + " Now you! Say it!";
+    var keys = stage === "word" ? [w.word]
+      : stage === "phrase" ? phraseKeys(w, phrase) : keysOf(w);
+    var linking = isPhraseDisp(w);
+    function drillFor(missed){
+      var mw = (missed && missed.length) ? missed[0] : w.word;
+      if(mw === w.word && !(linking && stage === "word"))
+        return mw + ". " + w.blend + " " + mw + ".";
+      return mw + ". " + mw + ".";
+    }
     return {
-      listenText: "I'm listening… say the sentence!",
+      listenText: stage === "word" ? "I'm listening… say “" + w.word + "”!"
+        : stage === "phrase" ? "I'm listening… say the phrase!"
+        : "I'm listening… say the sentence!",
       modelSpeak: model,
-      promptSpeak: (first ? L.intro + " " : "") + model,
-      promptRate: 0.8,
+      promptSpeak: (first && stage === "word" ? L.intro + " " : "")
+        + (stage === "phrase" ? "Now a phrase! "
+           : stage === "sentence" ? "Now the whole sentence! "
+           : first ? "" : "New word! ")
+        + model,
+      promptRate: stage === "word" ? 0.66 : 0.68,
       check: function(alts){
-        var missed = missedKeys(alts, w);
+        var missed = keys.filter(function(k){ return !heardWord(alts, k); });
         return missed.length ? {missed:missed} : {ok:true};
       },
       focusHelp: function(n, info){
-        var missed = (info && info.missed && info.missed.length) ? info.missed : keysOf(w);
-        var mw = missed[0];
+        var missed = info && info.missed;
         if(n === 1){
-          var drill = mw === w.word
-            ? mw + ". " + w.blend + " " + mw + "."
-            : mw + ". " + mw + ".";
           return {feedback:"Good try! Listen to the tricky word. 💪",
-            showBreakdown:true, rate:0.7,
-            speak:"Good try! Listen carefully. " + drill
-              + " Now the whole sentence: " + w.sentence + " Your turn! Say it!"};
+            showBreakdown: stage !== "word", rate:0.62,
+            speak:"Good try! Listen carefully. " + drillFor(missed)
+              + (stage === "word" ? " Your turn! Say " + w.word + "!"
+                 : " Now say it: " + targetSay + " Your turn!")};
         }
         if(n === 2){
           return {feedback:"Almost! Let's go slowly together. 👀",
-            showBreakdown:true, rate:0.62,
-            speak:"Let's go slowly. " + w.hint + " " + w.blend + " " + dispOf(w) + ". "
-              + slowSentence(w.sentence) + " Now say the whole sentence!"};
+            showBreakdown: stage !== "word", rate:0.58,
+            speak:"Let's go slowly. "
+              + (linking && stage === "word"
+                  ? w.word + "… " + w.word + ". Now say: " + w.word + "!"
+                  : w.hint + " " + (stage === "word"
+                      ? w.blend + " " + w.word + ". Now say: " + w.word + "!"
+                      : slowSentence(target) + " Now say it all!"))};
         }
         return {feedback:"You can do it! Copy Sunny! 💪",
-          showBreakdown:true, rate:0.58,
-          speak:"Listen and copy me. " + w.sentence + " " + w.sentence
+          showBreakdown: stage !== "word", rate:0.55,
+          speak:"Listen and copy me. " + targetSay + " " + targetSay
             + " Your turn! Say it with me!"};
       },
-      idleSpeak: function(stage){
-        if(stage === 1) return "I'm listening… say: " + w.sentence;
-        if(stage === 2) return "Hellooo! Where are you? Say it with me: " + w.sentence;
-        return "Listen… " + w.blend + " " + dispOf(w) + "! " + w.sentence
+      idleSpeak: function(idleStage){
+        if(idleStage === 1) return "I'm listening… say: " + targetSay;
+        if(idleStage === 2)
+          return "Hellooo! Where are you? Say it with me: " + targetSay;
+        if(linking && stage === "word")
+          return "Listen… " + w.word + "! " + w.word
+            + "! Your turn! Say " + w.word + "!";
+        return "Listen… " + w.blend + " " + w.word + "! " + targetSay
           + " Your turn! Say it!";
       },
       onCorrect: function(){
         state.unitsDone++; updateProgress();
         var msg = praise();
-        praiseAdvance({
-          title: msg, text: "Now let's look at the word: " + dispOf(w) + " " + w.ipa,
-          speak: msg + " " + w.sentence, confetti: 40,
-          next: function(){ state.itemStage = "word"; renderItem(false); }
-        });
+        if(stage === "word"){
+          praiseAdvance({
+            title: msg, text: "Now a phrase: " + phrase,
+            speak: msg + " " + w.word + "!", confetti: 35,
+            next: function(){ state.itemStage = "phrase"; renderItem(false); }
+          });
+        }else if(stage === "phrase"){
+          praiseAdvance({
+            title: msg, text: "Now the whole sentence!",
+            speak: msg + " " + phrase + ".", confetti: 40,
+            next: function(){ state.itemStage = "sentence"; renderItem(false); }
+          });
+        }else{
+          var last = state.itemIdx >= L.words.length - 1;
+          praiseAdvance({
+            title: msg,
+            text: last ? "You said all ten sentences! Time to talk!"
+                       : "Next word coming up!",
+            speak: msg + " " + w.word + "!", confetti: 45,
+            next: function(){
+              if(!last){
+                state.itemIdx++; state.itemStage = "word"; renderItem(false);
+              }else{ state.talkIdx = 0; renderTalk(); }
+            }
+          });
+        }
       }
     };
   }
 
-  function wordCfg(L, w){
-    var disp = dispOf(w);
-    var model = "Listen! " + w.sentence + " " + disp + "! " + disp + "! " + disp
-      + "! Now you say: " + disp + "!";
-    return {
-      listenText: "I'm listening… say “" + disp + "”!",
-      modelSpeak: model,
-      promptSpeak: "Word time! " + model,
-      promptRate: 0.78,
-      check: function(alts){
-        var missed = missedKeys(alts, w);
-        return missed.length ? {missed:missed} : {ok:true};
-      },
-      focusHelp: function(n){
-        if(n === 1){
-          return {feedback:"Good try! Put the sounds together. 💪", rate:0.7,
-            speak:"Good try! Listen. " + w.blend + " " + disp
-              + ". Your turn! Say " + disp + "!"};
-        }
-        if(n === 2){
-          return {feedback:"Almost! Watch Sunny's mouth. 👀", rate:0.62,
-            speak:"Let's go slowly. " + w.hint + " " + w.blend + " " + disp
-              + ". In a sentence: " + w.sentence + " Now say: " + disp + "!"};
-        }
-        return {feedback:"You can do it! Copy Sunny! 💪", rate:0.58,
-          speak:w.blend + " Put the sounds together: " + disp + "! " + disp
-            + "! Say " + disp + "!"};
-      },
-      idleSpeak: function(stage){
-        if(stage === 1) return "I'm listening… say " + disp + "!";
-        if(stage === 2) return "Hellooo! Where are you? Say it with me: " + disp + "!";
-        return "Listen… " + w.blend + " " + disp + "! Your turn! Say " + disp + "!";
-      },
-      onCorrect: function(){
-        state.unitsDone++; updateProgress();
-        var msg = praise();
-        var last = state.itemIdx >= L.words.length - 1;
-        praiseAdvance({
-          title: msg,
-          text: last ? "You said all ten sentences! Time to talk!"
-                     : "Next sentence coming up!",
-          speak: msg + " " + disp + "!", confetti: 45,
-          next: function(){
-            if(!last){ state.itemIdx++; state.itemStage = "sentence"; renderItem(false); }
-            else { state.talkIdx = 0; renderTalk(); }
-          }
-        });
-      }
-    };
-  }
-
-  /* grown-ups' long-press fallback while an item is on screen */
+  /* Skip ⏭ (grown-ups / debugging): jump straight past the whole
+     current item, question or round — no pronunciation, no star.
+     During the praise pause it just moves on immediately. The
+     long-press ••• override still advances one small step. */
   function skipItem(){
-    if(state.pendingNext){ var f = state.pendingNext; state.pendingNext = null; f(); return; }
+    if(state.pendingNext){
+      var f = state.pendingNext; state.pendingNext = null;
+      cancelSpeech(); f(); return;
+    }
     var L = state.lesson;
     cancelSpeech();
-    state.unitsDone++; updateProgress();
-    if(state.itemStage === "sentence"){ state.itemStage = "word"; renderItem(false); }
-    else if(state.itemIdx < L.words.length - 1){
-      state.itemIdx++; state.itemStage = "sentence"; renderItem(false);
+    state.unitsDone += state.itemStage === "word" ? 3
+      : state.itemStage === "phrase" ? 2 : 1;
+    updateProgress();
+    if(state.itemIdx < L.words.length - 1){
+      state.itemIdx++; state.itemStage = "word"; renderItem(false);
     }else{ state.talkIdx = 0; renderTalk(); }
+  }
+  function skipCurrent(){
+    if(["learn","talk","game"].indexOf(state.phase) < 0 || !state.lesson)
+      return;
+    dbgLog("Skip tapped in phase " + state.phase);
+    if(state.pendingNext){
+      var f = state.pendingNext; state.pendingNext = null;
+      clearIdle(); stopListening(); cancelSpeech(); f(); return;
+    }
+    if(state.await) state.await.done = true;
+    state.await = null;
+    clearIdle(); stopListening(); cancelSpeech();
+    sunny.classList.remove("attract","attract-bounce","attract-spin");
+    if(state.phase === "learn"){ skipItem(); return; }
+    state.unitsDone++; updateProgress();
+    if(state.phase === "talk"){
+      if(state.talkIdx < state.lesson.talk.length - 1){
+        state.talkIdx++; renderTalk();
+      }else{ startGame(); }
+    }else{ /* game */
+      if(state.gameIdx < state.gameRounds.length - 1){
+        state.gameIdx++; renderGame();
+      }else{ renderFinish(); }
+    }
   }
 
   /* Talk: advances only when Sunny hears an acceptable answer.
@@ -3280,7 +3474,7 @@
       promptSpeak: (L.gamePrompt ? fill(L.gamePrompt, target.word) + " " : "Listen! ")
         + target.sentence + " " + target.sentence
         + " Now you! Say it! Or tap " + tapLabel + "!",
-      promptRate: 0.8,
+      promptRate: 0.68,
       check: function(alts){
         var missed = missedKeys(alts, target);
         if(!missed.length) return {ok:true};
@@ -3442,6 +3636,7 @@
     });
     btn.addEventListener("keyup", holdCancel);
   })();
+  $("skipBtn").addEventListener("click", skipCurrent);
 
   /* any touch resets the silence clock */
   document.addEventListener("pointerdown", function(){
@@ -3476,11 +3671,11 @@
       cancelSpeech();
       resumeFlow(false); /* keep listening / keep moving, just silently */
     }else{
-      speak("Sound on! Hi!", 0.85, function(){ resumeFlow(true); });
+      speak("Sound on! Hi!", 0.72, function(){ resumeFlow(true); });
     }
   });
   $("hearBtn").addEventListener("click", function(){
-    speak(state.lastSay, 0.82, function(){ resumeFlow(false); });
+    speak(state.lastSay, 0.7, function(){ resumeFlow(false); });
   });
 
   function paintVoiceToggle(){
@@ -3494,7 +3689,7 @@
     speak(accent === "GB"
       ? "Hello! I'm Sunny. Let's learn English together!"
       : "Hi! I'm Sunny. Let's learn English together!",
-      0.85, function(){ resumeFlow(true); });
+      0.72, function(){ resumeFlow(true); });
   }
   $("voiceGB").addEventListener("click", function(){ setAccent("GB"); });
   $("voiceUS").addEventListener("click", function(){ setAccent("US"); });
