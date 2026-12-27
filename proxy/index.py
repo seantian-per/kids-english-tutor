@@ -78,5 +78,48 @@ def recognize():
     return jsonify({"text": text})
 
 
+@app.route("/tts", methods=["OPTIONS"])
+def tts_options():
+    return ("", 204)
+
+
+@app.route("/tts", methods=["POST"])
+def synthesize():
+    if not API_KEY:
+        return jsonify({"error": "DASHSCOPE_API_KEY not set"}), 500
+    payload = request.get_json(silent=True) or {}
+    text = (payload.get("text") or "").strip()[:600]
+    if not text:
+        return jsonify({"error": "missing text"}), 400
+    voice = payload.get("voice") or "Jennifer"
+    if voice not in ("Jennifer", "Cherry", "Elias", "Serena"):
+        voice = "Jennifer"
+    body = json.dumps({
+        "model": "qwen3-tts-flash",
+        "input": {"text": text, "voice": voice, "language_type": "English"},
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        data=body, headers={
+            "Authorization": f"Bearer {API_KEY}",
+            "Content-Type": "application/json",
+        })
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = json.loads(r.read().decode("utf-8"))
+    except Exception as e:
+        detail = ""
+        try:
+            detail = e.read().decode("utf-8", "ignore")[:500]
+        except Exception:
+            pass
+        return jsonify({"error": f"tts upstream failed: {e}", "detail": detail}), 502
+    try:
+        url = data["output"]["audio"]["url"]
+    except Exception:
+        return jsonify({"error": "unexpected tts response", "raw": data}), 502
+    return jsonify({"url": url})
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=9000)
