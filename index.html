@@ -366,6 +366,47 @@
   .option-card .label .ipa{display:block;font-size:18px;}
   .finish .word-chip{margin:3px;}
 
+  /* final sentence review (end of Listen & Say) */
+  .review-score{text-align:center;font-weight:900;font-size:19px;color:#54617f;
+    margin:14px 0 0;}
+  .review-score b{color:var(--ink);}
+  .review-big{text-align:center;font-family:"Baloo 2",inherit;font-weight:800;
+    font-size:clamp(30px,6vw,44px);line-height:1.2;margin:6px 0;}
+  .review-big .n{color:var(--coral);}
+
+  /* parent-visible mistake book on the home screen */
+  .panel.mistake-panel{background:rgba(240,234,255,.94);}
+  .mistake-panel .group-ico{background:#d3c2ff;}
+  .mistake-list{display:none;flex-direction:column;gap:10px;}
+  .mistake-panel.open .mistake-list{display:flex;}
+  .mistake-panel.open .group-chev{transform:rotate(180deg);}
+  .mistake-panel:not(.open) .group-head{margin-bottom:0;}
+  .mistake-row{display:flex;align-items:center;gap:14px;background:#fff;
+    border:3px solid var(--ink);border-radius:20px;padding:10px 16px;
+    box-shadow:0 4px 0 rgba(37,48,77,.55);min-width:0;}
+  .mistake-row .m-pic{font-size:34px;line-height:1.15;flex:none;}
+  .mistake-row .m-main{flex:1 1 auto;min-width:0;}
+  .mistake-row .m-word{font-family:"Baloo 2",inherit;font-size:24px;font-weight:800;
+    line-height:1.15;}
+  .mistake-row .m-sentence{font-weight:800;color:#43506e;font-size:16px;
+    line-height:1.3;overflow-wrap:anywhere;}
+  .mistake-row .m-meta{font-weight:800;color:#54617f;font-size:14px;line-height:1.4;}
+  .mistake-row .m-count{flex:none;background:#ffe9e9;border:3px solid var(--ink);
+    border-radius:999px;padding:4px 13px;font-weight:900;font-size:15px;
+    white-space:nowrap;}
+  .mistake-empty{background:#fff;border:3px dashed rgba(37,48,77,.45);
+    border-radius:20px;padding:16px;text-align:center;font-weight:800;
+    color:#54617f;font-size:17px;line-height:1.45;}
+  .mistake-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    margin-top:4px;}
+  .mistake-note{flex:1 1 260px;font-weight:800;color:#54617f;font-size:15px;
+    line-height:1.45;margin:0;}
+  .clear-mistakes{background:#fff;border:3px solid var(--ink);border-radius:999px;
+    padding:8px 18px;font-weight:900;font-size:15px;min-height:44px;
+    box-shadow:0 4px 0 rgba(37,48,77,.9);}
+  .clear-mistakes:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(37,48,77,.9);}
+  .clear-mistakes.confirm{background:var(--coral);color:#fff;}
+
   @media (max-width:720px){
     .row-words{display:none;}
     .row-ico{font-size:26px;}
@@ -2008,6 +2049,12 @@
     stars:0, soundOn:true, phase:"home", lesson:null,
     accent: (savedAccent === "US" ? "US" : "GB"),
     itemIdx:0, itemStage:"word", talkIdx:0,
+    /* mistake-word warm-up at the start of Listen & Say, then the
+       final sentence review at its end (both still phase "learn") */
+    warmupItems:[], warmupIdx:0, inWarmup:false,
+    inReview:false, reviewIdx:0, reviewLayer:"read", reviewFirstTry:0,
+    reviewNote:"",
+    sessionId:"", sessionMissed:{},
     gameRounds:[], gameIdx:0,
     lessonStars:0, unitsDone:0, unitsTotal:17,
     lastSay:"Hi! I'm Sunny! Let's play and learn English together!",
@@ -2685,6 +2732,11 @@
     var res = cfg.check(alts);
     if(res && res.ok){ succeedFlow(cfg, res); return; }
     if(isFinal && norm(alts[0]).length >= 1){
+      /* a judged mis-read of a word/phrase/sentence goes in the
+         mistake book, to be practised again in later lessons */
+      if(cfg.mistakeWord)
+        recordMistake(cfg.mistakeWord.w, cfg.mistakeWord.lessonId,
+                      cfg.mistakeWord.lessonTitle, cfg.mistakeWord.hl);
       wrongFlow(cfg, res); /* heard something, but not the answer yet */
     }
   }
@@ -2692,6 +2744,13 @@
     if(cfg.done || state.await !== cfg) return;
     cfg.attempts++;
     cfg.idleStage = 0; cfg.nextIdleDelay = 6000;
+    /* layered guidance (final review): a miss can step down to a
+       smaller piece — sentence -> phrase -> word — by rendering the
+       next layer, which starts its own voice-answer step */
+    if(cfg.onWrong && cfg.onWrong(cfg.attempts, info)){
+      cfg.done = true;
+      return;
+    }
     /* focused practice: isolate the missed word/sound, slow model
        with breakdown + IPA on screen, then the full sentence again */
     if(cfg.focusHelp){
@@ -2874,6 +2933,193 @@
     state.micPrimed = false;
   }
 
+  /* ---------- mistake book （错词本） ----------
+     Words the child mis-reads (a judged voice failure on a word,
+     phrase or sentence step) are saved on this device. Up to three
+     come back as a warm-up at the start of later lessons
+     (word -> phrase -> sentence again), most-missed / most-recent
+     first. A word graduates out after it is read correctly — with
+     no miss that lesson — in two separate lessons. Parents can see
+     and clear the list on the home screen.
+
+     Data layer: all persistence goes through MistakeStore
+     (load / save / clear of the whole book, keyed by word).
+     Lesson logic only touches the in-memory mistakeBook and calls
+     saveMistakes() after a change, so swapping the interim
+     localStorage backend for a per-user cloud API (login) later
+     means reimplementing MistakeStore alone — no lesson, review
+     or home-screen code changes. */
+  var MistakeStore = (function(){
+    var KEY = "sunny-mistake-words-v1";
+    return {
+      load: function(){
+        try{
+          var book = JSON.parse(window.localStorage.getItem(KEY) || "{}");
+          if(book && typeof book === "object" && !Array.isArray(book))
+            return book;
+        }catch(e){}
+        return {};
+      },
+      save: function(book){
+        try{ window.localStorage.setItem(KEY, JSON.stringify(book)); }
+        catch(e){}
+      },
+      clear: function(){
+        try{ window.localStorage.removeItem(KEY); }catch(e){}
+      }
+    };
+  })();
+  var mistakeBook = MistakeStore.load();
+  var mistakeOpen = false;
+  function saveMistakes(){ MistakeStore.save(mistakeBook); }
+  function mistakeList(){
+    return Object.keys(mistakeBook).map(function(k){ return mistakeBook[k]; })
+      .filter(function(m){ return m && m.word; })
+      .sort(function(a, b){
+        if((b.missCount || 0) !== (a.missCount || 0))
+          return (b.missCount || 0) - (a.missCount || 0);
+        return String(b.lastMissed || "").localeCompare(String(a.lastMissed || ""));
+      });
+  }
+  function recordMistake(w, lessonId, lessonTitle, hl){
+    if(!w || !w.word) return;
+    var key = String(w.word).toLowerCase();
+    var m = mistakeBook[key] || {missCount:0, streak:0, lastCreditSession:""};
+    m.word = w.word; m.ipa = w.ipa || ""; m.pic = w.pic || "🔤";
+    m.sentence = w.sentence || ""; m.blend = w.blend || "";
+    m.hint = w.hint || "";
+    if(w.disp) m.disp = w.disp; else delete m.disp;
+    if(w.keys) m.keys = w.keys.slice(); else delete m.keys;
+    if(hl || w.hl) m.hl = hl || w.hl; else delete m.hl;
+    if(lessonId) m.lessonId = lessonId;
+    if(lessonTitle) m.lessonTitle = lessonTitle;
+    m.missCount = (m.missCount || 0) + 1;
+    m.lastMissed = new Date().toISOString();
+    m.streak = 0; /* a fresh miss restarts the graduation count */
+    mistakeBook[key] = m;
+    state.sessionMissed[key] = 1;
+    /* keep the book bounded: drop the least-missed, oldest entries */
+    var list = mistakeList();
+    while(list.length > 100){
+      var drop = list.pop();
+      delete mistakeBook[String(drop.word).toLowerCase()];
+    }
+    saveMistakes();
+    dbgLog("mistake recorded: " + m.word + " (missed x" + m.missCount
+      + ", book now " + mistakeList().length + " words)");
+  }
+  /* credit a clean read of a mistake word in this lesson; two
+     separate lessons like that and the word graduates out */
+  function creditMistake(w, matched){
+    if(!w || !w.word || (matched && matched.parent)) return;
+    var key = String(w.word).toLowerCase();
+    var m = mistakeBook[key];
+    if(!m || state.sessionMissed[key]) return;
+    if(m.lastCreditSession === state.sessionId) return;
+    m.streak = (m.streak || 0) + 1;
+    m.lastCreditSession = state.sessionId;
+    if(m.streak >= 2){
+      delete mistakeBook[key];
+      dbgLog("mistake graduated: " + w.word
+        + " (read correctly in 2 lessons, book now "
+        + mistakeList().length + " words)");
+    }else{
+      dbgLog("mistake progress: " + w.word + " correct in "
+        + m.streak + "/2 lessons");
+    }
+    saveMistakes();
+  }
+  /* up to 3 previously-missed words for this lesson's warm-up;
+     words already in the lesson are practised there anyway */
+  function pickWarmup(L){
+    var inLesson = {};
+    L.words.forEach(function(w){ inLesson[String(w.word).toLowerCase()] = 1; });
+    return mistakeList()
+      .filter(function(m){ return !inLesson[String(m.word).toLowerCase()]; })
+      .slice(0, 3)
+      .map(function(m){
+        var w = {word:m.word, ipa:m.ipa, pic:m.pic, sentence:m.sentence,
+          blend:m.blend, hint:m.hint, mistake:true,
+          _lessonId:m.lessonId || "", _lessonTitle:m.lessonTitle || ""};
+        if(m.disp) w.disp = m.disp;
+        if(m.keys) w.keys = m.keys.slice();
+        if(m.hl) w.hl = m.hl;
+        return w;
+      });
+  }
+  function mistakeSectionHTML(){
+    var list = mistakeList();
+    var rows = list.map(function(m){
+      var when = m.lastMissed ? String(m.lastMissed).slice(0, 10) : "";
+      return '<div class="mistake-row">'
+        + '<span class="m-pic" aria-hidden="true">' + (m.pic || "🔤") + "</span>"
+        + '<span class="m-main"><span class="m-word">' + esc(m.word)
+        + ' <span class="ipa">' + esc(m.ipa || "") + "</span></span>"
+        + '<span class="m-sentence" style="display:block">'
+        + esc(m.sentence || "") + "</span>"
+        + '<span class="m-meta" style="display:block">'
+        + (m.lessonTitle ? esc(m.lessonTitle) + " · " : "")
+        + (when ? "Last missed " + when + " · " : "")
+        + "Correct in " + (m.streak || 0) + "/2 lessons to graduate</span></span>"
+        + '<span class="m-count">Missed ×' + (m.missCount || 1) + "</span></div>";
+    }).join("");
+    return '<section class="panel group mistake-panel'
+      + (mistakeOpen ? " open" : "") + '" aria-label="Mistake words">'
+      + '<button type="button" class="group-head" id="mistakeHead"'
+      + ' aria-expanded="' + (mistakeOpen ? "true" : "false") + '"'
+      + ' aria-label="Mistake words, ' + list.length
+      + ' words being tracked. Tap to ' + (mistakeOpen ? "fold" : "open") + '">'
+      + '<span class="group-ico" aria-hidden="true">📒</span>'
+      + '<span class="group-titles"><span class="group-name">Mistake words 错词本</span>'
+      + '<span class="group-sub">For grown-ups · tricky words Sunny is tracking</span></span>'
+      + '<span class="group-count">' + list.length
+      + (list.length === 1 ? " word" : " words") + "</span>"
+      + '<span class="group-chev" aria-hidden="true">▾</span></button>'
+      + '<div class="mistake-list">'
+      + (list.length ? rows
+          : '<div class="mistake-empty">No mistake words yet. '
+            + "When a word is read incorrectly, Sunny saves it here and "
+            + "practises it again at the start of later lessons.</div>")
+      + '<div class="mistake-foot"><p class="mistake-note">'
+      + "Up to 3 of these come back as a warm-up in later lessons "
+      + "(most-missed first). A word leaves the list after it is read "
+      + "correctly in 2 separate lessons. Saved on this device only.</p>"
+      + (list.length
+          ? '<button type="button" class="clear-mistakes" id="clearMistakes">'
+            + "Clear all</button>"
+          : "")
+      + "</div></div></section>";
+  }
+  function bindMistakeSection(){
+    var head = $("mistakeHead");
+    if(head) head.addEventListener("click", function(){
+      mistakeOpen = !mistakeOpen;
+      var wrap = $("mistakeWrap");
+      if(wrap){ wrap.innerHTML = mistakeSectionHTML(); bindMistakeSection(); }
+      ding();
+    });
+    var clear = $("clearMistakes");
+    if(clear) clear.addEventListener("click", function(){
+      if(!clear.classList.contains("confirm")){
+        clear.classList.add("confirm");
+        clear.textContent = "Tap again to clear all";
+        setTimeout(function(){
+          if(document.body.contains(clear)){
+            clear.classList.remove("confirm");
+            clear.textContent = "Clear all";
+          }
+        }, 3500);
+        return;
+      }
+      mistakeBook = {};
+      MistakeStore.clear();
+      dbgLog("mistake book cleared by grown-up");
+      var wrap = $("mistakeWrap");
+      if(wrap){ wrap.innerHTML = mistakeSectionHTML(); bindMistakeSection(); }
+      ding();
+    });
+  }
+
   /* ---------- home: collapsible groups, compact lesson rows ---------- */
   var groupOpen = {};
   try{
@@ -2886,6 +3132,7 @@
   }
   function renderHome(){
     clearFlow(); cancelSpeech(); releaseMic();
+    state.inWarmup = false; state.inReview = false;
     setPhase("home");
     say("Hi! I'm Sunny!", "Let's play and learn English together! Pick a lesson!",
         "Hi! I'm Sunny! Let's play and learn English together! Pick a lesson!");
@@ -2915,6 +3162,7 @@
         + '<div class="lesson-rows">'+rows+"</div></section>";
     }).join("");
     main.innerHTML = sections
+      + '<div id="mistakeWrap">' + mistakeSectionHTML() + "</div>"
       + '<div class="how">'
       +   '<div><span class="big-ico">🔤</span>1. Say the word + IPA</div>'
       +   '<div><span class="big-ico">💬</span>2. Say a short phrase</div>'
@@ -2922,6 +3170,8 @@
       + "</div>"
       + '<p class="grownups">For grown-ups: tap a lesson once to start — after that Sunny listens and moves on by voice, so little hands can rest. '
       + 'Every item builds up gradually: the word first (with IPA and sound breakdown), then a short phrase, then the whole sentence — Sunny reads each one three times, your child repeats it once. '
+      + 'At the end of Listen &amp; say your child re-reads all ten sentences, with sentence → phrase → word guidance if one goes wrong; '
+      + 'words read incorrectly are saved in the Mistake words list above and practised again at the start of later lessons. '
       + 'Please allow the microphone — short voice clips are sent to a speech-recognition service so Sunny can hear answers. '
       + 'Sunny only moves on when she hears it said well enough; '
       + 'if recognition gets stuck, tap the small Skip ⏭ button in the bottom corner (or press and hold •••).</p>';
@@ -2940,6 +3190,7 @@
         ding();
       });
     });
+    bindMistakeSection();
   }
 
   /* ---------- lesson flow ----------
@@ -2952,7 +3203,12 @@
           once (key words must be heard to advance each step).
      A miss triggers focused practice on the missed word/sound
      (slow model, breakdown, hint), then the same step again,
-     looping with escalating help until it is said well enough. */
+     looping with escalating help until it is said well enough,
+     and the target word is recorded in the mistake book.
+     Listen & Say is bookended by review: up to 3 mistake words
+     from earlier lessons as a warm-up first, then — after all
+     ten items — a final review re-reading every sentence, with
+     sentence -> phrase -> word guidance on a miss, before Talk. */
   function startLesson(idx){
     if(state.starting) return;
     state.starting = true;
@@ -2963,9 +3219,22 @@
       state.lesson = LESSONS[idx];
       state.itemIdx = 0; state.itemStage = "word";
       state.talkIdx = 0; state.gameIdx = 0;
+      state.sessionId = Date.now() + "-" + Math.floor(Math.random()*1e6);
+      state.sessionMissed = {};
+      state.warmupItems = pickWarmup(state.lesson);
+      state.warmupIdx = 0;
+      state.inWarmup = state.warmupItems.length > 0;
+      state.inReview = false; state.reviewIdx = 0;
+      state.reviewLayer = "read"; state.reviewFirstTry = 0;
       state.lessonStars = 0; state.unitsDone = 0;
-      state.unitsTotal = state.lesson.words.length*3 + state.lesson.talk.length
+      state.unitsTotal = state.warmupItems.length*3
+        + state.lesson.words.length*3
+        + state.lesson.words.length /* final sentence review */
+        + state.lesson.talk.length
         + Math.min(6, state.lesson.words.length);
+      if(state.inWarmup)
+        dbgLog("mistake warm-up: " + state.warmupItems.map(function(w){
+          return w.word; }).join(", "));
       renderItem(true);
     });
   }
@@ -2982,9 +3251,10 @@
           .map(function(p){ return "<span>"+esc(p)+"</span>"; }).join("")
       + "</div>";
   }
-  function breakdownHTML(w, L, hidden){
+  function breakdownHTML(w, L, hidden, hl){
     return '<div class="breakdown" id="breakdown"'+(hidden?" hidden":"")+">"
-      + '<div class="bd-word">'+wordHTML(dispOf(w), w.hl || L.hl)
+      + '<div class="bd-word">'+wordHTML(dispOf(w),
+          hl !== undefined ? hl : (w.hl || L.hl))
       + ' <span class="ipa">'+esc(w.ipa)+"</span></div>"
       + blendChips(w.blend)
       + '<p class="bd-hint">'+esc(w.hint)+"</p></div>";
@@ -2993,9 +3263,9 @@
     var el = $("breakdown");
     if(el && el.hidden){ el.hidden = false; }
   }
-  function wordStripHTML(L, idx){
+  function wordStripHTML(words, idx){
     return '<div class="word-strip" aria-hidden="true">'
-      + L.words.map(function(w,i){
+      + words.map(function(w,i){
           var cls = i<idx ? "done" : (i===idx ? "now" : "");
           return '<span class="word-chip '+cls+'">'+(i<idx?"✓ ":"")
             + esc(dispOf(w))+' <span class="ipa">'+esc(w.ipa)+"</span></span>";
@@ -3123,20 +3393,29 @@
   }
 
   function renderItem(first){
-    var L = state.lesson, w = L.words[state.itemIdx];
+    var L = state.lesson;
+    var warm = state.inWarmup; /* mistake-word warm-up before the lesson */
+    var items = warm ? state.warmupItems : L.words;
+    var idx = warm ? state.warmupIdx : state.itemIdx;
+    var w = items[idx];
     var stage = state.itemStage; /* word -> phrase -> sentence */
     var phrase = phraseOf(w);
     setPhase("learn");
-    setBubble(lessonLabel(L)+": "+L.title+"!",
-      stage === "word" ? "First, the word! Listen three times… then say it! 🎤"
+    setBubble(warm ? "📒 Tricky words review!"
+                   : lessonLabel(L)+": "+L.title+"!",
+      warm && stage === "word"
+        ? "Let's practise a tricky word! Listen three times… then say it! 🎤"
+      : stage === "word" ? "First, the word! Listen three times… then say it! 🎤"
       : stage === "phrase" ? "Now a phrase! Listen three times… then say it! 🎤"
       : "Now the whole sentence! Listen three times… then say it! 🎤");
     var linking = isPhraseDisp(w);
     var dispWord = (w.hl && w.hl.toLowerCase() === w.word
       && w.hl !== w.word) ? w.hl : w.word;
+    /* a warm-up word keeps its own highlight, not this lesson's */
+    var effHl = w.hl || (warm ? null : L.hl);
     var focus;
     if(stage === "word"){
-      focus = '<div class="focus-word">'+wordHTML(dispWord, w.hl || L.hl)+"</div>"
+      focus = '<div class="focus-word">'+wordHTML(dispWord, effHl)+"</div>"
         + (linking ? "" : '<p class="focus-ipa">'+esc(w.ipa)+"</p>")
         + (linking ? "" : (w.blend.indexOf("…") > -1
             ? blendChips(w.blend)
@@ -3150,19 +3429,20 @@
               + '<p class="bd-hint" style="text-align:center">'+esc(w.hint)+"</p>"
             : '<p class="focus-ipa" style="font-size:clamp(22px,4.4vw,32px)">'
               + esc(dispWord)+" "+esc(w.ipa)+"</p>"
-              + breakdownHTML(w, L, true));
+              + breakdownHTML(w, L, true, effHl));
     }else{
       focus = '<div class="focus-sentence">'+sentenceHTML(w)+"</div>"
-        + breakdownHTML(w, L, true);
+        + breakdownHTML(w, L, true, effHl);
     }
     main.innerHTML =
       '<section class="panel item '+(L.kind||"")+'"><h2>'
       + (stage === "word" ? "👂 Listen ×3, then say the word!"
          : stage === "phrase" ? "👂 Listen ×3, then say the phrase!"
          : "👂 Listen ×3, then say the sentence!")
-      + ' <span class="stage-tag">'+(state.itemIdx+1)+" / "+L.words.length+"</span></h2>"
+      + ' <span class="stage-tag">'+(warm ? "Warm-up " : "")
+      + (idx+1)+" / "+items.length+"</span></h2>"
       + buildStepsHTML(stage)
-      + dotsHTML(L.words.length, state.itemIdx)
+      + dotsHTML(items.length, idx)
       + '<div class="focus-card">'
       + '<button type="button" class="focus-pic" id="focusPic" aria-label="Hear it again">'+w.pic+"</button>"
       + focus
@@ -3170,7 +3450,7 @@
       + listenBarHTML()
       + '<p class="feedback" id="feedback" aria-live="polite"></p>'
       + '<p class="heard-text" id="heardText"></p>'
-      + wordStripHTML(L, state.itemIdx)
+      + wordStripHTML(items, idx)
       + "</section>";
     var cfg = itemCfg(L, w, stage, first, phrase);
     $("focusPic").addEventListener("click", function(){
@@ -3185,6 +3465,7 @@
   /* one step of the build-up: model x3 at a slow pace, child
      repeats once, focused practice on a miss, then the next step */
   function itemCfg(L, w, stage, first, phrase){
+    var warm = state.inWarmup;
     var target = stage === "word" ? w.word
       : stage === "phrase" ? phrase : w.sentence;
     var targetSay = /[.!?]$/.test(target) ? target : target + ".";
@@ -3207,10 +3488,16 @@
         : stage === "phrase" ? "I'm listening… say the phrase!"
         : "I'm listening… say the sentence!",
       modelSpeak: model,
-      promptSpeak: (first && stage === "word" ? L.intro + " " : "")
+      mistakeWord: {w:w, hl: w.hl || (warm ? null : L.hl),
+        lessonId: warm ? (w._lessonId || L.id) : L.id,
+        lessonTitle: warm ? (w._lessonTitle || L.title) : L.title},
+      promptSpeak: (first && stage === "word"
+          ? (warm ? "First, let's practise your tricky words! "
+                  : L.intro + " ")
+          : "")
         + (stage === "phrase" ? "Now a phrase! "
            : stage === "sentence" ? "Now the whole sentence! "
-           : first ? "" : "New word! ")
+           : first ? "" : (warm ? "Another tricky word! " : "New word! "))
         + model,
       promptRate: stage === "word" ? 0.66 : 0.68,
       check: function(alts){
@@ -3251,7 +3538,7 @@
         return "Listen… " + w.blend + " " + w.word + "! " + targetSay
           + " Your turn! Say it!";
       },
-      onCorrect: function(){
+      onCorrect: function(matched){
         state.unitsDone++; updateProgress();
         var msg = praise();
         if(stage === "word"){
@@ -3267,21 +3554,325 @@
             next: function(){ state.itemStage = "sentence"; renderItem(false); }
           });
         }else{
-          var last = state.itemIdx >= L.words.length - 1;
-          praiseAdvance({
-            title: msg,
-            text: last ? "You said all ten sentences! Time to talk!"
-                       : "Next word coming up!",
-            speak: msg + " " + w.word + "!", confetti: 45,
-            next: function(){
-              if(!last){
-                state.itemIdx++; state.itemStage = "word"; renderItem(false);
-              }else{ state.talkIdx = 0; renderTalk(); }
-            }
-          });
+          /* whole sentence read: a clean lesson counts towards
+             graduating a mistake word */
+          creditMistake(w, matched);
+          if(warm){
+            var lastWarm = state.warmupIdx >= state.warmupItems.length - 1;
+            praiseAdvance({
+              title: msg,
+              text: lastWarm ? "Tricky words done! Now our new lesson!"
+                             : "Next tricky word coming up!",
+              speak: msg + " " + w.word + "!", confetti: 45,
+              next: function(){
+                state.itemStage = "word";
+                if(!lastWarm){ state.warmupIdx++; renderItem(false); }
+                else{
+                  state.inWarmup = false; state.itemIdx = 0;
+                  renderItem(true); /* lesson intro plays here */
+                }
+              }
+            });
+          }else{
+            var last = state.itemIdx >= L.words.length - 1;
+            praiseAdvance({
+              title: msg,
+              text: last ? "You said all ten sentences! "
+                           + "Now let's read them all again! 🔁"
+                         : "Next word coming up!",
+              speak: msg + " " + w.word + "!", confetti: 45,
+              next: function(){
+                if(!last){
+                  state.itemIdx++; state.itemStage = "word"; renderItem(false);
+                }else{ startReview(); }
+              }
+            });
+          }
         }
       }
     };
+  }
+
+  /* ---------- final review: re-read every sentence ----------
+     After all ten items, before Talk, Sunny presents each sentence
+     once more (reading it once as a prompt) and the child re-reads
+     it aloud, judged on the same key words. A miss guides layer by
+     layer in reverse: retry the full sentence with a slow model,
+     then step down to the phrase, then the single word (IPA +
+     breakdown), then build back up phrase -> full sentence until
+     the sentence is read correctly. Still phase "learn", so Skip,
+     the long-press override, idle attention and the parent debug
+     line all keep working exactly as in the build-up. */
+  function reviewStepsHTML(layer){
+    var steps = ["Sentence","Phrase","Word","Phrase","Sentence"];
+    var cur = layer === "phrase" ? 1
+      : layer === "word" ? 2
+      : layer === "phraseUp" ? 3
+      : layer === "sentenceUp" ? 4 : 0; /* read / retry */
+    return '<div class="build-steps" aria-hidden="true">' + steps.map(function(s, i){
+      var cls = i < cur ? "done" : (i === cur ? "now" : "");
+      return '<span class="'+cls+'">'+(i < cur ? "✓ " : "")+s+"</span>";
+    }).join("") + "</div>";
+  }
+  function startReview(){
+    state.inReview = true;
+    state.reviewIdx = 0; state.reviewLayer = "read";
+    state.reviewFirstTry = 0; state.reviewNote = "";
+    dbgLog("final review started: " + state.lesson.words.length + " sentences");
+    renderReview();
+  }
+  function renderReview(){
+    var L = state.lesson, w = L.words[state.reviewIdx];
+    var layer = state.reviewLayer;
+    var phrase = phraseOf(w);
+    var linking = isPhraseDisp(w);
+    var dispWord = (w.hl && w.hl.toLowerCase() === w.word
+      && w.hl !== w.word) ? w.hl : w.word;
+    setPhase("learn");
+    setBubble("🔁 Review time!",
+      layer === "read"
+        ? "Read the sentence! Sentence " + (state.reviewIdx+1)
+          + " of " + L.words.length + " 🎤"
+      : layer === "retry"
+        ? "Good try! Listen slowly… then read it again! 🐢"
+      : layer === "phrase"
+        ? "Let's try a smaller piece — the phrase! 💬"
+      : layer === "word"
+        ? "Now just the tricky word! 🔤"
+      : layer === "phraseUp"
+        ? "Great word! Now the phrase again! 💬"
+        : "Now the whole sentence again! You can do it! 🎤");
+    var focus;
+    if(layer === "word"){
+      focus = '<div class="focus-word">'+wordHTML(dispWord, w.hl || L.hl)+"</div>"
+        + '<p class="focus-ipa">'+esc(w.ipa)+"</p>"
+        + (w.blend.indexOf("…") > -1
+            ? blendChips(w.blend)
+            : '<p class="bd-hint" style="text-align:center">'+esc(w.blend)+"</p>")
+        + '<p class="bd-hint" style="text-align:center">'+esc(w.hint)+"</p>";
+    }else if(layer === "phrase" || layer === "phraseUp"){
+      focus = '<div class="focus-sentence">'+phraseHTML(w, phrase)+"</div>"
+        + (linking
+            ? '<p class="focus-ipa">'+esc(w.ipa)+"</p>" + blendChips(w.blend)
+              + '<p class="bd-hint" style="text-align:center">'+esc(w.hint)+"</p>"
+            : '<p class="focus-ipa" style="font-size:clamp(22px,4.4vw,32px)">'
+              + esc(dispWord)+" "+esc(w.ipa)+"</p>"
+              + breakdownHTML(w, L, true));
+    }else{ /* read / retry / sentenceUp: the whole sentence */
+      focus = '<div class="focus-sentence">'+sentenceHTML(w)+"</div>"
+        + breakdownHTML(w, L, layer === "read");
+    }
+    main.innerHTML =
+      '<section class="panel item '+(L.kind||"")+'"><h2>'
+      + (layer === "read" ? "🔁 Review — read the sentence!"
+         : layer === "retry" ? "🐢 Slowly… read the sentence again!"
+         : layer === "word" ? "🔤 Say the tricky word!"
+         : layer === "phrase" || layer === "phraseUp" ? "💬 Say the phrase!"
+         : "🎤 Now the whole sentence!")
+      + ' <span class="stage-tag">Review '+(state.reviewIdx+1)
+      + " / "+L.words.length+"</span></h2>"
+      + reviewStepsHTML(layer)
+      + dotsHTML(L.words.length, state.reviewIdx)
+      + '<div class="focus-card">'
+      + '<button type="button" class="focus-pic" id="focusPic" aria-label="Hear it again">'+w.pic+"</button>"
+      + focus
+      + "</div>"
+      + listenBarHTML()
+      + '<p class="feedback" id="feedback" aria-live="polite"></p>'
+      + '<p class="heard-text" id="heardText"></p>'
+      + '<p class="review-score">'
+      + (state.reviewIdx === 0
+          ? "⭐ Read it right first time for a bonus cheer!"
+          : "⭐ Read right first time: <b>" + state.reviewFirstTry
+            + " / " + state.reviewIdx + "</b>")
+      + "</p>"
+      + wordStripHTML(L.words, state.reviewIdx)
+      + "</section>";
+    var cfg = reviewCfg(L, w, layer, phrase);
+    state.reviewNote = ""; /* consumed by the prompt above */
+    $("focusPic").addEventListener("click", function(){
+      if(state.await === cfg && !cfg.done){
+        showBreakdown();
+        speakThenListen(cfg.modelSpeak, 0.62, cfg);
+      }
+    });
+    beginAwait(cfg);
+  }
+  function reviewCfg(L, w, layer, phrase){
+    var linking = isPhraseDisp(w);
+    var phraseSay = /[.!?]$/.test(phrase) ? phrase : phrase + ".";
+    var target = layer === "word" ? w.word
+      : layer === "phrase" || layer === "phraseUp" ? phrase : w.sentence;
+    var targetSay = /[.!?]$/.test(target) ? target : target + ".";
+    var keys = layer === "word" ? [w.word]
+      : layer === "phrase" || layer === "phraseUp" ? phraseKeys(w, phrase)
+      : keysOf(w);
+    var model =
+      layer === "read" ? w.sentence + " Now you read it!"
+      : layer === "retry"
+        ? slowSentence(w.sentence) + " " + w.sentence
+          + " Now you! Read the whole sentence!"
+      : layer === "phrase"
+        ? phraseSay + " " + phraseSay + " Now you say the phrase!"
+      : layer === "word"
+        ? (linking
+            ? dispOf(w) + ". " + w.word + "! Your turn! Say " + w.word + "!"
+            : w.blend + " " + w.word + "! " + w.word
+              + "! Your turn! Say " + w.word + "!")
+      : layer === "phraseUp"
+        ? phraseSay + " " + phraseSay + " Your turn! Say the phrase!"
+        : w.sentence + " Now you read it all!";
+    var prompt =
+      layer === "read"
+        ? (state.reviewIdx === 0
+            ? "Review time! Let's read all " + L.words.length
+              + " sentences again! "
+            : "")
+          + "Sentence " + (state.reviewIdx+1) + ". Listen: " + model
+      : layer === "retry" ? "Good try! Listen slowly. " + model
+      : layer === "phrase" ? "Let's make it smaller. Listen: " + model
+      : layer === "word"
+        ? (state.reviewNote || "") + "Now just the tricky word. "
+          + (linking ? "" : w.hint + " ")
+          + "Listen: " + model
+      : layer === "phraseUp" ? "Great word! Now the phrase. Listen: " + model
+        : "Lovely! Now the whole sentence. Listen: " + model;
+    function goLayer(next, why){
+      dbgLog("review " + (state.reviewIdx+1) + "/" + L.words.length
+        + ": " + layer + " -> " + next + " (" + why + ")");
+      state.reviewLayer = next;
+      renderReview();
+      return true;
+    }
+    return {
+      listenText: layer === "word" ? "I'm listening… say “" + w.word + "”!"
+        : layer === "phrase" || layer === "phraseUp"
+          ? "I'm listening… say the phrase!"
+          : "I'm listening… read the sentence!",
+      modelSpeak: model,
+      mistakeWord: {w:w, hl: w.hl || L.hl, lessonId:L.id, lessonTitle:L.title},
+      promptSpeak: prompt,
+      promptRate: layer === "retry" ? 0.6
+        : layer === "word" ? 0.62 : 0.68,
+      check: function(alts){
+        var missed = keys.filter(function(k){ return !heardWord(alts, k); });
+        return missed.length ? {missed:missed} : {ok:true};
+      },
+      /* a miss steps down one layer (the word layer stays put and
+         escalates help via focusHelp instead) */
+      onWrong: function(){
+        if(layer === "read") return goLayer("retry", "missed, slow retry");
+        if(layer === "retry") return goLayer("phrase", "missed, step down");
+        if(layer === "phrase") return goLayer("word", "missed, step down");
+        if(layer === "phraseUp") return goLayer("word", "missed, back down");
+        if(layer === "sentenceUp")
+          return goLayer("phrase", "missed, back down");
+        return false; /* word layer: keep practising the word */
+      },
+      focusHelp: function(n){
+        if(n === 1){
+          return {feedback:"Good try! Listen to the tricky word. 💪",
+            showBreakdown:true, rate:0.62,
+            speak:"Good try! Listen carefully. "
+              + (linking ? w.word + ". " + w.word + "."
+                         : w.word + ". " + w.blend + " " + w.word + ".")
+              + " Your turn! Say " + w.word + "!"};
+        }
+        if(n === 2){
+          return {feedback:"Almost! Let's go slowly together. 👀",
+            showBreakdown:true, rate:0.58,
+            speak:"Let's go slowly. "
+              + (linking ? w.word + "… " + w.word + "."
+                         : w.hint + " " + w.blend + " " + w.word + ".")
+              + " Now say: " + w.word + "!"};
+        }
+        return {feedback:"You can do it! Copy Sunny! 💪",
+          showBreakdown:true, rate:0.55,
+          speak:"Listen and copy me. " + w.word + "! " + w.word
+            + "! Your turn! Say it with me!"};
+      },
+      idleSpeak: function(idleStage){
+        if(idleStage === 1) return "I'm listening… say: " + targetSay;
+        if(idleStage === 2)
+          return "Hellooo! Where are you? Say it with me: " + targetSay;
+        if(linking && layer === "word")
+          return "Listen… " + w.word + "! " + w.word
+            + "! Your turn! Say " + w.word + "!";
+        return "Listen… " + w.blend + " " + w.word + "! " + targetSay
+          + " Your turn! Say it!";
+      },
+      onCorrect: function(matched){
+        if(layer === "word"){ ding(); goLayer("phraseUp", "word correct"); return; }
+        if(layer === "phrase"){
+          /* finish the ladder down to the word before building back
+             up, so the tricky word always gets its focused practice */
+          ding(); state.reviewNote = "Great phrase! ";
+          goLayer("word", "phrase correct, continue down"); return;
+        }
+        if(layer === "phraseUp"){
+          ding(); goLayer("sentenceUp", "phrase correct"); return;
+        }
+        /* a whole sentence read correctly: praise + star, next one */
+        state.unitsDone++; updateProgress();
+        var firstTry = layer === "read" && !(matched && matched.parent);
+        if(firstTry) state.reviewFirstTry++;
+        creditMistake(w, matched);
+        dbgLog("review " + (state.reviewIdx+1) + "/" + L.words.length
+          + " correct" + (firstTry ? " (first try)" : "")
+          + " — first-try total " + state.reviewFirstTry);
+        var msg = praise();
+        var last = state.reviewIdx >= L.words.length - 1;
+        praiseAdvance({
+          title: firstTry ? msg + " First time! ⭐" : msg,
+          text: last ? "All " + L.words.length + " sentences read!"
+                     : "Next sentence coming up!",
+          speak: msg + (firstTry ? " Right first time! " : " ")
+            + w.sentence,
+          confetti: firstTry ? 60 : 45,
+          next: function(){
+            if(!last){
+              state.reviewIdx++; state.reviewLayer = "read"; renderReview();
+            }else{ renderReviewSummary(); }
+          }
+        });
+      }
+    };
+  }
+  /* small summary, spoken and shown, then straight on to Talk —
+     no tap needed (Skip / long-press move on immediately) */
+  function renderReviewSummary(){
+    var L = state.lesson, total = L.words.length;
+    var firstTry = state.reviewFirstTry;
+    setPhase("learn");
+    var starLine = "";
+    for(var i=0;i<firstTry;i++) starLine += "⭐";
+    main.innerHTML =
+      '<section class="panel finish"><span class="trophy" aria-hidden="true">🔁</span>'
+      + "<h2>Review done!</h2>"
+      + '<p class="review-big">You read <span class="n">' + firstTry
+      + " / " + total + "</span> sentences<br>right first time!</p>"
+      + (starLine ? '<div class="star-line" aria-label="' + firstTry
+          + ' sentences read right first time">' + starLine + "</div>" : "")
+      + '<p class="sub">Super reading! Now let\'s talk!</p>'
+      + listenBarHTML()
+      + '<p class="feedback" id="feedback" aria-live="polite"></p>'
+      + '<p class="heard-text" id="heardText"></p>'
+      + wordStripHTML(L.words, total)
+      + "</section>";
+    dbgLog("final review done: " + firstTry + "/" + total
+      + " sentences right first time");
+    praiseAdvance({
+      star:false, confetti:80,
+      title:"Review done! 🎉",
+      text:"You read " + firstTry + " / " + total
+        + " sentences right first time!",
+      speak:"Review done! You read " + firstTry + " out of " + total
+        + " sentences right first time! Super reading! Now let's talk!",
+      rate:0.7,
+      next:function(){
+        state.inReview = false; state.talkIdx = 0; renderTalk();
+      }
+    });
   }
 
   /* Skip ⏭ (grown-ups / debugging): jump straight past the whole
@@ -3295,12 +3886,28 @@
     }
     var L = state.lesson;
     cancelSpeech();
+    if(state.inReview){
+      /* skip this review sentence entirely (no first-try credit) */
+      state.unitsDone++; updateProgress();
+      state.reviewNote = "";
+      if(state.reviewIdx < L.words.length - 1){
+        state.reviewIdx++; state.reviewLayer = "read"; renderReview();
+      }else{ renderReviewSummary(); }
+      return;
+    }
     state.unitsDone += state.itemStage === "word" ? 3
       : state.itemStage === "phrase" ? 2 : 1;
     updateProgress();
-    if(state.itemIdx < L.words.length - 1){
-      state.itemIdx++; state.itemStage = "word"; renderItem(false);
-    }else{ state.talkIdx = 0; renderTalk(); }
+    state.itemStage = "word";
+    if(state.inWarmup){
+      if(state.warmupIdx < state.warmupItems.length - 1){
+        state.warmupIdx++; renderItem(false);
+      }else{
+        state.inWarmup = false; state.itemIdx = 0; renderItem(true);
+      }
+    }else if(state.itemIdx < L.words.length - 1){
+      state.itemIdx++; renderItem(false);
+    }else{ startReview(); }
   }
   function skipCurrent(){
     if(["learn","talk","game"].indexOf(state.phase) < 0 || !state.lesson)
@@ -3471,6 +4078,7 @@
       + "</section>";
     var cfg = {
       listenText: "I'm listening… say the sentence!",
+      mistakeWord: {w:target, hl: target.hl || L.hl, lessonId:L.id, lessonTitle:L.title},
       promptSpeak: (L.gamePrompt ? fill(L.gamePrompt, target.word) + " " : "Listen! ")
         + target.sentence + " " + target.sentence
         + " Now you! Say it! Or tap " + tapLabel + "!",
@@ -3559,6 +4167,8 @@
         }).join("") + "</div>"
       + '<div class="star-line" aria-label="'+state.lessonStars+' stars earned">'+starLine+"</div>"
       + '<p class="sub">You earned <b>'+state.lessonStars+" stars</b> in this lesson!</p>"
+      + '<p class="sub">🔁 Sentence review: <b>'+state.reviewFirstTry+" / "
+      + L.words.length+"</b> read right first time!</p>"
       + '<p class="sub">Say: “play again”, “next lesson”, or “home”!</p>'
       + listenBarHTML()
       + '<p class="feedback" id="feedback" aria-live="polite"></p>'
