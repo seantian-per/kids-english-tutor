@@ -721,7 +721,9 @@
     {id:"raz-a", short:"RAZ-A", title:"RAZ-A", ico:"📚",
      sub:"Level A stories — word first, then a phrase, then the sentence!"},
     {id:"raz-b", short:"RAZ-B", title:"RAZ-B", ico:"📗",
-     sub:"Level B stories — a little harder, longer sentences!"}
+     sub:"Level B stories — a little harder, longer sentences!"},
+    {id:"raz-c", short:"RAZ-C", title:"RAZ-C", ico:"📘",
+     sub:"Level C stories — longer sentences, past tense and joining words!"}
   ];
   var LESSONS = [
     {
@@ -2863,6 +2865,864 @@
         {word:"freeze", ipa:"/friːz/", pic:"🥶", sentence:"Puddles freeze on cold winter nights.", blend:"fr… eeze…", hint:"Brrr! Freeze freeze!"}
       ],
       talk:[{"q":"Who has a carrot nose?","pic":"⛄","answer":"snowman","prompt":"Look! Who has a carrot nose?","hint":"He is made of snow…","options":[{"pic":"⛄","text":"The snowman.","keys":["snowman"]},{"pic":"🐰","text":"The rabbit.","keys":["rabbit"]},{"pic":"🐶","text":"The dog.","keys":["dog"]}],"reply":"Yes! Hello, snowman!"},{"q":"Do you like snow?","pic":"❄️","prompt":"Now you! Do you like snow?","options":[{"pic":"⛄","text":"Yes, I do!","keys":["yes","yeah","yep"],"after":"Let's build a snowman!"},{"pic":"🙂","text":"No, I don't.","keys":["no","nope"],"after":"Too cold! Brrr!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"allie-and-ollie", kind:"sentence", group:"raz-c", num:1, title:"Allie and Ollie", ico:"🐶",
+      intro:"Level C, lesson one! Two best friends! Play, share, laugh! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"friend", ipa:"/frend/", pic:"🧑‍🤝‍🧑", sentence:"Allie is a kind friend because she shares her toys.", blend:"fr… iend…", hint:"Best friend!"},
+        {word:"together", ipa:"/təˈɡeð.ə/", pic:"🤝", sentence:"Allie and Ollie played together in the sunny park.", blend:"to… ge… ther…", hint:"Together together!"},
+        {word:"ball", ipa:"/bɔːl/", pic:"⚽", sentence:"Ollie kicked the ball and it rolled under a tree.", blend:"b… all…", hint:"Kick kick! Ball!"},
+        {word:"park", ipa:"/pɑːk/", pic:"🌳", sentence:"They went to the park after lunch yesterday.", blend:"p… ark…", hint:"Sunny park!"},
+        {word:"chase", ipa:"/tʃeɪs/", pic:"🏃", sentence:"Ollie liked to chase Allie around the big tree.", blend:"ch… ase…", hint:"Chase chase chase!"},
+        {word:"share", ipa:"/ʃeə/", pic:"🍪", sentence:"Allie learned to share her biscuits with Ollie.", blend:"sh… are…", hint:"Share share! Kind!"},
+        {word:"laugh", ipa:"/lɑːf/", pic:"😂", sentence:"The funny puppy made them laugh all afternoon.", blend:"l… augh…", hint:"Ha ha ha! Laugh!"},
+        {word:"puddle", ipa:"/ˈpʌd.əl/", pic:"💦", sentence:"They jumped in a puddle and got their shoes wet.", blend:"pu… ddle…", hint:"Splash splash! Puddle!"},
+        {word:"tired", ipa:"/taɪəd/", pic:"😴", sentence:"After running all day they felt tired but happy.", blend:"ti… red…", hint:"Yawn… tired!"},
+        {word:"home", ipa:"/həʊm/", pic:"🏠", sentence:"Then they walked home together before dinner time.", blend:"h… ome…", hint:"Home sweet home!"}
+      ],
+      talk:[{"q":"Who kicked the ball?","pic":"⚽","answer":"ollie","prompt":"Look! Who kicked the ball under the tree?","hint":"He chased Allie around the tree…","options":[{"pic":"🐶","text":"Ollie.","keys":["ollie"]},{"pic":"👧","text":"Allie.","keys":["allie"]},{"pic":"🐱","text":"The cat.","keys":["cat"]}],"reply":"Yes! Ollie kicked the ball!"},{"q":"Who is your friend?","pic":"🧑‍🤝‍🧑","prompt":"Now you! Who do you play with?","options":[{"pic":"🧑‍🤝‍🧑","text":"I play with my friend.","keys":["friend"],"after":"Friends are the best!"},{"pic":"👧","text":"I play with my sister.","keys":["sister"],"after":"Lovely! Sisters play together!"},{"pic":"🐶","text":"I play with my dog.","keys":["dog"],"after":"Woof woof! Fun!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"birthday-party", kind:"sentence", group:"raz-c", num:2, title:"Birthday Party", ico:"🎂",
+      intro:"Level C, lesson two! Cake, candles, presents! Hooray! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"birthday", ipa:"/ˈbɜːθ.deɪ/", pic:"🎂", sentence:"Yesterday was my birthday and we had a big party.", blend:"birth… day…", hint:"Happy birthday!"},
+        {word:"candle", ipa:"/ˈkæn.dəl/", pic:"🕯️", sentence:"Mum put a candle on top of the chocolate cake.", blend:"can… dle…", hint:"Blow blow! Candle!"},
+        {word:"present", ipa:"/ˈprez.ənt/", pic:"🎁", sentence:"Grandma gave me a present wrapped in blue paper.", blend:"pre… sent…", hint:"Open it! Present!"},
+        {word:"balloon", ipa:"/bəˈluːn/", pic:"🎈", sentence:"A red balloon floated up to the ceiling.", blend:"ba… lloon…", hint:"Up up up! Balloon!"},
+        {word:"party", ipa:"/ˈpɑː.ti/", pic:"🎉", sentence:"All my friends came to the party after school.", blend:"par… ty…", hint:"Party party! Hooray!"},
+        {word:"wish", ipa:"/wɪʃ/", pic:"⭐", sentence:"I closed my eyes and made a wish.", blend:"w… ish…", hint:"Shh… make a wish!"},
+        {word:"blow", ipa:"/bləʊ/", pic:"🌬️", sentence:"Then I tried to blow out all the candles.", blend:"bl… ow…", hint:"Blow blow blow!"},
+        {word:"cake", ipa:"/keɪk/", pic:"🍰", sentence:"We ate the cake because it smelled so sweet.", blend:"c… ake…", hint:"Yummy cake!"},
+        {word:"song", ipa:"/sɒŋ/", pic:"🎵", sentence:"Everyone sang a happy song for me.", blend:"s… ong…", hint:"La la la! Song!"},
+        {word:"surprise", ipa:"/səˈpraɪz/", pic:"😲", sentence:"The big box was a surprise from my brother.", blend:"sur… prise…", hint:"Wow! Surprise!"}
+      ],
+      talk:[{"q":"What floated up to the ceiling?","pic":"🎈","answer":"balloon","prompt":"Look! What floated up to the ceiling?","hint":"It was red and round…","options":[{"pic":"🎈","text":"The balloon.","keys":["balloon"]},{"pic":"🎁","text":"The present.","keys":["present"]},{"pic":"🕯️","text":"The candle.","keys":["candle"]}],"reply":"Yes! Up up goes the balloon!"},{"q":"What do you want for your birthday?","pic":"🎁","prompt":"Now you! What do you want for your birthday?","options":[{"pic":"🎂","text":"I want a cake.","keys":["cake"],"after":"Yummy yummy cake!"},{"pic":"🎈","text":"I want a balloon.","keys":["balloon"],"after":"Up up up!"},{"pic":"🎁","text":"I want a present.","keys":["present"],"after":"Open it, open it!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"busy-at-school", kind:"sentence", group:"raz-c", num:3, title:"Busy at School", ico:"🏫",
+      intro:"Level C, lesson three! Read, write, count! Busy busy! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"busy", ipa:"/ˈbɪz.i/", pic:"🐝", sentence:"We were busy at school all morning long.", blend:"bu… sy…", hint:"Busy busy busy!"},
+        {word:"write", ipa:"/raɪt/", pic:"✏️", sentence:"I learned to write my name on the paper.", blend:"wr… ite…", hint:"Write write write!"},
+        {word:"read", ipa:"/riːd/", pic:"📖", sentence:"After lunch we read a story about a bear.", blend:"r… ead…", hint:"Story time! Read!"},
+        {word:"count", ipa:"/kaʊnt/", pic:"🔢", sentence:"The teacher asked us to count the red pencils.", blend:"c… ount…", hint:"One two three! Count!"},
+        {word:"draw", ipa:"/drɔː/", pic:"🎨", sentence:"I wanted to draw a house with a garden.", blend:"dr… aw…", hint:"Draw draw draw!"},
+        {word:"sing", ipa:"/sɪŋ/", pic:"🎤", sentence:"We sing together every Friday morning at school.", blend:"s… ing…", hint:"La la la! Sing!"},
+        {word:"listen", ipa:"/ˈlɪs.ən/", pic:"👂", sentence:"You must listen carefully when the teacher talks.", blend:"li… sten…", hint:"Shh… listen!"},
+        {word:"question", ipa:"/ˈkwes.tʃən/", pic:"❓", sentence:"I asked a question because I did not understand.", blend:"ques… tion…", hint:"Ask ask! Question!"},
+        {word:"answer", ipa:"/ˈɑːn.sə/", pic:"💬", sentence:"My friend knew the answer and smiled proudly.", blend:"an… swer…", hint:"Yes! Answer!"},
+        {word:"finish", ipa:"/ˈfɪn.ɪʃ/", pic:"🏁", sentence:"We worked hard so we could finish before playtime.", blend:"fi… nish…", hint:"Finished! Hooray!"}
+      ],
+      talk:[{"q":"What did we read after lunch?","pic":"📖","answer":"story","prompt":"Look! What did we read after lunch?","hint":"It was about a bear…","options":[{"pic":"📖","text":"A story.","keys":["story"]},{"pic":"🎨","text":"A picture.","keys":["picture"]},{"pic":"🎵","text":"A song.","keys":["song"]}],"reply":"Yes! A story about a bear!"},{"q":"What do you like at school?","pic":"🏫","prompt":"Now you! What do you like at school?","options":[{"pic":"🎨","text":"I like to draw.","keys":["draw"],"after":"Draw draw draw!"},{"pic":"🎤","text":"I like to sing.","keys":["sing"],"after":"La la la!"},{"pic":"📖","text":"I like to read.","keys":["read"],"after":"Story time!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"different-kinds-of-sharks", kind:"sentence", group:"raz-c", num:4, title:"Different Kinds of Sharks", ico:"🦈",
+      intro:"Level C, lesson four! Big sharks, small sharks! Snap snap! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"shark", ipa:"/ʃɑːk/", pic:"🦈", sentence:"The shark swam quietly under the boat yesterday.", blend:"sh… ark…", hint:"Snap snap! Shark!"},
+        {word:"teeth", ipa:"/tiːθ/", pic:"🦷", sentence:"A shark has many sharp teeth in its mouth.", blend:"t… eeth…", hint:"Sharp teeth! Careful!"},
+        {word:"ocean", ipa:"/ˈəʊ.ʃən/", pic:"🌊", sentence:"Sharks live in the deep blue ocean.", blend:"o… cean…", hint:"Splash! Ocean!"},
+        {word:"fin", ipa:"/fɪn/", pic:"🦈", sentence:"We saw a fin above the water near the beach.", blend:"f… in…", hint:"Look! A fin!"},
+        {word:"tail", ipa:"/teɪl/", pic:"🐟", sentence:"The shark moved its tail from side to side.", blend:"t… ail…", hint:"Swish swish! Tail!"},
+        {word:"hunt", ipa:"/hʌnt/", pic:"🎣", sentence:"Some sharks hunt for fish when it is dark.", blend:"h… unt…", hint:"Quietly… hunt!"},
+        {word:"deep", ipa:"/diːp/", pic:"🌊", sentence:"The water was deep so we stayed on the boat.", blend:"d… eep…", hint:"Deep deep water!"},
+        {word:"fast", ipa:"/fɑːst/", pic:"💨", sentence:"A shark can swim fast when it chases fish.", blend:"f… ast…", hint:"Zoom zoom! Fast!"},
+        {word:"baby", ipa:"/ˈbeɪ.bi/", pic:"👶", sentence:"The baby shark stayed close to its mother.", blend:"ba… by…", hint:"Baby shark doo doo!"},
+        {word:"dangerous", ipa:"/ˈdeɪn.dʒər.əs/", pic:"⚠️", sentence:"Some sharks are dangerous but most are shy.", blend:"dan… ger… ous…", hint:"Careful! Dangerous!"}
+      ],
+      talk:[{"q":"Where do sharks live?","pic":"🌊","answer":"ocean","prompt":"Look! Where do sharks live?","hint":"Deep and blue…","options":[{"pic":"🌊","text":"In the ocean.","keys":["ocean"]},{"pic":"🌳","text":"In a tree.","keys":["tree"]},{"pic":"🏠","text":"In a house.","keys":["house"]}],"reply":"Yes! Sharks live in the ocean!"},{"q":"Are you scared of sharks?","pic":"🦈","prompt":"Now you! Are you scared of sharks?","options":[{"pic":"😱","text":"Yes, I am scared.","keys":["scared"],"after":"Me too! Snap snap!"},{"pic":"💪","text":"No, I am brave.","keys":["brave"],"after":"Wow! So brave!"},{"pic":"🦈","text":"I like sharks.","keys":["shark"],"after":"Snap snap! Cool!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"fall", kind:"sentence", group:"raz-c", num:5, title:"Fall", ico:"🍂",
+      intro:"Level C, lesson five! Leaves fall down! Crunch crunch! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"autumn", ipa:"/ˈɔː.təm/", pic:"🍂", sentence:"In autumn the leaves turned red and gold.", blend:"au… tumn…", hint:"Autumn leaves!"},
+        {word:"leaf", ipa:"/liːf/", pic:"🍃", sentence:"A brown leaf fell slowly onto my head.", blend:"l… eaf…", hint:"Flutter flutter! Leaf!"},
+        {word:"wind", ipa:"/wɪnd/", pic:"🌬️", sentence:"The wind blew the leaves across the garden.", blend:"w… ind…", hint:"Whoosh! Wind!"},
+        {word:"cool", ipa:"/kuːl/", pic:"🧥", sentence:"The air felt cool so I wore my jacket.", blend:"c… ool…", hint:"Brrr… cool!"},
+        {word:"apple", ipa:"/ˈæp.əl/", pic:"🍎", sentence:"We picked an apple from the tree yesterday.", blend:"a… pple…", hint:"Crunch! Apple!"},
+        {word:"pumpkin", ipa:"/ˈpʌmp.kɪn/", pic:"🎃", sentence:"The pumpkin grew big and orange in the garden.", blend:"pump… kin…", hint:"Big pumpkin!"},
+        {word:"squirrel", ipa:"/ˈskwɪr.əl/", pic:"🐿️", sentence:"A squirrel hid nuts under the old tree.", blend:"squi… rrel…", hint:"Scamper scamper! Squirrel!"},
+        {word:"nut", ipa:"/nʌt/", pic:"🌰", sentence:"The squirrel found a nut and ran away.", blend:"n… ut…", hint:"Crunch crunch! Nut!"},
+        {word:"rake", ipa:"/reɪk/", pic:"🍂", sentence:"Dad used a rake to tidy the fallen leaves.", blend:"r… ake…", hint:"Rake rake rake!"},
+        {word:"pile", ipa:"/paɪl/", pic:"🍁", sentence:"We jumped into a big pile of leaves.", blend:"p… ile…", hint:"Jump! Leaf pile!"}
+      ],
+      talk:[{"q":"Who hid nuts under the tree?","pic":"🐿️","answer":"squirrel","prompt":"Look! Who hid nuts under the old tree?","hint":"Scamper scamper…","options":[{"pic":"🐿️","text":"The squirrel.","keys":["squirrel"]},{"pic":"🐶","text":"The dog.","keys":["dog"]},{"pic":"🐦","text":"The bird.","keys":["bird"]}],"reply":"Yes! The squirrel hid the nuts!"},{"q":"Do you like autumn?","pic":"🍂","prompt":"Now you! Do you like autumn?","options":[{"pic":"🍂","text":"Yes, I like the leaves.","keys":["leaf"],"after":"Crunch crunch leaves!"},{"pic":"🍎","text":"Yes, I like apples.","keys":["apple"],"after":"Crunch! Yummy!"},{"pic":"🥶","text":"No, it is too cold.","keys":["cold"],"after":"Brrr! Too cold!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"feelings", kind:"sentence", group:"raz-c", num:6, title:"Feelings", ico:"😊",
+      intro:"Level C, lesson six! Happy, sad, angry! How do you feel? Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"happy", ipa:"/ˈhæp.i/", pic:"😊", sentence:"I felt happy when my friend came to play.", blend:"ha… ppy…", hint:"Happy happy!"},
+        {word:"sad", ipa:"/sæd/", pic:"😢", sentence:"She was sad because her balloon flew away.", blend:"s… ad…", hint:"Oh no… sad."},
+        {word:"angry", ipa:"/ˈæŋ.ɡri/", pic:"😠", sentence:"He felt angry when his tower fell down.", blend:"an… gry…", hint:"Grrr! Angry!"},
+        {word:"scared", ipa:"/skeəd/", pic:"😱", sentence:"The little mouse was scared of the big cat.", blend:"sc… ared…", hint:"Eek! Scared!"},
+        {word:"tired", ipa:"/taɪəd/", pic:"😴", sentence:"After the long walk we all felt tired.", blend:"ti… red…", hint:"Yawn… tired!"},
+        {word:"excited", ipa:"/ɪkˈsaɪ.tɪd/", pic:"🤩", sentence:"I was excited because tomorrow is my birthday.", blend:"ex… ci… ted…", hint:"Yay yay! Excited!"},
+        {word:"proud", ipa:"/praʊd/", pic:"😌", sentence:"Mum was proud when I read the whole book.", blend:"pr… oud…", hint:"Well done! Proud!"},
+        {word:"shy", ipa:"/ʃaɪ/", pic:"🙈", sentence:"The new boy was shy on his first day.", blend:"sh… y…", hint:"Hello… shy!"},
+        {word:"surprised", ipa:"/səˈpraɪzd/", pic:"😲", sentence:"We were surprised when the puppy jumped out.", blend:"sur… prised…", hint:"Wow! Surprised!"},
+        {word:"calm", ipa:"/kɑːm/", pic:"🧘", sentence:"Take a deep breath and feel calm again.", blend:"c… alm…", hint:"Breathe… calm."}
+      ],
+      talk:[{"q":"Why was she sad?","pic":"😢","answer":"balloon","prompt":"Look! Why was she sad?","hint":"It flew away…","options":[{"pic":"🎈","text":"Her balloon flew away.","keys":["balloon"]},{"pic":"🍰","text":"Her cake fell.","keys":["cake"]},{"pic":"🐶","text":"Her dog ran away.","keys":["dog"]}],"reply":"Yes! Her balloon flew away."},{"q":"How do you feel today?","pic":"😊","prompt":"Now you! How do you feel today?","options":[{"pic":"😊","text":"I feel happy.","keys":["happy"],"after":"Happy happy! Me too!"},{"pic":"😴","text":"I feel tired.","keys":["tired"],"after":"Yawn! Time to rest!"},{"pic":"🤩","text":"I feel excited.","keys":["excited"],"after":"Yay yay yay!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"get-in", kind:"sentence", group:"raz-c", num:7, title:"Get In", ico:"🚗",
+      intro:"Level C, lesson seven! Get in the car! Buckle up! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"car", ipa:"/kɑː/", pic:"🚗", sentence:"We got into the car and drove to Grandma's house.", blend:"c… ar…", hint:"Beep beep! Car!"},
+        {word:"door", ipa:"/dɔː/", pic:"🚪", sentence:"Please close the door before we drive away.", blend:"d… oor…", hint:"Click! Door!"},
+        {word:"seat", ipa:"/siːt/", pic:"💺", sentence:"I sat in my seat next to the window.", blend:"s… eat…", hint:"Sit sit! Seat!"},
+        {word:"belt", ipa:"/belt/", pic:"🔒", sentence:"Mum told me to wear my belt every time.", blend:"b… elt…", hint:"Click! Belt on!"},
+        {word:"drive", ipa:"/draɪv/", pic:"🛣️", sentence:"Dad likes to drive slowly through the village.", blend:"dr… ive…", hint:"Drive drive drive!"},
+        {word:"road", ipa:"/rəʊd/", pic:"🛣️", sentence:"The road went over a hill and through a forest.", blend:"r… oad…", hint:"Long road!"},
+        {word:"window", ipa:"/ˈwɪn.dəʊ/", pic:"🪟", sentence:"I looked out of the window at the cows.", blend:"win… dow…", hint:"Look look! Window!"},
+        {word:"stop", ipa:"/stɒp/", pic:"🛑", sentence:"We had to stop because the light was red.", blend:"st… op…", hint:"Stop stop!"},
+        {word:"arrive", ipa:"/əˈraɪv/", pic:"🏁", sentence:"We will arrive at the beach before lunch.", blend:"a… rrive…", hint:"We are here! Arrive!"},
+        {word:"trip", ipa:"/trɪp/", pic:"🧳", sentence:"Our trip was long but we sang songs together.", blend:"tr… ip…", hint:"Trip trip! Hooray!"}
+      ],
+      talk:[{"q":"What must you wear in the car?","pic":"🔒","answer":"belt","prompt":"Look! What must you wear in the car?","hint":"Click click…","options":[{"pic":"🔒","text":"My belt.","keys":["belt"]},{"pic":"🎩","text":"My hat.","keys":["hat"]},{"pic":"🧤","text":"My gloves.","keys":["gloves"]}],"reply":"Yes! Click! Belt on!"},{"q":"Where do you want to go?","pic":"🚗","prompt":"Now you! Where do you want to go?","options":[{"pic":"🏖️","text":"I want to go to the beach.","keys":["beach"],"after":"Splash splash! Beach!"},{"pic":"🏠","text":"I want to go to Grandma's house.","keys":["grandma"],"after":"Grandma! Hooray!"},{"pic":"🌳","text":"I want to go to the park.","keys":["park"],"after":"Play play! Park!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"go-away-lily", kind:"sentence", group:"raz-c", num:8, title:"Go Away Lily", ico:"🐱",
+      intro:"Level C, lesson eight! Go away, Lily! Shoo shoo! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"cat", ipa:"/kæt/", pic:"🐱", sentence:"Lily the cat sat on my book yesterday.", blend:"c… at…", hint:"Meow! Cat!"},
+        {word:"away", ipa:"/əˈweɪ/", pic:"👋", sentence:"I told Lily to go away but she stayed.", blend:"a… way…", hint:"Go away! Shoo!"},
+        {word:"sit", ipa:"/sɪt/", pic:"🪑", sentence:"Lily likes to sit in the warm sunshine.", blend:"s… it…", hint:"Sit sit sit!"},
+        {word:"book", ipa:"/bʊk/", pic:"📖", sentence:"I could not read my book because Lily was on it.", blend:"b… ook…", hint:"Story book!"},
+        {word:"milk", ipa:"/mɪlk/", pic:"🥛", sentence:"I gave Lily some milk and she purred happily.", blend:"m… ilk…", hint:"Lap lap! Milk!"},
+        {word:"purr", ipa:"/pɜː/", pic:"🐱", sentence:"Cats purr when they feel happy and safe.", blend:"p… urr…", hint:"Purr purr purr!"},
+        {word:"chase", ipa:"/tʃeɪs/", pic:"🦋", sentence:"Lily wanted to chase a butterfly in the garden.", blend:"ch… ase…", hint:"Chase chase!"},
+        {word:"hide", ipa:"/haɪd/", pic:"🙈", sentence:"The mouse tried to hide under the sofa.", blend:"h… ide…", hint:"Hide hide! Where are you?"},
+        {word:"friend", ipa:"/frend/", pic:"🧑‍🤝‍🧑", sentence:"In the end Lily became my best friend.", blend:"fr… iend…", hint:"Best friend!"},
+        {word:"sleep", ipa:"/sliːp/", pic:"😴", sentence:"At night Lily likes to sleep on my bed.", blend:"sl… eep…", hint:"Shh… sleep."}
+      ],
+      talk:[{"q":"Where did Lily sit?","pic":"📖","answer":"book","prompt":"Look! Where did Lily sit yesterday?","hint":"I could not read it…","options":[{"pic":"📖","text":"On my book.","keys":["book"]},{"pic":"🪑","text":"On a chair.","keys":["chair"]},{"pic":"🌳","text":"In a tree.","keys":["tree"]}],"reply":"Yes! Silly Lily sat on the book!"},{"q":"Do you like cats?","pic":"🐱","prompt":"Now you! Do you like cats?","options":[{"pic":"🐱","text":"Yes, I like cats.","keys":["cat"],"after":"Meow meow! Lovely!"},{"pic":"🐶","text":"I like dogs.","keys":["dog"],"after":"Woof woof! Lovely!"},{"pic":"🙂","text":"No, I don't.","keys":["no"],"after":"That's okay!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"going-away", kind:"sentence", group:"raz-c", num:9, title:"Going Away", ico:"🧳",
+      intro:"Level C, lesson nine! Pack your bag! We are going away! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"pack", ipa:"/pæk/", pic:"🧳", sentence:"We had to pack our bags the night before.", blend:"p… ack…", hint:"Pack pack pack!"},
+        {word:"bag", ipa:"/bæɡ/", pic:"🎒", sentence:"My bag was heavy because I packed too many toys.", blend:"b… ag…", hint:"Heavy bag!"},
+        {word:"train", ipa:"/treɪn/", pic:"🚆", sentence:"We took a train to the city early this morning.", blend:"tr… ain…", hint:"Choo choo! Train!"},
+        {word:"ticket", ipa:"/ˈtɪk.ɪt/", pic:"🎫", sentence:"Dad bought a ticket for everyone at the station.", blend:"ti… cket…", hint:"Ticket please!"},
+        {word:"station", ipa:"/ˈsteɪ.ʃən/", pic:"🚉", sentence:"The station was busy with people and suitcases.", blend:"sta… tion…", hint:"Busy station!"},
+        {word:"journey", ipa:"/ˈdʒɜː.ni/", pic:"🗺️", sentence:"Our journey took a long time but it was fun.", blend:"jour… ney…", hint:"Long journey!"},
+        {word:"hotel", ipa:"/həʊˈtel/", pic:"🏨", sentence:"We slept in a hotel near the sea.", blend:"ho… tel…", hint:"Sleepy hotel!"},
+        {word:"map", ipa:"/mæp/", pic:"🗺️", sentence:"Mum looked at the map so we would not get lost.", blend:"m… ap…", hint:"Look at the map!"},
+        {word:"photo", ipa:"/ˈfəʊ.təʊ/", pic:"📸", sentence:"I took a photo of the tall tower.", blend:"pho… to…", hint:"Click! Photo!"},
+        {word:"return", ipa:"/rɪˈtɜːn/", pic:"🏠", sentence:"We will return home on Sunday evening.", blend:"re… turn…", hint:"Home again! Return!"}
+      ],
+      talk:[{"q":"What did Dad buy at the station?","pic":"🎫","answer":"ticket","prompt":"Look! What did Dad buy at the station?","hint":"One for everyone…","options":[{"pic":"🎫","text":"A ticket.","keys":["ticket"]},{"pic":"🍰","text":"A cake.","keys":["cake"]},{"pic":"🎈","text":"A balloon.","keys":["balloon"]}],"reply":"Yes! Ticket please!"},{"q":"Where do you want to travel?","pic":"🚆","prompt":"Now you! Where do you want to travel?","options":[{"pic":"🏖️","text":"I want to go to the sea.","keys":["sea"],"after":"Splash splash!"},{"pic":"🏙️","text":"I want to go to the city.","keys":["city"],"after":"Busy busy city!"},{"pic":"⛰️","text":"I want to go to the mountains.","keys":["mountain"],"after":"Up up up!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"how-frogs-grow", kind:"sentence", group:"raz-c", num:10, title:"How Frogs Grow", ico:"🐸",
+      intro:"Level C, lesson ten! Egg, tadpole, frog! Ribbit! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"frog", ipa:"/frɒɡ/", pic:"🐸", sentence:"A frog can jump far and swim very well.", blend:"fr… og…", hint:"Ribbit! Frog!"},
+        {word:"egg", ipa:"/eɡ/", pic:"🥚", sentence:"The mother frog laid an egg in the pond.", blend:"e… gg…", hint:"Tiny egg!"},
+        {word:"tadpole", ipa:"/ˈtæd.pəʊl/", pic:"🐸", sentence:"A tadpole swims with its long wiggly tail.", blend:"tad… pole…", hint:"Wiggle wiggle! Tadpole!"},
+        {word:"tail", ipa:"/teɪl/", pic:"🐟", sentence:"Then the tail gets shorter and shorter every day.", blend:"t… ail…", hint:"Shorter shorter! Tail!"},
+        {word:"legs", ipa:"/leɡz/", pic:"🦵", sentence:"Soon the tadpole grows legs for hopping.", blend:"l… egs…", hint:"Hop hop! Legs!"},
+        {word:"grow", ipa:"/ɡrəʊ/", pic:"🌱", sentence:"Frogs grow quickly when the weather is warm.", blend:"gr… ow…", hint:"Grow grow grow!"},
+        {word:"pond", ipa:"/pɒnd/", pic:"💧", sentence:"We found many frogs living near the pond.", blend:"p… ond…", hint:"Splash! Pond!"},
+        {word:"jump", ipa:"/dʒʌmp/", pic:"🤸", sentence:"The young frog learned to jump onto a leaf.", blend:"j… ump…", hint:"Boing! Jump!"},
+        {word:"croak", ipa:"/krəʊk/", pic:"🐸", sentence:"At night the frogs croak loudly by the water.", blend:"cr… oak…", hint:"Croak croak croak!"},
+        {word:"change", ipa:"/tʃeɪndʒ/", pic:"🦋", sentence:"A tadpole can change into a frog in weeks.", blend:"ch… ange…", hint:"Change change! Wow!"}
+      ],
+      talk:[{"q":"What swims with a wiggly tail?","pic":"🐸","answer":"tadpole","prompt":"Look! What swims with a long wiggly tail?","hint":"Wiggle wiggle…","options":[{"pic":"🐸","text":"The tadpole.","keys":["tadpole"]},{"pic":"🦆","text":"The duck.","keys":["duck"]},{"pic":"🐢","text":"The turtle.","keys":["turtle"]}],"reply":"Yes! Wiggle wiggle, tadpole!"},{"q":"Can you jump like a frog?","pic":"🤸","prompt":"Now you! Can you jump like a frog?","options":[{"pic":"🤸","text":"Yes, I can jump.","keys":["jump"],"after":"Boing boing! Super!"},{"pic":"🤝","text":"Let's jump together.","keys":["together"],"after":"One two three jump!"},{"pic":"🙂","text":"No, I can't.","keys":["no"],"after":"That's okay!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"how-many-wheels", kind:"sentence", group:"raz-c", num:11, title:"How Many Wheels", ico:"🛞",
+      intro:"Level C, lesson eleven! Count the wheels! One two three! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"wheel", ipa:"/wiːl/", pic:"🛞", sentence:"A bicycle has a wheel at the front and back.", blend:"wh… eel…", hint:"Round and round! Wheel!"},
+        {word:"bicycle", ipa:"/ˈbaɪ.sɪ.kəl/", pic:"🚲", sentence:"My bicycle is blue and very fast.", blend:"bi… cy… cle…", hint:"Ring ring! Bicycle!"},
+        {word:"car", ipa:"/kɑː/", pic:"🚗", sentence:"A car has four wheels for driving on roads.", blend:"c… ar…", hint:"Beep beep! Car!"},
+        {word:"bus", ipa:"/bʌs/", pic:"🚌", sentence:"The big bus stopped outside our school gate.", blend:"b… us…", hint:"Beep beep! Bus!"},
+        {word:"truck", ipa:"/trʌk/", pic:"🚚", sentence:"The truck carried boxes to the supermarket yesterday.", blend:"tr… uck…", hint:"Big truck! Vroom!"},
+        {word:"train", ipa:"/treɪn/", pic:"🚆", sentence:"A train runs on rails with many strong wheels.", blend:"tr… ain…", hint:"Choo choo! Train!"},
+        {word:"count", ipa:"/kaʊnt/", pic:"🔢", sentence:"Let's count the wheels on the red tractor.", blend:"c… ount…", hint:"One two three! Count!"},
+        {word:"round", ipa:"/raʊnd/", pic:"⭕", sentence:"Wheels are round so they can roll easily.", blend:"r… ound…", hint:"Round and round!"},
+        {word:"roll", ipa:"/rəʊl/", pic:"🎳", sentence:"The ball began to roll down the hill.", blend:"r… oll…", hint:"Roll roll roll!"},
+        {word:"fast", ipa:"/fɑːst/", pic:"💨", sentence:"More wheels do not always make it fast.", blend:"f… ast…", hint:"Zoom zoom! Fast!"}
+      ],
+      talk:[{"q":"How many wheels does a car have?","pic":"🚗","answer":"four","prompt":"Look! How many wheels does a car have?","hint":"Count them… one two…","options":[{"pic":"4️⃣","text":"Four wheels.","keys":["four"]},{"pic":"2️⃣","text":"Two wheels.","keys":["two"]},{"pic":"6️⃣","text":"Six wheels.","keys":["six"]}],"reply":"Yes! One two three four!"},{"q":"What do you ride?","pic":"🚲","prompt":"Now you! What do you ride?","options":[{"pic":"🚲","text":"I ride a bicycle.","keys":["bicycle"],"after":"Ring ring! Whee!"},{"pic":"🚌","text":"I ride a bus.","keys":["bus"],"after":"Beep beep!"},{"pic":"🚗","text":"I ride in a car.","keys":["car"],"after":"Beep beep! Vroom!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"how-many", kind:"sentence", group:"raz-c", num:12, title:"How Many", ico:"🔢",
+      intro:"Level C, lesson twelve! How many? Count with me! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"many", ipa:"/ˈmen.i/", pic:"🔢", sentence:"How many apples are in the basket today?", blend:"ma… ny…", hint:"How many? Count!"},
+        {word:"apple", ipa:"/ˈæp.əl/", pic:"🍎", sentence:"I ate an apple and then I wanted another.", blend:"a… pple…", hint:"Crunch! Apple!"},
+        {word:"finger", ipa:"/ˈfɪŋ.ɡə/", pic:"☝️", sentence:"Hold up a finger for every number you say.", blend:"fi… nger…", hint:"Wiggle wiggle! Finger!"},
+        {word:"star", ipa:"/stɑː/", pic:"⭐", sentence:"I saw a star shining above the house last night.", blend:"st… ar…", hint:"Twinkle twinkle! Star!"},
+        {word:"book", ipa:"/bʊk/", pic:"📚", sentence:"There is a book for every child in class.", blend:"b… ook…", hint:"Story book!"},
+        {word:"chair", ipa:"/tʃeə/", pic:"🪑", sentence:"We need a chair for Grandma at dinner.", blend:"ch… air…", hint:"Sit sit! Chair!"},
+        {word:"cup", ipa:"/kʌp/", pic:"🥤", sentence:"Mum gave me a cup of warm milk.", blend:"c… up…", hint:"Sip sip! Cup!"},
+        {word:"duck", ipa:"/dʌk/", pic:"🦆", sentence:"A duck swam behind its mother in a line.", blend:"d… uck…", hint:"Quack quack! Duck!"},
+        {word:"balloon", ipa:"/bəˈluːn/", pic:"🎈", sentence:"One balloon popped and made us all jump.", blend:"ba… lloon…", hint:"Pop! Balloon!"},
+        {word:"enough", ipa:"/ɪˈnʌf/", pic:"✅", sentence:"We have enough chairs for everyone to sit down.", blend:"e… nough…", hint:"Enough enough! Good!"}
+      ],
+      talk:[{"q":"What popped and made us jump?","pic":"🎈","answer":"balloon","prompt":"Look! What popped and made us all jump?","hint":"Pop pop…","options":[{"pic":"🎈","text":"The balloon.","keys":["balloon"]},{"pic":"🍎","text":"The apple.","keys":["apple"]},{"pic":"🦆","text":"The duck.","keys":["duck"]}],"reply":"Yes! Pop! The balloon!"},{"q":"Can you count to ten?","pic":"🔢","prompt":"Now you! Can you count to ten?","options":[{"pic":"🔟","text":"Yes, I can count.","keys":["count"],"after":"One two three four five six seven eight nine ten!"},{"pic":"🤝","text":"Let's count together.","keys":["together"],"after":"One two three four five six seven eight nine ten!"},{"pic":"⭐","text":"I can count stars.","keys":["star"],"after":"Twinkle twinkle! Count count!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"i-can-be", kind:"sentence", group:"raz-c", num:13, title:"I Can Be", ico:"🦸",
+      intro:"Level C, lesson thirteen! I can be anything! Dream dream! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"doctor", ipa:"/ˈdɒk.tə/", pic:"🩺", sentence:"When I grow up I can be a doctor.", blend:"doc… tor…", hint:"Kind doctor!"},
+        {word:"teacher", ipa:"/ˈtiː.tʃə/", pic:"👩‍🏫", sentence:"I can be a teacher and help children learn.", blend:"tea… cher…", hint:"Hello teacher!"},
+        {word:"farmer", ipa:"/ˈfɑː.mə/", pic:"🧑‍🌾", sentence:"A farmer grows food for people and animals.", blend:"far… mer…", hint:"Moo baa! Farmer!"},
+        {word:"singer", ipa:"/ˈsɪŋ.ə/", pic:"🎤", sentence:"I can be a singer and sing on a stage.", blend:"si… nger…", hint:"La la la! Singer!"},
+        {word:"dancer", ipa:"/ˈdɑːn.sə/", pic:"💃", sentence:"The dancer moved gracefully across the stage.", blend:"dan… cer…", hint:"Twirl twirl! Dancer!"},
+        {word:"pilot", ipa:"/ˈpaɪ.lət/", pic:"🧑‍✈️", sentence:"A pilot flies a plane high above the clouds.", blend:"pi… lot…", hint:"Whoosh! Pilot!"},
+        {word:"baker", ipa:"/ˈbeɪ.kə/", pic:"🧑‍🍳", sentence:"The baker made fresh bread early this morning.", blend:"ba… ker…", hint:"Yummy bread! Baker!"},
+        {word:"artist", ipa:"/ˈɑː.tɪst/", pic:"🎨", sentence:"An artist can paint pictures of anything.", blend:"ar… tist…", hint:"Paint paint! Artist!"},
+        {word:"hero", ipa:"/ˈhɪə.rəʊ/", pic:"🦸", sentence:"You can be a hero by helping your friends.", blend:"he… ro…", hint:"Super hero!"},
+        {word:"dream", ipa:"/driːm/", pic:"💭", sentence:"Follow your dream and work hard every day.", blend:"dr… eam…", hint:"Dream dream dream!"}
+      ],
+      talk:[{"q":"Who flies a plane?","pic":"✈️","answer":"pilot","prompt":"Look! Who flies a plane above the clouds?","hint":"Whoosh whoosh…","options":[{"pic":"🧑‍✈️","text":"The pilot.","keys":["pilot"]},{"pic":"🧑‍🌾","text":"The farmer.","keys":["farmer"]},{"pic":"🎤","text":"The singer.","keys":["singer"]}],"reply":"Yes! Whoosh! The pilot!"},{"q":"What do you want to be?","pic":"🦸","prompt":"Now you! What do you want to be?","options":[{"pic":"🩺","text":"I want to be a doctor.","keys":["doctor"],"after":"Kind doctor!"},{"pic":"👩‍🏫","text":"I want to be a teacher.","keys":["teacher"],"after":"Hello teacher!"},{"pic":"🦸","text":"I want to be a hero.","keys":["hero"],"after":"Super hero!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"i-looked-everywhere", kind:"sentence", group:"raz-c", num:14, title:"I Looked Everywhere", ico:"🔍",
+      intro:"Level C, lesson fourteen! Where is it? Look look look! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"look", ipa:"/lʊk/", pic:"👀", sentence:"I had to look under the bed for my shoe.", blend:"l… ook…", hint:"Look look look!"},
+        {word:"everywhere", ipa:"/ˈev.ri.weə/", pic:"🌍", sentence:"I searched everywhere but I could not find it.", blend:"ev… ry… where…", hint:"Everywhere everywhere!"},
+        {word:"under", ipa:"/ˈʌn.də/", pic:"⬇️", sentence:"The cat was hiding under the big sofa.", blend:"un… der…", hint:"Under under!"},
+        {word:"behind", ipa:"/bɪˈhaɪnd/", pic:"🙈", sentence:"My teddy was behind the door all along.", blend:"be… hind…", hint:"Behind behind! Peekaboo!"},
+        {word:"lost", ipa:"/lɒst/", pic:"😟", sentence:"I lost my favourite toy at the park yesterday.", blend:"l… ost…", hint:"Oh no… lost."},
+        {word:"find", ipa:"/faɪnd/", pic:"🎉", sentence:"Can you help me find my red hat?", blend:"f… ind…", hint:"Find find! Hooray!"},
+        {word:"search", ipa:"/sɜːtʃ/", pic:"🔍", sentence:"We decided to search the garden together.", blend:"s… earch…", hint:"Search search search!"},
+        {word:"pocket", ipa:"/ˈpɒk.ɪt/", pic:"👖", sentence:"The key was in my pocket the whole time.", blend:"po… cket…", hint:"In my pocket!"},
+        {word:"silly", ipa:"/ˈsɪl.i/", pic:"🤪", sentence:"I felt silly when I finally found it.", blend:"si… lly…", hint:"Silly silly me!"},
+        {word:"found", ipa:"/faʊnd/", pic:"⭐", sentence:"At last I found it and shouted with joy.", blend:"f… ound…", hint:"Found it! Hooray!"}
+      ],
+      talk:[{"q":"Where was the key?","pic":"🔑","answer":"pocket","prompt":"Look! Where was the key the whole time?","hint":"In my…","options":[{"pic":"👖","text":"In my pocket.","keys":["pocket"]},{"pic":"🛋️","text":"Under the sofa.","keys":["sofa"]},{"pic":"🚪","text":"Behind the door.","keys":["door"]}],"reply":"Yes! The key was in my pocket!"},{"q":"Have you lost a toy?","pic":"🧸","prompt":"Now you! Have you lost a toy?","options":[{"pic":"😟","text":"Yes, I lost a toy.","keys":["lost"],"after":"Oh no! Let's look together!"},{"pic":"🧸","text":"I found my teddy.","keys":["found"],"after":"Hooray! Found it!"},{"pic":"🙂","text":"No, never.","keys":["never"],"after":"Lucky lucky!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"i-wont", kind:"sentence", group:"raz-c", num:15, title:"I Won't", ico:"🙅",
+      intro:"Level C, lesson fifteen! I won't! No no no! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"won't", ipa:"/wəʊnt/", pic:"🙅", sentence:"I won't eat the peas because I do not like them.", blend:"w… on't…", hint:"I won't! No no!", keys:["wont"]},
+        {word:"eat", ipa:"/iːt/", pic:"🍽️", sentence:"You must eat your dinner before you have cake.", blend:"e… at…", hint:"Eat eat eat!"},
+        {word:"peas", ipa:"/piːz/", pic:"🟢", sentence:"The peas rolled around my plate like little balls.", blend:"p… eas…", hint:"Roll roll! Peas!"},
+        {word:"try", ipa:"/traɪ/", pic:"💪", sentence:"Just try one bite and you might like it.", blend:"tr… y…", hint:"Try try try!"},
+        {word:"taste", ipa:"/teɪst/", pic:"👅", sentence:"The soup had a taste I had never tried before.", blend:"t… aste…", hint:"Mmm… taste!"},
+        {word:"yummy", ipa:"/ˈjʌm.i/", pic:"😋", sentence:"Actually the peas were yummy with a little butter.", blend:"yu… mmy…", hint:"Yummy yummy!"},
+        {word:"brave", ipa:"/breɪv/", pic:"🦁", sentence:"I was brave and ate all of my dinner.", blend:"br… ave…", hint:"Brave brave! Roar!"},
+        {word:"more", ipa:"/mɔː/", pic:"➕", sentence:"Then I asked Mum for more peas please.", blend:"m… ore…", hint:"More more more!"},
+        {word:"proud", ipa:"/praʊd/", pic:"😌", sentence:"Mum was proud because I tried something new.", blend:"pr… oud…", hint:"Well done! Proud!"},
+        {word:"again", ipa:"/əˈɡen/", pic:"🔁", sentence:"Tomorrow I will try again with carrots.", blend:"a… gain…", hint:"Again again!"}
+      ],
+      talk:[{"q":"What rolled around the plate?","pic":"🟢","answer":"peas","prompt":"Look! What rolled around my plate?","hint":"Little green balls…","options":[{"pic":"🟢","text":"The peas.","keys":["peas"]},{"pic":"🍰","text":"The cake.","keys":["cake"]},{"pic":"🥕","text":"The carrots.","keys":["carrot"]}],"reply":"Yes! Roll roll, peas!"},{"q":"What food do you like?","pic":"🍽️","prompt":"Now you! What food do you like?","options":[{"pic":"🍰","text":"I like cake.","keys":["cake"],"after":"Yummy yummy cake!"},{"pic":"🟢","text":"I like peas.","keys":["peas"],"after":"Roll roll! Yummy!"},{"pic":"🍎","text":"I like apples.","keys":["apple"],"after":"Crunch crunch!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"i-wonder", kind:"sentence", group:"raz-c", num:16, title:"I Wonder", ico:"🤔",
+      intro:"Level C, lesson sixteen! I wonder why! Think think! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"wonder", ipa:"/ˈwʌn.də/", pic:"🤔", sentence:"I wonder why the sky is blue in the daytime.", blend:"won… der…", hint:"I wonder wonder!"},
+        {word:"why", ipa:"/waɪ/", pic:"❓", sentence:"Tell me why the moon changes shape every week.", blend:"wh… y…", hint:"Why why why?"},
+        {word:"sky", ipa:"/skaɪ/", pic:"☁️", sentence:"The sky turned pink when the sun went down.", blend:"sk… y…", hint:"Blue sky!"},
+        {word:"moon", ipa:"/muːn/", pic:"🌙", sentence:"The moon shone brightly through my bedroom window.", blend:"m… oon…", hint:"Hello moon!"},
+        {word:"star", ipa:"/stɑː/", pic:"⭐", sentence:"Every star in the sky is a faraway sun.", blend:"st… ar…", hint:"Twinkle twinkle! Star!"},
+        {word:"rain", ipa:"/reɪn/", pic:"🌧️", sentence:"I wonder where rain goes after it falls.", blend:"r… ain…", hint:"Pitter patter! Rain!"},
+        {word:"grow", ipa:"/ɡrəʊ/", pic:"🌱", sentence:"Plants grow towards the light from the sun.", blend:"gr… ow…", hint:"Grow grow grow!"},
+        {word:"think", ipa:"/θɪŋk/", pic:"💭", sentence:"Sit quietly and think about the question first.", blend:"th… ink…", hint:"Think think think!"},
+        {word:"answer", ipa:"/ˈɑːn.sə/", pic:"💬", sentence:"Sometimes there is no easy answer to find.", blend:"an… swer…", hint:"Answer answer!"},
+        {word:"learn", ipa:"/lɜːn/", pic:"📚", sentence:"We learn something new when we ask questions.", blend:"l… earn…", hint:"Learn learn learn!"}
+      ],
+      talk:[{"q":"What shone through the window?","pic":"🌙","answer":"moon","prompt":"Look! What shone through my bedroom window?","hint":"Bright and round…","options":[{"pic":"🌙","text":"The moon.","keys":["moon"]},{"pic":"☀️","text":"The sun.","keys":["sun"]},{"pic":"⭐","text":"A star.","keys":["star"]}],"reply":"Yes! Hello, moon!"},{"q":"What do you wonder about?","pic":"🤔","prompt":"Now you! What do you wonder about?","options":[{"pic":"🌙","text":"I wonder about the moon.","keys":["moon"],"after":"Hello moon!"},{"pic":"⭐","text":"I wonder about stars.","keys":["star"],"after":"Twinkle twinkle!"},{"pic":"🌧️","text":"I wonder about rain.","keys":["rain"],"after":"Pitter patter!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"jack-and-lilys-favourite-food", kind:"sentence", group:"raz-c", num:17, title:"Jack and Lily's Favorite Food", ico:"🍝",
+      intro:"Level C, lesson seventeen! Yummy food! Jack and Lily! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"favourite", ipa:"/ˈfeɪ.vər.ɪt/", pic:"⭐", sentence:"Pasta is my favourite food in the whole world.", blend:"fa… vour… ite…", hint:"Favourite favourite!"},
+        {word:"pasta", ipa:"/ˈpæs.tə/", pic:"🍝", sentence:"Jack ate pasta with tomato sauce for dinner.", blend:"pa… sta…", hint:"Slurp slurp! Pasta!"},
+        {word:"pizza", ipa:"/ˈpɪt.sə/", pic:"🍕", sentence:"Lily loves pizza with lots of melted cheese.", blend:"pi… zza…", hint:"Yummy pizza!"},
+        {word:"cheese", ipa:"/tʃiːz/", pic:"🧀", sentence:"The cheese melted and stretched like a string.", blend:"ch… eese…", hint:"Stretch stretch! Cheese!"},
+        {word:"tomato", ipa:"/təˈmɑː.təʊ/", pic:"🍅", sentence:"Mum chopped a tomato for the salad bowl.", blend:"to… ma… to…", hint:"Red tomato!"},
+        {word:"salad", ipa:"/ˈsæl.əd/", pic:"🥗", sentence:"We made a salad with cucumber and lettuce.", blend:"sa… lad…", hint:"Crunchy salad!"},
+        {word:"hungry", ipa:"/ˈhʌŋ.ɡri/", pic:"😋", sentence:"After football Jack felt very hungry indeed.", blend:"hun… gry…", hint:"Rumble rumble! Hungry!"},
+        {word:"cook", ipa:"/kʊk/", pic:"🧑‍🍳", sentence:"Dad likes to cook dinner for the family.", blend:"c… ook…", hint:"Cook cook cook!"},
+        {word:"share", ipa:"/ʃeə/", pic:"🍽️", sentence:"Jack and Lily decided to share the last slice.", blend:"sh… are…", hint:"Share share! Kind!"},
+        {word:"delicious", ipa:"/dɪˈlɪʃ.əs/", pic:"😋", sentence:"The meal was delicious so we ate everything.", blend:"de… li… cious…", hint:"Mmm! Delicious!"}
+      ],
+      talk:[{"q":"What does Lily love?","pic":"🍕","answer":"pizza","prompt":"Look! What does Lily love with melted cheese?","hint":"Yummy yummy…","options":[{"pic":"🍕","text":"Pizza.","keys":["pizza"]},{"pic":"🍝","text":"Pasta.","keys":["pasta"]},{"pic":"🥗","text":"Salad.","keys":["salad"]}],"reply":"Yes! Yummy pizza!"},{"q":"What is your favourite food?","pic":"🍝","prompt":"Now you! What is your favourite food?","options":[{"pic":"🍕","text":"I love pizza.","keys":["pizza"],"after":"Yummy pizza! Me too!"},{"pic":"🍝","text":"I love pasta.","keys":["pasta"],"after":"Slurp slurp! Me too!"},{"pic":"🍰","text":"I love cake.","keys":["cake"],"after":"Yummy cake! Me too!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"luck-did-it", kind:"sentence", group:"raz-c", num:18, title:"Luck Did It", ico:"🍀",
+      intro:"Level C, lesson eighteen! Lucky lucky! Luck did it! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"luck", ipa:"/lʌk/", pic:"🍀", sentence:"Good luck helped me find a coin on the path.", blend:"l… uck…", hint:"Lucky lucky! Luck!"},
+        {word:"lucky", ipa:"/ˈlʌk.i/", pic:"🍀", sentence:"I felt lucky when I won the little prize.", blend:"lu… cky…", hint:"Lucky lucky me!"},
+        {word:"coin", ipa:"/kɔɪn/", pic:"🪙", sentence:"The coin shone in the sunshine on the ground.", blend:"c… oin…", hint:"Shiny coin!"},
+        {word:"find", ipa:"/faɪnd/", pic:"🔍", sentence:"Did you find your keys or did luck help?", blend:"f… ind…", hint:"Find find! Hooray!"},
+        {word:"win", ipa:"/wɪn/", pic:"🏆", sentence:"Our team tried hard to win the game yesterday.", blend:"w… in…", hint:"Win win win! Hooray!"},
+        {word:"prize", ipa:"/praɪz/", pic:"🏅", sentence:"She won a prize for her beautiful drawing.", blend:"pr… ize…", hint:"Wow! A prize!"},
+        {word:"chance", ipa:"/tʃɑːns/", pic:"🎲", sentence:"Take a chance and guess the number quickly.", blend:"ch… ance…", hint:"Chance chance! Guess!"},
+        {word:"guess", ipa:"/ɡes/", pic:"🤔", sentence:"Can you guess what is inside the box?", blend:"g… uess…", hint:"Guess guess guess!"},
+        {word:"surprise", ipa:"/səˈpraɪz/", pic:"😲", sentence:"It was a surprise when my name was called.", blend:"sur… prise…", hint:"Wow! Surprise!"},
+        {word:"smile", ipa:"/smaɪl/", pic:"😊", sentence:"Good luck made everyone smile all day long.", blend:"sm… ile…", hint:"Smile smile smile!"}
+      ],
+      talk:[{"q":"What shone on the ground?","pic":"🪙","answer":"coin","prompt":"Look! What shone in the sunshine on the ground?","hint":"Round and shiny…","options":[{"pic":"🪙","text":"The coin.","keys":["coin"]},{"pic":"⭐","text":"A star.","keys":["star"]},{"pic":"🍀","text":"A leaf.","keys":["leaf"]}],"reply":"Yes! Shiny coin!"},{"q":"Are you lucky?","pic":"🍀","prompt":"Now you! Are you lucky?","options":[{"pic":"🍀","text":"Yes, I am lucky.","keys":["lucky"],"after":"Lucky lucky you!"},{"pic":"🏆","text":"I won a prize.","keys":["prize"],"after":"Wow! Well done!"},{"pic":"😊","text":"I smile a lot.","keys":["smile"],"after":"Smile smile smile!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"making-salsa", kind:"sentence", group:"raz-c", num:19, title:"Making Salsa", ico:"🍅",
+      intro:"Level C, lesson nineteen! Chop chop! Making salsa! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"salsa", ipa:"/ˈsæl.sə/", pic:"🍅", sentence:"We made salsa to eat with crunchy tortilla chips.", blend:"sal… sa…", hint:"Dip dip! Salsa!"},
+        {word:"tomato", ipa:"/təˈmɑː.təʊ/", pic:"🍅", sentence:"First we washed a big red tomato carefully.", blend:"to… ma… to…", hint:"Red tomato!"},
+        {word:"onion", ipa:"/ˈʌn.jən/", pic:"🧅", sentence:"Cutting an onion made my eyes water a lot.", blend:"on… ion…", hint:"Sniff sniff! Onion!"},
+        {word:"chop", ipa:"/tʃɒp/", pic:"🔪", sentence:"Mum showed me how to chop the vegetables safely.", blend:"ch… op…", hint:"Chop chop chop!"},
+        {word:"mix", ipa:"/mɪks/", pic:"🥣", sentence:"Then we had to mix everything in a big bowl.", blend:"m… ix…", hint:"Mix mix mix!"},
+        {word:"bowl", ipa:"/bəʊl/", pic:"🥣", sentence:"The bowl was full of bright red salsa.", blend:"b… owl…", hint:"Big bowl!"},
+        {word:"spicy", ipa:"/ˈspaɪ.si/", pic:"🌶️", sentence:"The salsa was spicy so my mouth felt hot.", blend:"spi… cy…", hint:"Hot hot! Spicy!"},
+        {word:"taste", ipa:"/teɪst/", pic:"👅", sentence:"We had a taste and it was delicious.", blend:"t… aste…", hint:"Mmm… taste!"},
+        {word:"chip", ipa:"/tʃɪp/", pic:"🌮", sentence:"I dipped a chip into the salsa bowl.", blend:"ch… ip…", hint:"Crunch! Chip!"},
+        {word:"fresh", ipa:"/freʃ/", pic:"🌿", sentence:"Fresh food tastes best when you make it yourself.", blend:"fr… esh…", hint:"Fresh fresh! Yum!"}
+      ],
+      talk:[{"q":"What made my eyes water?","pic":"🧅","answer":"onion","prompt":"Look! What made my eyes water a lot?","hint":"Sniff sniff…","options":[{"pic":"🧅","text":"The onion.","keys":["onion"]},{"pic":"🍅","text":"The tomato.","keys":["tomato"]},{"pic":"🌶️","text":"The pepper.","keys":["pepper"]}],"reply":"Yes! Sniff sniff, onion!"},{"q":"Do you like spicy food?","pic":"🌶️","prompt":"Now you! Do you like spicy food?","options":[{"pic":"🌶️","text":"Yes, I like spicy food.","keys":["spicy"],"after":"Hot hot hot!"},{"pic":"🍅","text":"I like salsa.","keys":["salsa"],"after":"Dip dip! Yummy!"},{"pic":"🙂","text":"No, too hot.","keys":["hot"],"after":"Too hot! Water please!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"mash-the-potatoes", kind:"sentence", group:"raz-c", num:20, title:"Mash the Potatoes", ico:"🥔",
+      intro:"Level C, lesson twenty! Mash mash mash! Potatoes! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"potato", ipa:"/pəˈteɪ.təʊ/", pic:"🥔", sentence:"We peeled a potato and put it in the pot.", blend:"po… ta… to…", hint:"Round potato!"},
+        {word:"mash", ipa:"/mæʃ/", pic:"🥣", sentence:"Now we mash the potatoes until they are soft.", blend:"m… ash…", hint:"Mash mash mash!"},
+        {word:"butter", ipa:"/ˈbʌt.ə/", pic:"🧈", sentence:"A little butter makes the mash taste creamy.", blend:"bu… tter…", hint:"Creamy butter!"},
+        {word:"milk", ipa:"/mɪlk/", pic:"🥛", sentence:"Warm milk helps the potatoes become smooth.", blend:"m… ilk…", hint:"Sip sip! Milk!"},
+        {word:"soft", ipa:"/sɒft/", pic:"☁️", sentence:"The potatoes were soft after cooking for ages.", blend:"s… oft…", hint:"Soft soft soft!"},
+        {word:"cook", ipa:"/kʊk/", pic:"🍳", sentence:"We had to cook them in boiling water first.", blend:"c… ook…", hint:"Cook cook cook!"},
+        {word:"spoon", ipa:"/spuːn/", pic:"🥄", sentence:"I used a big spoon to stir the mash.", blend:"sp… oon…", hint:"Stir stir! Spoon!"},
+        {word:"steam", ipa:"/stiːm/", pic:"♨️", sentence:"Steam rose from the pot and fogged my glasses.", blend:"st… eam…", hint:"Hot steam! Whoosh!"},
+        {word:"creamy", ipa:"/ˈkriː.mi/", pic:"😋", sentence:"The mash was creamy and I ate two helpings.", blend:"crea… my…", hint:"Creamy creamy! Yum!"},
+        {word:"dinner", ipa:"/ˈdɪn.ə/", pic:"🍽️", sentence:"Mashed potatoes are my favourite part of dinner.", blend:"di… nner…", hint:"Yummy dinner!"}
+      ],
+      talk:[{"q":"What rose from the pot?","pic":"♨️","answer":"steam","prompt":"Look! What rose from the pot?","hint":"Hot and foggy…","options":[{"pic":"♨️","text":"Steam.","keys":["steam"]},{"pic":"🥛","text":"Milk.","keys":["milk"]},{"pic":"🧈","text":"Butter.","keys":["butter"]}],"reply":"Yes! Hot steam! Whoosh!"},{"q":"Do you like potatoes?","pic":"🥔","prompt":"Now you! Do you like potatoes?","options":[{"pic":"🥔","text":"Yes, I like potatoes.","keys":["potato"],"after":"Mash mash! Yummy!"},{"pic":"🍟","text":"I like chips.","keys":["chip"],"after":"Crunch crunch!"},{"pic":"🙂","text":"No, I don't.","keys":["no"],"after":"That's okay!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"mongo-and-cutie", kind:"sentence", group:"raz-c", num:21, title:"Mongo and Cutie", ico:"🐘",
+      intro:"Level C, lesson twenty-one! Mongo and Cutie! Big and small! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"elephant", ipa:"/ˈel.ɪ.fənt/", pic:"🐘", sentence:"Mongo the elephant was big and very gentle.", blend:"e… le… phant…", hint:"Big elephant!"},
+        {word:"mouse", ipa:"/maʊs/", pic:"🐭", sentence:"Cutie the mouse was small but very brave.", blend:"m… ouse…", hint:"Squeak! Mouse!"},
+        {word:"big", ipa:"/bɪɡ/", pic:"🐘", sentence:"Mongo had big ears that flapped in the wind.", blend:"b… ig…", hint:"Big big big!"},
+        {word:"small", ipa:"/smɔːl/", pic:"🐭", sentence:"Cutie was so small she could hide in a cup.", blend:"sm… all…", hint:"Small small small!"},
+        {word:"friend", ipa:"/frend/", pic:"🧑‍🤝‍🧑", sentence:"Mongo found a friend in little Cutie the mouse.", blend:"fr… iend…", hint:"Best friends!"},
+        {word:"help", ipa:"/help/", pic:"🤝", sentence:"Cutie wanted to help Mongo reach the peanuts.", blend:"h… elp…", hint:"Help help help!"},
+        {word:"peanut", ipa:"/ˈpiː.nʌt/", pic:"🥜", sentence:"Mongo loved a peanut more than any other snack.", blend:"pea… nut…", hint:"Crunch! Peanut!"},
+        {word:"trunk", ipa:"/trʌŋk/", pic:"🐘", sentence:"He sprayed water with his long grey trunk.", blend:"tr… unk…", hint:"Splash! Trunk!"},
+        {word:"brave", ipa:"/breɪv/", pic:"🦁", sentence:"Cutie was brave even though she was tiny.", blend:"br… ave…", hint:"Brave brave! Roar!"},
+        {word:"together", ipa:"/təˈɡeð.ə/", pic:"🤝", sentence:"They played together every day by the river.", blend:"to… ge… ther…", hint:"Together together!"}
+      ],
+      talk:[{"q":"Who was small but brave?","pic":"🐭","answer":"cutie","prompt":"Look! Who was small but very brave?","hint":"Squeak squeak…","options":[{"pic":"🐭","text":"Cutie the mouse.","keys":["cutie"]},{"pic":"🐘","text":"Mongo the elephant.","keys":["mongo"]},{"pic":"🦁","text":"The lion.","keys":["lion"]}],"reply":"Yes! Brave little Cutie!"},{"q":"Who is your friend?","pic":"🧑‍🤝‍🧑","prompt":"Now you! Who is your friend?","options":[{"pic":"🧑‍🤝‍🧑","text":"My friend plays with me.","keys":["friend"],"after":"Friends are the best!"},{"pic":"🐶","text":"My dog is my friend.","keys":["dog"],"after":"Woof woof! Best friend!"},{"pic":"🐱","text":"My cat is my friend.","keys":["cat"],"after":"Meow meow! Best friend!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"open-and-close", kind:"sentence", group:"raz-c", num:22, title:"Open and Close", ico:"🚪",
+      intro:"Level C, lesson twenty-two! Open, close! Open, close! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"open", ipa:"/ˈəʊ.pən/", pic:"📖", sentence:"Please open the book to the first page.", blend:"o… pen…", hint:"Open open open!"},
+        {word:"close", ipa:"/kləʊz/", pic:"🚪", sentence:"Remember to close the gate behind you carefully.", blend:"cl… ose…", hint:"Close close close!"},
+        {word:"door", ipa:"/dɔː/", pic:"🚪", sentence:"The door creaked when the wind pushed it.", blend:"d… oor…", hint:"Creak creak! Door!"},
+        {word:"window", ipa:"/ˈwɪn.dəʊ/", pic:"🪟", sentence:"I opened the window because the room was hot.", blend:"win… dow…", hint:"Fresh air! Window!"},
+        {word:"box", ipa:"/bɒks/", pic:"📦", sentence:"What is inside the box on the table?", blend:"b… ox…", hint:"Open the box!"},
+        {word:"mouth", ipa:"/maʊθ/", pic:"👄", sentence:"Open your mouth wide for the dentist please.", blend:"m… outh…", hint:"Ahh! Mouth!"},
+        {word:"eyes", ipa:"/aɪz/", pic:"👀", sentence:"Close your eyes and count to ten slowly.", blend:"e… yes…", hint:"Peekaboo! Eyes!"},
+        {word:"lid", ipa:"/lɪd/", pic:"🫙", sentence:"The lid was stuck so Dad helped me.", blend:"l… id…", hint:"Twist twist! Lid!"},
+        {word:"zip", ipa:"/zɪp/", pic:"🎒", sentence:"Pull the zip up to close your bag.", blend:"z… ip…", hint:"Zip zip zip!"},
+        {word:"shut", ipa:"/ʃʌt/", pic:"🔒", sentence:"Shut the fridge so the food stays cold.", blend:"sh… ut…", hint:"Shut shut shut!"}
+      ],
+      talk:[{"q":"What creaked in the wind?","pic":"🚪","answer":"door","prompt":"Look! What creaked when the wind pushed it?","hint":"Creak creak…","options":[{"pic":"🚪","text":"The door.","keys":["door"]},{"pic":"🪟","text":"The window.","keys":["window"]},{"pic":"📦","text":"The box.","keys":["box"]}],"reply":"Yes! Creak creak, door!"},{"q":"Can you open and close your hands?","pic":"✋","prompt":"Now you! Can you open and close your hands?","options":[{"pic":"✋","text":"Yes, open and close.","keys":["open"],"after":"Open close open close!"},{"pic":"👀","text":"I can close my eyes.","keys":["eyes"],"after":"Peekaboo!"},{"pic":"🤝","text":"Let's do it together.","keys":["together"],"after":"Open close together!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"rocks", kind:"sentence", group:"raz-c", num:23, title:"Rocks", ico:"🪨",
+      intro:"Level C, lesson twenty-three! Rocks, rocks! Hard and heavy! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"rock", ipa:"/rɒk/", pic:"🪨", sentence:"I found a smooth rock by the river yesterday.", blend:"r… ock…", hint:"Hard rock!"},
+        {word:"stone", ipa:"/stəʊn/", pic:"🪨", sentence:"A flat stone skipped across the pond three times.", blend:"st… one…", hint:"Skip skip! Stone!"},
+        {word:"hard", ipa:"/hɑːd/", pic:"💎", sentence:"Rocks are hard so be careful with your toes.", blend:"h… ard…", hint:"Knock knock! Hard!"},
+        {word:"heavy", ipa:"/ˈhev.i/", pic:"🏋️", sentence:"The big rock was too heavy to lift alone.", blend:"hea… vy…", hint:"Oof! Heavy!"},
+        {word:"smooth", ipa:"/smuːð/", pic:"🪨", sentence:"The river made the stone smooth and round.", blend:"sm… ooth…", hint:"Smooth smooth!"},
+        {word:"rough", ipa:"/rʌf/", pic:"🪨", sentence:"Some rocks feel rough when you touch them.", blend:"r… ough…", hint:"Rough rough! Ouch!"},
+        {word:"mountain", ipa:"/ˈmaʊn.tɪn/", pic:"⛰️", sentence:"The mountain is made of rock and snow.", blend:"moun… tain…", hint:"Tall mountain!"},
+        {word:"climb", ipa:"/klaɪm/", pic:"🧗", sentence:"We wanted to climb the rocks by the beach.", blend:"cl… imb…", hint:"Climb climb climb!"},
+        {word:"collect", ipa:"/kəˈlekt/", pic:"🪣", sentence:"I like to collect interesting rocks on walks.", blend:"co… llect…", hint:"Collect collect!"},
+        {word:"sparkle", ipa:"/ˈspɑː.kəl/", pic:"✨", sentence:"Some rocks sparkle when the sun shines on them.", blend:"spar… kle…", hint:"Sparkle sparkle!"}
+      ],
+      talk:[{"q":"What skipped across the pond?","pic":"🪨","answer":"stone","prompt":"Look! What skipped across the pond three times?","hint":"Skip skip skip…","options":[{"pic":"🪨","text":"A flat stone.","keys":["stone"]},{"pic":"🐸","text":"A frog.","keys":["frog"]},{"pic":"🦆","text":"A duck.","keys":["duck"]}],"reply":"Yes! Skip skip, stone!"},{"q":"Do you collect rocks?","pic":"🪣","prompt":"Now you! Do you collect rocks?","options":[{"pic":"🪨","text":"Yes, I collect rocks.","keys":["rock"],"after":"Collect collect! Cool!"},{"pic":"🐚","text":"I collect shells.","keys":["shell"],"after":"Pretty shells!"},{"pic":"🙂","text":"No, I don't.","keys":["no"],"after":"That's okay!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"sherman-sure-is-shy", kind:"sentence", group:"raz-c", num:24, title:"Sherman Sure Is Shy", ico:"🙈",
+      intro:"Level C, lesson twenty-four! Sherman is shy! Say hello! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"shy", ipa:"/ʃaɪ/", pic:"🙈", sentence:"Sherman felt shy when he met new people.", blend:"sh… y…", hint:"Hello… shy!"},
+        {word:"quiet", ipa:"/ˈkwaɪ.ət/", pic:"🤫", sentence:"He spoke in a quiet voice at first.", blend:"qui… et…", hint:"Shh… quiet."},
+        {word:"hello", ipa:"/həˈləʊ/", pic:"👋", sentence:"Say hello with a smile and a wave.", blend:"he… llo…", hint:"Hello hello!"},
+        {word:"smile", ipa:"/smaɪl/", pic:"😊", sentence:"A friendly smile helped Sherman feel welcome.", blend:"sm… ile…", hint:"Smile smile smile!"},
+        {word:"friend", ipa:"/frend/", pic:"🧑‍🤝‍🧑", sentence:"Soon Sherman made a friend in his new class.", blend:"fr… iend…", hint:"Best friend!"},
+        {word:"brave", ipa:"/breɪv/", pic:"🦁", sentence:"He was brave and joined the game anyway.", blend:"br… ave…", hint:"Brave brave! Roar!"},
+        {word:"join", ipa:"/dʒɔɪn/", pic:"🤝", sentence:"Would you like to join our game today?", blend:"j… oin…", hint:"Join join! Come on!"},
+        {word:"wave", ipa:"/weɪv/", pic:"👋", sentence:"Sherman gave a little wave to the teacher.", blend:"w… ave…", hint:"Wave wave wave!"},
+        {word:"kind", ipa:"/kaɪnd/", pic:"💛", sentence:"Kind words can help a shy person feel safe.", blend:"k… ind…", hint:"Kind kind kind!"},
+        {word:"confident", ipa:"/ˈkɒn.fɪ.dənt/", pic:"⭐", sentence:"Little by little Sherman grew confident and happy.", blend:"con… fi… dent…", hint:"Confident! Hooray!"}
+      ],
+      talk:[{"q":"How did Sherman feel with new people?","pic":"🙈","answer":"shy","prompt":"Look! How did Sherman feel when he met new people?","hint":"He spoke quietly…","options":[{"pic":"🙈","text":"He felt shy.","keys":["shy"]},{"pic":"😠","text":"He felt angry.","keys":["angry"]},{"pic":"😴","text":"He felt tired.","keys":["tired"]}],"reply":"Yes! Sherman felt shy."},{"q":"Can you say hello?","pic":"👋","prompt":"Now you! Can you say hello to a new friend?","options":[{"pic":"👋","text":"Hello! Nice to meet you.","keys":["hello"],"after":"Hello hello! Lovely!"},{"pic":"😊","text":"I smile and wave.","keys":["smile"],"after":"Smile and wave! Lovely!"},{"pic":"🙈","text":"I feel shy too.","keys":["shy"],"after":"That's okay! Hello!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"sound", kind:"sentence", group:"raz-c", num:25, title:"Sound", ico:"🔊",
+      intro:"Level C, lesson twenty-five! Listen! What sound is that? Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"sound", ipa:"/saʊnd/", pic:"🔊", sentence:"What was that strange sound in the garden?", blend:"s… ound…", hint:"Listen! Sound!"},
+        {word:"loud", ipa:"/laʊd/", pic:"📢", sentence:"The drum was loud so we covered our ears.", blend:"l… oud…", hint:"Boom boom! Loud!"},
+        {word:"quiet", ipa:"/ˈkwaɪ.ət/", pic:"🤫", sentence:"The library was quiet because everyone was reading.", blend:"qui… et…", hint:"Shh… quiet."},
+        {word:"drum", ipa:"/drʌm/", pic:"🥁", sentence:"He beat the drum with two wooden sticks.", blend:"dr… um…", hint:"Boom boom! Drum!"},
+        {word:"bell", ipa:"/bel/", pic:"🔔", sentence:"The bell rang loudly at the end of school.", blend:"b… ell…", hint:"Ding ding! Bell!"},
+        {word:"whisper", ipa:"/ˈwɪs.pə/", pic:"🤫", sentence:"Please whisper so the baby can sleep peacefully.", blend:"whi… sper…", hint:"Whisper whisper…"},
+        {word:"shout", ipa:"/ʃaʊt/", pic:"📣", sentence:"Do not shout inside the classroom please.", blend:"sh… out…", hint:"Shout shout!"},
+        {word:"music", ipa:"/ˈmjuː.zɪk/", pic:"🎵", sentence:"We listened to music while we painted pictures.", blend:"mu… sic…", hint:"La la la! Music!"},
+        {word:"noise", ipa:"/nɔɪz/", pic:"💥", sentence:"The building work made a terrible noise all morning.", blend:"n… oise…", hint:"Crash bang! Noise!"},
+        {word:"listen", ipa:"/ˈlɪs.ən/", pic:"👂", sentence:"Close your eyes and listen to the birds singing.", blend:"li… sten…", hint:"Shh… listen!"}
+      ],
+      talk:[{"q":"What rang at the end of school?","pic":"🔔","answer":"bell","prompt":"Look! What rang loudly at the end of school?","hint":"Ding ding ding…","options":[{"pic":"🔔","text":"The bell.","keys":["bell"]},{"pic":"🥁","text":"The drum.","keys":["drum"]},{"pic":"🎵","text":"The music.","keys":["music"]}],"reply":"Yes! Ding ding, bell!"},{"q":"What sound can you make?","pic":"🎤","prompt":"Now you! What sound can you make?","options":[{"pic":"🥁","text":"I can beat a drum.","keys":["drum"],"after":"Boom boom boom!"},{"pic":"🤫","text":"I can whisper.","keys":["whisper"],"after":"Whisper whisper…"},{"pic":"📣","text":"I can shout hooray.","keys":["shout"],"after":"Hooray hooray!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"space", kind:"sentence", group:"raz-c", num:26, title:"Space", ico:"🚀",
+      intro:"Level C, lesson twenty-six! Blast off! Into space! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"space", ipa:"/speɪs/", pic:"🌌", sentence:"Astronauts travel into space in a rocket ship.", blend:"sp… ace…", hint:"Blast off! Space!"},
+        {word:"rocket", ipa:"/ˈrɒk.ɪt/", pic:"🚀", sentence:"The rocket flew higher and higher into the sky.", blend:"ro… cket…", hint:"Whoosh! Rocket!"},
+        {word:"moon", ipa:"/muːn/", pic:"🌙", sentence:"People have walked on the moon long ago.", blend:"m… oon…", hint:"Hello moon!"},
+        {word:"star", ipa:"/stɑː/", pic:"⭐", sentence:"A star looks tiny because it is very far away.", blend:"st… ar…", hint:"Twinkle twinkle! Star!"},
+        {word:"planet", ipa:"/ˈplæn.ɪt/", pic:"🪐", sentence:"Earth is a planet with water and air.", blend:"pla… net…", hint:"Planet Earth!"},
+        {word:"earth", ipa:"/ɜːθ/", pic:"🌍", sentence:"We live on earth with animals and plants.", blend:"e… arth…", hint:"Our earth!"},
+        {word:"sun", ipa:"/sʌn/", pic:"☀️", sentence:"The sun gives us light and warmth every day.", blend:"s… un…", hint:"Sunny sun!"},
+        {word:"astronaut", ipa:"/ˈæs.trə.nɔːt/", pic:"🧑‍🚀", sentence:"An astronaut wears a special suit in space.", blend:"as… tro… naut…", hint:"Astronaut! Wow!"},
+        {word:"telescope", ipa:"/ˈtel.ɪ.skəʊp/", pic:"🔭", sentence:"We used a telescope to look at the moon.", blend:"te… le… scope…", hint:"Look look! Telescope!"},
+        {word:"float", ipa:"/fləʊt/", pic:"🎈", sentence:"In space things float because there is no gravity.", blend:"fl… oat…", hint:"Float float float!"}
+      ],
+      talk:[{"q":"What did we use to look at the moon?","pic":"🔭","answer":"telescope","prompt":"Look! What did we use to look at the moon?","hint":"Look look look…","options":[{"pic":"🔭","text":"A telescope.","keys":["telescope"]},{"pic":"🚀","text":"A rocket.","keys":["rocket"]},{"pic":"⭐","text":"A star.","keys":["star"]}],"reply":"Yes! Look through the telescope!"},{"q":"Do you want to go to space?","pic":"🚀","prompt":"Now you! Do you want to go to space?","options":[{"pic":"🚀","text":"Yes, in a rocket.","keys":["rocket"],"after":"Blast off! Whoosh!"},{"pic":"🌙","text":"I want to see the moon.","keys":["moon"],"after":"Hello moon!"},{"pic":"🙂","text":"No, too far.","keys":["far"],"after":"Too far! Me too!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"taking-turns", kind:"sentence", group:"raz-c", num:27, title:"Taking Turns", ico:"🔄",
+      intro:"Level C, lesson twenty-seven! My turn, your turn! Taking turns! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"turn", ipa:"/tɜːn/", pic:"🔄", sentence:"It is your turn to roll the dice now.", blend:"t… urn…", hint:"Your turn!"},
+        {word:"wait", ipa:"/weɪt/", pic:"⏳", sentence:"We had to wait patiently for our turn.", blend:"w… ait…", hint:"Wait wait wait…"},
+        {word:"share", ipa:"/ʃeə/", pic:"🤝", sentence:"Good friends share toys and take turns fairly.", blend:"sh… are…", hint:"Share share! Kind!"},
+        {word:"fair", ipa:"/feə/", pic:"⚖️", sentence:"Taking turns is fair for everyone in the game.", blend:"f… air…", hint:"Fair fair fair!"},
+        {word:"game", ipa:"/ɡeɪm/", pic:"🎲", sentence:"We played a game together after dinner yesterday.", blend:"g… ame…", hint:"Fun game!"},
+        {word:"dice", ipa:"/daɪs/", pic:"🎲", sentence:"Roll the dice and move your counter forwards.", blend:"d… ice…", hint:"Roll roll! Dice!"},
+        {word:"patient", ipa:"/ˈpeɪ.ʃənt/", pic:"🧘", sentence:"Be patient and your turn will come soon.", blend:"pa… tient…", hint:"Patient patient…"},
+        {word:"kind", ipa:"/kaɪnd/", pic:"💛", sentence:"It is kind to let others go first sometimes.", blend:"k… ind…", hint:"Kind kind kind!"},
+        {word:"together", ipa:"/təˈɡeð.ə/", pic:"🤝", sentence:"Playing together is more fun than playing alone.", blend:"to… ge… ther…", hint:"Together together!"},
+        {word:"win", ipa:"/wɪn/", pic:"🏆", sentence:"Everyone wants to win but having fun matters most.", blend:"w… in…", hint:"Win win win!"}
+      ],
+      talk:[{"q":"What do you roll in the game?","pic":"🎲","answer":"dice","prompt":"Look! What do you roll in the game?","hint":"Roll roll roll…","options":[{"pic":"🎲","text":"The dice.","keys":["dice"]},{"pic":"⚽","text":"The ball.","keys":["ball"]},{"pic":"🎈","text":"The balloon.","keys":["balloon"]}],"reply":"Yes! Roll the dice!"},{"q":"Can you wait for your turn?","pic":"🔄","prompt":"Now you! Can you wait for your turn?","options":[{"pic":"⏳","text":"Yes, I can wait.","keys":["wait"],"after":"Wait wait… good waiting!"},{"pic":"🤝","text":"I share with my friends.","keys":["share"],"after":"Share share! Kind!"},{"pic":"🎲","text":"I like games.","keys":["game"],"after":"Fun fun games!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"the-woodsy-band-jam", kind:"sentence", group:"raz-c", num:28, title:"The Woodsy Band Jam", ico:"🎸",
+      intro:"Level C, lesson twenty-eight! The band jam! Music in the woods! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"band", ipa:"/bænd/", pic:"🎸", sentence:"The animal band played music in the forest clearing.", blend:"b… and…", hint:"Band band! Play!"},
+        {word:"guitar", ipa:"/ɡɪˈtɑː/", pic:"🎸", sentence:"The fox strummed a guitar under the tall trees.", blend:"gui… tar…", hint:"Strum strum! Guitar!"},
+        {word:"drum", ipa:"/drʌm/", pic:"🥁", sentence:"The bear beat a drum made from a log.", blend:"dr… um…", hint:"Boom boom! Drum!"},
+        {word:"sing", ipa:"/sɪŋ/", pic:"🎤", sentence:"All the birds began to sing along together.", blend:"s… ing…", hint:"La la la! Sing!"},
+        {word:"dance", ipa:"/dɑːns/", pic:"💃", sentence:"The rabbits started to dance around the fire.", blend:"d… ance…", hint:"Dance dance dance!"},
+        {word:"forest", ipa:"/ˈfɒr.ɪst/", pic:"🌲", sentence:"Music filled the forest as the sun went down.", blend:"fo… rest…", hint:"Tall forest!"},
+        {word:"clap", ipa:"/klæp/", pic:"👏", sentence:"We clap our hands to the beat of the music.", blend:"cl… ap…", hint:"Clap clap clap!"},
+        {word:"beat", ipa:"/biːt/", pic:"🎵", sentence:"The beat got faster and everyone jumped higher.", blend:"b… eat…", hint:"Beat beat beat!"},
+        {word:"tune", ipa:"/tjuːn/", pic:"🎶", sentence:"It was a happy tune that made us smile.", blend:"t… une…", hint:"La la! Tune!"},
+        {word:"jam", ipa:"/dʒæm/", pic:"🎉", sentence:"The woodsy jam was the best party ever.", blend:"j… am…", hint:"Jam jam jam!"}
+      ],
+      talk:[{"q":"Who strummed a guitar?","pic":"🎸","answer":"fox","prompt":"Look! Who strummed a guitar under the trees?","hint":"Strum strum…","options":[{"pic":"🦊","text":"The fox.","keys":["fox"]},{"pic":"🐻","text":"The bear.","keys":["bear"]},{"pic":"🐰","text":"The rabbit.","keys":["rabbit"]}],"reply":"Yes! Strum strum, fox!"},{"q":"What instrument do you like?","pic":"🎸","prompt":"Now you! What instrument do you like?","options":[{"pic":"🎸","text":"I like the guitar.","keys":["guitar"],"after":"Strum strum strum!"},{"pic":"🥁","text":"I like the drum.","keys":["drum"],"after":"Boom boom boom!"},{"pic":"🎤","text":"I like to sing.","keys":["sing"],"after":"La la la!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"tools", kind:"sentence", group:"raz-c", num:29, title:"Tools", ico:"🔨",
+      intro:"Level C, lesson twenty-nine! Tools, tools! Fix it, build it! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"tool", ipa:"/tuːl/", pic:"🧰", sentence:"Every tool has a special job to do.", blend:"t… ool…", hint:"Tool tool!"},
+        {word:"hammer", ipa:"/ˈhæm.ə/", pic:"🔨", sentence:"Dad used a hammer to fix the broken chair.", blend:"ha… mmer…", hint:"Bang bang! Hammer!"},
+        {word:"nail", ipa:"/neɪl/", pic:"📌", sentence:"The nail went into the wood with one hit.", blend:"n… ail…", hint:"Bang! Nail!"},
+        {word:"screwdriver", ipa:"/ˈskruːˌdraɪ.və/", pic:"🪛", sentence:"A screwdriver turns screws into the wall.", blend:"screw… dri… ver…", hint:"Twist twist! Screwdriver!"},
+        {word:"saw", ipa:"/sɔː/", pic:"🪚", sentence:"The saw cut the plank of wood in half.", blend:"s… aw…", hint:"Saw saw saw!"},
+        {word:"drill", ipa:"/drɪl/", pic:"🛠️", sentence:"The drill made a loud buzzing noise.", blend:"dr… ill…", hint:"Buzz buzz! Drill!"},
+        {word:"build", ipa:"/bɪld/", pic:"🏗️", sentence:"We can build a birdhouse with wood and nails.", blend:"b… uild…", hint:"Build build build!"},
+        {word:"fix", ipa:"/fɪks/", pic:"🔧", sentence:"Can you fix my broken toy car please?", blend:"f… ix…", hint:"Fix fix fix!"},
+        {word:"wood", ipa:"/wʊd/", pic:"🪵", sentence:"The wood came from a tree in the forest.", blend:"w… ood…", hint:"Knock knock! Wood!"},
+        {word:"careful", ipa:"/ˈkeə.fəl/", pic:"⚠️", sentence:"Be careful because tools can be sharp and dangerous.", blend:"care… ful…", hint:"Careful careful!"}
+      ],
+      talk:[{"q":"What cut the wood in half?","pic":"🪚","answer":"saw","prompt":"Look! What cut the plank of wood in half?","hint":"Saw saw saw…","options":[{"pic":"🪚","text":"The saw.","keys":["saw"]},{"pic":"🔨","text":"The hammer.","keys":["hammer"]},{"pic":"🪛","text":"The screwdriver.","keys":["screwdriver"]}],"reply":"Yes! Saw saw saw!"},{"q":"What can you build?","pic":"🏗️","prompt":"Now you! What can you build?","options":[{"pic":"🏠","text":"I can build a house.","keys":["house"],"after":"Build build build!"},{"pic":"🗼","text":"I can build a tower.","keys":["tower"],"after":"Up up up! Tower!"},{"pic":"🐦","text":"I can build a birdhouse.","keys":["birdhouse"],"after":"Tweet tweet! Birdhouse!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"we-count", kind:"sentence", group:"raz-c", num:30, title:"We Count", ico:"🔢",
+      intro:"Level C, lesson thirty! We count! One two three four! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"count", ipa:"/kaʊnt/", pic:"🔢", sentence:"We count the steps as we climb the stairs.", blend:"c… ount…", hint:"One two three! Count!"},
+        {word:"number", ipa:"/ˈnʌm.bə/", pic:"🔢", sentence:"What number comes after nine and before eleven?", blend:"num… ber…", hint:"Number number!"},
+        {word:"ten", ipa:"/ten/", pic:"🔟", sentence:"There were ten fingers on my two hands.", blend:"t… en…", hint:"Nine ten! Ten!"},
+        {word:"twenty", ipa:"/ˈtwen.ti/", pic:"2️⃣0️⃣", sentence:"We counted twenty shells on the sandy beach.", blend:"twen… ty…", hint:"Twenty twenty!"},
+        {word:"more", ipa:"/mɔː/", pic:"➕", sentence:"One more makes eleven altogether now.", blend:"m… ore…", hint:"More more more!"},
+        {word:"less", ipa:"/les/", pic:"➖", sentence:"There was less food after we ate lunch together.", blend:"l… ess…", hint:"Less less less!"},
+        {word:"add", ipa:"/æd/", pic:"➕", sentence:"When we add two and three we get five.", blend:"a… dd…", hint:"Add add add!"},
+        {word:"total", ipa:"/ˈtəʊ.təl/", pic:"🧮", sentence:"The total was twelve when we counted everything.", blend:"to… tal…", hint:"Total total!"},
+        {word:"group", ipa:"/ɡruːp/", pic:"👥", sentence:"Put the counters into a group of five.", blend:"gr… oup…", hint:"Group group!"},
+        {word:"altogether", ipa:"/ˌɔːl.təˈɡeð.ə/", pic:"🤝", sentence:"Altogether we had fifteen stickers in the album.", blend:"al… to… ge… ther…", hint:"Altogether! Hooray!"}
+      ],
+      talk:[{"q":"How many shells did we count?","pic":"🐚","answer":"twenty","prompt":"Look! How many shells did we count on the beach?","hint":"Nineteen… then…","options":[{"pic":"2️⃣0️⃣","text":"Twenty shells.","keys":["twenty"]},{"pic":"🔟","text":"Ten shells.","keys":["ten"]},{"pic":"5️⃣","text":"Five shells.","keys":["five"]}],"reply":"Yes! Twenty shells!"},{"q":"Can you count with me?","pic":"🔢","prompt":"Now you! Can you count with me?","options":[{"pic":"🔢","text":"Yes, let's count.","keys":["count"],"after":"One two three four five!"},{"pic":"🤝","text":"Let's count together.","keys":["together"],"after":"One two three four five six seven eight nine ten!"},{"pic":"⭐","text":"I can count to twenty.","keys":["twenty"],"after":"Wow! Super counting!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"we-make-a-snowman", kind:"sentence", group:"raz-c", num:31, title:"We Make a Snowman", ico:"⛄",
+      intro:"Level C, lesson thirty-one! We make a snowman! Roll roll! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"snowman", ipa:"/ˈsnəʊ.mæn/", pic:"⛄", sentence:"We built a snowman with a carrot for a nose.", blend:"snow… man…", hint:"Hello snowman!"},
+        {word:"snow", ipa:"/snəʊ/", pic:"❄️", sentence:"Fresh snow covered the garden when we woke up.", blend:"sn… ow…", hint:"Brrr! Snow snow!"},
+        {word:"roll", ipa:"/rəʊl/", pic:"⚪", sentence:"We had to roll a big ball of snow first.", blend:"r… oll…", hint:"Roll roll roll!"},
+        {word:"carrot", ipa:"/ˈkær.ət/", pic:"🥕", sentence:"The carrot nose pointed out from his face.", blend:"ca… rrot…", hint:"Crunch! Carrot!"},
+        {word:"scarf", ipa:"/skɑːf/", pic:"🧣", sentence:"We wrapped a scarf around his snowy neck.", blend:"sc… arf…", hint:"Cosy scarf!"},
+        {word:"hat", ipa:"/hæt/", pic:"🎩", sentence:"An old hat sat on top of his head.", blend:"h… at…", hint:"Tip tip! Hat!"},
+        {word:"stick", ipa:"/stɪk/", pic:"🌿", sentence:"Each stick became an arm for waving hello.", blend:"st… ick…", hint:"Wave wave! Stick arms!"},
+        {word:"cold", ipa:"/kəʊld/", pic:"🥶", sentence:"My hands felt cold even inside my gloves.", blend:"c… old…", hint:"Brrr! Cold cold!"},
+        {word:"melt", ipa:"/melt/", pic:"💧", sentence:"When the sun came out he began to melt.", blend:"m… elt…", hint:"Drip drip! Melt!"},
+        {word:"winter", ipa:"/ˈwɪn.tə/", pic:"❄️", sentence:"Winter is the best season for building snowmen.", blend:"win… ter…", hint:"Brrr! Winter!"}
+      ],
+      talk:[{"q":"What was the snowman's nose?","pic":"🥕","answer":"carrot","prompt":"Look! What was the snowman's nose?","hint":"Orange and crunchy…","options":[{"pic":"🥕","text":"A carrot.","keys":["carrot"]},{"pic":"🍎","text":"An apple.","keys":["apple"]},{"pic":"🌿","text":"A stick.","keys":["stick"]}],"reply":"Yes! A carrot nose!"},{"q":"Do you like snow?","pic":"❄️","prompt":"Now you! Do you like snow?","options":[{"pic":"⛄","text":"Yes, I like snowmen.","keys":["snowman"],"after":"Hello snowman!"},{"pic":"❄️","text":"Yes, I like snow.","keys":["snow"],"after":"Brrr! Snow snow!"},{"pic":"🥶","text":"No, too cold.","keys":["cold"],"after":"Brrr! Too cold!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"what-animals-eat", kind:"sentence", group:"raz-c", num:32, title:"What Animals Eat", ico:"🦁",
+      intro:"Level C, lesson thirty-two! What do animals eat? Yum yum! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"eat", ipa:"/iːt/", pic:"🍽️", sentence:"Different animals eat different kinds of food.", blend:"e… at…", hint:"Eat eat eat!"},
+        {word:"grass", ipa:"/ɡrɑːs/", pic:"🌿", sentence:"Cows eat grass in the field all day long.", blend:"gr… ass…", hint:"Munch munch! Grass!"},
+        {word:"meat", ipa:"/miːt/", pic:"🍖", sentence:"A lion hunts for meat because it is a predator.", blend:"m… eat…", hint:"Roar! Meat!"},
+        {word:"leaf", ipa:"/liːf/", pic:"🍃", sentence:"The giraffe stretched to reach a leaf high up.", blend:"l… eaf…", hint:"Munch! Leaf!"},
+        {word:"fish", ipa:"/fɪʃ/", pic:"🐟", sentence:"Penguins catch fish in the cold sea water.", blend:"f… ish…", hint:"Splash! Fish!"},
+        {word:"honey", ipa:"/ˈhʌn.i/", pic:"🍯", sentence:"Bears love honey but bees protect it fiercely.", blend:"ho… ney…", hint:"Buzz buzz! Honey!"},
+        {word:"seed", ipa:"/siːd/", pic:"🌻", sentence:"A bird cracked a seed with its strong beak.", blend:"s… eed…", hint:"Crack! Seed!"},
+        {word:"hunt", ipa:"/hʌnt/", pic:"🎯", sentence:"Owls hunt mice when it gets dark outside.", blend:"h… unt…", hint:"Quietly… hunt!"},
+        {word:"hungry", ipa:"/ˈhʌŋ.ɡri/", pic:"😋", sentence:"The baby birds were hungry and chirped loudly.", blend:"hun… gry…", hint:"Chirp chirp! Hungry!"},
+        {word:"food", ipa:"/fuːd/", pic:"🍎", sentence:"Every animal needs food and water to live.", blend:"f… ood…", hint:"Yummy food!"}
+      ],
+      talk:[{"q":"What do penguins catch?","pic":"🐧","answer":"fish","prompt":"Look! What do penguins catch in the sea?","hint":"Splash splash…","options":[{"pic":"🐟","text":"Fish.","keys":["fish"]},{"pic":"🍯","text":"Honey.","keys":["honey"]},{"pic":"🌿","text":"Grass.","keys":["grass"]}],"reply":"Yes! Splash! Fish!"},{"q":"What do you eat?","pic":"🍽️","prompt":"Now you! What do you eat?","options":[{"pic":"🍎","text":"I eat apples.","keys":["apple"],"after":"Crunch crunch!"},{"pic":"🍞","text":"I eat bread.","keys":["bread"],"after":"Yummy bread!"},{"pic":"🍯","text":"I eat honey.","keys":["honey"],"after":"Buzz buzz! Sweet!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"what-do-i-wear", kind:"sentence", group:"raz-c", num:33, title:"What Do I Wear", ico:"👕",
+      intro:"Level C, lesson thirty-three! What do I wear today? Look outside! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"wear", ipa:"/weə/", pic:"👕", sentence:"What shall I wear when it is raining outside?", blend:"w… ear…", hint:"Wear wear wear!"},
+        {word:"coat", ipa:"/kəʊt/", pic:"🧥", sentence:"I put on a coat because the wind was cold.", blend:"c… oat…", hint:"Warm coat!"},
+        {word:"hat", ipa:"/hæt/", pic:"🎩", sentence:"A hat keeps the sun out of my eyes.", blend:"h… at…", hint:"Tip tip! Hat!"},
+        {word:"boots", ipa:"/buːts/", pic:"🥾", sentence:"My boots splashed through every puddle on the path.", blend:"b… oots…", hint:"Splash splash! Boots!"},
+        {word:"dress", ipa:"/dres/", pic:"👗", sentence:"She wore a dress with flowers for the party.", blend:"dr… ess…", hint:"Pretty dress!"},
+        {word:"shirt", ipa:"/ʃɜːt/", pic:"👕", sentence:"His shirt got dirty when he fell in the mud.", blend:"sh… irt…", hint:"Shirt shirt!"},
+        {word:"trousers", ipa:"/ˈtraʊ.zəz/", pic:"👖", sentence:"These trousers are too long for my legs.", blend:"trou… sers…", hint:"Long trousers!"},
+        {word:"gloves", ipa:"/ɡlʌvz/", pic:"🧤", sentence:"Gloves keep my fingers warm in the snow.", blend:"gl… oves…", hint:"Warm gloves!"},
+        {word:"scarf", ipa:"/skɑːf/", pic:"🧣", sentence:"Wrap a scarf around your neck before going out.", blend:"sc… arf…", hint:"Cosy scarf!"},
+        {word:"weather", ipa:"/ˈweð.ə/", pic:"🌦️", sentence:"Check the weather before you choose your clothes.", blend:"wea… ther…", hint:"Sunny or rainy? Weather!"}
+      ],
+      talk:[{"q":"What keeps fingers warm in snow?","pic":"🧤","answer":"gloves","prompt":"Look! What keeps my fingers warm in the snow?","hint":"Warm warm…","options":[{"pic":"🧤","text":"Gloves.","keys":["gloves"]},{"pic":"🎩","text":"A hat.","keys":["hat"]},{"pic":"🥾","text":"Boots.","keys":["boots"]}],"reply":"Yes! Warm gloves!"},{"q":"What are you wearing today?","pic":"👕","prompt":"Now you! What are you wearing today?","options":[{"pic":"👕","text":"I am wearing a shirt.","keys":["shirt"],"after":"Nice shirt!"},{"pic":"👗","text":"I am wearing a dress.","keys":["dress"],"after":"Pretty dress!"},{"pic":"🧥","text":"I am wearing a coat.","keys":["coat"],"after":"Warm coat!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"what-i-want", kind:"sentence", group:"raz-c", num:34, title:"What I Want", ico:"🎁",
+      intro:"Level C, lesson thirty-four! What I want! Wish wish wish! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"want", ipa:"/wɒnt/", pic:"🎁", sentence:"I know what I want for my birthday this year.", blend:"w… ant…", hint:"I want I want!"},
+        {word:"wish", ipa:"/wɪʃ/", pic:"⭐", sentence:"Make a wish and blow out the candles quickly.", blend:"w… ish…", hint:"Shh… wish!"},
+        {word:"toy", ipa:"/tɔɪ/", pic:"🧸", sentence:"The toy in the shop window looked wonderful.", blend:"t… oy…", hint:"Fun toy!"},
+        {word:"book", ipa:"/bʊk/", pic:"📖", sentence:"I want a book about dinosaurs and volcanoes.", blend:"b… ook…", hint:"Story book!"},
+        {word:"bike", ipa:"/baɪk/", pic:"🚲", sentence:"A red bike would make me very happy indeed.", blend:"b… ike…", hint:"Ring ring! Bike!"},
+        {word:"puppy", ipa:"/ˈpʌp.i/", pic:"🐶", sentence:"She wanted a puppy to play with every day.", blend:"pu… ppy…", hint:"Woof woof! Puppy!"},
+        {word:"please", ipa:"/pliːz/", pic:"🙏", sentence:"Say please when you ask for something nicely.", blend:"pl… ease…", hint:"Please please!"},
+        {word:"thank", ipa:"/θæŋk/", pic:"💛", sentence:"Remember to thank people who give you gifts.", blend:"th… ank…", hint:"Thank you!"},
+        {word:"wait", ipa:"/weɪt/", pic:"⏳", sentence:"Sometimes we must wait for the things we want.", blend:"w… ait…", hint:"Wait wait wait…"},
+        {word:"happy", ipa:"/ˈhæp.i/", pic:"😊", sentence:"Getting what we want does not always make us happy.", blend:"ha… ppy…", hint:"Happy happy!"}
+      ],
+      talk:[{"q":"What looked wonderful in the shop window?","pic":"🧸","answer":"toy","prompt":"Look! What looked wonderful in the shop window?","hint":"Fun fun fun…","options":[{"pic":"🧸","text":"The toy.","keys":["toy"]},{"pic":"📖","text":"The book.","keys":["book"]},{"pic":"🚲","text":"The bike.","keys":["bike"]}],"reply":"Yes! The wonderful toy!"},{"q":"What do you want?","pic":"🎁","prompt":"Now you! What do you want?","options":[{"pic":"🚲","text":"I want a bike.","keys":["bike"],"after":"Ring ring! Whee!"},{"pic":"🐶","text":"I want a puppy.","keys":["puppy"],"after":"Woof woof! Cute!"},{"pic":"📖","text":"I want a book.","keys":["book"],"after":"Story time!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"what-is-at-the-zoo", kind:"sentence", group:"raz-c", num:35, title:"What Is at the Zoo", ico:"🦁",
+      intro:"Level C, lesson thirty-five! At the zoo! Lions and elephants! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"zoo", ipa:"/zuː/", pic:"🦁", sentence:"We went to the zoo on Saturday morning together.", blend:"z… oo…", hint:"Zoo zoo! Hooray!"},
+        {word:"lion", ipa:"/ˈlaɪ.ən/", pic:"🦁", sentence:"The lion roared loudly and shook his mane.", blend:"li… on…", hint:"Roar! Lion!"},
+        {word:"elephant", ipa:"/ˈel.ɪ.fənt/", pic:"🐘", sentence:"An elephant sprayed water over its back.", blend:"e… le… phant…", hint:"Splash! Elephant!"},
+        {word:"monkey", ipa:"/ˈmʌŋ.ki/", pic:"🐒", sentence:"The monkey swung from branch to branch quickly.", blend:"mon… key…", hint:"Swing swing! Monkey!"},
+        {word:"giraffe", ipa:"/dʒɪˈrɑːf/", pic:"🦒", sentence:"A giraffe has a very long neck for leaves.", blend:"gi… raffe…", hint:"Tall giraffe!"},
+        {word:"penguin", ipa:"/ˈpeŋ.ɡwɪn/", pic:"🐧", sentence:"The penguin waddled across the ice to the water.", blend:"pen… guin…", hint:"Waddle waddle! Penguin!"},
+        {word:"zebra", ipa:"/ˈzeb.rə/", pic:"🦓", sentence:"A zebra has black and white stripes all over.", blend:"ze… bra…", hint:"Stripy zebra!"},
+        {word:"snake", ipa:"/sneɪk/", pic:"🐍", sentence:"The snake slid silently through the long grass.", blend:"sn… ake…", hint:"Sss! Snake!"},
+        {word:"keeper", ipa:"/ˈkiː.pə/", pic:"🧑‍🌾", sentence:"The keeper fed the animals early every morning.", blend:"kee… per…", hint:"Kind keeper!"},
+        {word:"cage", ipa:"/keɪdʒ/", pic:"🦁", sentence:"The tigers rested inside their big shady cage.", blend:"c… age…", hint:"Big cage!"}
+      ],
+      talk:[{"q":"Who has a very long neck?","pic":"🦒","answer":"giraffe","prompt":"Look! Who has a very long neck for leaves?","hint":"Tall tall tall…","options":[{"pic":"🦒","text":"The giraffe.","keys":["giraffe"]},{"pic":"🦁","text":"The lion.","keys":["lion"]},{"pic":"🐧","text":"The penguin.","keys":["penguin"]}],"reply":"Yes! Tall giraffe!"},{"q":"What animal do you like at the zoo?","pic":"🦁","prompt":"Now you! What animal do you like at the zoo?","options":[{"pic":"🦁","text":"I like the lion.","keys":["lion"],"after":"Roar! Lion!"},{"pic":"🐘","text":"I like the elephant.","keys":["elephant"],"after":"Splash! Elephant!"},{"pic":"🐒","text":"I like the monkey.","keys":["monkey"],"after":"Swing swing! Monkey!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"whats-my-job", kind:"sentence", group:"raz-c", num:36, title:"What's My Job", ico:"🧑‍🚒",
+      intro:"Level C, lesson thirty-six! What's my job? Guess guess! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"job", ipa:"/dʒɒb/", pic:"💼", sentence:"Every job helps people in a different way.", blend:"j… ob…", hint:"Job job job!"},
+        {word:"firefighter", ipa:"/ˈfaɪəˌfaɪ.tə/", pic:"🧑‍🚒", sentence:"A firefighter puts out fires and rescues people.", blend:"fire… fi… ghter…", hint:"Splash! Firefighter!"},
+        {word:"doctor", ipa:"/ˈdɒk.tə/", pic:"🩺", sentence:"The doctor listened to my heart with a stethoscope.", blend:"doc… tor…", hint:"Kind doctor!"},
+        {word:"teacher", ipa:"/ˈtiː.tʃə/", pic:"👩‍🏫", sentence:"Our teacher helps us learn new things every day.", blend:"tea… cher…", hint:"Hello teacher!"},
+        {word:"farmer", ipa:"/ˈfɑː.mə/", pic:"🧑‍🌾", sentence:"A farmer grows vegetables and looks after animals.", blend:"far… mer…", hint:"Moo baa! Farmer!"},
+        {word:"baker", ipa:"/ˈbeɪ.kə/", pic:"🧑‍🍳", sentence:"The baker wakes up early to make fresh bread.", blend:"ba… ker…", hint:"Yummy bread! Baker!"},
+        {word:"driver", ipa:"/ˈdraɪ.və/", pic:"🚌", sentence:"The bus driver stopped safely at every bus stop.", blend:"dri… ver…", hint:"Beep beep! Driver!"},
+        {word:"nurse", ipa:"/nɜːs/", pic:"👩‍⚕️", sentence:"A nurse looks after sick people in hospital.", blend:"n… urse…", hint:"Kind nurse!"},
+        {word:"artist", ipa:"/ˈɑː.tɪst/", pic:"🎨", sentence:"An artist paints pictures that tell stories.", blend:"ar… tist…", hint:"Paint paint! Artist!"},
+        {word:"helper", ipa:"/ˈhel.pə/", pic:"🤝", sentence:"Everyone can be a helper in their community.", blend:"hel… per…", hint:"Helper helper!"}
+      ],
+      talk:[{"q":"Who puts out fires?","pic":"🧑‍🚒","answer":"firefighter","prompt":"Look! Who puts out fires and rescues people?","hint":"Splash splash…","options":[{"pic":"🧑‍🚒","text":"The firefighter.","keys":["firefighter"]},{"pic":"🩺","text":"The doctor.","keys":["doctor"]},{"pic":"🧑‍🍳","text":"The baker.","keys":["baker"]}],"reply":"Yes! Splash! Firefighter!"},{"q":"What job do you want?","pic":"💼","prompt":"Now you! What job do you want?","options":[{"pic":"🧑‍🚒","text":"I want to be a firefighter.","keys":["firefighter"],"after":"Splash! Hero!"},{"pic":"🩺","text":"I want to be a doctor.","keys":["doctor"],"after":"Kind doctor!"},{"pic":"👩‍🏫","text":"I want to be a teacher.","keys":["teacher"],"after":"Hello teacher!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"when-is-nighttime", kind:"sentence", group:"raz-c", num:37, title:"When Is Nighttime", ico:"🌙",
+      intro:"Level C, lesson thirty-seven! Nighttime! Stars and moon! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"night", ipa:"/naɪt/", pic:"🌙", sentence:"At night the stars come out to twinkle.", blend:"n… ight…", hint:"Good night!"},
+        {word:"dark", ipa:"/dɑːk/", pic:"🌑", sentence:"It gets dark earlier in winter than summer.", blend:"d… ark…", hint:"Dark dark dark!"},
+        {word:"moon", ipa:"/muːn/", pic:"🌙", sentence:"The moon glowed softly above the quiet houses.", blend:"m… oon…", hint:"Hello moon!"},
+        {word:"star", ipa:"/stɑː/", pic:"⭐", sentence:"I counted a star and then another one appeared.", blend:"st… ar…", hint:"Twinkle twinkle! Star!"},
+        {word:"sleep", ipa:"/sliːp/", pic:"😴", sentence:"Children need to sleep well to grow strong.", blend:"sl… eep…", hint:"Shh… sleep."},
+        {word:"dream", ipa:"/driːm/", pic:"💭", sentence:"I had a dream about flying over mountains.", blend:"dr… eam…", hint:"Dream dream dream!"},
+        {word:"owl", ipa:"/aʊl/", pic:"🦉", sentence:"An owl hooted from the tree outside my window.", blend:"o… wl…", hint:"Hoot hoot! Owl!"},
+        {word:"quiet", ipa:"/ˈkwaɪ.ət/", pic:"🤫", sentence:"The street was quiet after everyone went to bed.", blend:"qui… et…", hint:"Shh… quiet."},
+        {word:"pyjamas", ipa:"/pɪˈdʒɑː.məz/", pic:"👕", sentence:"I put on my pyjamas and brushed my teeth.", blend:"py… ja… mas…", hint:"Cosy pyjamas!"},
+        {word:"morning", ipa:"/ˈmɔː.nɪŋ/", pic:"🌅", sentence:"In the morning the sun rises and birds sing.", blend:"mor… ning…", hint:"Good morning!"}
+      ],
+      talk:[{"q":"Who hooted from the tree?","pic":"🦉","answer":"owl","prompt":"Look! Who hooted from the tree outside?","hint":"Hoot hoot…","options":[{"pic":"🦉","text":"The owl.","keys":["owl"]},{"pic":"🐱","text":"The cat.","keys":["cat"]},{"pic":"🐶","text":"The dog.","keys":["dog"]}],"reply":"Yes! Hoot hoot, owl!"},{"q":"What do you do at night?","pic":"🌙","prompt":"Now you! What do you do at night?","options":[{"pic":"😴","text":"I sleep in my bed.","keys":["sleep"],"after":"Shh… sleep well!"},{"pic":"📖","text":"I read a story.","keys":["story"],"after":"Story time!"},{"pic":"⭐","text":"I look at the stars.","keys":["star"],"after":"Twinkle twinkle!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"who-who-who", kind:"sentence", group:"raz-c", num:38, title:"Who Who Who", ico:"🦉",
+      intro:"Level C, lesson thirty-eight! Who who who? Who is that? Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"who", ipa:"/huː/", pic:"❓", sentence:"Who knocked on the door so early this morning?", blend:"wh… o…", hint:"Who who who?"},
+        {word:"owl", ipa:"/aʊl/", pic:"🦉", sentence:"The owl asked who was awake in the forest.", blend:"o… wl…", hint:"Hoot hoot! Owl!"},
+        {word:"knock", ipa:"/nɒk/", pic:"🚪", sentence:"Please knock before you come into my room.", blend:"kn… ock…", hint:"Knock knock knock!"},
+        {word:"door", ipa:"/dɔː/", pic:"🚪", sentence:"Someone stood behind the door and giggled quietly.", blend:"d… oor…", hint:"Creak! Door!"},
+        {word:"guess", ipa:"/ɡes/", pic:"🤔", sentence:"Can you guess who is hiding behind the curtain?", blend:"g… uess…", hint:"Guess guess guess!"},
+        {word:"hide", ipa:"/haɪd/", pic:"🙈", sentence:"The children liked to hide and jump out shouting.", blend:"h… ide…", hint:"Hide hide! Boo!"},
+        {word:"find", ipa:"/faɪnd/", pic:"🎉", sentence:"I will find you wherever you are hiding.", blend:"f… ind…", hint:"Find find! Found you!"},
+        {word:"friend", ipa:"/frend/", pic:"🧑‍🤝‍🧑", sentence:"My best friend surprised me at the door.", blend:"fr… iend…", hint:"Best friend!"},
+        {word:"laugh", ipa:"/lɑːf/", pic:"😂", sentence:"We started to laugh when the game finished.", blend:"l… augh…", hint:"Ha ha ha! Laugh!"},
+        {word:"surprise", ipa:"/səˈpraɪz/", pic:"😲", sentence:"What a surprise to see you here today!", blend:"sur… prise…", hint:"Wow! Surprise!"}
+      ],
+      talk:[{"q":"Who asked who was awake?","pic":"🦉","answer":"owl","prompt":"Look! Who asked who was awake in the forest?","hint":"Hoot hoot…","options":[{"pic":"🦉","text":"The owl.","keys":["owl"]},{"pic":"🦊","text":"The fox.","keys":["fox"]},{"pic":"🐰","text":"The rabbit.","keys":["rabbit"]}],"reply":"Yes! Hoot hoot, owl!"},{"q":"Can you knock on the door?","pic":"🚪","prompt":"Now you! Can you knock on the door?","options":[{"pic":"🚪","text":"Knock knock knock.","keys":["knock"],"after":"Who is there? Hello!"},{"pic":"🙈","text":"I can hide.","keys":["hide"],"after":"Hide hide! Boo!"},{"pic":"😂","text":"I can laugh.","keys":["laugh"],"after":"Ha ha ha!"}],"reply":"Good talking!"}]
+    },
+    {
+      id:"yummy-yummy", kind:"sentence", group:"raz-c", num:39, title:"Yummy Yummy", ico:"😋",
+      intro:"Level C, lesson thirty-nine! Yummy yummy! Tasty food! Word first, then a phrase, then the sentence!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      gameWrong:"{word}",
+      gameTap:"the {word} picture",
+      gameYes:"Yes! You said {word}!",
+      words:[
+        {word:"yummy", ipa:"/ˈjʌm.i/", pic:"😋", sentence:"The strawberry cake was yummy with cream on top.", blend:"yu… mmy…", hint:"Yummy yummy!"},
+        {word:"tasty", ipa:"/ˈteɪ.sti/", pic:"👅", sentence:"Grandma makes tasty soup with vegetables from her garden.", blend:"ta… sty…", hint:"Tasty tasty!"},
+        {word:"sweet", ipa:"/swiːt/", pic:"🍬", sentence:"Honey is sweet and sticky on your fingers.", blend:"sw… eet…", hint:"Sweet sweet!"},
+        {word:"sour", ipa:"/saʊə/", pic:"🍋", sentence:"The lemon was sour and made my face scrunch.", blend:"s… our…", hint:"Ooh! Sour!"},
+        {word:"salty", ipa:"/ˈsɒl.ti/", pic:"🧂", sentence:"Popcorn tastes salty with a little butter melted.", blend:"sal… ty…", hint:"Salty salty!"},
+        {word:"crunchy", ipa:"/ˈkrʌn.tʃi/", pic:"🥕", sentence:"A crunchy carrot is good for your teeth.", blend:"crun… chy…", hint:"Crunch crunch! Crunchy!"},
+        {word:"soft", ipa:"/sɒft/", pic:"🍞", sentence:"Fresh bread is soft inside and crusty outside.", blend:"s… oft…", hint:"Soft soft soft!"},
+        {word:"hot", ipa:"/hɒt/", pic:"🍲", sentence:"Be careful because the soup is very hot.", blend:"h… ot…", hint:"Blow blow! Hot!"},
+        {word:"cold", ipa:"/kəʊld/", pic:"🍦", sentence:"Ice cream is cold and melts on your tongue.", blend:"c… old…", hint:"Brrr! Cold!"},
+        {word:"delicious", ipa:"/dɪˈlɪʃ.əs/", pic:"😋", sentence:"Everything was delicious so we thanked the cook.", blend:"de… li… cious…", hint:"Mmm! Delicious!"}
+      ],
+      talk:[{"q":"What made my face scrunch?","pic":"🍋","answer":"lemon","prompt":"Look! What made my face scrunch up?","hint":"Sour sour…","options":[{"pic":"🍋","text":"The lemon.","keys":["lemon"]},{"pic":"🍬","text":"The sweet.","keys":["sweet"]},{"pic":"🍦","text":"The ice cream.","keys":["ice"]}],"reply":"Yes! Ooh, sour lemon!"},{"q":"What food is yummy?","pic":"😋","prompt":"Now you! What food is yummy?","options":[{"pic":"🍰","text":"Cake is yummy.","keys":["cake"],"after":"Yummy yummy cake!"},{"pic":"🍦","text":"Ice cream is yummy.","keys":["ice"],"after":"Cold and yummy!"},{"pic":"🍓","text":"Strawberries are yummy.","keys":["strawberry"],"after":"Sweet and yummy!"}],"reply":"Good talking!"}]
     }
   ];
 
@@ -3063,6 +3923,10 @@
     sledge:["sled","sledges"], snowball:["snowballs","snow ball"], cocoa:["coco","cocoas"],
     freeze:["freezes"], cheep:["cheap"], tweet:["tweets"]
   });
+  /* aliases for the RAZ-C word lists */
+  Object.assign(WORD_ALIASES, {
+    add:["adds"], again:["agains"], altogether:["altogethers"], arrive:["arrives"], astronaut:["astronauts"], autumn:["autumns"], away:["aways"], baker:["bakers"], band:["bands"], beat:["beats"], belt:["belts"], bicycle:["bicycles"], blow:["blows"], brave:["braves"], build:["builds"], busy:["busys"], calm:["calms"], candle:["candles"], careful:["carefuls"], chance:["chances"], change:["changes"], chip:["chips"], chop:["chops"], clap:["claps"], close:["closes"], coat:["coats"], collect:["collects"], confident:["confidents"], creamy:["creamys"], croak:["croaks"], crunchy:["crunchys"], dancer:["dancers"], dangerous:["dangerou"], dark:["darks"], deep:["deeps"], delicious:["deliciou"], dinner:["dinners"], doctor:["doctors"], drill:["drills"], drive:["drives"], earth:["earths"], eat:["eats"], enough:["enoughs"], everywhere:["everywheres"], fair:["fairs"], farmer:["farmers"], fast:["fasts"], favourite:["favourites"], fin:["fins"], find:["finds"], finger:["fingers"], firefighter:["firefighters"], fix:["fixs"], float:["floats"], found:["founds"], fresh:["freshs"], game:["games"], group:["groups"], guess:["gues"], hammer:["hammers"], hard:["hards"], hello:["hellos"], helper:["helpers"], hero:["heros"], hide:["hides"], hotel:["hotels"], hunt:["hunts"], jam:["jams"], job:["jobs"], join:["joins"], journey:["journeys"], keeper:["keepers"], kind:["kinds"], knock:["knocks"], legs:["leg"], less:["les"], lid:["lids"], lion:["lions"], lost:["losts"], loud:["louds"], luck:["lucks"], lucky:["luckys"], many:["manys"], mash:["mashs"], meat:["meats"], melt:["melts"], more:["mores"], nail:["nails"], night:["nights"], nut:["nuts"], ocean:["oceans"], onion:["onions"], open:["opens"], party:["partys"], pasta:["pastas"], patient:["patients"], peanut:["peanuts"], peas:["pea"], photo:["photos"], pile:["piles"], pilot:["pilots"], planet:["planets"], please:["pleases"], pocket:["pockets"], present:["presents"], prize:["prizes"], pumpkin:["pumpkins"], purr:["purrs"], pyjamas:["pyjama"], quiet:["quiets"], rake:["rakes"], return:["returns"], rough:["roughs"], round:["rounds"], salad:["salads"], salsa:["salsas"], salty:["saltys"], saw:["saws"], screwdriver:["screwdrivers"], search:["searchs"], shut:["shuts"], silly:["sillys"], singer:["singers"], sleep:["sleeps"], small:["smalls"], smooth:["smooths"], soft:["softs"], sound:["sounds"], sour:["sours"], space:["spaces"], sparkle:["sparkles"], spicy:["spicys"], squirrel:["squirrels"], station:["stations"], steam:["steams"], surprise:["surprises"], sweet:["sweets"], taste:["tastes"], tasty:["tastys"], telescope:["telescopes"], think:["thinks"], tool:["tools"], total:["totals"], trip:["trips"], trousers:["trouser"], truck:["trucks"], trunk:["trunks"], try:["trys"], tune:["tunes"], turn:["turns"], twenty:["twentys"], wear:["wears"], weather:["weathers"], who:["whos"], why:["whys"], win:["wins"], wind:["winds"], wish:["wishs"], wont:["wont","want"], wonder:["wonders"], wood:["woods"], yummy:["yummys"], ollie:["olly","ollie"], allie:["ally","allie"], mongo:["mango","mongo"], cutie:["cutie","cuty"], grandma:["grandma","granma"], far:["far"], never:["never"], birdhouse:["bird house"], "won t":["wont","want"]
+  });
   /* a different lesson word is evidence of a wrong answer, never a fuzzy match */
   var KNOWN_WORDS = {
     acorn:1,again:1,alone:1,angry:1,ant:1,apple:1,apples:1,artist:1,
@@ -3152,6 +4016,10 @@
    "sing dance play friend hand park school beach zoo shop market garden " +
    "farm zebra tiger cat shirt road fox mouse snow snowman skate sledge " +
    "mitten scarf snowball cocoa freeze").split(" ").forEach(function(w){
+    KNOWN_WORDS[w] = 1;
+  });
+  /* RAZ-C target words are known words too */
+  ("add again allie altogether angry answer apple arrive artist astronaut autumn away baby bag baker ball balloon band beat behind bell belt bicycle big bike birdhouse birthday blow book boots bowl box brave build bus busy butter cage cake calm candle car careful carrot cat chair chance change chase cheese chip chop clap climb close coat coin cold collect confident cook cool count creamy croak crunchy cup cutie dance dancer dangerous dark deep delicious dice dinner doctor door draw dream dress drill drive driver drum duck earth eat egg elephant enough everywhere excited eyes fair farmer fast favourite fin find finger finish firefighter fish fix float food forest found fresh friend frog game giraffe gloves grandma grass group grow guess guitar hammer happy hard hat heavy hello help helper hero hide home honey hot hotel hungry hunt jam job join journey jump keeper kind knock laugh leaf learn legs lemon less lid lion listen look lost loud luck lucky many map mash meat melt milk mix mongo monkey moon more morning mountain mouse mouth music nail night noise number nurse nut ocean ollie onion open owl pack park party pasta patient peanut peas penguin photo pile pilot pizza planet please pocket pond potato present prize proud puddle pumpkin puppy purr pyjamas question quiet rain rake read return road rock rocket roll rough round sad salad salsa salty saw scared scarf screwdriver search seat seed share shark shell shirt shout shut shy silly sing singer sit sky sleep small smile smooth snake snow snowman soft song sound sour space sparkle spicy spoon squirrel star station steam stick stone stop story strawberry sun surprise surprised sweet tadpole tail taste tasty teacher teeth telescope ten thank think ticket tired together tomato tool total toy train trip trousers truck trunk try tune turn twenty under wait want wave wear weather wheel whisper who why win wind window winter wish wonder wont wood write yummy zebra zip zoo").split(" ").forEach(function(w){
     KNOWN_WORDS[w] = 1;
   });
   /* ---------- state ---------- */
