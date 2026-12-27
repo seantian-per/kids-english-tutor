@@ -3303,8 +3303,18 @@
       if(pendingSpeak){ var p = pendingSpeak; pendingSpeak = null; speak(p.text, p.rate, p.onDone); }
     }, 900);
   }
+  /* Lesson titles and phase introductions are read a bit faster
+     than the slow model pace the child repeats after. speak() also
+     accepts an array of {t, r} segments so one prompt can do both:
+     brisk intro first, then the slow model repetitions. */
+  var INTRO_RATE = 0.9;
   function speak(text, rate, onDone){
-    state.lastSay = text;
+    var segs = Array.isArray(text)
+      ? text.filter(function(s){ return s && s.t; })
+      : [{t:text, r:rate}];
+    if(!segs.length) segs = [{t:"", r:rate}];
+    state.lastSay = segs.map(function(s){ return s.t; }).join(" ");
+    state.lastSaySegs = segs;
     if(state.soundOn) pauseCapture(); /* never record Sunny's own voice */
     var seq = ++speakSeq;
     var finished = false;
@@ -3327,18 +3337,27 @@
     if(!voice) pickVoice();
     try{
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = accentLang();
-      u.rate = rate || 0.7;   /* slow, clear teaching pace */
-      u.pitch = 1.03;          /* near-natural pitch — high pitch sounds robotic */
-      if(voice) u.voice = voice;
       speaking = true;
       sunny.classList.add("talking");
-      u.onend = done;
-      u.onerror = done;
-      window.speechSynthesis.speak(u);
-      /* safety net: some browsers drop onend — never stall the lesson */
-      setTimeout(done, 2200 + text.length * (150 / (rate || 0.7)));
+      (function play(i){
+        if(finished || seq !== speakSeq) return;
+        if(i >= segs.length){ done(); return; }
+        var seg = segs[i], segRate = seg.r || rate || 0.7, advanced = false;
+        function next(){
+          if(advanced || finished || seq !== speakSeq) return;
+          advanced = true; play(i + 1);
+        }
+        var u = new SpeechSynthesisUtterance(seg.t);
+        u.lang = accentLang();
+        u.rate = segRate;      /* slow, clear teaching pace for models */
+        u.pitch = 1.03;          /* near-natural pitch — high pitch sounds robotic */
+        if(voice) u.voice = voice;
+        u.onend = next;
+        u.onerror = next;
+        window.speechSynthesis.speak(u);
+        /* safety net: some browsers drop onend — never stall the lesson */
+        setTimeout(next, 2200 + seg.t.length * (150 / segRate));
+      })(0);
     }catch(e){ done(); }
   }
   function cancelSpeech(){
@@ -4946,6 +4965,14 @@
         return mw + ". " + w.blend + " " + mw + ".";
       return mw + ". " + mw + ".";
     }
+    /* title / phase introduction, read briskly before the slow model */
+    var intro = (first && stage === "word"
+        ? (warm ? "First, let's practise your tricky words! "
+                : L.intro + " ")
+        : "")
+      + (stage === "phrase" ? "Now a phrase! "
+         : stage === "sentence" ? "Now the whole sentence! "
+         : first ? "" : (warm ? "Another tricky word! " : "New word! "));
     return {
       listenText: stage === "word" ? "I'm listening… say “" + w.word + "”!"
         : stage === "phrase" ? "I'm listening… say the phrase!"
@@ -4954,14 +4981,10 @@
       mistakeWord: {w:w, hl: w.hl || (warm ? null : L.hl),
         lessonId: warm ? (w._lessonId || L.id) : L.id,
         lessonTitle: warm ? (w._lessonTitle || L.title) : L.title},
-      promptSpeak: (first && stage === "word"
-          ? (warm ? "First, let's practise your tricky words! "
-                  : L.intro + " ")
-          : "")
-        + (stage === "phrase" ? "Now a phrase! "
-           : stage === "sentence" ? "Now the whole sentence! "
-           : first ? "" : (warm ? "Another tricky word! " : "New word! "))
-        + model,
+      promptSpeak: intro
+        ? [{t:intro, r:INTRO_RATE},
+           {t:model, r:stage === "word" ? 0.66 : 0.68}]
+        : model,
       promptRate: stage === "word" ? 0.66 : 0.68,
       check: function(alts){
         var missed = keys.filter(function(k){ return !heardWord(alts, k); });
@@ -5185,13 +5208,13 @@
       : layer === "phraseUp"
         ? phraseSay + " " + phraseSay + " Your turn! Say the phrase!"
         : w.sentence + " Now you read it all!";
+    var readIntro = (state.reviewIdx === 0
+        ? "Review time! Let's read all " + L.words.length
+          + " sentences again! "
+        : "")
+      + "Sentence " + (state.reviewIdx+1) + ". Listen: ";
     var prompt =
-      layer === "read"
-        ? (state.reviewIdx === 0
-            ? "Review time! Let's read all " + L.words.length
-              + " sentences again! "
-            : "")
-          + "Sentence " + (state.reviewIdx+1) + ". Listen: " + model
+      layer === "read" ? readIntro + model
       : layer === "retry" ? "Good try! Listen slowly. " + model
       : layer === "phrase" ? "Let's make it smaller. Listen: " + model
       : layer === "word"
@@ -5214,7 +5237,11 @@
           : "I'm listening… read the sentence!",
       modelSpeak: model,
       mistakeWord: {w:w, hl: w.hl || L.hl, lessonId:L.id, lessonTitle:L.title},
-      promptSpeak: prompt,
+      /* brisk phase intro, then the slow sentence model; the
+         correction layers below keep their slow pace throughout */
+      promptSpeak: layer === "read"
+        ? [{t:readIntro, r:INTRO_RATE}, {t:model, r:0.68}]
+        : prompt,
       promptRate: layer === "retry" ? 0.6
         : layer === "word" ? 0.62 : 0.68,
       check: function(alts){
@@ -5331,7 +5358,7 @@
         + " sentences right first time!",
       speak:"Review done! You read " + firstTry + " out of " + total
         + " sentences right first time! Super reading! Now the Challenge!",
-      rate:0.7,
+      rate:INTRO_RATE,
       next:function(){
         state.inReview = false; state.talkIdx = 0; renderTalk();
       }
@@ -5656,6 +5683,7 @@
       listenText: "I'm listening… say “play again”!",
       promptSpeak: "Hooray! You did it! " + L.title + " is done! You earned "
         + state.lessonStars + " stars! Say: play again! Or: next lesson! Or: home!",
+      promptRate: INTRO_RATE,
       check: function(alts){
         if(heardWord(alts, "home")) return {ok:true, action:"home"};
         if(heardWord(alts, "again") || heardWord(alts, "play")) return {ok:true, action:"again"};
@@ -5754,7 +5782,8 @@
     }
   });
   $("hearBtn").addEventListener("click", function(){
-    speak(state.lastSay, 0.7, function(){ resumeFlow(false); });
+    /* replay with the same segment rates (brisk intro, slow model) */
+    speak(state.lastSaySegs || state.lastSay, 0.7, function(){ resumeFlow(false); });
   });
 
   function paintVoiceToggle(){
