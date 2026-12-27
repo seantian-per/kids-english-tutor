@@ -125,21 +125,23 @@
     padding:24px;box-shadow:var(--shadow);margin-top:18px;backdrop-filter:blur(3px);}
   .panel h2{font-family:"Baloo 2",inherit;font-size:clamp(26px,4.4vw,36px);margin:0 0 4px;line-height:1.12;}
   .panel .sub{font-size:19px;font-weight:800;color:#54617f;margin:0 0 18px;}
-  .lesson-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  .lesson-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
   .lesson-card{border:4px solid var(--ink);border-radius:30px;padding:22px;text-align:left;box-shadow:0 7px 0 rgba(37,48,77,.9);
-    transition:transform .12s ease;display:block;width:100%;}
+    transition:transform .12s ease;display:flex;flex-direction:column;align-items:flex-start;width:100%;}
   .lesson-card:hover{transform:translateY(-4px) rotate(-.4deg);}
   .lesson-card:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(37,48,77,.9);}
   .lesson-card.a{background:linear-gradient(160deg,#fff6d8,#ffe3a3);}
   .lesson-card.e{background:linear-gradient(160deg,#e2fbff,#b8ecff);}
+  .lesson-card.faces{background:linear-gradient(160deg,#ffe9f3,#ffc7dd);}
   .lesson-card .tag{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;padding:4px 14px;font-weight:900;font-size:15px;letter-spacing:.04em;}
   .lesson-card h3{font-family:"Baloo 2",inherit;font-size:34px;margin:10px 0 2px;line-height:1.05;}
   .lesson-card .sound{font-size:20px;font-weight:900;color:#54617f;margin:0 0 12px;}
   .lesson-card .sound b{color:var(--coral);font-size:24px;}
   .word-row{display:flex;gap:6px;flex-wrap:wrap;font-size:38px;line-height:1.15;margin-bottom:16px;}
-  .lesson-card .go{display:inline-flex;align-items:center;gap:8px;background:var(--coral);color:#fff;border:3px solid var(--ink);
+  .lesson-card .go{display:inline-flex;align-items:center;gap:8px;margin-top:auto;background:var(--coral);color:#fff;border:3px solid var(--ink);
     border-radius:999px;padding:10px 24px;font-size:21px;font-weight:900;box-shadow:0 5px 0 rgba(37,48,77,.9);}
   .lesson-card.e .go{background:var(--purple);}
+  .lesson-card.faces .go{background:var(--teal);}
 
   .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;}
   .how div{background:#fff;border:3px solid var(--ink);border-radius:24px;padding:16px;text-align:center;font-weight:900;font-size:18px;box-shadow:0 5px 0 rgba(37,48,77,.55);}
@@ -240,6 +242,9 @@
     font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     white-space:pre-wrap;word-break:break-word;}
 
+  @media (max-width:900px){
+    .lesson-grid{grid-template-columns:1fr;}
+  }
   @media (max-width:720px){
     .stage{grid-template-columns:1fr;justify-items:center;}
     .sunny{width:168px;}
@@ -415,6 +420,47 @@
           ],
           reply:"Super counting!" }
       ]
+    },
+    {
+      id:"faces", kind:"faces", num:3, title:"Faces",
+      cardLine:"<b>happy, sad…</b> How do you feel?",
+      intro:"Lesson three! Faces! How do you feel? Listen to my five words!",
+      words:[
+        {word:"happy", pic:"😊", sentence:"I am happy.", blend:"ha… ppy…",
+         hint:"Smile big! Happy!",
+         say:"happy! Look at my face. I am happy. Happy!"},
+        {word:"sad", pic:"😢", sentence:"She is sad.", blend:"s… a… d…",
+         hint:"Sad face… boo hoo. Sad!",
+         say:"sad. Look at her face. She is sad. Sad."},
+        {word:"angry", pic:"😠", sentence:"He is angry.", blend:"an… gry…",
+         hint:"Grr! Angry face! Angry!",
+         say:"angry! Look at his face. He is angry. Angry!"},
+        {word:"sleepy", pic:"😴", sentence:"The baby is sleepy.", blend:"slee… py…",
+         hint:"Yawn… sleepy…",
+         say:"sleepy. Shh… The baby is sleepy. Sleepy."},
+        {word:"surprised", pic:"😲", sentence:"We are surprised!", blend:"sur… prised…",
+         hint:"Wow! Big eyes! Surprised!",
+         say:"surprised! Wow! We are surprised! Surprised!"}
+      ],
+      talk:[
+        { q:"How does she feel?", pic:"😢", answer:"sad",
+          prompt:"Look at her face. How does she feel?",
+          hint:"Look at her face. Boo hoo…",
+          options:[
+            {pic:"😊", text:"She is happy.", keys:["happy"]},
+            {pic:"😢", text:"She is sad.", keys:["sad"]},
+            {pic:"😠", text:"She is angry.", keys:["angry"]}
+          ],
+          reply:"Yes! Good talking!" },
+        { q:"How do you feel?", pic:"🙂",
+          prompt:"Now you! How do you feel?",
+          options:[
+            {pic:"😊", text:"I am happy.", keys:["happy"], after:"Me too! I am happy too!"},
+            {pic:"😴", text:"I am sleepy.", keys:["sleepy"], after:"Time for a little rest!"},
+            {pic:"😲", text:"I am surprised.", keys:["surprised"], after:"Wow! Me too!"}
+          ],
+          reply:"Thank you for telling me!" }
+      ]
     }
   ];
 
@@ -429,10 +475,12 @@
   var WORD_ALIASES = {
     cat:["kat","ket"], map:["mep"], bag:["beg","back"], hat:["het"],
     apple:["appel","aple","appo"], bed:["bad"], pen:["pan"], red:["read","rad"],
-    ten:["tan","tin"], hen:["han"]
+    ten:["tan","tin"], hen:["han"],
+    happy:["happie","hapy"], sad:["sed"], angry:["angree","hungry"],
+    sleepy:["sleepie","sweepy"], surprised:["surprise","suprised","surprized"]
   };
   /* a different lesson word is evidence of a wrong answer, never a fuzzy match */
-  var KNOWN_WORDS = {cat:1,map:1,bag:1,hat:1,apple:1,bed:1,pen:1,red:1,ten:1,hen:1,yes:1,no:1};
+  var KNOWN_WORDS = {cat:1,map:1,bag:1,hat:1,apple:1,bed:1,pen:1,red:1,ten:1,hen:1,yes:1,no:1,happy:1,sad:1,angry:1,sleepy:1,surprised:1};
 
   /* ---------- state ---------- */
   var savedAccent = null;
@@ -720,6 +768,7 @@
 
   /* ---------- helpers ---------- */
   function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function aAn(word){ return /^[aeiou]/i.test(word) ? "an" : "a"; }
   function wordHTML(word, vowel){
     var out = "", done = false;
     for(var i=0;i<word.length;i++){
@@ -1259,7 +1308,7 @@
       return '<button type="button" class="lesson-card '+L.id+'" data-lesson="'+i+'" aria-label="Start lesson '+L.num+', '+L.title+'">'
         + '<span class="tag">LESSON '+L.num+'</span>'
         + "<h3>"+L.title+"</h3>"
-        + '<p class="sound"><b>'+L.sound+", "+L.sound+"</b> … "+L.soundWord+"!</p>"
+        + '<p class="sound">'+(L.cardLine || ("<b>"+L.sound+", "+L.sound+"</b> … "+L.soundWord+"!"))+"</p>"
         + '<span class="word-row" aria-hidden="true">'+pics+"</span>"
         + '<span class="go">▶ Start playing</span></button>';
     }).join("");
@@ -1313,7 +1362,9 @@
       '<section class="panel"><h2>👀 Learn the words</h2>'
       + '<p class="sub" id="learnSub">Listen! Sunny will say each word.</p>'
       + '<div class="word-grid">'+cards+"</div></section>";
-    setBubble("Lesson "+L.num+": "+L.title+"!", "Listen! Sunny will say each word. Say them with me!");
+    setBubble("Lesson "+L.num+": "+L.title+"!",
+      L.kind === "faces" ? "Look at the faces! Sunny will say each word. Say them with me!"
+                         : "Listen! Sunny will say each word. Say them with me!");
     speak(L.intro, 0.82, function(){ playWord(0); });
     state.learnResume = function(){ playWord(0); };
   }
@@ -1327,7 +1378,7 @@
       card.classList.toggle("now-playing", parseInt(card.getAttribute("data-card"),10) === i);
     });
     $("learnSub").textContent = "Listen… " + w.word + "! Say it with Sunny!";
-    setBubble(null, w.word + "!  " + L.sound + ", " + L.sound + ", " + w.word + "!");
+    setBubble(null, w.sentence ? w.sentence + " " + w.pic : w.word + "!  " + L.sound + ", " + L.sound + ", " + w.word + "!");
     speak(w.say, 0.8, function(){
       if(state.phase !== "learn") return;
       if(!state.heard[w.word]){
@@ -1368,8 +1419,11 @@
   /* Say it: advances only when Sunny hears the word. */
   function renderRepeat(){
     var L = state.lesson, w = L.words[state.repeatIdx];
+    var faces = L.kind === "faces";
     setPhase("repeat");
-    setBubble("Your turn to talk!", "Say: " + w.word + "!");
+    setBubble("Your turn to talk!", faces
+      ? "Show me " + aAn(w.word) + " " + w.word + " face! Say: " + w.word + "!"
+      : "Say: " + w.word + "!");
     main.innerHTML =
       '<section class="panel"><h2>🎤 Say it after Sunny</h2>'
       + dotsHTML(L.words.length, state.repeatIdx)
@@ -1382,7 +1436,9 @@
       + "</section>";
     var cfg = {
       listenText: "I'm listening… say “" + w.word + "”!",
-      promptSpeak: "Your turn! Say… " + w.word + "!",
+      promptSpeak: faces
+        ? "Show me " + aAn(w.word) + " " + w.word + " face! Say… " + w.word + "!"
+        : "Your turn! Say… " + w.word + "!",
       check: function(alts){ return heardWord(alts, w.word) ? {ok:true} : null; },
       wrongFeedback: function(n){
         return n === 1 ? "Good try! Listen, then say it again. 💪"
@@ -1414,7 +1470,7 @@
     };
     $("focusPic").addEventListener("click", function(){
       if(state.await === cfg && !cfg.done){
-        setBubble(null, w.word + "!  " + L.sound + ", " + L.sound + ", " + w.word + "!");
+        setBubble(null, w.sentence ? w.sentence + " " + w.pic : w.word + "!  " + L.sound + ", " + L.sound + ", " + w.word + "!");
         speakThenListen(w.say + " Now you say it!", 0.72, cfg);
       }
     });
@@ -1425,6 +1481,12 @@
      The answer cards are pictures to look at, not buttons to tap. */
   function renderTalk(){
     var L = state.lesson, t = L.talk[state.talkIdx];
+    var correctOpt = null;
+    if(t.answer){
+      for(var ci=0;ci<t.options.length;ci++){
+        if(t.options[ci].keys.indexOf(t.answer) > -1) correctOpt = t.options[ci];
+      }
+    }
     setPhase("talk");
     setBubble("Let's talk!", t.q);
     var opts = t.options.map(function(o){
@@ -1450,8 +1512,18 @@
     }
     var cfg = {
       listenText: "I'm listening… say your answer!",
-      promptSpeak: "Let's talk! " + t.q,
+      promptSpeak: t.prompt || ("Let's talk! " + t.q),
       check: function(alts){
+        if(t.answer){
+          if(heardWord(alts, t.answer)) return {ok:true, opt:correctOpt};
+          for(var k=0;k<t.options.length;k++){
+            if(t.options[k].keys.indexOf(t.answer) === -1
+                && heardWord(alts, t.options[k].keys[0])){
+              return {wrongWord:t.options[k].keys[0]};
+            }
+          }
+          return null;
+        }
         for(var i=0;i<t.options.length;i++){
           for(var j=0;j<t.options[i].keys.length;j++){
             if(heardWord(alts, t.options[i].keys[j])) return {ok:true, opt:t.options[i]};
@@ -1459,21 +1531,30 @@
         }
         return null;
       },
-      wrongFeedback: function(n){
+      wrongFeedback: function(n, info){
+        if(info && info.wrongWord) return "That's " + info.wrongWord + "! Look again. 👀";
         return n === 1 ? "Good try! Listen to Sunny. 💪" : "Almost! Say it with Sunny. 👀";
       },
-      helpSpeak: function(n){
-        if(n === 1) return "Good try! " + optionsSpeak(false) + " Your turn!";
-        if(n === 2) return "Listen slowly. " + optionsSpeak(true) + " Now you say it!";
+      helpSpeak: function(n, info){
+        var lead = info && info.wrongWord ? "That's " + info.wrongWord + "! " : "";
+        if(t.answer && correctOpt && n >= 3)
+          return lead + correctOpt.text + " Say: " + t.answer + "!";
+        if(n === 1) return (lead || "Good try! ")
+          + (t.answer ? "Look again. " + t.q + " " : "")
+          + optionsSpeak(false) + " Your turn!";
+        if(n === 2) return "Listen slowly. " + (t.hint ? t.hint + " " : "")
+          + optionsSpeak(true) + " Now you say it!";
         return t.q + " " + optionsSpeak(false) + " Your turn!";
       },
       idleSpeak: function(stage){
-        if(stage === 1) return "I'm listening… say: " + t.options[0].text;
+        if(stage === 1) return t.answer
+          ? "I'm listening… " + t.q
+          : "I'm listening… say: " + t.options[0].text;
         if(stage === 2) return "Hellooo! Where are you? " + t.q;
         return optionsSpeak(true) + " Your turn!";
       },
       onCorrect: function(matched){
-        var opt = matched.opt || t.options[0];
+        var opt = matched.opt || correctOpt || t.options[0];
         state.unitsDone++; updateProgress();
         praiseAdvance({
           title: t.reply, text: opt.text,
@@ -1497,14 +1578,18 @@
   }
   function renderGame(){
     var L = state.lesson, target = state.gameRounds[state.gameIdx];
+    var faces = L.kind === "faces";
+    var faceSuffix = faces ? " face" : "";
     setPhase("game");
-    setBubble("Game time! 🎮", "Listen… say: " + target.word + "! Or tap the picture!");
+    setBubble("Game time! 🎮", faces
+      ? "Listen… say: " + target.word + "! Or tap the " + target.word + " face!"
+      : "Listen… say: " + target.word + "! Or tap the picture!");
     var others = shuffle(L.words.filter(function(w){ return w.word !== target.word; })).slice(0,2);
     var options = shuffle([target].concat(others));
     var cards = options.map(function(w){
       return '<button type="button" class="option-card" data-game="'+w.word+'"'
         + (w.word === target.word ? ' data-target="1"' : "")
-        + ' aria-label="Picture of a '+w.word+'">'
+        + ' aria-label="'+(faces ? w.word + " face" : "Picture of a " + w.word)+'">'
         + '<span class="pic" aria-hidden="true">'+w.pic+"</span>"
         + '<span class="label game-label">&nbsp;</span></button>';
     }).join("");
@@ -1519,7 +1604,9 @@
       + "</section>";
     var cfg = {
       listenText: "I'm listening… say “" + target.word + "”!",
-      promptSpeak: "Listen! Which picture is the " + target.word + "? Say… " + target.word + "!",
+      promptSpeak: faces
+        ? "Listen! Which one is the " + target.word + " face? Say… " + target.word + "!"
+        : "Listen! Which picture is the " + target.word + "? Say… " + target.word + "!",
       check: function(alts){
         if(heardWord(alts, target.word)) return {ok:true};
         for(var i=0;i<options.length;i++){
@@ -1531,20 +1618,21 @@
       },
       wrongFeedback: function(n, info){
         return info && info.wrongWord
-          ? "That's the " + info.wrongWord + "! Listen again. 💪"
+          ? "That's the " + info.wrongWord + faceSuffix + "! Listen again. 💪"
           : "Oops! Listen again. You can do it! 💪";
       },
       helpSpeak: function(n, info){
-        var lead = info && info.wrongWord ? "That's the " + info.wrongWord + "! " : "Oops! ";
+        var lead = info && info.wrongWord
+          ? "That's the " + info.wrongWord + faceSuffix + "! " : "Oops! ";
         if(n >= 2) return lead + "Listen slowly. " + target.blend + " " + target.word
-          + ". Say " + target.word + "! Or tap the " + target.word + " picture!";
-        return lead + "Listen. Tap the " + target.word + ", or say: " + target.word + "!";
+          + ". Say " + target.word + "! Or tap the " + target.word + faceSuffix + " picture!";
+        return lead + "Listen. Tap the " + target.word + faceSuffix + ", or say: " + target.word + "!";
       },
       idleSpeak: function(stage){
         if(stage === 1) return "I'm listening… say " + target.word + "!";
         if(stage === 2) return "Hellooo! Where are you? Say it with me: " + target.word + "!";
         return "Listen… " + target.blend + " " + target.word + "! Say " + target.word
-          + ", or tap the " + target.word + " picture!";
+          + ", or tap the " + target.word + faceSuffix + " picture!";
       },
       onCorrect: function(){
         var card = main.querySelector('[data-game="'+target.word+'"]');
@@ -1555,8 +1643,8 @@
         state.unitsDone++; updateProgress();
         var msg = praise();
         praiseAdvance({
-          title: msg, text: "Yes! The " + target.word + "!",
-          speak: msg + " Yes! The " + target.word + "!", confetti: 55,
+          title: msg, text: "Yes! The " + target.word + faceSuffix + "!",
+          speak: msg + " Yes! The " + target.word + faceSuffix + "!", confetti: 55,
           next: function(){
             if(state.gameIdx < state.gameRounds.length-1){ state.gameIdx++; renderGame(); }
             else { renderFinish(); }
@@ -1588,7 +1676,7 @@
       "Lesson " + L.num + " is done! You earned " + state.lessonStars + " stars!");
     confetti(160);
     setTimeout(function(){ confetti(90); }, 650);
-    var other = LESSONS[1 - LESSONS.indexOf(L)];
+    var other = LESSONS[(LESSONS.indexOf(L) + 1) % LESSONS.length];
     main.innerHTML =
       '<section class="panel finish"><span class="trophy" aria-hidden="true">🏆</span>'
       + "<h2>Great job, superstar!</h2>"
