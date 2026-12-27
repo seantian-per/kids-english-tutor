@@ -167,7 +167,7 @@
   .group-raz-a .group-ico{background:#b8ecff;}
   .group-raz-b .group-ico{background:#b5f0c8;}
 
-  /* login / register (grown-ups) + home user bar */
+  /* login / apply (grown-ups) + home user bar */
   .login-panel{max-width:520px;margin:10px auto 0;background:rgba(255,255,255,.95);}
   .login-title{font-family:"Baloo 2",inherit;font-size:34px;font-weight:800;margin:0 0 4px;text-align:center;}
   .login-sub{font-weight:800;color:#54617f;text-align:center;margin:0 0 18px;line-height:1.5;}
@@ -190,6 +190,7 @@
   .login-error{display:none;background:#ffe9e9;border:3px solid var(--coral);border-radius:18px;
     padding:12px 16px;font-weight:900;margin-bottom:14px;line-height:1.45;}
   .login-error.show{display:block;}
+  .login-error.ok{background:#eaffef;border-color:var(--green);}
   .login-submit{width:100%;justify-content:center;font-size:23px;padding:14px;}
   .login-submit[disabled]{opacity:.55;cursor:wait;}
   .login-note{font-weight:800;color:#54617f;text-align:center;margin:16px 0 0;line-height:1.55;font-size:15px;}
@@ -4050,7 +4051,7 @@
   }
 
   /* ---------- account + cloud mistake book （错词本） ----------
-     Grown-ups log in (or register) before the home screen; the token
+     Grown-ups log in (or apply) before the home screen; the token
      + username stay in localStorage so the child stays logged in.
      Words the child mis-reads are saved to that account's cloud
      mistake book (kids-data-proxy on Aliyun FC), so they follow the
@@ -4244,10 +4245,11 @@
     renderLogin();
   }
 
-  /* login / register screen (grown-ups; small Chinese hints here only).
-     Anyone can register free: big obvious tabs + a prominent switch
-     button, Chinese usernames welcome, friendly bilingual errors.
-     Typed input survives switching between the two tabs. */
+  /* login / apply screen (grown-ups; small Chinese hints here only).
+     Apply-and-approve: applying sends a request the teacher reviews
+     before the account can log in. Big obvious tabs + a prominent
+     switch button, Chinese usernames welcome, friendly bilingual
+     errors. Typed input survives switching between the two tabs. */
   var loginMode = "login";
   var loginDraft = {user:"", pass:""};
   function saveLoginDraft(){
@@ -4261,7 +4263,7 @@
     loginMode = mode;
     renderLogin();
   }
-  function renderLogin(message){
+  function renderLogin(message, kind){
     clearFlow(); cancelSpeech(); releaseMic();
     state.inWarmup = false; state.inReview = false;
     setPhase("home");
@@ -4271,17 +4273,18 @@
     main.innerHTML =
       '<section class="panel login-panel" aria-label="Log in">'
       + '<h2 class="login-title">'
-      + (isLogin ? "Welcome back! 👋" : "Create an account 🌟") + "</h2>"
+      + (isLogin ? "Welcome back! 👋" : "Apply for an account 🌟") + "</h2>"
       + '<p class="login-sub">' + (isLogin
           ? "Log in so Sunny remembers your mistake words. 登录后错词本保存在云端。"
-          : "Anyone can register free! Make an account for your child.<br>"
-            + "任何人都可以免费注册，为孩子创建一个账号，错词本保存在云端。")
+          : "Apply for an account for your child — the teacher will "
+            + "review and approve it before you can log in.<br>"
+            + "为孩子申请一个账号，老师审核开通后即可登录，错词本保存在云端。")
       + "</p>"
-      + '<div class="login-tabs" role="group" aria-label="Log in or register">'
+      + '<div class="login-tabs" role="group" aria-label="Log in or apply">'
       + '<button type="button" class="login-tab" id="tabLogin" aria-pressed="'
       + isLogin + '">Log in 登录</button>'
       + '<button type="button" class="login-tab" id="tabRegister" aria-pressed="'
-      + (!isLogin) + '">Register 注册</button>'
+      + (!isLogin) + '">Apply 申请账号</button>'
       + "</div>"
       + '<form id="loginForm" novalidate>'
       + '<label class="login-field">Username<span class="zh">用户名</span>'
@@ -4301,13 +4304,14 @@
           '<span class="login-hint">At least 4 characters. 密码至少 4 位。</span>')
       + "</label>"
       + '<div class="login-error' + (message ? " show" : "")
+      + (kind === "ok" ? " ok" : "")
       + '" id="loginError" role="alert">' + esc(message || "") + "</div>"
       + '<button type="submit" class="btn teal login-submit" id="loginSubmit">'
-      + (isLogin ? "Log in 登录 ▶" : "Register 注册 ▶") + "</button>"
+      + (isLogin ? "Log in 登录 ▶" : "Apply 申请账号 ▶") + "</button>"
       + "</form>"
       + '<button type="button" class="login-switch" id="loginSwitch">'
       + (isLogin
-          ? "🌟 New here? Create account 注册新账号（免费）"
+          ? "🌟 New here? Apply for an account 申请账号"
           : "Already have an account? Log in 已有账号，去登录")
       + "</button>"
       + '<p class="login-note">Each child has their own account, so mistake '
@@ -4332,7 +4336,7 @@
         errBox.textContent = msg; errBox.classList.add("show");
         btn.disabled = false;
         btn.textContent = loginMode === "login"
-          ? "Log in 登录 ▶" : "Register 注册 ▶";
+          ? "Log in 登录 ▶" : "Apply 申请账号 ▶";
       }
       if(!username){
         fail("Please type a username. 请输入用户名。");
@@ -4362,11 +4366,20 @@
           {method:"POST", noAuth:true,
            body:{username: username, password: password}})
         .then(function(data){
+          if(data && data.pending){
+            /* application sent: back to the login tab to wait for approval */
+            loginMode = "login";
+            loginDraft = {user: username, pass: ""};
+            renderLogin("✅ 申请已提交，等待老师审核开通后再登录。"
+              + " Application sent! Please wait for approval, then log in.",
+              "ok");
+            return;
+          }
           if(!data || !data.token){
             fail("Something went wrong. Please try again. 出了点问题，请重试。");
             return;
           }
-          /* registered or logged in: straight to the home screen */
+          /* logged in: straight to the home screen */
           setAuth(data.token, data.username || username);
           loginDraft = {user:"", pass:""};
           dbgLog("logged in as " + auth.username);
@@ -4376,14 +4389,17 @@
         .catch(function(err){
           var status = err && err.status;
           var serverMsg = String((err && err.message) || "").toLowerCase();
-          if(status === 409 || /taken|exists|already/.test(serverMsg))
+          if(status === 403 || /pending/.test(serverMsg))
+            fail("账号还在审核中，请稍后再试。"
+              + " Your account is waiting for approval.");
+          else if(status === 409 || /taken|exists|already/.test(serverMsg))
             fail("That username is already taken — pick another one, or tap "
               + "“Log in 登录” above if it's yours. "
-              + "这个用户名已被注册，换一个试试；如果是你的账号，点上面「登录」。");
+              + "这个用户名已被占用，换一个试试；如果是你的账号，点上面「登录」。");
           else if(status === 404 || /not found|no such|不存在/.test(serverMsg))
-            fail("No account with that username yet. Tap “Register 注册” "
-              + "above to create one free! "
-              + "还没有这个账号，点上面「注册」免费创建一个吧！");
+            fail("No account with that username yet. Tap “Apply 申请账号” "
+              + "above to apply for one! "
+              + "还没有这个账号，点上面「申请账号」申请一个吧！");
           else if(status === 401)
             fail("Wrong password — please check and try again. "
               + "密码不对，请检查后再试一次。");
