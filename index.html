@@ -231,6 +231,12 @@
   .float-star{position:fixed;z-index:51;font-size:40px;pointer-events:none;animation:floatup 1.15s ease-out forwards;}
   @keyframes floatup{to{transform:translateY(-150px) rotate(30deg) scale(1.4);opacity:0;}}
 
+  /* small parent-only diagnostics line at the very bottom */
+  .parent-debug{margin:30px 0 0;padding:10px 64px 10px 12px;border-radius:14px;
+    background:rgba(255,255,255,.62);color:#5f6b7a;text-align:left;
+    font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    white-space:pre-wrap;word-break:break-word;}
+
   @media (max-width:720px){
     .stage{grid-template-columns:1fr;justify-items:center;}
     .sunny{width:168px;}
@@ -332,6 +338,8 @@
   </div>
 
   <main id="main"></main>
+
+  <div class="parent-debug" id="parentDebug" aria-hidden="true"></div>
 </div>
 
 <button type="button" class="parent-btn" id="parentBtn" style="display:none"
@@ -442,6 +450,51 @@
 
   var $ = function(id){ return document.getElementById(id); };
   var main = $("main"), sunny = $("sunny");
+
+  /* ---------- parent debug line (mic diagnostics, not child-facing) ---------- */
+  var dbgEvents = [], dbgPerm = "checking…", dbgRecog = "idle",
+      dbgHeard = "—", dbgError = "none yet";
+  function dbgRender(){
+    var el = $("parentDebug"); if(!el) return;
+    el.textContent =
+      "家长调试 Parent debug · SpeechRecognition: "
+      + (SR ? "supported 支持" : "NOT supported 不支持")
+      + " · 麦克风权限 mic permission: " + dbgPerm
+      + " · 页面 page: " + window.location.protocol
+      + " · secure context: " + (window.isSecureContext ? "yes" : "no")
+      + " · 识别 recognition: " + dbgRecog
+      + "\n最近听到 Last heard: " + dbgHeard
+      + " · 最近错误 Last error: " + dbgError
+      + (dbgEvents.length ? "\n" + dbgEvents.join("\n") : "");
+  }
+  function dbgLog(msg){
+    dbgEvents.push("[" + new Date().toTimeString().slice(0,8) + "] " + msg);
+    if(dbgEvents.length > 14) dbgEvents.splice(0, dbgEvents.length - 14);
+    dbgRender();
+  }
+  function dbgPermCheck(){
+    if(!navigator.permissions || !navigator.permissions.query){
+      dbgPerm = "unknown (Permissions API unavailable)"; dbgRender(); return;
+    }
+    try{
+      navigator.permissions.query({name:"microphone"}).then(function(st){
+        dbgPerm = st.state; dbgRender();
+        st.onchange = function(){
+          dbgPerm = st.state;
+          dbgLog("mic permission changed: " + st.state);
+        };
+      }).catch(function(e){
+        dbgPerm = "unknown (" + ((e && e.name) || "query failed") + ")"; dbgRender();
+      });
+    }catch(e){
+      dbgPerm = "unknown (" + ((e && e.name) || "query failed") + ")"; dbgRender();
+    }
+  }
+  dbgLog("page loaded — SpeechRecognition " + (SR ? "supported" : "NOT supported")
+    + ", getUserMedia " + ((navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
+        ? "available" : "unavailable"));
+  dbgLog("browser: " + navigator.userAgent.slice(0,140));
+  dbgPermCheck();
 
   /* ---------- tiny sound effects (chime / silly / ding) ---------- */
   var audioCtx = null;
@@ -741,12 +794,17 @@
   function stopRecog(){
     recogGen++;
     if(restartTimer){ clearTimeout(restartTimer); restartTimer = null; }
-    if(recog){ try{ recog.abort(); }catch(e){} recog = null; }
+    if(recog){
+      if(listening){ dbgRecog = "stopped by page"; dbgLog("recognition stopped by page (abort)"); }
+      try{ recog.abort(); }catch(e){}
+      recog = null;
+    }
     listening = false;
   }
   function scheduleRestart(delay){
     if(restartTimer) clearTimeout(restartTimer);
     var wait = Math.max(delay || 450, 700 - (Date.now() - lastRecogStart));
+    dbgLog("recognition restart in " + wait + "ms");
     restartTimer = setTimeout(function(){
       restartTimer = null;
       if(state.await && !state.await.done && !speaking && !state.micBlocked) startRecog();
@@ -759,7 +817,12 @@
   function startRecog(){
     var cfg = state.await;
     if(!cfg || cfg.done || speaking) return;
-    if(!SR || state.micBlocked){ blockedUI(); return; }
+    if(!SR || state.micBlocked){
+      dbgRecog = "not started";
+      dbgLog("recognition not started: "
+        + (!SR ? "SpeechRecognition unsupported" : "mic blocked"));
+      blockedUI(); return;
+    }
     if(listening) return;
     var gen = ++recogGen;
     try{
@@ -768,22 +831,37 @@
       recog.continuous = true;
       recog.interimResults = true;
       recog.maxAlternatives = 5;
-      recog.onstart = function(){ if(gen === recogGen) listening = true; };
-      recog.onresult = function(ev){
+      recog.onstart = function(){
         if(gen !== recogGen) return;
-        recogErrors = 0;
+        listening = true;
+        dbgRecog = "listening";
+        dbgLog("recognition started (onstart)");
+      };
+      recog.onresult = function(ev){
         var res = ev.results[ev.results.length - 1];
         if(!res) return;
         var alts = [];
         for(var i=0;i<res.length;i++) alts.push(res[i].transcript);
+        dbgHeard = '"' + alts[0] + '" (' + (res.isFinal ? "final" : "interim") + ")";
+        dbgLog("result " + (res.isFinal ? "final" : "interim") + ': "'
+          + alts.join('" | "') + '"'
+          + (res[0] && res[0].confidence
+              ? " conf=" + res[0].confidence.toFixed(2) : "")
+          + (gen !== recogGen ? " (previous session, ignored)" : ""));
+        if(gen !== recogGen) return;
+        recogErrors = 0;
         handleResult(alts, !!res.isFinal);
       };
       recog.onerror = function(ev){
         if(gen !== recogGen) return;
         listening = false;
         var err = ev.error || "";
+        dbgError = err + (ev.message ? " — " + ev.message : "");
+        dbgRecog = "error";
+        dbgLog("recognition error: " + dbgError);
         if(err === "not-allowed" || err === "service-not-allowed" || err === "audio-capture"){
-          state.micBlocked = true; clearIdle(); blockedUI();
+          state.micBlocked = true; dbgRecog = "blocked (" + err + ")";
+          clearIdle(); blockedUI(); dbgRender();
           return;
         }
         recogErrors++;
@@ -792,12 +870,20 @@
       recog.onend = function(){
         if(gen !== recogGen) return;
         listening = false;
+        dbgRecog = "ended";
+        dbgLog("recognition ended (onend)");
         if(state.await && !state.await.done && !speaking && !state.micBlocked) scheduleRestart(450);
       };
       lastRecogStart = Date.now();
+      dbgRecog = "starting…";
+      dbgLog("recognition start requested (lang " + recog.lang + ")");
       recog.start();
     }catch(e){
       listening = false;
+      dbgError = "start() threw: " + ((e && e.name) || "error")
+        + (e && e.message ? " — " + e.message : "");
+      dbgRecog = "error";
+      dbgLog("recognition " + dbgError);
       scheduleRestart(800);
     }
   }
@@ -916,21 +1002,37 @@
   }
   /* one tap on a lesson also unlocks audio + asks for the microphone */
   function primeMic(cb){
-    if(state.micPrimed || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ cb(); return; }
+    if(state.micPrimed){ cb(); return; }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      dbgLog("getUserMedia unavailable in this browser/context");
+      cb(); return;
+    }
     var called = false;
     function once(){ if(!called){ called = true; cb(); } }
     setTimeout(once, 1400); /* never stall the lesson on a permission prompt */
+    dbgLog("requesting mic via getUserMedia…");
     try{
       navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
         stream.getTracks().forEach(function(t){ t.stop(); });
         state.micPrimed = true;
         if(SR) state.micBlocked = false;
+        dbgLog("getUserMedia granted (mic works)");
+        dbgPermCheck();
         once();
       }).catch(function(err){
         if(err && (err.name === "NotAllowedError" || err.name === "NotFoundError")) state.micBlocked = true;
+        dbgError = "getUserMedia: " + ((err && err.name) || "error")
+          + (err && err.message ? " — " + err.message : "");
+        dbgLog(dbgError);
+        dbgPermCheck();
         once();
       });
-    }catch(e){ once(); }
+    }catch(e){
+      dbgError = "getUserMedia threw: " + ((e && e.name) || "error")
+        + (e && e.message ? " — " + e.message : "");
+      dbgLog(dbgError);
+      once();
+    }
   }
 
   /* ---------- home ---------- */
