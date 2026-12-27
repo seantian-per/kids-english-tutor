@@ -9,8 +9,8 @@ from flask import Flask, request, jsonify
 app = Flask(__name__)
 BUCKET = os.environ.get("OSS_BUCKET", "")
 ENDPOINT = os.environ.get("OSS_ENDPOINT", "oss-cn-hangzhou.aliyuncs.com")
-AK_ID = os.environ.get("OSS_AK_ID", "")
-AK_SECRET = os.environ.get("OSS_AK_SECRET", "")
+AK_ID = os.environ.get("OSS_AK_ID") or os.environ.get("ALIBABA_CLOUD_ACCESS_KEY_ID", "")
+AK_SECRET = os.environ.get("OSS_AK_SECRET") or os.environ.get("ALIBABA_CLOUD_ACCESS_KEY_SECRET", "")
 TOKEN_SECRET = os.environ.get("TOKEN_SECRET", "change-me")
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "https://seantian-per.github.io")
 
@@ -27,12 +27,16 @@ def add_cors(resp):
 def oss_request(method, key, body=None):
     date = formatdate(usegmt=True)
     content_type = "application/json" if body else ""
-    string_to_sign = f"{method}\n\n{content_type}\n{date}\n/{BUCKET}/{key}"
+    token = os.environ.get("ALIBABA_CLOUD_SECURITY_TOKEN", "")
+    canon = f"x-oss-security-token:{token}\n" if token else ""
+    string_to_sign = f"{method}\n\n{content_type}\n{date}\n{canon}/{BUCKET}/{key}"
     sig = base64.b64encode(hmac.new(AK_SECRET.encode(), string_to_sign.encode(), hashlib.sha1).digest()).decode()
     url = f"https://{BUCKET}.{ENDPOINT}/{key}"
     req = urllib.request.Request(url, data=body, method=method)
     req.add_header("Date", date)
     req.add_header("Authorization", f"OSS {AK_ID}:{sig}")
+    if token:
+        req.add_header("x-oss-security-token", token)
     if content_type:
         req.add_header("Content-Type", content_type)
     try:
