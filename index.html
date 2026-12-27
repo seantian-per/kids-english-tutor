@@ -76,6 +76,23 @@
   @keyframes talk{from{transform:translateY(0);}to{transform:translateY(7px);}}
   .sunny.happy{animation:happyhop .6s ease;}
   @keyframes happyhop{30%{transform:translateY(-26px) rotate(-3deg);}60%{transform:translateY(0) rotate(3deg);}}
+  /* Sunny's varied reactions: happy moves on a correct answer,
+     a gentle nod on a miss (never scolding) */
+  .sunny.react-hop{animation:happyhop .6s ease;}
+  .sunny.react-spin{animation:attractspin 1.05s ease;}
+  .sunny.react-flap{animation:flapbounce .8s ease;}
+  .sunny.react-flap .wing-r{animation-duration:.18s;}
+  @keyframes flapbounce{25%{transform:translateY(-18px) rotate(-4deg);}50%{transform:translateY(0) rotate(4deg);}75%{transform:translateY(-12px) rotate(-2deg);}}
+  .sunny.react-wiggle{animation:wiggledance .9s ease;}
+  @keyframes wiggledance{20%{transform:rotate(-7deg) translateY(-6px);}40%{transform:rotate(7deg);}60%{transform:rotate(-5deg) translateY(-8px);}80%{transform:rotate(4deg);}}
+  .sunny.react-nod{animation:gentlenod 1s ease;}
+  @keyframes gentlenod{30%{transform:rotate(4deg) translateY(4px);}60%{transform:rotate(-3deg);}}
+  .sunny.eyes-happy .eye{animation:none;transform:scaleY(.12);}
+  .sunny .cheek{transform-box:fill-box;transform-origin:center;transition:transform .3s ease;}
+  .sunny.eyes-happy .cheek{transform:scale(1.35);}
+  /* Sunny's little chat moments: two big choice cards */
+  .options.chat-options{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px;margin-left:auto;margin-right:auto;}
+  body.in-lesson .options.chat-options{grid-template-columns:repeat(2,minmax(0,1fr));}
   /* attention-getting moves when the child goes quiet */
   .sunny.attract .wing-r{animation-duration:.45s;}
   .sunny.attract-bounce{animation:attractbounce .95s ease;}
@@ -662,8 +679,8 @@
         <circle cx="152" cy="98" r="33" fill="none" stroke="#ff6b6b" stroke-width="6"/>
         <path d="M121 94 q-1 -6 0 0" stroke="#ff6b6b" stroke-width="6" stroke-linecap="round"/>
         <!-- cheeks -->
-        <circle cx="62" cy="128" r="11" fill="#ffb3c1" opacity=".9"/>
-        <circle cx="178" cy="128" r="11" fill="#ffb3c1" opacity=".9"/>
+        <circle class="cheek" cx="62" cy="128" r="11" fill="#ffb3c1" opacity=".9"/>
+        <circle class="cheek" cx="178" cy="128" r="11" fill="#ffb3c1" opacity=".9"/>
         <!-- beak -->
         <path d="M104 122 Q120 112 136 122 Q128 138 120 140 Q112 138 104 122Z" fill="#ffc93c" stroke="#25304d" stroke-width="4"/>
         <path class="beak-low" d="M108 136 Q120 146 132 136 Q126 152 120 152 Q114 152 108 136Z" fill="#ff9f1c" stroke="#25304d" stroke-width="3.5"/>
@@ -7164,7 +7181,7 @@
     }
   ];
 
-  var PRAISE = ["Great job!","Wonderful!","You did it!","Super!","Wow, great English!","Fantastic!"];
+  /* praise pools live with the rewards code further down */
   /* three phases on screen: Listen & say, Review, then one short
      Challenge (the 2 Talk questions + 3 Play rounds merged, so
      there is less repetitive practice after the Review) */
@@ -7577,6 +7594,8 @@
     sessionId:"", sessionMissed:{},
     gameRounds:[], gameIdx:0,
     lessonStars:0, unitsDone:0, unitsTotal:17,
+    streak:0,              /* consecutive correct answers (units) */
+    chatDone:false, chatNext:null, chatStep:0,
     lastSay:"Hi! I'm Sunny! Let's play and learn English together!",
     await:null,            /* current voice-answer step, or null */
     pendingNext:null,      /* transition waiting for praise speech to finish */
@@ -7823,21 +7842,43 @@
     $("starCount").textContent = state.stars;
     var pill = $("starPill");
     pill.classList.remove("pop"); void pill.offsetWidth; pill.classList.add("pop");
-    sunny.classList.remove("happy"); void sunny.offsetWidth; sunny.classList.add("happy");
+    sunnyReact();
     spawnStar(x || window.innerWidth/2, y || window.innerHeight/2);
   }
-  function spawnStar(x, y){
+  /* Sunny reacts differently each time: hop, spin, wing-flap or
+     wiggle-dance (with happy closed eyes and glowing cheeks) on a
+     correct answer; a gentle, encouraging nod on a miss. */
+  var reactTimer = null, lastReact = "";
+  function sunnyReact(kind){
+    var moves = kind === "gentle" ? ["react-nod"]
+      : ["react-hop","react-spin","react-flap","react-wiggle"];
+    var move = moves[Math.floor(Math.random()*moves.length)];
+    if(moves.length > 1 && move === lastReact)
+      move = moves[(moves.indexOf(move) + 1) % moves.length];
+    lastReact = move;
+    sunny.classList.remove("happy","react-hop","react-spin",
+      "react-flap","react-wiggle","react-nod","eyes-happy");
+    void sunny.offsetWidth;
+    sunny.classList.add(move);
+    if(kind !== "gentle") sunny.classList.add("eyes-happy");
+    clearTimeout(reactTimer);
+    reactTimer = setTimeout(function(){
+      sunny.classList.remove(move, "eyes-happy");
+    }, 1350);
+  }
+  function spawnStar(x, y, emoji){
     var s = document.createElement("div");
-    s.className = "float-star"; s.textContent = "⭐";
+    s.className = "float-star"; s.textContent = emoji || "⭐";
     s.style.left = x + "px"; s.style.top = y + "px";
     document.body.appendChild(s);
     setTimeout(function(){ s.remove(); }, 1200);
   }
-  function starBurst(n){
+  function starBurst(n, emojis){
     var r = sunny.getBoundingClientRect();
     for(var i=0;i<n;i++){
       spawnStar(r.left + r.width/2 + (Math.random()-0.5)*220,
-                r.top + r.height/2 + (Math.random()-0.5)*160);
+                r.top + r.height/2 + (Math.random()-0.5)*160,
+                emojis ? emojis[i % emojis.length] : null);
     }
   }
   var canvas = $("confetti"), ctx = canvas.getContext("2d"), pieces = [], confettiRunning = false;
@@ -7869,7 +7910,111 @@
     if(pieces.length){ requestAnimationFrame(confettiTick); }
     else { confettiRunning = false; ctx.clearRect(0,0,canvas.width,canvas.height); }
   }
-  function praise(){ return PRAISE[Math.floor(Math.random()*PRAISE.length)]; }
+  /* ---------- praise: big rotating British-style pools ----------
+     A different pool per level — word, phrase, sentence, the big
+     cheer (Review right first time / Challenge success) and the
+     lesson-complete celebration — never the same line twice in a
+     row, and sometimes with the child's name woven in. Gentle
+     encouragement for misses and silly idle lines rotate too. */
+  var PRAISE_POOLS = {
+    word: ["Lovely!","Brilliant!","Super reading!","You've got it!",
+      "Well done!","Great job!","Wonderful!","Super!","Fantastic!",
+      "Smashing!","Spot on!","That's it!","Beautiful!","Marvellous!",
+      "Splendid!","Jolly good!","Way to go!","Exactly right!",
+      "Top marks!","Clever clogs!"],
+    phrase: ["Beautiful phrase!","Lovely and clear!","Super speaking!",
+      "Brilliant reading!","Wonderful words!","Lovely phrase!",
+      "Beautifully said!","Super phrase!","That sounded great!",
+      "What lovely reading!","Spot on!","Marvellous!",
+      "You said it beautifully!","Fantastic phrase!","Clear as a bell!",
+      "Smashing work!","Perfect phrase!","Great English!",
+      "Lovely — keep going!"],
+    sentence: ["Beautiful sentence!","You nailed it!","What a superstar!",
+      "Super sentence!","Lovely reading!","Brilliant — a whole sentence!",
+      "Wonderful!","You read it all!","Fantastic reading!",
+      "Marvellous work!","Splendid sentence!","That was lovely!",
+      "A great big sentence — well done!","Superstar reading!",
+      "You did it!","Amazing English!","Beautifully read!"],
+    big: ["Right first time — brilliant!","First try! What a superstar!",
+      "Wow — first time!","Incredible!","Superstar!",
+      "Absolutely brilliant!","You remembered it!","Fantastic memory!",
+      "Top of the class!","Hooray for you!","Magnificent!",
+      "Outstanding!","Three cheers for you!","You're a reading star!",
+      "Bravo!","Sensational!","What a star!"],
+    finish: ["Hooray! Lesson complete — you're a superstar!","Bravo!",
+      "What a brilliant lesson!","Three cheers!",
+      "You did the whole lesson!","Magnificent work!",
+      "Superstar reader!","Hip hip hooray!","Wonderful work today!",
+      "You finished it all — brilliant!"]
+  };
+  var GENTLE = ["Good try!","Nearly there!","Ooh, so close!",
+    "Lovely trying!","That's the spirit!","Almost!",
+    "Good listening!","You're nearly there!","Brave try!",
+    "Keep going, superstar!"];
+  var IDLE_SILLY = ["Boop!","Peekaboo!","Hoot hoot!","Wiggle wiggle!",
+    "Hellooo down there!","Knock knock!","Beep beep!",
+    "Sunny is doing a silly dance!"];
+  var lastPraise = "", lastGentle = "", lastSilly = "", lastStreakTail = "";
+  function pickFresh(pool, last){
+    var pick = pool[Math.floor(Math.random()*pool.length)];
+    for(var i=0;i<6 && pool.length > 1 && pick === last;i++)
+      pick = pool[Math.floor(Math.random()*pool.length)];
+    return pick;
+  }
+  /* the logged-in username, when it is a name Sunny can say aloud */
+  function childName(){
+    if(!auth || !auth.username) return "";
+    var n = String(auth.username).trim();
+    if(!/^[A-Za-z][A-Za-z' -]{0,15}$/.test(n)) return "";
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  }
+  function praise(level){
+    var pool = PRAISE_POOLS[level] || PRAISE_POOLS.word;
+    var pick = pickFresh(pool, lastPraise);
+    lastPraise = pick;
+    var name = childName();
+    if(name && Math.random() < 0.35 && /!$/.test(pick))
+      pick = pick.replace(/!$/, ", " + name + "!");
+    return pick;
+  }
+  function gentle(){
+    var pick = pickFresh(GENTLE, lastGentle);
+    lastGentle = pick;
+    return pick;
+  }
+  function idleSilly(){
+    var pick = pickFresh(IDLE_SILLY, lastSilly);
+    lastSilly = pick;
+    return pick;
+  }
+  /* consecutive correct answers: escalating encouragement, spoken
+     right after the praise; confetti and bursts scale with it in
+     praiseAdvance. A miss or a Skip breaks the streak; a grown-up
+     override never counts towards it. */
+  var STREAK_WORDS = {2:"Two",3:"Three",4:"Four",5:"Five",6:"Six",
+    7:"Seven",8:"Eight",9:"Nine",10:"Ten"};
+  var STREAK_TAILS = ["Incredible!","Amazing streak!","You're flying!",
+    "What a run!","Sunny is so proud of you!"];
+  function streakLine(){
+    var n = state.streak;
+    if(n < 2) return "";
+    var num = STREAK_WORDS[n] || n;
+    if(n === 2) return "Two in a row!";
+    if(n === 3) return "Three in a row — you're on fire!";
+    if(n === 4) return "Four in a row! Unstoppable!";
+    if(n === 5) return "Five in a row! What a superstar!";
+    var tail = pickFresh(STREAK_TAILS, lastStreakTail);
+    lastStreakTail = tail;
+    return num + " in a row! " + tail;
+  }
+  /* count one correct unit; returns " <streak line>" to speak, or "" */
+  function noteCorrect(matched){
+    if(matched && matched.parent) return "";
+    state.streak++;
+    var line = streakLine();
+    return line ? " " + line : "";
+  }
+  function noteMiss(){ state.streak = 0; }
 
   /* ---------- helpers ---------- */
   function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
@@ -7912,6 +8057,7 @@
     $("progressFill").style.width = pct + "%";
     $("progressTrack").setAttribute("aria-valuenow", pct);
     var cur = state.phase === "done" ? PHASES.length
+      : state.phase === "chat" ? (state.chatStep || 0)
       : state.inReview ? 1
       : (state.phase === "talk" || state.phase === "game") ? 2 : 0;
     $("steps").innerHTML = PHASES.map(function(p,i){
@@ -7922,7 +8068,7 @@
   }
   function setPhase(phase){
     state.phase = phase; updateProgress();
-    var inLesson = ["learn","talk","game"].indexOf(phase) > -1;
+    var inLesson = ["learn","talk","game","chat"].indexOf(phase) > -1;
     /* compact one-screen layout while a lesson (or its finish
        screen) is showing; home/login keep the big Sunny + scroll */
     document.body.classList.toggle("in-lesson", inLesson || phase === "done");
@@ -8263,7 +8409,8 @@
     });
   }
   function beginAwait(cfg){
-    cfg.attempts = 0; cfg.idleStage = 0; cfg.done = false; cfg.nextIdleDelay = 6000;
+    cfg.attempts = 0; cfg.idleStage = 0; cfg.idleRounds = 0;
+    cfg.done = false; cfg.nextIdleDelay = 6000;
     state.await = cfg;
     speakThenListen(cfg.promptSpeak, cfg.promptRate || 0.7, cfg);
   }
@@ -8272,7 +8419,8 @@
     if(!cfg || cfg.done || speaking) return;
     if(alts[0]) setHeard('Sunny heard: "' + alts[0] + '"');
     /* any speech resets the silence clock */
-    cfg.idleStage = 0; cfg.nextIdleDelay = 6000; armIdle(6000);
+    cfg.idleStage = 0; cfg.idleRounds = 0;
+    cfg.nextIdleDelay = 6000; armIdle(6000);
     var res = cfg.check(alts);
     if(res && res.ok){ succeedFlow(cfg, res); return; }
     if(isFinal && norm(alts[0]).length >= 1){
@@ -8288,6 +8436,8 @@
     if(cfg.done || state.await !== cfg) return;
     cfg.attempts++;
     cfg.idleStage = 0; cfg.nextIdleDelay = 6000;
+    if(!cfg.chat) noteMiss(); /* a judged miss breaks the streak */
+    sunnyReact("gentle");      /* encouraging nod, never scolding */
     /* layered guidance (final review): a miss can step down to a
        smaller piece — sentence -> phrase -> word — by rendering the
        next layer, which starts its own voice-answer step */
@@ -8320,9 +8470,15 @@
   /* praise, then move on by itself — no Next button to tap */
   function praiseAdvance(opts){
     if(opts.star !== false){ addStar(); ding(); }
-    if(opts.confetti) confetti(opts.confetti);
+    /* the celebration grows with the streak */
+    var streakBoost = Math.min(80, Math.max(0, state.streak - 1) * 20);
+    if(opts.confetti) confetti(opts.confetti + streakBoost);
+    if(opts.star !== false)
+      starBurst(3 + Math.min(14, state.streak * 3),
+        state.streak >= 3 ? ["⭐","💖","✨","🌟"] : ["⭐","✨"]);
     setListen("done", "⭐", opts.title);
-    setFeedback("⭐ " + opts.title, "good");
+    setFeedback("⭐ " + opts.title
+      + (state.streak >= 2 ? "  🔥×" + state.streak : ""), "good");
     state.pendingNext = function(){ state.pendingNext = null; opts.next(); };
     say(opts.title, opts.text, opts.speak, opts.rate || 0.72, function(){
       setTimeout(function(){
@@ -8341,6 +8497,16 @@
   function attract(){
     var cfg = state.await;
     if(!cfg || cfg.done || speaking || state.micBlocked) return;
+    cfg.idleRounds = (cfg.idleRounds || 0) + 1;
+    /* a chat moment never blocks the lesson: after a few silent
+       nudges Sunny cheerfully moves on by herself */
+    if(cfg.maxIdleRounds && cfg.idleRounds > cfg.maxIdleRounds){
+      cfg.done = true; state.await = null;
+      clearIdle(); stopListening();
+      sunny.classList.remove("attract","attract-bounce","attract-spin");
+      if(cfg.onIdleGiveUp) cfg.onIdleGiveUp();
+      return;
+    }
     var stage = cfg.idleStage + 1;
     if(stage > 3) stage = 2;
     cfg.idleStage = stage;
@@ -8360,7 +8526,11 @@
       cfg.nextIdleDelay = 14000;
     }
     setFeedback(cfg.idleFeedback ? cfg.idleFeedback(stage) : "Sunny is waiting for you! 👀", "try");
-    speakThenListen(cfg.idleSpeak(stage), stage === 3 ? 0.6 : 0.72, cfg);
+    /* a silly attention-getter now and then, then the prompt again */
+    var silly = (stage >= 2 || Math.random() < 0.3)
+      ? idleSilly() + " " : "";
+    speakThenListen(silly + cfg.idleSpeak(stage),
+      stage === 3 ? 0.6 : 0.72, cfg);
   }
   /* resume the flow after an interruption (voice toggle, sound, tab switch) */
   function resumeFlow(reprompt){
@@ -9117,6 +9287,7 @@
       state.inReview = false; state.reviewIdx = 0;
       state.reviewLayer = "read"; state.reviewFirstTry = 0;
       state.lessonStars = 0; state.unitsDone = 0;
+      state.streak = 0; state.chatDone = false; state.chatNext = null;
       state.unitsTotal = state.warmupItems.length*3
         + state.lesson.words.length*3
         + state.lesson.words.length /* final sentence review */
@@ -9401,14 +9572,15 @@
       focusHelp: function(n, info){
         var missed = info && info.missed;
         if(n === 1){
-          return {feedback:"Good try! Listen to the tricky word. 💪",
+          var g = gentle();
+          return {feedback:g + " Listen to the tricky word. 💪",
             showBreakdown: stage !== "word", rate:0.62,
-            speak:"Good try! Listen carefully. " + drillFor(missed)
+            speak:g + " Listen carefully. " + drillFor(missed)
               + (stage === "word" ? " Your turn! Say " + w.word + "!"
                  : " Now say it: " + targetSay + " Your turn!")};
         }
         if(n === 2){
-          return {feedback:"Almost! Let's go slowly together. 👀",
+          return {feedback:gentle() + " Let's go slowly together. 👀",
             showBreakdown: stage !== "word", rate:0.58,
             speak:"Let's go slowly. "
               + (linking && stage === "word"
@@ -9434,20 +9606,23 @@
       },
       onCorrect: function(matched){
         state.unitsDone++; updateProgress();
-        var msg = praise();
         if(stage === "word"){
+          var msgW = praise("word");
           praiseAdvance({
-            title: msg, text: "Now a phrase: " + phrase,
-            speak: msg + " " + w.word + "!", confetti: 35,
+            title: msgW, text: "Now a phrase: " + phrase,
+            speak: msgW + " " + w.word + "!", confetti: 35,
             next: function(){ state.itemStage = "phrase"; renderItem(false); }
           });
         }else if(stage === "phrase"){
+          var msgP = praise("phrase");
           praiseAdvance({
-            title: msg, text: "Now the whole sentence!",
-            speak: msg + " " + phrase + ".", confetti: 40,
+            title: msgP, text: "Now the whole sentence!",
+            speak: msgP + " " + phrase + ".", confetti: 40,
             next: function(){ state.itemStage = "sentence"; renderItem(false); }
           });
         }else{
+          var msg = praise("sentence");
+          var streakBit = noteCorrect(matched);
           /* whole sentence read: a clean lesson counts towards
              graduating a mistake word */
           creditMistake(w, matched);
@@ -9457,13 +9632,14 @@
               title: msg,
               text: lastWarm ? "Tricky words done! Now our new lesson!"
                              : "Next tricky word coming up!",
-              speak: msg + " " + w.word + "!", confetti: 45,
+              speak: msg + streakBit + " " + w.word + "!", confetti: 45,
               next: function(){
                 state.itemStage = "word";
                 if(!lastWarm){ state.warmupIdx++; renderItem(false); }
                 else{
                   state.inWarmup = false; state.itemIdx = 0;
-                  renderItem(true); /* lesson intro plays here */
+                  /* maybe a little chat before the new lesson */
+                  maybeChat(function(){ renderItem(true); }, 0.35, 0);
                 }
               }
             });
@@ -9474,7 +9650,7 @@
               text: last ? "You said all ten sentences! "
                            + "Now let's read them all again! 🔁"
                          : "Next word coming up!",
-              speak: msg + " " + w.word + "!", confetti: 45,
+              speak: msg + streakBit + " " + w.word + "!", confetti: 45,
               next: function(){
                 if(!last){
                   state.itemIdx++; state.itemStage = "word"; renderItem(false);
@@ -9623,7 +9799,7 @@
       + "Sentence " + (state.reviewIdx+1) + ". Listen: ";
     var prompt =
       layer === "read" ? readIntro + model
-      : layer === "retry" ? "Good try! Listen slowly. " + model
+      : layer === "retry" ? gentle() + " Listen slowly. " + model
       : layer === "phrase" ? "Let's make it smaller. Listen: " + model
       : layer === "word"
         ? (state.reviewNote || "") + "Now just the tricky word. "
@@ -9669,15 +9845,16 @@
       },
       focusHelp: function(n){
         if(n === 1){
-          return {feedback:"Good try! Listen to the tricky word. 💪",
+          var g = gentle();
+          return {feedback:g + " Listen to the tricky word. 💪",
             showBreakdown:true, rate:0.62,
-            speak:"Good try! Listen carefully. "
+            speak:g + " Listen carefully. "
               + (linking ? w.word + ". " + w.word + "."
                          : w.word + ". " + w.blend + " " + w.word + ".")
               + " Your turn! Say " + w.word + "!"};
         }
         if(n === 2){
-          return {feedback:"Almost! Let's go slowly together. 👀",
+          return {feedback:gentle() + " Let's go slowly together. 👀",
             showBreakdown:true, rate:0.58,
             speak:"Let's go slowly. "
               + (linking ? w.word + "… " + w.word + "."
@@ -9700,15 +9877,15 @@
           + " Your turn! Say it!";
       },
       onCorrect: function(matched){
-        if(layer === "word"){ ding(); goLayer("phraseUp", "word correct"); return; }
+        if(layer === "word"){ ding(); sunnyReact(); goLayer("phraseUp", "word correct"); return; }
         if(layer === "phrase"){
           /* finish the ladder down to the word before building back
              up, so the tricky word always gets its focused practice */
-          ding(); state.reviewNote = "Great phrase! ";
+          ding(); sunnyReact(); state.reviewNote = "Great phrase! ";
           goLayer("word", "phrase correct, continue down"); return;
         }
         if(layer === "phraseUp"){
-          ding(); goLayer("sentenceUp", "phrase correct"); return;
+          ding(); sunnyReact(); goLayer("sentenceUp", "phrase correct"); return;
         }
         /* a whole sentence read correctly: praise + star, next one */
         state.unitsDone++; updateProgress();
@@ -9718,14 +9895,15 @@
         dbgLog("review " + (state.reviewIdx+1) + "/" + L.words.length
           + " correct" + (firstTry ? " (first try)" : "")
           + " — first-try total " + state.reviewFirstTry);
-        var msg = praise();
+        var msg = praise(firstTry ? "big" : "sentence");
+        var streakBit = noteCorrect(matched);
         var last = state.reviewIdx >= L.words.length - 1;
         praiseAdvance({
-          title: firstTry ? msg + " First time! ⭐" : msg,
+          title: firstTry ? msg + " ⭐" : msg,
           text: last ? "All " + L.words.length + " sentences read!"
                      : "Next sentence coming up!",
-          speak: msg + (firstTry ? " Right first time! " : " ")
-            + w.sentence,
+          speak: msg + streakBit
+            + (firstTry ? " Right first time! " : " ") + w.sentence,
           confetti: firstTry ? 60 : 45,
           next: function(){
             if(!last){
@@ -9764,11 +9942,15 @@
       title:"Review done! 🎉",
       text:"You read " + firstTry + " / " + total
         + " sentences right first time!",
-      speak:"Review done! You read " + firstTry + " out of " + total
+      speak:praise("big") + " Review done! You read " + firstTry
+        + " out of " + total
         + " sentences right first time! Super reading! Now the Challenge!",
       rate:INTRO_RATE,
       next:function(){
-        state.inReview = false; state.talkIdx = 0; renderTalk();
+        /* usually a little chat with Sunny before the Challenge */
+        maybeChat(function(){
+          state.inReview = false; state.talkIdx = 0; renderTalk();
+        }, 0.75, 2);
       }
     });
   }
@@ -9778,6 +9960,7 @@
      During the praise pause it just moves on immediately. The
      long-press ••• override still advances one small step. */
   function skipItem(){
+    noteMiss(); /* skipping breaks the streak (no star either) */
     if(state.pendingNext){
       var f = state.pendingNext; state.pendingNext = null;
       cancelSpeech(); f(); return;
@@ -9808,7 +9991,8 @@
     }else{ startReview(); }
   }
   function skipCurrent(){
-    if(["learn","talk","game"].indexOf(state.phase) < 0 || !state.lesson)
+    if(["learn","talk","game","chat"].indexOf(state.phase) < 0
+        || !state.lesson)
       return;
     dbgLog("Skip tapped in phase " + state.phase);
     if(state.pendingNext){
@@ -9820,6 +10004,13 @@
     clearIdle(); stopListening(); cancelSpeech();
     sunny.classList.remove("attract","attract-bounce","attract-spin");
     if(state.phase === "learn"){ skipItem(); return; }
+    if(state.phase === "chat"){
+      /* skipping a chat just carries on with the lesson */
+      var chatNext = state.chatNext; state.chatNext = null;
+      if(chatNext) chatNext();
+      return;
+    }
+    noteMiss();
     state.unitsDone++; updateProgress();
     if(state.phase === "talk"){
       if(state.talkIdx < state.lesson.talk.length - 1){
@@ -9830,6 +10021,165 @@
         state.gameIdx++; renderGame();
       }else{ renderFinish(); }
     }
+  }
+
+  /* ---------- Sunny's little chat moments ----------
+     Between phases Sunny occasionally asks one simple feeling or
+     choice question, answered by voice or one tap, with a warm
+     reply either way. It is brief and never blocks the lesson:
+     two unrecognised answers or a few silent nudges and Sunny
+     cheerfully moves on, and Skip ⏭ works throughout. At most
+     one chat per lesson. */
+  Object.assign(WORD_ALIASES, {
+    thirsty:["thirstie","firsty"], dancing:["dancin"],
+    singing:["singin"], cats:["cat"], dogs:["dog"],
+    books:["book"], songs:["song"]
+  });
+  var CHATS = [
+    {q:"How do you feel today?", pic:"🦉", options:[
+      {pic:"😊", text:"I am happy.", keys:["happy"],
+       reply:"Hooray! Happy is lovely! Sunny is happy too!"},
+      {pic:"😴", text:"I am tired.", keys:["tired"],
+       reply:"Oh, a little tired? Let's go gently. Sunny will help you!"}]},
+    {q:"Which do you like — cats or dogs?", pic:"🐾", options:[
+      {pic:"🐱", text:"I like cats.", keys:["cats","cat"],
+       reply:"Meow meow! Cats are so cute!"},
+      {pic:"🐶", text:"I like dogs.", keys:["dogs","dog"],
+       reply:"Woof woof! Dogs are so friendly!"}]},
+    {q:"Apple or banana?", pic:"🧺", options:[
+      {pic:"🍎", text:"An apple, please.", keys:["apple"],
+       reply:"Crunch crunch! Yummy apple!"},
+      {pic:"🍌", text:"A banana, please.", keys:["banana"],
+       reply:"Yum yum! Bananas are Sunny's favourite!"}]},
+    {q:"Do you like singing or dancing?", pic:"🎵", options:[
+      {pic:"🎤", text:"I like singing.", keys:["singing","sing"],
+       reply:"La la la! Sing with Sunny!"},
+      {pic:"💃", text:"I like dancing.", keys:["dancing","dance"],
+       reply:"Wiggle wiggle! Dance with Sunny!"}]},
+    {q:"Sunny day or rainy day?", pic:"🌦️", options:[
+      {pic:"☀️", text:"A sunny day!", keys:["sunny"],
+       reply:"Sunshine! Just like Sunny!"},
+      {pic:"🌧️", text:"A rainy day!", keys:["rainy","rain"],
+       reply:"Splish splash! Puddles are fun!"}]},
+    {q:"Red or blue?", pic:"🎨", options:[
+      {pic:"🔴", text:"Red!", keys:["red"],
+       reply:"Red! Like Sunny's glasses!"},
+      {pic:"🔵", text:"Blue!", keys:["blue"],
+       reply:"Blue! Like the sky!"}]},
+    {q:"Are you hungry or thirsty?", pic:"🍽️", options:[
+      {pic:"🍞", text:"I am hungry.", keys:["hungry"],
+       reply:"Yum! A snack after our lesson!"},
+      {pic:"🥤", text:"I am thirsty.", keys:["thirsty"],
+       reply:"Glug glug! Water is best!"}]},
+    {q:"Big jump or little jump?", pic:"🐸", options:[
+      {pic:"🦘", text:"A big jump!", keys:["big"],
+       reply:"Boing! What a big jump!"},
+      {pic:"🐭", text:"A little jump!", keys:["little","small"],
+       reply:"Hop! A tiny little jump!"}]},
+    {q:"Do you like books or songs?", pic:"📚", options:[
+      {pic:"📖", text:"I like books.", keys:["books","book"],
+       reply:"Books are treasure!"},
+      {pic:"🎵", text:"I like songs.", keys:["songs","song"],
+       reply:"La la la! Sunny loves songs!"}]},
+    {q:"Ice cream or cake?", pic:"🍦", options:[
+      {pic:"🍦", text:"Ice cream!", keys:["ice","cream"],
+       reply:"Yummy! Cold and sweet!"},
+      {pic:"🍰", text:"Cake!", keys:["cake"],
+       reply:"Yum yum! Cake for you!"}]}
+  ];
+  var lastChatIdx = -1;
+  function maybeChat(next, chance, step){
+    if(state.chatDone || Math.random() >= chance){ next(); return; }
+    state.chatDone = true; state.chatStep = step || 0;
+    renderChat(next);
+  }
+  function renderChat(next){
+    var idx = Math.floor(Math.random()*CHATS.length);
+    if(CHATS.length > 1 && idx === lastChatIdx)
+      idx = (idx + 1) % CHATS.length;
+    lastChatIdx = idx;
+    var c = CHATS[idx];
+    state.chatNext = next;
+    setPhase("chat");
+    setBubble("Sunny wants to know! 💬", c.q);
+    dbgLog("chat moment: " + c.q);
+    var opts = c.options.map(function(o, i){
+      return '<button type="button" class="option-card" data-chat="'+i+'"'
+        + ' aria-label="'+esc(o.text)+'">'
+        + '<span class="pic" aria-hidden="true">'+o.pic+"</span>"
+        + '<span class="label">'+esc(o.text)+"</span></button>";
+    }).join("");
+    main.innerHTML =
+      '<section class="panel"><h2>💬 Chat with Sunny!</h2>'
+      + '<div class="focus-card"><span class="focus-pic talk-pic" aria-hidden="true">'+c.pic+"</span>"
+      + '<div class="focus-sentence">'+esc(c.q)+"</div></div>"
+      + '<div class="options chat-options">'+opts+"</div>"
+      + listenBarHTML()
+      + '<p class="feedback" id="feedback" aria-live="polite"></p>'
+      + '<p class="heard-text" id="heardText"></p>'
+      + "</section>";
+    function sayOptions(){
+      return "You can say: " + c.options[0].text
+        + " Or: " + c.options[1].text;
+    }
+    function answer(opt){
+      state.chatNext = null;
+      praiseAdvance({
+        title: opt.reply.split("!")[0] + "!", text: opt.text,
+        speak: opt.reply, confetti: 40, next: next
+      });
+    }
+    function moveOn(){
+      state.chatNext = null;
+      praiseAdvance({
+        star:false, title:"Let's keep going! 🌈", text:"On we go!",
+        speak:"That's okay! Let's keep going!", confetti: 25, next: next
+      });
+    }
+    var cfg = {
+      chat:true, maxIdleRounds:2,
+      listenText:"I'm listening… say your answer, or tap a picture!",
+      promptSpeak:"Quick chat! " + c.q + " " + sayOptions(),
+      promptRate:INTRO_RATE,
+      check:function(alts){
+        for(var i=0;i<c.options.length;i++){
+          for(var j=0;j<c.options[i].keys.length;j++){
+            if(heardWord(alts, c.options[i].keys[j]))
+              return {ok:true, opt:c.options[i]};
+          }
+        }
+        return null;
+      },
+      wrongFeedback:function(){
+        return gentle() + " Say: " + c.options[0].text
+          + " Or: " + c.options[1].text;
+      },
+      helpSpeak:function(){
+        return gentle() + " " + c.q + " " + sayOptions()
+          + " Or tap a picture!";
+      },
+      idleSpeak:function(stage){
+        return stage === 1 ? "I'm listening… " + c.q
+          : c.q + " " + sayOptions();
+      },
+      onWrong:function(n){
+        if(n >= 2){ moveOn(); return true; }
+        return false;
+      },
+      onIdleGiveUp:moveOn,
+      onCorrect:function(matched){ answer(matched.opt || c.options[0]); }
+    };
+    Array.prototype.forEach.call(main.querySelectorAll("[data-chat]"),
+      function(card){
+        card.addEventListener("click", function(){
+          if(state.await !== cfg || cfg.done) return;
+          card.classList.add("correct");
+          succeedFlow(cfg,
+            {opt:c.options[parseInt(card.getAttribute("data-chat"),10)],
+             tap:true});
+        });
+      });
+    beginAwait(cfg);
   }
 
   /* Challenge part 1 (Talk): advances only when Sunny hears an
@@ -9890,13 +10240,14 @@
       },
       wrongFeedback: function(n, info){
         if(info && info.wrongWord) return "That's " + info.wrongWord + "! Look again. 👀";
-        return n === 1 ? "Good try! Listen to Sunny. 💪" : "Almost! Say it with Sunny. 👀";
+        return n === 1 ? gentle() + " Listen to Sunny. 💪"
+                       : gentle() + " Say it with Sunny. 👀";
       },
       helpSpeak: function(n, info){
         var lead = info && info.wrongWord ? "That's " + info.wrongWord + "! " : "";
         if(t.answer && correctOpt && n >= 3)
           return lead + correctOpt.text + " Say: " + t.answer + "!";
-        if(n === 1) return (lead || "Good try! ")
+        if(n === 1) return (lead || gentle() + " ")
           + (t.answer ? "Look again. " + t.q + " " : "")
           + optionsSpeak(false) + " Your turn!";
         if(n === 2) return "Listen slowly. " + (t.hint ? t.hint + " " : "")
@@ -9913,10 +10264,12 @@
       onCorrect: function(matched){
         var opt = matched.opt || correctOpt || t.options[0];
         state.unitsDone++; updateProgress();
+        var streakBit = noteCorrect(matched);
         praiseAdvance({
           title: t.reply, text: opt.text,
-          speak: opt.text + " " + t.reply + (opt.after ? " " + opt.after : ""),
-          confetti: 45,
+          speak: praise("big") + streakBit + " " + opt.text + " "
+            + t.reply + (opt.after ? " " + opt.after : ""),
+          confetti: 55,
           next: function(){
             if(state.talkIdx < L.talk.length-1){ state.talkIdx++; renderTalk(); }
             else { startGame(); }
@@ -10000,11 +10353,11 @@
       wrongFeedback: function(n, info){
         return info && info.wrongWord
           ? "That's " + wrongLabel(info.wrongWord) + "! Listen again. 💪"
-          : "Oops! Listen again. You can do it! 💪";
+          : gentle() + " Listen again. You can do it! 💪";
       },
       helpSpeak: function(n, info){
         var lead = info && info.wrongWord
-          ? "That's " + wrongLabel(info.wrongWord) + "! " : "Oops! ";
+          ? "That's " + wrongLabel(info.wrongWord) + "! " : gentle() + " ";
         if(n >= 2) return lead + "Listen slowly. " + target.blend + " " + dispOf(target)
           + ". " + slowSentence(target.sentence)
           + " Say the sentence! Or tap " + tapLabel + "!";
@@ -10017,7 +10370,7 @@
         return "Listen… " + target.blend + " " + dispOf(target) + "! "
           + target.sentence + " Say it, or tap " + tapLabel + "!";
       },
-      onCorrect: function(){
+      onCorrect: function(matched){
         var card = main.querySelector('[data-game="'+targetIdx+'"]');
         if(card){
           card.classList.add("correct");
@@ -10025,10 +10378,11 @@
             esc(dispOf(target)) + ' <span class="ipa">' + esc(target.ipa) + "</span>";
         }
         state.unitsDone++; updateProgress();
-        var msg = praise();
+        var msg = praise("big");
+        var streakBit = noteCorrect(matched);
         praiseAdvance({
           title: msg, text: yesText,
-          speak: msg + " " + yesText, confetti: 55,
+          speak: msg + streakBit + " " + yesText, confetti: 55,
           next: function(){
             if(state.gameIdx < state.gameRounds.length-1){ state.gameIdx++; renderGame(); }
             else { renderFinish(); }
@@ -10056,14 +10410,15 @@
     setPhase("done");
     var starLine = "";
     for(var i=0;i<Math.min(state.lessonStars,10);i++) starLine += "⭐";
-    setBubble("You did it! 🎉",
+    var celeb = praise("finish");
+    setBubble(celeb + " 🎉",
       L.title + " is done! You earned " + state.lessonStars + " stars!");
     confetti(160);
     setTimeout(function(){ confetti(90); }, 650);
     var other = LESSONS[(LESSONS.indexOf(L) + 1) % LESSONS.length];
     main.innerHTML =
       '<section class="panel finish"><span class="trophy" aria-hidden="true">🏆</span>'
-      + "<h2>Great job, superstar!</h2>"
+      + "<h2>" + esc(celeb) + "</h2>"
       + '<p class="sub">You learned:</p><div class="word-strip" style="margin:0 0 14px">'
       + L.words.map(function(w){
           return '<span class="word-chip done">'+w.pic+" "+esc(dispOf(w))
@@ -10089,7 +10444,7 @@
     }
     var cfg = {
       listenText: "I'm listening… say “play again”!",
-      promptSpeak: "Hooray! You did it! " + L.title + " is done! You earned "
+      promptSpeak: celeb + " " + L.title + " is done! You earned "
         + state.lessonStars + " stars! Say: play again! Or: next lesson! Or: home!",
       promptRate: INTRO_RATE,
       check: function(alts){
