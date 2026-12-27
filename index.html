@@ -130,7 +130,7 @@
     transition:transform .12s ease;display:flex;flex-direction:column;align-items:flex-start;width:100%;}
   .lesson-card:hover{transform:translateY(-4px) rotate(-.4deg);}
   .lesson-card:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(37,48,77,.9);}
-  /* rotating card colours so all 13 lessons look cheerful and distinct */
+  /* rotating card colours so every lesson card looks cheerful and distinct */
   .lesson-card.tone0{background:linear-gradient(160deg,#fff6d8,#ffe3a3);}
   .lesson-card.tone1{background:linear-gradient(160deg,#e2fbff,#b8ecff);}
   .lesson-card.tone2{background:linear-gradient(160deg,#ffe9f3,#ffc7dd);}
@@ -156,6 +156,23 @@
   .lesson-card.e .go{background:var(--purple);}
   .lesson-card.faces .go{background:var(--teal);}
 
+  /* home groups (Basic Learning, RAZ-A, future RAZ-B / RAZ-C …) */
+  .panel.group-basic{background:rgba(255,248,222,.94);}
+  .panel.group-raz-a{background:rgba(228,248,255,.94);}
+  .group-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
+  .group-ico{display:grid;place-items:center;width:72px;height:72px;flex:none;font-size:40px;
+    background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:0 5px 0 rgba(37,48,77,.9);}
+  .group-basic .group-ico{background:#ffe3a3;}
+  .group-raz-a .group-ico{background:#b8ecff;}
+  .group-titles{flex:1 1 220px;min-width:0;}
+  .group-titles h2{margin:0;}
+  .group-sub{font-size:19px;font-weight:800;color:#54617f;margin:2px 0 0;}
+  .group-count{background:var(--ink);color:#fff;border-radius:999px;padding:7px 18px;
+    font-weight:900;font-size:16px;white-space:nowrap;}
+  .vowel-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .vowel-chips span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+    background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 rgba(37,48,77,.9);
+    font-family:"Baloo 2",inherit;font-size:26px;font-weight:800;color:var(--coral);line-height:1;}
   .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;}
   .how div{background:#fff;border:3px solid var(--ink);border-radius:24px;padding:16px;text-align:center;font-weight:900;font-size:18px;box-shadow:0 5px 0 rgba(37,48,77,.55);}
   .how .big-ico{font-size:40px;display:block;margin-bottom:6px;}
@@ -284,6 +301,11 @@
     .word-row{font-size:25px;margin-bottom:12px;}
     .lesson-card .go{font-size:16px;padding:8px 14px;}
     .panel.count .word-card .pic{font-size:25px;}
+    .group-head{gap:12px;margin-bottom:16px;}
+    .group-ico{width:56px;height:56px;font-size:30px;border-radius:18px;}
+    .group-sub{font-size:16px;}
+    .group-count{font-size:14px;padding:5px 13px;}
+    .vowel-chips span{width:38px;height:38px;font-size:22px;}
     .how{grid-template-columns:1fr;}
     .panel{padding:20px 16px;}
     .word-grid{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));}
@@ -390,9 +412,19 @@
   "use strict";
 
   /* ---------- data ---------- */
+  /* Home-screen groups, in display order. To add RAZ-B / RAZ-C later:
+     add one entry here (id "raz-b", title "RAZ-B", …) and give its
+     lessons group:"raz-b" — headings, counts and numbering follow. */
+  var GROUPS = [
+    {id:"basic", short:"BASIC", title:"Basic Learning", ico:"🔤",
+     sub:"Short vowels — listen, say it out loud, earn stars!",
+     chips:["a","e","i","o","u"]},
+    {id:"raz-a", short:"RAZ-A", title:"RAZ-A", ico:"📚",
+     sub:"Level A story words — faces, animals, colours and more!"}
+  ];
   var LESSONS = [
     {
-      id:"a", num:1, title:"Short A", sound:"a", soundWord:"apple",
+      id:"a", group:"basic", num:1, title:"Short A", sound:"a", soundWord:"apple",
       intro:"Lesson one! Short A… a, a, apple! Listen to my five words!",
       words:[
         {word:"cat",   pic:"🐱", blend:"c… a… t…",    hint:"Open your mouth wide. A, a, cat!",
@@ -423,7 +455,7 @@
       ]
     },
     {
-      id:"e", num:2, title:"Short E", sound:"e", soundWord:"bed",
+      id:"e", group:"basic", num:2, title:"Short E", sound:"e", soundWord:"bed",
       intro:"Lesson two! Short E… e, e, bed! Listen to my five words!",
       words:[
         {word:"bed", pic:"🛏️", blend:"b… e… d…", hint:"Short e. E, e, bed!",
@@ -454,9 +486,123 @@
       ]
     },
     {
-      id:"faces", kind:"faces", num:3, title:"Faces",
+      id:"i", group:"basic", num:3, title:"Short I", sound:"i", soundWord:"pig",
+      intro:"Lesson three! Short I… i, i, pig! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      words:[
+        {word:"pig", pic:"🐷", sentence:"The pig is pink.", blend:"p… i… g…",
+         hint:"Short i. I, i, pig!",
+         say:"pig! Listen… p… i… g… Pig! The pig is pink."},
+        {word:"sit", pic:"🪑", sentence:"I sit on a chair.", blend:"s… i… t…",
+         hint:"Sss… sit down! Sit!",
+         say:"sit! Listen… s… i… t… Sit! I sit on a chair."},
+        {word:"fish", pic:"🐟", sentence:"The fish can swim.", blend:"f… i… sh…",
+         hint:"Shh at the end. Fish!",
+         say:"fish! Listen… f… i… sh… Fish! The fish can swim."},
+        {word:"milk", pic:"🥛", sentence:"I drink milk.", blend:"m… i… lk…",
+         hint:"Mmm… milk! Yum!",
+         say:"milk! Listen… m… i… lk… Milk! I drink milk."},
+        {word:"pin", pic:"📌", sentence:"The pin is small.", blend:"p… i… n…",
+         hint:"Pop your lips. P-in, pin!",
+         say:"pin! Listen… p… i… n… Pin! The pin is small."}
+      ],
+      talk:[
+        { q:"What do you see?", pic:"👀",
+          options:[
+            {pic:"🐷", text:"I see a pig.", keys:["pig"]},
+            {pic:"🐟", text:"I see a fish.", keys:["fish"]},
+            {pic:"📌", text:"I see a pin.", keys:["pin"]}
+          ],
+          reply:"Great eyes! Good talking!" },
+        { q:"Do you like milk?", pic:"🥛",
+          options:[
+            {pic:"🥛", text:"Yes, I do!", keys:["yes","yeah","yep"], after:"Yum yum! Milk makes you strong!"},
+            {pic:"🙂", text:"No, I don't.", keys:["no","nope"], after:"That's okay!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"o", group:"basic", num:4, title:"Short O", sound:"o", soundWord:"dog",
+      intro:"Lesson four! Short O… o, o, dog! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      words:[
+        {word:"dog", pic:"🐶", sentence:"The dog can run.", blend:"d… o… g…",
+         hint:"Woof woof! Dog!",
+         say:"dog! Listen… d… o… g… Dog! The dog can run."},
+        {word:"hot", pic:"🔥", sentence:"The soup is hot.", blend:"h… o… t…",
+         hint:"Ouch, hot! Blow on it… hot!",
+         say:"hot! Listen… h… o… t… Hot! The soup is hot."},
+        {word:"box", pic:"📦", sentence:"The box is big.", blend:"b… o… x…",
+         hint:"What's in the box? Box!",
+         say:"box! Listen… b… o… x… Box! The box is big."},
+        {word:"top", pic:"🌀", sentence:"The top can spin.", blend:"t… o… p…",
+         hint:"Spin, spin, spin… top!",
+         say:"top! Listen… t… o… p… Top! The top can spin."},
+        {word:"mop", pic:"🧹", sentence:"I mop the floor.", blend:"m… o… p…",
+         hint:"Mmm… mop, mop, mop!",
+         say:"mop! Listen… m… o… p… Mop! I mop the floor."}
+      ],
+      talk:[
+        { q:"What do you have?", pic:"📦",
+          options:[
+            {pic:"🐶", text:"I have a dog.", keys:["dog"]},
+            {pic:"📦", text:"I have a box.", keys:["box"]},
+            {pic:"🌀", text:"I have a top.", keys:["top"]}
+          ],
+          reply:"Wow! Good talking!" },
+        { q:"Is the sun hot?", pic:"☀️",
+          options:[
+            {pic:"☀️", text:"Yes, it is!", keys:["yes","yeah","yep"], after:"Yes! Hot, hot sun!"},
+            {pic:"🙂", text:"No, it isn't.", keys:["no","nope"], after:"Brrr! Not today!"}
+          ],
+          reply:"Good talking!" }
+      ]
+    },
+    {
+      id:"u", group:"basic", num:5, title:"Short U", sound:"u", soundWord:"sun",
+      intro:"Lesson five! Short U… u, u, sun! Listen to my five words!",
+      gameBubble:"Listen… say: {word}! Or tap the picture!",
+      gamePrompt:"Listen! Say… {word}!",
+      words:[
+        {word:"sun", pic:"☀️", sentence:"The sun is big.", blend:"s… u… n…",
+         hint:"Sss… sunny sun!",
+         say:"sun! Listen… s… u… n… Sun! The sun is big."},
+        {word:"bus", pic:"🚌", sentence:"The bus is yellow.", blend:"b… u… s…",
+         hint:"Beep beep! Bus!",
+         say:"bus! Listen… b… u… s… Bus! The bus is yellow."},
+        {word:"cup", pic:"🥤", sentence:"I have a cup.", blend:"c… u… p…",
+         hint:"Sip, sip… cup!",
+         say:"cup! Listen… c… u… p… Cup! I have a cup."},
+        {word:"bug", pic:"🐞", sentence:"The bug is small.", blend:"b… u… g…",
+         hint:"A tiny bug… bug!",
+         say:"bug! Listen… b… u… g… Bug! The bug is small."},
+        {word:"run", pic:"🏃", sentence:"I can run fast.", blend:"r… u… n…",
+         hint:"Run, run, run! Fast!",
+         say:"run! Listen… r… u… n… Run! I can run fast."}
+      ],
+      talk:[
+        { q:"What do you see?", pic:"👀",
+          options:[
+            {pic:"☀️", text:"I see the sun.", keys:["sun"]},
+            {pic:"🚌", text:"I see a bus.", keys:["bus"]},
+            {pic:"🐞", text:"I see a bug.", keys:["bug"]}
+          ],
+          reply:"Great eyes! Good talking!" },
+        { q:"Can you run fast?", pic:"🏃",
+          options:[
+            {pic:"⭐", text:"Yes, I can!", keys:["yes","yeah","can"], after:"Run, run, run! Whee!"},
+            {pic:"🤝", text:"Let's run together!", keys:["run","together"], after:"Okay! Run, run, run!"}
+          ],
+          reply:"Super running!" }
+      ]
+    },
+    {
+      id:"faces", kind:"faces", group:"raz-a", num:1, title:"Faces",
       cardLine:"<b>happy, sad…</b> How do you feel?",
-      intro:"Lesson three! Faces! How do you feel? Listen to my five words!",
+      intro:"Lesson one! Faces! How do you feel? Listen to my five words!",
       words:[
         {word:"happy", pic:"😊", sentence:"I am happy.", blend:"ha… ppy…",
          hint:"Smile big! Happy!",
@@ -495,10 +641,10 @@
       ]
     },
     {
-      id:"baby-animals", kind:"sentence", num:4, title:"Baby Animals",
+      id:"baby-animals", kind:"sentence", group:"raz-a", num:2, title:"Baby Animals",
       cardLine:"<b>puppy, kitten…</b> So cute!",
       learnLine:"Look at the baby animals! Sunny will say each word. Say them with me!",
-      intro:"Lesson four! Baby animals! They are so cute! Listen to my five words!",
+      intro:"Lesson two! Baby animals! They are so cute! Listen to my five words!",
       words:[
         {word:"puppy", pic:"🐶", sentence:"The puppy can run.", blend:"pu… ppy…",
          hint:"Pop your lips. P-p-puppy!",
@@ -537,10 +683,10 @@
       ]
     },
     {
-      id:"fruit", kind:"sentence", num:5, title:"Fruit",
+      id:"fruit", kind:"sentence", group:"raz-a", num:3, title:"Fruit",
       cardLine:"<b>apple, banana…</b> Yummy fruit!",
       learnLine:"Look at the fruit! Sunny will say each word. Say them with me!",
-      intro:"Lesson five! Fruit! Yummy, yummy! Listen to my five words!",
+      intro:"Lesson three! Fruit! Yummy, yummy! Listen to my five words!",
       words:[
         {word:"apple", pic:"🍎", sentence:"The apple is red.", blend:"a… pple…",
          hint:"Open wide. A, a, apple!",
@@ -579,10 +725,10 @@
       ]
     },
     {
-      id:"getting-dressed", kind:"sentence", num:6, title:"Getting Dressed",
+      id:"getting-dressed", kind:"sentence", group:"raz-a", num:4, title:"Getting Dressed",
       cardLine:"<b>shirt, pants…</b> Let's get dressed!",
       learnLine:"Look at the clothes! Sunny will say each word. Say them with me!",
-      intro:"Lesson six! Getting dressed! Time to put on our clothes! Listen to my five words!",
+      intro:"Lesson four! Getting dressed! Time to put on our clothes! Listen to my five words!",
       words:[
         {word:"shirt", pic:"👕", sentence:"I wear a shirt.", blend:"sh… irt…",
          hint:"Shh… shirt!",
@@ -621,10 +767,10 @@
       ]
     },
     {
-      id:"bird-goes-home", kind:"sentence", num:7, title:"Bird Goes Home",
+      id:"bird-goes-home", kind:"sentence", group:"raz-a", num:5, title:"Bird Goes Home",
       cardLine:"<b>bird, tree, nest…</b> Fly home!",
       learnLine:"Look! A little bird! Sunny will say each word. Say them with me!",
-      intro:"Lesson seven! Bird goes home! Flap, flap, flap! Listen to my five words!",
+      intro:"Lesson five! Bird goes home! Flap, flap, flap! Listen to my five words!",
       words:[
         {word:"bird", pic:"🐦", sentence:"The bird can fly.", blend:"b… ird…",
          hint:"Flap flap! Bird!",
@@ -662,11 +808,11 @@
       ]
     },
     {
-      id:"counting-kittens", kind:"count", num:8, title:"Counting Kittens",
+      id:"counting-kittens", kind:"count", group:"raz-a", num:6, title:"Counting Kittens",
       cardLine:"<b>one, two, three…</b> Count the kittens!",
       cardPics:"1️⃣2️⃣3️⃣4️⃣5️⃣",
       learnLine:"Count the kittens with Sunny! Say the numbers with me!",
-      intro:"Lesson eight! Counting kittens! One, two, three… Listen to my five words!",
+      intro:"Lesson six! Counting kittens! One, two, three… Listen to my five words!",
       gameBubble:"Listen… How many kittens? Say: {word}! Or tap the right picture!",
       gamePrompt:"Listen! How many kittens are there? Say… {word}!",
       gameWrong:"That's {word}!",
@@ -709,10 +855,10 @@
       ]
     },
     {
-      id:"going-places", kind:"sentence", num:9, title:"Going Places",
+      id:"going-places", kind:"sentence", group:"raz-a", num:7, title:"Going Places",
       cardLine:"<b>bus, car, train…</b> Let's go!",
       learnLine:"Look! We are going places! Sunny will say each word. Say them with me!",
-      intro:"Lesson nine! Going places! Vroom vroom! Listen to my five words!",
+      intro:"Lesson seven! Going places! Vroom vroom! Listen to my five words!",
       words:[
         {word:"bus", pic:"🚌", sentence:"The bus is big.", blend:"b… us…",
          hint:"Beep beep! Bus!",
@@ -751,10 +897,10 @@
       ]
     },
     {
-      id:"hamster-home", kind:"sentence", num:10, title:"Hamster Home",
+      id:"hamster-home", kind:"sentence", group:"raz-a", num:8, title:"Hamster Home",
       cardLine:"<b>hamster, house…</b> A cosy home!",
       learnLine:"Look at the little hamster! Sunny will say each word. Say them with me!",
-      intro:"Lesson ten! Hamster home! A little hamster in a cosy house! Listen to my five words!",
+      intro:"Lesson eight! Hamster home! A little hamster in a cosy house! Listen to my five words!",
       words:[
         {word:"hamster", pic:"🐹", sentence:"The hamster is small.", blend:"ham… ster…",
          hint:"Small and round… hamster!",
@@ -792,11 +938,11 @@
       ]
     },
     {
-      id:"bird-colors", kind:"colors", num:11, title:"Bird Colors",
+      id:"bird-colors", kind:"colors", group:"raz-a", num:9, title:"Bird Colors",
       cardLine:"<b>red, blue, yellow…</b> Colourful birds!",
       cardPics:"🔴🔵🟡🟢⚫",
       learnLine:"Look at the colourful birds! Sunny will say each colour. Say them with me!",
-      intro:"Lesson eleven! Bird colours! Red, blue, yellow… Listen to my five words!",
+      intro:"Lesson nine! Bird colours! Red, blue, yellow… Listen to my five words!",
       gameBubble:"Listen… say the colour! Or tap the {word} bird!",
       gamePrompt:"Listen! Which bird is {word}? Say… {word}!",
       gameTap:"the {word} bird",
@@ -839,10 +985,10 @@
       ]
     },
     {
-      id:"fruit-colors", kind:"colors", num:12, title:"Fruit Colors",
+      id:"fruit-colors", kind:"colors", group:"raz-a", num:10, title:"Fruit Colors",
       cardLine:"<b>red, yellow, green…</b> Colourful fruit!",
       learnLine:"Look at the colourful fruit! Sunny will say each colour. Say them with me!",
-      intro:"Lesson twelve! Fruit colours! Yummy colours! Listen to my five words!",
+      intro:"Lesson ten! Fruit colours! Yummy colours! Listen to my five words!",
       gameBubble:"Listen… say the colour! Or tap the {word} fruit!",
       gamePrompt:"Listen! Which fruit is {word}? Say… {word}!",
       gameTap:"the {word} fruit",
@@ -885,10 +1031,10 @@
       ]
     },
     {
-      id:"carlos-school", kind:"sentence", num:13, title:"Carlos Goes to School",
+      id:"carlos-school", kind:"sentence", group:"raz-a", num:11, title:"Carlos Goes to School",
       cardLine:"<b>school, book, bag…</b> Off to school!",
       learnLine:"Carlos is going to school! Sunny will say each word. Say them with me!",
-      intro:"Lesson thirteen! Carlos goes to school! Off we go! Listen to my five words!",
+      intro:"Lesson eleven! Carlos goes to school! Off we go! Listen to my five words!",
       words:[
         {word:"school", pic:"🏫", sentence:"I go to school.", blend:"sch… ool…",
          hint:"Sss… school!",
@@ -953,7 +1099,11 @@
     food:["fud"], water:["wata","wotter"], blue:["bloo","blew"],
     yellow:["yello","yelow"], green:["grin","grean"], black:["blak"],
     purple:["purpel","purpul"], school:["skool","scool"], book:["buk"],
-    pencil:["pensil","pencle"], teacher:["teacha","teecher"]
+    pencil:["pensil","pencle"], teacher:["teacha","teecher"],
+    pig:["pigg"], sit:["sitt"], fish:["fiss","fis"], milk:["melk","mil"],
+    pin:["pinn"], dog:["dogg","dawg"], hot:["hott"], box:["boks"],
+    top:["topp"], mop:["mopp"], sun:["son","sunn"], cup:["cupp"],
+    bug:["bugg"], run:["runn"]
   };
   /* a different lesson word is evidence of a wrong answer, never a fuzzy match */
   var KNOWN_WORDS = {cat:1,map:1,bag:1,hat:1,apple:1,bed:1,pen:1,red:1,ten:1,hen:1,yes:1,no:1,happy:1,sad:1,angry:1,sleepy:1,surprised:1,
@@ -961,7 +1111,9 @@
     shirt:1,pants:1,shoes:1,socks:1,bird:1,tree:1,nest:1,sky:1,home:1,
     one:1,two:1,three:1,four:1,five:1,bus:1,car:1,train:1,boat:1,bike:1,
     hamster:1,house:1,wheel:1,food:1,water:1,blue:1,yellow:1,green:1,black:1,
-    purple:1,school:1,book:1,pencil:1,teacher:1};
+    purple:1,school:1,book:1,pencil:1,teacher:1,
+    pig:1,sit:1,fish:1,milk:1,pin:1,dog:1,hot:1,box:1,top:1,mop:1,
+    sun:1,cup:1,bug:1,run:1};
 
   /* ---------- state ---------- */
   var savedAccent = null;
@@ -1250,6 +1402,12 @@
 
   /* ---------- helpers ---------- */
   function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function groupOf(L){
+    for(var i=0;i<GROUPS.length;i++){ if(GROUPS[i].id === L.group) return GROUPS[i]; }
+    return GROUPS[0];
+  }
+  /* e.g. "BASIC · Lesson 3" / "RAZ-A · Lesson 1" — numbering restarts per group */
+  function lessonLabel(L){ return groupOf(L).short + " · Lesson " + L.num; }
   function aAn(word){ return /^[aeiou]/i.test(word) ? "an" : "a"; }
   function wordHTML(word, vowel){
     var out = "", done = false;
@@ -1817,25 +1975,38 @@
     setPhase("home");
     say("Hi! I'm Sunny!", "Let's play and learn English together! Pick a lesson!",
         "Hi! I'm Sunny! Let's play and learn English together! Pick a lesson!");
-    var cards = LESSONS.map(function(L,i){
+    function cardHTML(L, tone){
       var pics = L.cardPics ? "<span>"+L.cardPics+"</span>"
         : L.words.map(function(w){ return "<span>"+w.pic+"</span>"; }).join("");
-      return '<button type="button" class="lesson-card tone'+(i%6)+" "+L.id+'" data-lesson="'+i+'" aria-label="Start lesson '+L.num+', '+L.title+'">'
-        + '<span class="tag">LESSON '+L.num+'</span>'
+      return '<button type="button" class="lesson-card tone'+tone+" "+L.id+'" data-lesson="'+LESSONS.indexOf(L)+'" aria-label="Start '+lessonLabel(L)+', '+L.title+'">'
+        + '<span class="tag">'+groupOf(L).short+' · LESSON '+L.num+'</span>'
         + "<h3>"+L.title+"</h3>"
         + '<p class="sound">'+(L.cardLine || ("<b>"+L.sound+", "+L.sound+"</b> … "+L.soundWord+"!"))+"</p>"
         + '<span class="word-row" aria-hidden="true">'+pics+"</span>"
         + '<span class="go">▶ Start playing</span></button>';
+    }
+    var sections = GROUPS.map(function(G){
+      var inGroup = LESSONS.filter(function(L){ return L.group === G.id; });
+      if(!inGroup.length) return "";
+      var chips = G.chips
+        ? '<div class="vowel-chips" aria-hidden="true">'
+          + G.chips.map(function(c){ return "<span>"+c+"</span>"; }).join("") + "</div>"
+        : "";
+      return '<section class="panel group group-'+G.id+'" aria-label="'+G.title+'">'
+        + '<div class="group-head"><span class="group-ico" aria-hidden="true">'+G.ico+"</span>"
+        + '<div class="group-titles"><h2>'+G.title+"</h2>"
+        + '<p class="group-sub">'+G.sub+"</p>"+chips+"</div>"
+        + '<span class="group-count">'+inGroup.length+" lessons</span></div>"
+        + '<div class="lesson-grid">'
+        + inGroup.map(function(L,i){ return cardHTML(L, i%6); }).join("")
+        + "</div></section>";
     }).join("");
-    main.innerHTML =
-      '<section class="panel"><h2>Pick a lesson! 🎈</h2>'
-      + '<p class="sub">'+LESSONS.length+' lessons to play! Each one has five words, talking, and a game.</p>'
-      + '<div class="lesson-grid">'+cards+"</div>"
+    main.innerHTML = sections
       + '<div class="how">'
       +   '<div><span class="big-ico">👂</span>1. Listen to Sunny</div>'
       +   '<div><span class="big-ico">🎤</span>2. Say it out loud!</div>'
       +   '<div><span class="big-ico">⭐</span>3. Sunny hears you!</div>'
-      + "</div></section>"
+      + "</div>"
       + '<p class="grownups">For grown-ups: tap a lesson once to start — after that Sunny listens and moves on by voice, so little hands can rest. '
       + 'Please allow the microphone — short voice clips are sent to a speech-recognition service so Sunny can hear answers. '
       + 'Sunny only moves on when she hears the right word; '
@@ -1877,7 +2048,7 @@
       '<section class="panel '+(L.kind||"")+'"><h2>👀 Learn the words</h2>'
       + '<p class="sub" id="learnSub">Listen! Sunny will say each word.</p>'
       + '<div class="word-grid">'+cards+"</div></section>";
-    setBubble("Lesson "+L.num+": "+L.title+"!",
+    setBubble(lessonLabel(L)+": "+L.title+"!",
       L.learnLine ? L.learnLine
       : L.kind === "faces" ? "Look at the faces! Sunny will say each word. Say them with me!"
                          : "Listen! Sunny will say each word. Say them with me!");
@@ -2199,7 +2370,7 @@
     var starLine = "";
     for(var i=0;i<Math.min(state.lessonStars,10);i++) starLine += "⭐";
     setBubble("You did it! 🎉",
-      "Lesson " + L.num + " is done! You earned " + state.lessonStars + " stars!");
+      L.title + " is done! You earned " + state.lessonStars + " stars!");
     confetti(160);
     setTimeout(function(){ confetti(90); }, 650);
     var other = LESSONS[(LESSONS.indexOf(L) + 1) % LESSONS.length];
@@ -2215,7 +2386,7 @@
       + '<p class="heard-text" id="heardText"></p>'
       + '<div class="action-row">'
       +   '<button type="button" class="btn green big" id="againBtn">🔁 Play again</button>'
-      +   '<button type="button" class="btn purple big" id="otherBtn">Lesson '+other.num+": "+other.title+" ➜</button>"
+      +   '<button type="button" class="btn purple big" id="otherBtn">'+lessonLabel(other)+": "+other.title+" ➜</button>"
       +   '<button type="button" class="btn primary big" id="finishHome">🏠 Home</button>'
       + "</div></section>";
     function choose(action){
@@ -2225,7 +2396,7 @@
     }
     var cfg = {
       listenText: "I'm listening… say “play again”!",
-      promptSpeak: "Hooray! You did it! Lesson " + L.num + " is done! You earned "
+      promptSpeak: "Hooray! You did it! " + L.title + " is done! You earned "
         + state.lessonStars + " stars! Say: play again! Or: next lesson! Or: home!",
       check: function(alts){
         if(heardWord(alts, "home")) return {ok:true, action:"home"};
