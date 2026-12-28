@@ -26284,9 +26284,12 @@
           JSON.stringify(done));
       }
       /* every finish is timestamped in the history, not just the
-         first: repeats within 7 days pay diminished stars */
+         first: repeats within 7 days pay diminished stars. The
+         history key carries this run's difficulty, so each
+         difficulty diminishes separately (see repeatKey) */
       var hist = readHistory();
-      (hist[key] = hist[key] || []).push(Date.now());
+      var hkey = repeatKey(key, lessonDiff());
+      (hist[hkey] = hist[hkey] || []).push(Date.now());
       writeHistoryCache(cleanHistory(hist));
       saveDone(); /* debounced cloud push; caches already saved */
     }catch(e){}
@@ -26306,11 +26309,20 @@
      the 1st finish in the rolling 7x24h window earns full stars,
      the 2nd x1/2, the 3rd x1/4, the 4th x1/8 and so on. Once the
      earlier finishes fall out of the window, full stars return.
+     Counted per lesson AND difficulty: history keys are
+     "<lessonKey>@<easy|default|hard>". Moving UP a difficulty
+     counts as a first run at full stars (Easy -> Default ->
+     Hard each pay full the first time), but moving DOWN does
+     not reset: the count is every finish within the window at
+     the current difficulty or higher, so Default done makes a
+     following Easy run the 2nd (x1/2), and Hard done makes
+     Default/Easy repeats too. Entries written before this
+     split have no suffix and count as Default only.
      The multiplier is fixed at lesson start from the completion
      history before this run, stacks with the difficulty scaling,
      and is applied to every star paid out during the run (see
      grantStars, where fractional stars accumulate). History
-     {lessonKey:[epoch_ms]} is kept per account in a local cache
+     {historyKey:[epoch_ms]} is kept per account in a local cache
      and syncs through the /done cloud record (union merge), so
      repeats count across devices too. */
   var REPEAT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
@@ -26351,13 +26363,35 @@
         JSON.stringify(map));
     }catch(e){}
   }
-  /* how many times this lesson was finished in the last 7 days,
-     and the star multiplier that makes for the next run */
-  function repeatInfo(key){
+  /* history key for one lesson at one difficulty; anything that
+     is not a known difficulty falls back to Default */
+  function repeatKey(key, diff){
+    return key + "@" + (validDiff(diff) ? diff : "default");
+  }
+  /* how many times this lesson was finished at this difficulty
+     OR HIGHER in the last 7 days, and the star multiplier that
+     makes for the next run: stepping up to a difficulty never
+     finished (or not finished within the window) pays full,
+     stepping down still counts the higher finishes as repeats.
+     Legacy entries without a difficulty suffix (written before
+     the per-difficulty split) count as Default finishes. */
+  var DIFF_ORDER = ["easy", "default", "hard"];
+  function repeatInfo(key, diff){
     var now = Date.now();
-    var list = (readHistory()[key] || []).filter(function(t){
-      return t > now - REPEAT_WINDOW_MS;
-    });
+    var hist = readHistory();
+    var seen = {}, list = [];
+    var collect = function(arr){
+      (arr || []).forEach(function(t){
+        if(t > now - REPEAT_WINDOW_MS && !seen[t]){
+          seen[t] = true; list.push(t);
+        }
+      });
+    };
+    var rank = DIFF_ORDER.indexOf(
+      validDiff(diff) ? diff : "default");
+    for(var i = rank; i < DIFF_ORDER.length; i++)
+      collect(hist[repeatKey(key, DIFF_ORDER[i])]);
+    if(rank <= 1) collect(hist[key]); /* legacy = Default */
     return {count: list.length, mult: Math.pow(0.5, list.length)};
   }
   function repeatFracName(mult){
@@ -26371,35 +26405,60 @@
   function repeatLabel(mult){
     return "×1/" + Math.round(1 / mult);
   }
-  /* start-screen notice, only when this run will pay reduced stars */
-  function repeatNoticeHTML(key){
-    var info = repeatInfo(key);
+  /* start-screen notice, only when this run at the chosen
+     difficulty will pay reduced stars; names the difficulty
+     (stepping up to a fresh difficulty pays full again) */
+  function repeatNoticeInnerHTML(key, diff){
+    var info = repeatInfo(key, diff);
     if(info.count < 1) return "";
-    return '<p class="sub"><span class="repeat-note">🔁 重复练习：'
-      + "7天内第" + (info.count + 1) + "次，星星"
-      + repeatFracName(info.mult) + "（" + repeatLabel(info.mult)
-      + "）· Repeat practice — stars " + repeatLabel(info.mult)
-      + "</span></p>";
+    var dm = diffMeta(diff);
+    return '<p class="sub"><span class="repeat-note">🔁 重复练习（'
+      + dm.name + " " + dm.zh + "）：7天内同等或更高难度已完成"
+      + info.count + "次，星星" + repeatFracName(info.mult) + "（"
+      + repeatLabel(info.mult) + "）· Repeat practice (" + dm.name
+      + ") — stars " + repeatLabel(info.mult) + "</span></p>";
+  }
+  function repeatNoticeHTML(key, diff){
+    return '<div id="repeatNotice">'
+      + repeatNoticeInnerHTML(key, diff) + "</div>";
+  }
+  /* switching difficulty on the start screen re-checks the
+     notice for the newly chosen difficulty (runs after the
+     difficulty buttons' own handler, so state.difficulty is
+     already updated) */
+  function bindRepeatNotice(root, key){
+    Array.prototype.forEach.call(root.querySelectorAll("[data-diff]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          var n = $("repeatNotice");
+          if(n) n.innerHTML =
+            repeatNoticeInnerHTML(key, state.difficulty);
+        });
+      });
   }
   /* finish-summary line showing the multiplier this run paid at */
   function repeatFinishHTML(){
     if(!state.repeatCount || state.repeatMult >= 1) return "";
-    return '<p class="sub"><span class="repeat-note">🔁 重复练习'
-      + "（7天内第" + (state.repeatCount + 1) + "次）：星星"
+    var dm = diffMeta(state.repeatDiff);
+    return '<p class="sub"><span class="repeat-note">🔁 重复练习（'
+      + dm.name + " " + dm.zh + "，7天内同等或更高难度已完成"
+      + state.repeatCount + "次）：星星"
       + repeatFracName(state.repeatMult) + "（"
       + repeatLabel(state.repeatMult)
-      + "）· Repeat practice — stars "
+      + "）· Repeat practice (" + dm.name + ") — stars "
       + repeatLabel(state.repeatMult) + "</span></p>";
   }
-  /* lock in this run's multiplier from the history before it */
-  function beginRepeatRun(key){
-    var info = repeatInfo(key);
+  /* lock in this run's multiplier from the history before it,
+     counting finishes at this run's difficulty or higher */
+  function beginRepeatRun(key, diff){
+    var info = repeatInfo(key, diff);
     state.lessonKey = key;
+    state.repeatDiff = validDiff(diff) ? diff : "default";
     state.repeatCount = info.count;
     state.repeatMult = info.mult;
     state.repeatCredit = 0;
     if(info.count > 0)
-      dbgLog("repeat practice " + key + ": finish #"
+      dbgLog("repeat practice " + repeatKey(key, diff) + ": finish #"
         + (info.count + 1) + " in 7 days, stars x" + info.mult);
   }
   /* union cloud history into the local cache; reports whether the
@@ -26478,7 +26537,8 @@
     halfStarCredit:0,
     /* repeat-lesson diminishing: multiplier locked at lesson
        start, fractional diminished stars accumulate in credit */
-    lessonKey:"", repeatCount:0, repeatMult:1, repeatCredit:0,
+    lessonKey:"", repeatDiff:"default",
+    repeatCount:0, repeatMult:1, repeatCredit:0,
     inRecap:false, recapIdx:0, easyGen:0, easyTimer:null,
     easyChooseTargets:[],
     accent: (savedAccent === "US" ? "US" : "GB"),
@@ -29565,6 +29625,7 @@
   function renderHome(){
     state.repeatMult = 1; state.repeatCount = 0;
     state.repeatCredit = 0; state.lessonKey = "";
+    state.repeatDiff = "default";
     if(!auth || authExpired){
       renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
       return;
@@ -29750,7 +29811,7 @@
           return '<span class="word-chip">'+w.pic+" "+esc(dispOf(w))
             +' <span class="ipa">'+esc(w.ipa)+"</span></span>";
         }).join("") + "</div>"
-      + repeatNoticeHTML("en:" + L.id)
+      + repeatNoticeHTML("en:" + L.id, state.difficulty)
       + "<h2>🎚️ Difficulty 难度</h2>"
       + '<p class="sub">Easy 简单 ⭐×1/3 · Default 默认 ⭐×1 · '
       + "Hard 挑战 ⭐×2</p>"
@@ -29762,6 +29823,7 @@
       + '<button type="button" class="btn big" id="startHomeBtn">'
       + "🏠 Home</button></div></section>";
     bindDifficulty(main);
+    bindRepeatNotice(main, "en:" + L.id);
     paintMicBoxes();
     $("startBtn").addEventListener("click", function(){
       ding(); startLesson(idx);
@@ -29781,7 +29843,8 @@
       state.starting = false;
       clearFlow(); cancelSpeech();
       state.lesson = LESSONS[idx];
-      beginRepeatRun("en:" + state.lesson.id);
+      beginRepeatRun("en:" + state.lesson.id,
+        state.lessonDifficulty);
       /* lock the chosen difficulty in for this lesson */
       state.lessonDifficulty = state.difficulty;
       state.starCreditRaw = 0; state.starCreditAwarded = 0;
@@ -36737,7 +36800,7 @@
       + '<span class="word-chip">📖 先讲基础</span>'
       + '<span class="word-chip">✏️ 再做练习</span>'
       + '<span class="word-chip">⭐ 答对得星星</span></div>'
-      + repeatNoticeHTML(subject + ":" + id)
+      + repeatNoticeHTML(subject + ":" + id, state.difficulty)
       + "<h2>🎚️ 难度</h2>"
       + '<p class="sub">简单 ⭐×1/3 · 默认 ⭐×1 · 挑战 ⭐×2</p>'
       + subjectDifficultyHTML()
@@ -36748,6 +36811,7 @@
       + '<button type="button" class="btn big" id="zhStartHomeBtn">'
       + "🏠 回主页</button></div></section>";
     bindSubjectDifficulty(main);
+    bindRepeatNotice(main, subject + ":" + id);
     paintMicBoxes();
     $("zhStartBtn").addEventListener("click", function(){
       ding(); startZhLesson(subject, id);
@@ -36773,7 +36837,7 @@
       state.starCreditRaw = 0; state.starCreditAwarded = 0;
       state.sectionStarStart = 0;
       state.lessonStars = 0; state.streak = 0;
-      beginRepeatRun(subject + ":" + L.id);
+      beginRepeatRun(subject + ":" + L.id, state.lessonDifficulty);
       var diff = state.lessonDifficulty;
       var items = L.build(diff);
       zhSession = {
