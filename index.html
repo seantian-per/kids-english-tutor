@@ -806,6 +806,50 @@
   body.in-lesson .teach-title{font-size:clamp(26px,5dvh,38px);}
   body.in-lesson .teach-text{font-size:clamp(20px,4dvh,28px);}
 
+  /* pinyin ruby annotation over Chinese characters （语文） */
+  ruby.py-ruby{ruby-position:over;ruby-align:center;}
+  ruby.py-ruby rt{font-size:max(10px,.4em);font-weight:800;
+    color:#7c4dff;line-height:1.15;letter-spacing:0;
+    font-family:"Nunito",inherit;}
+  .subject-btn .s-name{line-height:1.55;}
+  body.subject-chinese .q-text{line-height:1.95;}
+  body.subject-chinese .q-big{line-height:1.5;}
+  body.subject-chinese.in-lesson .q-big{
+    font-size:clamp(42px,9.5dvh,76px);}
+  body.subject-chinese .q-sub{line-height:1.9;}
+  body.subject-chinese .q-choice{line-height:1.65;}
+  body.subject-chinese .teach-title{line-height:1.6;}
+  body.subject-chinese .teach-text{line-height:2;}
+  body.subject-chinese .bubble h1{line-height:1.45;}
+  body.subject-chinese .bubble p{line-height:1.85;}
+  body.subject-chinese .feedback{line-height:1.85;}
+  body.subject-chinese .listen-bar{line-height:1.75;}
+  body.subject-chinese .q-explain-title,
+  body.subject-chinese .q-steps,
+  body.subject-chinese .q-explain-answer{line-height:1.9;}
+  body.subject-chinese .group-name,
+  body.subject-chinese .row-title{line-height:1.6;}
+  body.subject-chinese .group-sub,
+  body.subject-chinese .row-words{line-height:1.85;}
+  body.subject-chinese .lesson-row{flex-wrap:wrap;}
+  body.subject-chinese .row-words{white-space:normal;
+    text-align:right;flex:0 1 auto;}
+  body.subject-chinese .d-name,
+  body.subject-chinese .d-desc{line-height:1.8;}
+  body.subject-chinese .grownups{line-height:2.05;text-align:left;}
+  body.subject-chinese .how div{line-height:1.85;}
+  body.subject-chinese .btn{line-height:1.65;}
+  body.subject-chinese .stage-tag,
+  body.subject-chinese .q-count{line-height:1.7;}
+  body.subject-chinese .word-chip{line-height:1.85;}
+  body.subject-chinese .sub{line-height:1.9;}
+  body.subject-chinese .panel h2{line-height:1.6;}
+  body.subject-chinese .user-bar{line-height:1.8;}
+  body.subject-chinese .mic-status,
+  body.subject-chinese .mic-guide{line-height:1.9;}
+  body.subject-chinese .star-note,
+  body.subject-chinese .s-week{line-height:1.85;}
+
   /* relax module */
   .panel.relax-panel{background:rgba(234,255,239,.94);}
   .relax-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
@@ -26427,9 +26471,12 @@
     var info = repeatInfo(key, diff);
     if(info.count < 1) return "";
     var dm = diffMeta(diff);
-    return '<p class="sub"><span class="repeat-note">🔁 重复练习（'
-      + dm.name + " " + dm.zh + "）：7天内同等或更高难度已完成"
-      + info.count + "次，星星" + repeatFracName(info.mult) + "（"
+    return '<p class="sub"><span class="repeat-note">🔁 '
+      + maybeRuby("重复练习") + "（"
+      + dm.name + " " + maybeRuby(dm.zh) + "）"
+      + maybeRuby("：7天内同等或更高难度已完成")
+      + info.count + maybeRuby("次，星星")
+      + maybeRuby(repeatFracName(info.mult)) + "（"
       + repeatLabel(info.mult) + "）· Repeat practice (" + dm.name
       + ") — stars " + repeatLabel(info.mult) + "</span></p>";
   }
@@ -26455,10 +26502,12 @@
   function repeatFinishHTML(){
     if(!state.repeatCount || state.repeatMult >= 1) return "";
     var dm = diffMeta(state.repeatDiff);
-    return '<p class="sub"><span class="repeat-note">🔁 重复练习（'
-      + dm.name + " " + dm.zh + "，7天内同等或更高难度已完成"
-      + state.repeatCount + "次）：星星"
-      + repeatFracName(state.repeatMult) + "（"
+    return '<p class="sub"><span class="repeat-note">🔁 '
+      + maybeRuby("重复练习") + "（"
+      + dm.name + " " + maybeRuby(dm.zh)
+      + maybeRuby("，7天内同等或更高难度已完成")
+      + state.repeatCount + maybeRuby("次）：星星")
+      + maybeRuby(repeatFracName(state.repeatMult)) + "（"
       + repeatLabel(state.repeatMult)
       + "）· Repeat practice (" + dm.name + ") — stars "
       + repeatLabel(state.repeatMult) + "</span></p>";
@@ -26806,6 +26855,10 @@
     }
   }
   function fetchTTS(text){
+    /* the Jennifer cloud voice is English-only: Chinese text must
+       never be sent to it (it would read pinyin as English) */
+    if(/[\u4e00-\u9fff]/.test(String(text)))
+      return Promise.reject(new Error("Chinese text: zh-CN voice only"));
     var entry = ttsCache[text];
     if(entry) return entry.promise; /* repeat: instant, not re-billed */
     if(Date.now() < ttsRetryAt)
@@ -26991,6 +27044,15 @@
   var WORD_RATE = 0.85;    /* single-word models */
   var CORRECT_RATE = 0.8;  /* corrections & focused practice */
   function speak(text, rate, onDone, opts){
+    /* safety net: any line containing Chinese characters is
+       spoken by the zh-CN voice, never Jennifer / English */
+    var joinedCheck = Array.isArray(text)
+      ? text.map(function(s){ return s && s.t; }).join(" ")
+      : String(text || "");
+    if(/[\u4e00-\u9fff]/.test(joinedCheck)){
+      speakZh(joinedCheck, rate && rate > 0.7 ? rate : 0.95, onDone);
+      return;
+    }
     var segs;
     if(Array.isArray(text)){
       var parts = text.filter(function(s){ return s && s.t; });
@@ -27072,8 +27134,8 @@
     }
   }
   function setBubble(title, text){
-    if(title !== null) $("bubbleTitle").textContent = title;
-    $("bubbleText").textContent = text;
+    if(title !== null) $("bubbleTitle").innerHTML = maybeRuby(title);
+    $("bubbleText").innerHTML = maybeRuby(text);
   }
   function say(title, text, speakText, rate, onDone){
     setBubble(title, text);
@@ -27413,11 +27475,12 @@
     $("steps").innerHTML = labels.map(function(label,i){
       var cls = state.phase==="done" || i<cur ? "done" : (i===cur ? "now" : "");
       var mark = (state.phase==="done" || i<cur) ? "✓" : (i+1);
-      return '<span class="step '+cls+'"><span class="n">'+mark+"</span>"+label+"</span>";
+      return '<span class="step '+cls+'"><span class="n">'+mark+"</span>"
+        + maybeRuby(label) + "</span>";
     }).join("")
       + '<span class="step diff-chip diff-'+m.id+'" aria-label="Difficulty '
       + m.name+" "+m.zh+", stars "+m.stars.replace("⭐ ","")+'">'
-      + m.ico+" "+m.name+" "+m.zh+" · "+m.stars+"</span>";
+      + m.ico+" "+m.name+" "+maybeRuby(m.zh)+" · "+m.stars+"</span>";
   }
   function setPhase(phase){
     state.phase = phase; updateProgress();
@@ -27446,14 +27509,15 @@
     var bar = $("listenBar"); if(!bar) return;
     bar.className = "listen-bar " + cls;
     $("listenIco").textContent = ico;
-    $("listenText").textContent = text;
+    $("listenText").innerHTML = maybeRuby(text);
   }
   function setFeedback(text, cls){
     var fb = $("feedback"); if(!fb) return;
-    fb.textContent = text; fb.className = "feedback " + (cls || "");
+    fb.innerHTML = maybeRuby(text);
+    fb.className = "feedback " + (cls || "");
   }
   function setHeard(text){
-    var el = $("heardText"); if(el) el.textContent = text;
+    var el = $("heardText"); if(el) el.innerHTML = maybeRuby(text);
   }
 
   /* ---------- voice-answer engine ----------
@@ -27510,13 +27574,13 @@
       + '" data-state="' + micUiStatus + '"' + (hide ? " hidden" : "") + ">"
       + '<button type="button" class="mic-btn" data-mic-btn'
       + ' aria-label="开启麦克风 Enable microphone">'
-      + micBtnLabel() + "</button>"
+      + maybeRuby(micBtnLabel()) + "</button>"
       + '<p class="mic-status" data-mic-status aria-live="polite">'
-      + micStatusText() + "</p>"
+      + maybeRuby(micStatusText()) + "</p>"
       + '<p class="mic-guide" data-mic-guide'
       + (micUiStatus === "denied" || micUiStatus === "error"
           || micUiStatus === "pending" ? "" : " hidden")
-      + ">" + micGuideText() + "</p></div>";
+      + ">" + maybeRuby(micGuideText()) + "</p></div>";
   }
   function paintMicBoxes(){
     if(typeof micUiStatus !== "string") return;
@@ -27527,10 +27591,12 @@
           box.hidden = state.difficulty === "easy";
         box.setAttribute("data-state", micUiStatus);
         var btn = box.querySelector("[data-mic-btn]");
-        if(btn){ btn.textContent = micBtnLabel(); btn.disabled = busy; }
+        if(btn){ btn.innerHTML = maybeRuby(micBtnLabel());
+          btn.disabled = busy; }
         var st = box.querySelector("[data-mic-status]");
-        if(st) st.textContent = micStatusText();
+        if(st) st.innerHTML = maybeRuby(micStatusText());
         var guide = box.querySelector("[data-mic-guide]");
+        if(guide) guide.innerHTML = maybeRuby(micGuideText());
         if(guide) guide.hidden = !(micUiStatus === "denied"
           || micUiStatus === "error" || micUiStatus === "pending");
       });
@@ -28302,7 +28368,7 @@
   function setSync(state){
     syncState = state;
     Array.prototype.forEach.call(document.querySelectorAll(".sync-status"),
-      function(el){ el.textContent = syncText(); });
+      function(el){ el.innerHTML = maybeRuby(syncText()); });
   }
   function refreshMistakeSection(){
     var wrap = $("mistakeWrap");
@@ -29200,7 +29266,7 @@
   }
   function pwaInstallBtnHTML(){
     return '<button type="button" class="pwa-install-btn" data-pwa-install-btn>'
-      + "📲 安装到桌面 Install app</button>";
+      + "📲 " + maybeRuby("安装到桌面") + " Install app</button>";
   }
   /* install box for the home / login screens: the install button when
      the browser offers it, a Share -> Add to Home Screen hint on iOS
@@ -29210,8 +29276,10 @@
     var inner = "";
     if(deferredInstallPrompt) inner = pwaInstallBtnHTML();
     else if(isIosSafari())
-      inner = '<p class="pwa-ios-hint">📲 把 Sunny 装到桌面像 App 一样用：'
-        + "点 Safari 的「分享」→「添加到主屏幕」。<br>"
+      inner = '<p class="pwa-ios-hint">📲 '
+        + maybeRuby("把 Sunny 装到桌面像 App 一样用：")
+        + maybeRuby("点 Safari 的「分享」→「添加到主屏幕」。")
+        + "<br>"
         + "Tap Share → Add to Home Screen to install Sunny.</p>";
     return '<div class="pwa-install" data-pwa-install>' + inner + "</div>";
   }
@@ -29588,8 +29656,10 @@
       rows += '<div class="star-row' + (i === 0 ? " today" : "")
         + (n ? "" : " zero") + '">'
         + '<span class="s-date">' + key
-        + '<span class="s-week">' + week[d.getUTCDay()] + "</span>"
-        + (i === 0 ? '<span class="s-today-tag">Today 今日</span>' : "")
+        + '<span class="s-week">' + maybeRuby(week[d.getUTCDay()])
+        + "</span>"
+        + (i === 0 ? '<span class="s-today-tag">Today '
+            + maybeRuby("今日") + "</span>" : "")
         + '</span><span class="s-count">⭐ ×' + n + "</span></div>";
     }
     return '<section class="panel group star-panel'
@@ -29599,22 +29669,25 @@
       + ' aria-label="Star record, ' + total + ' stars in total, '
       + todayStars() + ' today. Tap to ' + (starOpen ? "fold" : "open") + '">'
       + '<span class="group-ico" aria-hidden="true">⭐</span>'
-      + '<span class="group-titles"><span class="group-name">Star record 星星记录</span>'
-      + '<span class="group-sub">For grown-ups · stars earned each day'
-      + " 按日期查看每天获得的星星</span></span>"
-      + '<span class="group-count">⭐ ' + total + " total · 今日 "
-      + todayStars() + "</span>"
+      + '<span class="group-titles"><span class="group-name">Star record '
+      + maybeRuby("星星记录") + "</span>"
+      + '<span class="group-sub">For grown-ups · stars earned each day '
+      + maybeRuby("按日期查看每天获得的星星") + "</span></span>"
+      + '<span class="group-count">⭐ ' + total + " total · "
+      + maybeRuby("今日") + " " + todayStars() + "</span>"
       + '<span class="group-chev" aria-hidden="true">▾</span></button>'
       + '<div class="star-list">' + rows
       + '<div class="star-foot"><p class="star-note">'
-      + "All-time total 累计 <b>" + total + " ⭐</b> · Today 今日 <b>"
+      + "All-time total " + maybeRuby("累计") + " <b>" + total
+      + " ⭐</b> · Today " + maybeRuby("今日") + " <b>"
       + todayStars() + " ⭐</b>. "
       + (total ? "Showing the last 30 days. "
           : "No stars yet — finish a lesson and they will appear here. "
-            + "还没有星星，完成一节课就会出现在这里。")
+            + maybeRuby("还没有星星，完成一节课就会出现在这里。"))
       + "Saved to " + esc(auth ? auth.username : "")
       + "'s cloud star record ☁️ "
-      + '<span class="star-sync-status">' + starSyncText() + "</span></p>"
+      + '<span class="star-sync-status">' + maybeRuby(starSyncText())
+      + "</span></p>"
       + "</div></div></section>";
   }
   function bindStarSection(){
@@ -33020,6 +33093,360 @@
     }
   });
 
+
+  /* ---------- pinyin annotation （语文注音） ----------
+     Every Chinese character shown in the Chinese module carries
+     its pinyin above it (ruby), so a child who cannot yet read
+     the character can still sound it out. CHAR_PINYIN covers
+     every character the app displays; PINYIN_PHRASES fixes the
+     reading of polyphones and neutral-tone words in context
+     （音乐 yuè, 长长 cháng, 挑战 tiǎo, 妈妈 ma...). Only the
+     Chinese module is annotated — math and relax stay plain. */
+  var CHAR_PINYIN = {
+    "一":"yī","七":"qī","万":"wàn","三":"sān","上":"shàng","下":"xià",
+    "不":"bù","与":"yǔ","专":"zhuān","世":"shì","丛":"cóng","东":"dōng",
+    "丝":"sī","两":"liǎng","个":"gè","中":"zhōng","为":"wèi","主":"zhǔ",
+    "丽":"lì","举":"jǔ","久":"jiǔ","么":"me","之":"zhī","乌":"wū",
+    "乐":"lè","乘":"chéng","九":"jiǔ","也":"yě","习":"xí","乡":"xiāng",
+    "书":"shū","买":"mǎi","乱":"luàn","了":"le","事":"shì","二":"èr",
+    "于":"yú","云":"yún","五":"wǔ","井":"jǐng","些":"xiē","交":"jiāo",
+    "产":"chǎn","享":"xiǎng","亮":"liàng","亲":"qīn","人":"rén","什":"shén",
+    "今":"jīn","从":"cóng","仔":"zǎi","他":"tā","付":"fù","仙":"xiān",
+    "以":"yǐ","们":"men","价":"jià","份":"fèn","休":"xiū","优":"yōu",
+    "会":"huì","伞":"sǎn","伦":"lún","伸":"shēn","似":"sì","位":"wèi",
+    "低":"dī","住":"zhù","体":"tǐ","何":"hé","余":"yú","佛":"fó",
+    "作":"zuò","你":"nǐ","佩":"pèi","佳":"jiā","使":"shǐ","例":"lì",
+    "依":"yī","便":"biàn","保":"bǎo","信":"xìn","倍":"bèi","倒":"dào",
+    "候":"hòu","借":"jiè","偏":"piān","做":"zuò","停":"tíng","偷":"tōu",
+    "傅":"fù","像":"xiàng","儿":"ér","允":"yǔn","元":"yuán","先":"xiān",
+    "光":"guāng","克":"kè","免":"miǎn","兑":"duì","兔":"tù","入":"rù",
+    "全":"quán","八":"bā","公":"gōng","六":"liù","共":"gòng","关":"guān",
+    "其":"qí","具":"jù","典":"diǎn","养":"yǎng","内":"nèi","册":"cè",
+    "再":"zài","冒":"mào","写":"xiě","军":"jūn","农":"nóng","冠":"guān",
+    "冬":"dōng","冰":"bīng","冲":"chōng","冷":"lěng","冻":"dòng","净":"jìng",
+    "凉":"liáng","凋":"diāo","凌":"líng","减":"jiǎn","凑":"còu","几":"jǐ",
+    "出":"chū","刀":"dāo","分":"fēn","切":"qiè","划":"huà","列":"liè",
+    "刘":"liú","刚":"gāng","创":"chuàng","初":"chū","利":"lì","别":"bié",
+    "刮":"guā","到":"dào","制":"zhì","刷":"shuā","刻":"kè","前":"qián",
+    "剧":"jù","剩":"shèng","剪":"jiǎn","力":"lì","办":"bàn","功":"gōng",
+    "加":"jiā","务":"wù","动":"dòng","勒":"lè","包":"bāo","北":"běi",
+    "区":"qū","十":"shí","千":"qiān","升":"shēng","午":"wǔ","半":"bàn",
+    "华":"huá","单":"dān","南":"nán","卜":"bo","占":"zhàn","卡":"kǎ",
+    "印":"yìn","危":"wēi","即":"jí","却":"què","厉":"lì","厘":"lí",
+    "原":"yuán","去":"qù","参":"cān","又":"yòu","及":"jí","友":"yǒu",
+    "双":"shuāng","反":"fǎn","发":"fā","受":"shòu","变":"biàn","口":"kǒu",
+    "古":"gǔ","句":"jù","另":"lìng","只":"zhǐ","叫":"jiào","可":"kě",
+    "台":"tái","右":"yòu","叶":"yè","号":"hào","吃":"chī","各":"gè",
+    "合":"hé","同":"tóng","名":"míng","后":"hòu","向":"xiàng","吗":"ma",
+    "吧":"ba","含":"hán","听":"tīng","启":"qǐ","吴":"wú","吹":"chuī",
+    "呀":"ya","告":"gào","员":"yuán","周":"zhōu","味":"wèi","呼":"hū",
+    "和":"hé","咏":"yǒng","咚":"dōng","品":"pǐn","哈":"hā","响":"xiǎng",
+    "哎":"āi","哔":"bì","哥":"gē","哦":"o","哩":"lī","哪":"nǎ",
+    "哭":"kū","唐":"táng","唱":"chàng","啊":"a","啦":"la","啼":"tí",
+    "喔":"ō","喜":"xǐ","喝":"hē","喷":"pēn","嘴":"zuǐ","器":"qì",
+    "四":"sì","回":"huí","园":"yuán","围":"wéi","国":"guó","图":"tú",
+    "圆":"yuán","圈":"quān","土":"tǔ","在":"zài","地":"dì","场":"chǎng",
+    "均":"jūn","坐":"zuò","块":"kuài","坛":"tán","坡":"pō","垂":"chuí",
+    "型":"xíng","城":"chéng","基":"jī","堂":"táng","堆":"duī","堡":"bǎo",
+    "堤":"dī","塘":"táng","填":"tián","墙":"qiáng","声":"shēng","处":"chù",
+    "备":"bèi","复":"fù","夏":"xià","外":"wài","多":"duō","夜":"yè",
+    "够":"gòu","大":"dà","天":"tiān","太":"tài","央":"yāng","失":"shī",
+    "头":"tóu","奇":"qí","奏":"zòu","女":"nǚ","奶":"nǎi","她":"tā",
+    "好":"hǎo","如":"rú","妆":"zhuāng","妈":"mā","始":"shǐ","姓":"xìng",
+    "姨":"yí","威":"wēi","娃":"wá","媒":"méi","子":"zi","孔":"kǒng",
+    "字":"zì","存":"cún","孟":"mèng","季":"jì","孤":"gū","学":"xué",
+    "孩":"hái","它":"tā","安":"ān","完":"wán","官":"guān","定":"dìng",
+    "宝":"bǎo","审":"shěn","室":"shì","宫":"gōng","害":"hài","家":"jiā",
+    "容":"róng","宽":"kuān","宾":"bīn","宿":"sù","寅":"yín","密":"mì",
+    "寒":"hán","对":"duì","寺":"sì","寻":"xún","将":"jiāng","小":"xiǎo",
+    "少":"shǎo","尖":"jiān","就":"jiù","尺":"chǐ","尽":"jǐn","尾":"wěi",
+    "局":"jú","层":"céng","居":"jū","屋":"wū","屏":"píng","展":"zhǎn",
+    "山":"shān","岁":"suì","岛":"dǎo","岭":"lǐng","岸":"àn","峤":"jiào",
+    "川":"chuān","工":"gōng","左":"zuǒ","差":"chà","己":"jǐ","已":"yǐ",
+    "巴":"bā","巾":"jīn","币":"bì","市":"shì","布":"bù","帆":"fān",
+    "师":"shī","帐":"zhàng","帕":"pà","带":"dài","帮":"bāng","常":"cháng",
+    "帽":"mào","幅":"fú","幕":"mù","干":"gàn","平":"píng","年":"nián",
+    "并":"bìng","幺":"yāo","床":"chuáng","庐":"lú","应":"yīng","底":"dǐ",
+    "府":"fǔ","度":"dù","开":"kāi","式":"shì","张":"zhāng","弯":"wān",
+    "弹":"dàn","归":"guī","当":"dāng","录":"lù","形":"xíng","彩":"cǎi",
+    "影":"yǐng","往":"wǎng","待":"dài","很":"hěn","律":"lǜ","得":"dé",
+    "心":"xīn","必":"bì","忆":"yì","忘":"wàng","忙":"máng","快":"kuài",
+    "忽":"hū","怎":"zěn","怕":"pà","思":"sī","性":"xìng","怪":"guài",
+    "总":"zǒng","恐":"kǒng","恩":"ēn","息":"xī","悔":"huǐ","悯":"mǐn",
+    "情":"qíng","惊":"jīng","惜":"xī","惰":"duò","想":"xiǎng","意":"yì",
+    "感":"gǎn","慈":"cí","慢":"màn","懂":"dǒng","懒":"lǎn","戏":"xì",
+    "成":"chéng","我":"wǒ","或":"huò","战":"zhàn","戳":"chuō","戴":"dài",
+    "户":"hù","房":"fáng","所":"suǒ","手":"shǒu","才":"cái","打":"dǎ",
+    "扬":"yáng","扭":"niǔ","扮":"bàn","找":"zhǎo","把":"bǎ","投":"tóu",
+    "抖":"dǒu","抱":"bào","拂":"fú","拍":"pāi","拐":"guǎi","拔":"bá",
+    "拨":"bō","择":"zé","括":"kuò","拼":"pīn","拿":"ná","挂":"guà",
+    "指":"zhǐ","按":"àn","挑":"tiāo","换":"huàn","授":"shòu","掉":"diào",
+    "掌":"zhǎng","排":"pái","接":"jiē","控":"kòng","提":"tí","插":"chā",
+    "援":"yuán","搬":"bān","搭":"dā","摆":"bǎi","摇":"yáo","摘":"zhāi",
+    "摸":"mō","撑":"chēng","撞":"zhuàng","操":"cāo","攒":"zǎn","支":"zhī",
+    "收":"shōu","放":"fàng","故":"gù","救":"jiù","敕":"chì","教":"jiào",
+    "敢":"gǎn","散":"sàn","数":"shù","整":"zhěng","文":"wén","斜":"xié",
+    "断":"duàn","新":"xīn","方":"fāng","旁":"páng","旅":"lǚ","旋":"xuán",
+    "族":"zú","旗":"qí","无":"wú","日":"rì","旧":"jiù","早":"zǎo",
+    "时":"shí","昂":"áng","明":"míng","易":"yì","星":"xīng","映":"yìng",
+    "春":"chūn","是":"shì","晒":"shài","晓":"xiǎo","晚":"wǎn","景":"jǐng",
+    "晴":"qíng","晶":"jīng","暂":"zàn","暗":"àn","曲":"qū","更":"gèng",
+    "曹":"cáo","最":"zuì","月":"yuè","有":"yǒu","朋":"péng","服":"fú",
+    "朗":"lǎng","望":"wàng","朝":"cháo","期":"qī","木":"mù","本":"běn",
+    "朵":"duǒ","机":"jī","权":"quán","李":"lǐ","村":"cūn","杜":"dù",
+    "束":"shù","条":"tiáo","来":"lái","杨":"yáng","杯":"bēi","松":"sōng",
+    "板":"bǎn","林":"lín","枚":"méi","果":"guǒ","枝":"zhī","枫":"fēng",
+    "枯":"kū","架":"jià","柔":"róu","查":"chá","柳":"liǔ","标":"biāo",
+    "树":"shù","校":"xiào","样":"yàng","核":"hé","根":"gēn","格":"gé",
+    "桃":"táo","框":"kuāng","案":"àn","桌":"zhuō","桥":"qiáo","梅":"méi",
+    "梯":"tī","检":"jiǎn","棋":"qí","棒":"bàng","椅":"yǐ","楚":"chǔ",
+    "楼":"lóu","模":"mó","橘":"jú","橙":"chéng","橡":"xiàng","次":"cì",
+    "欢":"huān","欧":"ōu","欲":"yù","歌":"gē","正":"zhèng","此":"cǐ",
+    "步":"bù","母":"mǔ","每":"měi","比":"bǐ","毕":"bì","毛":"máo",
+    "氏":"shì","民":"mín","气":"qì","水":"shuǐ","求":"qiú","汉":"hàn",
+    "汗":"hàn","江":"jiāng","池":"chí","汪":"wāng","汽":"qì","沙":"shā",
+    "没":"méi","河":"hé","油":"yóu","泉":"quán","泊":"pō","法":"fǎ",
+    "泡":"pào","波":"bō","泣":"qì","泳":"yǒng","洗":"xǐ","洞":"dòng",
+    "活":"huó","流":"liú","测":"cè","浑":"hún","浩":"hào","浪":"làng",
+    "浮":"fú","海":"hǎi","涂":"tú","消":"xiāo","涣":"huàn","淘":"táo",
+    "深":"shēn","混":"hùn","添":"tiān","清":"qīng","温":"wēn","渴":"kě",
+    "游":"yóu","湖":"hú","滑":"huá","满":"mǎn","滴":"dī","漂":"piāo",
+    "漏":"lòu","潭":"tán","瀑":"pù","火":"huǒ","灯":"dēng","灰":"huī",
+    "炉":"lú","点":"diǎn","烟":"yān","烧":"shāo","烫":"tàng","热":"rè",
+    "然":"rán","照":"zhào","熊":"xióng","熬":"áo","燕":"yàn","爬":"pá",
+    "爱":"ài","爸":"bà","片":"piàn","版":"bǎn","牌":"pái","牙":"yá",
+    "牛":"niú","物":"wù","特":"tè","状":"zhuàng","狐":"hú","狗":"gǒu",
+    "独":"dú","狮":"shī","狸":"lí","猪":"zhū","猫":"māo","猴":"hóu",
+    "玉":"yù","王":"wáng","玩":"wán","现":"xiàn","珍":"zhēn","珠":"zhū",
+    "球":"qiú","瑶":"yáo","瓜":"guā","瓣":"bàn","瓶":"píng","甜":"tián",
+    "生":"shēng","用":"yòng","甫":"fǔ","田":"tián","由":"yóu","申":"shēn",
+    "电":"diàn","男":"nán","画":"huà","界":"jiè","留":"liú","番":"fān",
+    "疑":"yí","病":"bìng","痕":"hén","登":"dēng","白":"bái","百":"bǎi",
+    "的":"de","皆":"jiē","皇":"huáng","皮":"pí","盒":"hé","盖":"gài",
+    "盘":"pán","目":"mù","直":"zhí","相":"xiāng","看":"kàn","真":"zhēn",
+    "眠":"mián","眼":"yǎn","着":"zhe","睛":"jīng","睡":"shuì","知":"zhī",
+    "短":"duǎn","石":"shí","码":"mǎ","破":"pò","础":"chǔ","硬":"yìng",
+    "确":"què","碟":"dié","碧":"bì","碰":"pèng","磨":"mó","示":"shì",
+    "票":"piào","离":"lí","禾":"hé","秀":"xiù","秋":"qiū","种":"zhǒng",
+    "科":"kē","秒":"miǎo","秘":"mì","秤":"chèng","积":"jī","称":"chēng",
+    "移":"yí","稀":"xī","程":"chéng","稍":"shāo","穗":"suì","穷":"qióng",
+    "穹":"qióng","空":"kōng","穿":"chuān","窗":"chuāng","窝":"wō","立":"lì",
+    "站":"zhàn","竟":"jìng","章":"zhāng","童":"tóng","端":"duān","竹":"zhú",
+    "竿":"gān","笆":"bā","笑":"xiào","笔":"bǐ","符":"fú","第":"dì",
+    "笼":"lóng","等":"děng","筋":"jīn","答":"dá","筝":"zhēng","简":"jiǎn",
+    "算":"suàn","箭":"jiàn","篇":"piān","篮":"lán","篱":"lí","篷":"péng",
+    "米":"mǐ","类":"lèi","粉":"fěn","粒":"lì","粗":"cū","糕":"gāo",
+    "糖":"táng","系":"xì","紫":"zǐ","累":"lèi","红":"hóng","约":"yuē",
+    "级":"jí","纸":"zhǐ","线":"xiàn","练":"liàn","组":"zǔ","绅":"shēn",
+    "细":"xì","织":"zhī","终":"zhōng","经":"jīng","结":"jié","给":"gěi",
+    "络":"luò","绝":"jué","统":"tǒng","绦":"tāo","继":"jì","续":"xù",
+    "绳":"shéng","维":"wéi","绿":"lǜ","编":"biān","网":"wǎng","置":"zhì",
+    "羊":"yáng","美":"měi","翅":"chì","翠":"cuì","翻":"fān","老":"lǎo",
+    "者":"zhě","而":"ér","耳":"ěr","耶":"yē","聪":"cōng","胆":"dǎn",
+    "背":"bèi","胖":"pàng","胡":"hú","能":"néng","脑":"nǎo","脚":"jiǎo",
+    "腿":"tuǐ","膀":"bǎng","自":"zì","至":"zhì","舞":"wǔ","舟":"zhōu",
+    "船":"chuán","艇":"tǐng","色":"sè","节":"jié","花":"huā","芳":"fāng",
+    "芽":"yá","苍":"cāng","苗":"miáo","苦":"kǔ","英":"yīng","苹":"píng",
+    "范":"fàn","茫":"máng","茶":"chá","草":"cǎo","荣":"róng","药":"yào",
+    "荷":"hé","莓":"méi","莲":"lián","获":"huò","莺":"yīng","菇":"gū",
+    "菜":"cài","萄":"táo","萍":"píng","萝":"luó","营":"yíng","落":"luò",
+    "葡":"pú","蓝":"lán","蕉":"jiāo","藏":"cáng","蘑":"mó","虎":"hǔ",
+    "虫":"chóng","虹":"hóng","蚁":"yǐ","蚂":"mǎ","蚕":"cán","蚪":"dǒu",
+    "蛇":"shé","蛋":"dàn","蛙":"wā","蛛":"zhū","蜓":"tíng","蜘":"zhī",
+    "蜻":"qīng","蝌":"kē","蝴":"hú","蝶":"dié","行":"xíng","街":"jiē",
+    "衣":"yī","表":"biǎo","被":"bèi","裁":"cái","装":"zhuāng","西":"xī",
+    "要":"yào","见":"jiàn","观":"guān","规":"guī","视":"shì","觉":"jué",
+    "角":"jiǎo","解":"jiě","言":"yán","计":"jì","认":"rèn","让":"ràng",
+    "记":"jì","讲":"jiǎng","讷":"nè","许":"xǔ","设":"shè","诀":"jué",
+    "识":"shí","诉":"sù","词":"cí","试":"shì","诗":"shī","话":"huà",
+    "语":"yǔ","误":"wù","说":"shuō","诶":"éi","请":"qǐng","读":"dú",
+    "课":"kè","谁":"shuí","调":"diào","谊":"yì","谢":"xiè","谷":"gǔ",
+    "豆":"dòu","象":"xiàng","败":"bài","账":"zhàng","贪":"tān","购":"gòu",
+    "贴":"tiē","费":"fèi","贺":"hè","贾":"jiǎ","资":"zī","赋":"fù",
+    "赚":"zhuàn","赠":"zèng","走":"zǒu","起":"qǐ","趁":"chèn","越":"yuè",
+    "趣":"qù","足":"zú","跑":"pǎo","跟":"gēn","路":"lù","跳":"tiào",
+    "踏":"tà","踢":"tī","踪":"zōng","身":"shēn","躲":"duǒ","车":"chē",
+    "转":"zhuǎn","轮":"lún","软":"ruǎn","轰":"hōng","轻":"qīng","载":"zài",
+    "较":"jiào","输":"shū","辛":"xīn","辰":"chén","边":"biān","辽":"liáo",
+    "过":"guò","运":"yùn","近":"jìn","还":"hái","这":"zhè","进":"jìn",
+    "远":"yuǎn","连":"lián","述":"shù","迷":"mí","迹":"jì","追":"zhuī",
+    "送":"sòng","适":"shì","选":"xuǎn","递":"dì","通":"tōng","造":"zào",
+    "遇":"yù","遍":"biàn","道":"dào","遥":"yáo","那":"nà","邻":"lín",
+    "部":"bù","都":"dōu","配":"pèi","酸":"suān","醉":"zuì","醒":"xǐng",
+    "采":"cǎi","里":"lǐ","重":"zhòng","野":"yě","量":"liàng","金":"jīn",
+    "针":"zhēn","钓":"diào","钟":"zhōng","钩":"gōu","钮":"niǔ","钱":"qián",
+    "铅":"qiān","银":"yín","链":"liàn","锁":"suǒ","锄":"chú","错":"cuò",
+    "镜":"jìng","长":"zhǎng","门":"mén","闪":"shǎn","问":"wèn","间":"jiān",
+    "闻":"wén","阔":"kuò","队":"duì","阳":"yáng","阴":"yīn","阿":"ā",
+    "际":"jì","陈":"chén","降":"jiàng","限":"xiàn","除":"chú","陪":"péi",
+    "隆":"lóng","隐":"yǐn","难":"nán","雀":"què","雁":"yàn","集":"jí",
+    "雌":"cí","雨":"yǔ","雪":"xuě","零":"líng","雷":"léi","雹":"báo",
+    "雾":"wù","需":"xū","霜":"shuāng","露":"lù","青":"qīng","静":"jìng",
+    "面":"miàn","靴":"xuē","音":"yīn","韵":"yùn","页":"yè","顶":"dǐng",
+    "项":"xiàng","顺":"shùn","领":"lǐng","频":"pín","颗":"kē","题":"tí",
+    "颜":"yán","风":"fēng","飘":"piāo","飞":"fēi","食":"shí","餐":"cān",
+    "饭":"fàn","饱":"bǎo","饼":"bǐng","饿":"è","首":"shǒu","香":"xiāng",
+    "马":"mǎ","驶":"shǐ","骂":"mà","骆":"luò","验":"yàn","骑":"qí",
+    "骤":"zhòu","高":"gāo","鱼":"yú","鳄":"è","鸟":"niǎo","鸡":"jī",
+    "鸢":"yuān","鸣":"míng","鸦":"yā","鸭":"yā","鸽":"gē","鹂":"lí",
+    "鹅":"é","鹊":"què","鹭":"lù","鹰":"yīng","鹳":"guàn","麦":"mài",
+    "麻":"má","黄":"huáng","黑":"hēi","默":"mò","鼎":"dǐng","鼓":"gǔ",
+    "鼠":"shǔ","龙":"lóng","龟":"guī"};
+  var PINYIN_PHRASES = {
+    "音乐":"yīn yuè","汉乐府":"hàn yuè fǔ","一行":"yī háng",
+    "重复":"chóng fù","重新":"chóng xīn","长长":"cháng cháng",
+    "长长的":"cháng cháng de","尾巴长":"wěi ba cháng","尾巴最长":"wěi ba zuì cháng",
+    "响而长":"xiǎng ér cháng","草长莺飞":"cǎo zhǎng yīng fēi","长知识":"zhǎng zhī shi",
+    "长出来":"zhǎng chū lái","长出":"zhǎng chū","家长":"jiā zhǎng",
+    "长大":"zhǎng dà","长得":"zhǎng de","长高":"zhǎng gāo",
+    "长江":"cháng jiāng","长城":"cháng chéng","长方形":"cháng fāng xíng",
+    "看得见":"kàn de jiàn","冻得":"dòng de","大得很":"dà de hěn",
+    "跳得":"tiào de","跑得":"pǎo de","看得":"kàn de",
+    "站得":"zhàn de","来得":"lái de","背得":"bèi de",
+    "读得":"dú de","听得":"tīng de","说得":"shuō de",
+    "做得":"zuò de","记得":"jì de","觉得":"jué de",
+    "懂得":"dǒng de","认得":"rèn de","舍得":"shě de",
+    "晓得":"xiǎo de","值得":"zhí de","变得":"biàn de",
+    "喝不着":"hē bù zháo","睡着":"shuì zháo","着急":"zháo jí",
+    "背着":"bēi zhe","背书包":"bēi shū bāo","背包":"bēi bāo",
+    "呼呼地":"hū hū de","慢慢地":"màn màn de","轻轻地":"qīng qīng de",
+    "高兴地":"gāo xìng de","认真地":"rèn zhēn de","目的":"mù dì",
+    "的确":"dí què","了解":"liǎo jiě","门泊":"mén bó",
+    "漂亮":"piào liang","睡觉":"shuì jiào","以为":"yǐ wéi",
+    "成为":"chéng wéi","作为":"zuò wéi","认为":"rèn wéi",
+    "行为":"xíng wéi","为原创":"wéi yuán chuàng","一只":"yī zhī",
+    "两只":"liǎng zhī","几只":"jǐ zhī","这只":"zhè zhī",
+    "那只":"nà zhī","船只":"chuán zhī","教我们":"jiāo wǒ men",
+    "教我":"jiāo wǒ","教你":"jiāo nǐ","教他":"jiāo tā",
+    "教她":"jiāo tā","挑战":"tiǎo zhàn","干净":"gān jìng",
+    "饼干":"bǐng gān","干杯":"gān bēi","干旱":"gān hàn",
+    "干草":"gān cǎo","答应":"dā ying","关系":"guān xi",
+    "没关系":"méi guān xi","累计":"lěi jì","积累":"jī lěi",
+    "调皮":"tiáo pí","调整":"tiáo zhěng","空调":"kōng tiáo",
+    "角色":"jué sè","主角":"zhǔ jué","认识":"rèn shi",
+    "知识":"zhī shi","意思":"yì si","主意":"zhǔ yi",
+    "生意":"shēng yi","注意":"zhù yì","妈妈":"mā ma",
+    "爸爸":"bà ba","哥哥":"gē ge","姐姐":"jiě jie",
+    "弟弟":"dì di","妹妹":"mèi mei","娃娃":"wá wa",
+    "星星":"xīng xing","月亮":"yuè liang","朋友":"péng you",
+    "影子":"yǐng zi","尾巴":"wěi ba","石头":"shí tou",
+    "木头":"mù tou","耳朵":"ěr duo","眼睛":"yǎn jing",
+    "清楚":"qīng chu","明白":"míng bai","聪明":"cōng ming",
+    "葡萄":"pú tao","喜欢":"xǐ huan","时候":"shí hou",
+    "怎么":"zěn me","什么":"shén me","那么":"nà me",
+    "这么":"zhè me","孩子":"hái zi","衣服":"yī fu",
+    "舒服":"shū fu","地方":"dì fang","头发":"tóu fa",
+    "打扮":"dǎ ban","活泼":"huó po","麻烦":"má fan",
+    "芝麻":"zhī ma","灯笼":"dēng long","笼盖":"lǒng gài",
+    "花儿":"huā er","一会儿":"yī huì er","鸟儿":"niǎo er",
+    "鱼儿":"yú er","哪儿":"nǎ er","这儿":"zhè er",
+    "那儿":"nà er","童子":"tóng zǐ","孔子":"kǒng zǐ",
+    "子女":"zǐ nǚ","一下子":"yī xià zi","划开":"huá kāi",
+    "划船":"huá chuán","数一数":"shǔ yī shǔ","数不清":"shǔ bù qīng",
+    "数星星":"shǔ xīng xing","山尽":"shān jìn","烧不尽":"shāo bù jìn",
+    "尽力":"jìn lì","尽量":"jǐn liàng","尽快":"jǐn kuài",
+    "尽头":"jìn tóu","相似":"xiāng sì","似乎":"sì hū",
+    "天似":"tiān sì","似剪刀":"sì jiǎn dāo","萝卜":"luó bo",
+    "占卜":"zhān bǔ","歌曲":"gē qǔ","弯曲":"wān qū",
+    "爱好":"ài hào","好奇":"hào qí","少年":"shào nián",
+    "少女":"shào nǚ","多少":"duō shǎo","差不多":"chà bu duō",
+    "差别":"chā bié","切开":"qiē kāi","切菜":"qiē cài",
+    "亲切":"qīn qiè","一切":"yī qiè","部分":"bù fèn",
+    "成分":"chéng fèn","几乎":"jī hū","几个":"jǐ gè",
+    "冠军":"guàn jūn","红冠":"hóng guān","冲着":"chòng zhe",
+    "凉快":"liáng kuai","应该":"yīng gāi","应用":"yìng yòng",
+    "要求":"yāo qiú","重要":"zhòng yào","需要":"xū yào",
+    "照相":"zhào xiàng","相机":"xiàng jī","相对":"xiāng duì",
+    "相信":"xiāng xìn","相同":"xiāng tóng","互相":"hù xiāng",
+    "有空":"yǒu kòng","空地":"kòng dì","空白":"kòng bái",
+    "看守":"kān shǒu","测量":"cè liáng","商量":"shāng liang",
+    "力量":"lì liàng","数量":"shù liàng","更新":"gēng xīn",
+    "更上一层楼":"gèng shàng yī céng lóu","参加":"cān jiā","简单":"jiǎn dān",
+    "单位":"dān wèi","单元":"dān yuán","卡片":"kǎ piàn",
+    "卡住":"kǎ zhù","散学":"sàn xué","散开":"sàn kāi",
+    "松散":"sǎn sǎn","称呼":"chēng hu","对称":"duì chèn",
+    "宝藏":"bǎo zàng","投降":"tóu xiáng","下降":"xià jiàng",
+    "降落":"jiàng luò","还给":"huán gěi","还是":"hái shi",
+    "还有":"hái yǒu","还会":"hái huì","还在":"hái zài",
+    "还要":"hái yào","首都":"shǒu dū","都是":"dōu shì",
+    "都有":"dōu yǒu","都喜欢":"dōu xǐ huan","暖和":"nuǎn huo",
+    "和好":"hé hǎo","和平":"hé píng","模样":"mú yàng",
+    "模型":"mó xíng","模仿":"mó fǎng","模糊":"mó hu",
+    "正月":"zhēng yuè","正在":"zhèng zài","正确":"zhèng què",
+    "端正":"duān zhèng","眉毛":"méi mao","力气":"lì qi",
+    "勇气":"yǒng qì","天气":"tiān qì","生气":"shēng qì",
+    "空气":"kōng qì","气球":"qì qiú","没收":"mò shōu",
+    "淹没":"yān mò","没有":"méi yǒu","没听清":"méi tīng qīng",
+    "薄荷":"bò he","荷花":"hé huā","荷叶":"hé yè",
+    "落下":"luò xià","落叶":"luò yè","花落":"huā luò",
+    "落后":"luò hòu","露珠":"lù zhū","露出":"lù chū",
+    "才露":"cái lù","露水":"lù shuǐ","暴露":"bào lù",
+    "露面":"lòu miàn","处理":"chǔ lǐ","到处":"dào chù",
+    "好处":"hǎo chu","一场":"yī cháng","操场":"cāo chǎng",
+    "广场":"guǎng chǎng","城堡":"chéng bǎo","困难":"kùn nán",
+    "难过":"nán guò","难道":"nán dào","难听":"nán tīng",
+    "难看":"nán kàn","难受":"nán shòu","灾难":"zāi nàn",
+    "难度":"nán dù","孔雀":"kǒng què","麻雀":"má què",
+    "鹳雀楼":"guàn què lóu","朝霞":"zhāo xiá","今朝":"jīn zhāo",
+    "朝阳":"zhāo yáng","北朝":"běi cháo","朝代":"cháo dài",
+    "阿姨":"ā yí","大雁":"dà yàn","燕子":"yàn zi",
+    "燕山":"yān shān","一片":"yī piàn","照片":"zhào piàn",
+    "纸片":"zhǐ piàn","叶片":"yè piàn","国王":"guó wáng",
+    "王维":"wáng wéi","杜甫":"dù fǔ","贾岛":"jiǎ dǎo",
+    "北朝民歌":"běi cháo mín gē","骆宾王":"luò bīn wáng","李白":"lǐ bái",
+    "孟浩然":"mèng hào rán","李绅":"lǐ shēn","王之涣":"wáng zhī huàn",
+    "杨万里":"yáng wàn lǐ","李峤":"lǐ jiào","白居易":"bái jū yì",
+    "唐寅":"táng yín","王安石":"wáng ān shí","贺知章":"hè zhī zhāng",
+    "高鼎":"gāo dǐng"};
+  var PINYIN_PHRASE_HEADS = null;
+  function rubyHTML(s){
+    s = String(s === null || s === undefined ? "" : s);
+    if(!PINYIN_PHRASE_HEADS){
+      PINYIN_PHRASE_HEADS = {};
+      Object.keys(PINYIN_PHRASES).sort(function(a, b){
+        return b.length - a.length;
+      }).forEach(function(ph){
+        var head = ph.charAt(0);
+        (PINYIN_PHRASE_HEADS[head] = PINYIN_PHRASE_HEADS[head] || [])
+          .push(ph);
+      });
+    }
+    var out = "", i = 0;
+    function rubyChar(ch, py){
+      return '<ruby class="py-ruby">' + esc(ch)
+        + "<rp>(</rp><rt>" + py + "</rt><rp>)</rp></ruby>";
+    }
+    while(i < s.length){
+      var ch = s.charAt(i), matched = null;
+      var cands = PINYIN_PHRASE_HEADS[ch];
+      if(cands){
+        for(var k = 0; k < cands.length; k++){
+          if(s.substr(i, cands[k].length) === cands[k]){
+            matched = cands[k]; break;
+          }
+        }
+      }
+      if(matched){
+        var pys = PINYIN_PHRASES[matched].split(" ");
+        for(var j = 0; j < matched.length; j++)
+          out += rubyChar(matched.charAt(j), pys[j]);
+        i += matched.length;
+        continue;
+      }
+      if(CHAR_PINYIN[ch]) out += rubyChar(ch, CHAR_PINYIN[ch]);
+      else out += esc(ch);
+      i++;
+    }
+    return out;
+  }
+  /* annotate only while the Chinese module is on screen */
+  function maybeRuby(s){
+    return state.subject === "chinese" ? rubyHTML(s) : esc(String(s));
+  }
+  function subjectRuby(subject, s){
+    return subject === "chinese" ? rubyHTML(s) : esc(String(s));
+  }
+
   /* ---------- math module （数学） ----------
      A second subject beside English, sharing the account, the
      cumulative by-date star record, the Easy/Default/Hard
@@ -33042,23 +33469,144 @@
     var best = null, bestScore = -Infinity;
     vs.forEach(function(v){
       var lang = (v.lang || "").replace(/_/g, "-").toLowerCase();
-      if(lang.indexOf("zh") !== 0) return;
-      var score = lang === "zh-cn" ? 100 : 40;
+      if(lang.indexOf("zh") !== 0) return; /* never an English voice */
+      /* zh-CN always wins over zh-TW / zh-HK: the tier gap is
+         bigger than every quality bonus below combined */
+      var score = lang === "zh-cn" ? 1000 : 100;
       var name = (v.name || "").toLowerCase();
       if(/xiaoxiao|tingting|ting-ting|yaoyao|huihui|kangkang/.test(name))
         score += 30;
-      if(/natural|neural|premium|enhanced/.test(name)) score += 45;
-      if(name.indexOf("google") > -1) score += 25;
-      if(name.indexOf("microsoft") > -1) score += 15;
-      if(!v.localService) score += 8;
-      if(/compact|eloquence|espeak/.test(name)) score -= 70;
+      if(/natural|neural|premium|enhanced/.test(name)) score += 25;
+      if(name.indexOf("google") > -1) score += 15;
+      if(name.indexOf("microsoft") > -1) score += 10;
+      if(!v.localService) score += 5;
+      if(/compact|eloquence|espeak/.test(name)) score -= 40;
       if(score > bestScore){ bestScore = score; best = v; }
     });
     zhVoice = best;
   }
-  /* Sunny's Chinese voice: browser speechSynthesis, zh-CN. Shares
-     the speakSeq cancellation with speak(), so a new line, a tap
-     or going home interrupts it exactly like the English voice. */
+  /* Pinyin must be heard as Chinese sounds, never as English
+     letter names: a zh-CN voice reading the Latin letters "bà"
+     or "zhi" pronounces them like English, so before speaking,
+     every pinyin syllable in a Chinese line is swapped for a
+     Chinese character with that exact sound （爸 / 知 / 波 / 爱）.
+     The screen still shows the pinyin; only the spoken text
+     changes. Initials are read the way they are taught
+     (b = 波， p = 坡， zh = 知...), finals likewise (ai = 爱，
+     ao = 熬...), and toned syllables keep their tone through
+     the example character (mā 妈， mǎ 马， bà 爸). */
+  var PINYIN_SOUND_CHARS = {
+    b:"波", p:"坡", m:"摸", f:"佛", d:"得", t:"特", n:"讷",
+    l:"勒", g:"哥", k:"科", h:"喝", j:"鸡", q:"七", x:"西",
+    zh:"知", ch:"吃", sh:"诗", r:"日", z:"资", c:"雌", s:"思",
+    y:"衣", w:"乌",
+    a:"啊", o:"喔", e:"鹅", i:"衣", u:"乌", "ü":"鱼", v:"鱼",
+    ai:"爱", ei:"诶", ui:"威", ao:"熬", ou:"欧", iu:"优",
+    ie:"耶", "üe":"月", ve:"月", er:"耳", an:"安", en:"恩",
+    "in":"音", un:"温", "ün":"云", vn:"云", ang:"昂", eng:"风",
+    ing:"鹰", ong:"翁", ia:"呀", iao:"腰", ian:"烟", iang:"央",
+    iong:"雍", ua:"蛙", uo:"窝", uai:"歪", uan:"弯", uang:"汪",
+    ue:"月", zhi:"知", chi:"吃", shi:"诗", ri:"日", zi:"资",
+    ci:"雌", si:"思", yi:"衣", wu:"乌", yu:"鱼", ye:"叶",
+    yue:"月", yuan:"圆", yin:"音", yun:"云", ying:"鹰",
+    liang:"亮", you:"友", tou:"头", me:"么", le:"了", de:"的",
+    zhe:"着", guo:"过", lai:"来", qu:"去", shang:"上",
+    xia:"下", li:"里", wai:"外", bian:"边", mian:"面",
+    ba:"八", ma:"妈", da:"大", ta:"他", na:"拿",
+    la:"拉", ga:"嘎", ka:"卡", ha:"哈", māma:"妈妈",
+    bàba:"爸爸", gēge:"哥哥", jiějie:"姐姐", dìdi:"弟弟",
+    mèimei:"妹妹", sunny:"桑尼", app:"应用", easy:"简单",
+    default:"默认", hard:"挑战", next:"下一题", home:"主页",
+    again:"再来一次", ok:"好的", hello:"你好", hi:"你好",
+    bye:"再见"
+  };
+  var pinyinSoundMap = null;
+  function stripPinyinTone(s){
+    return String(s)
+      .replace(/[āáǎà]/g, "a").replace(/[ōóǒò]/g, "o")
+      .replace(/[ēéěè]/g, "e").replace(/[īíǐì]/g, "i")
+      .replace(/[ūúǔù]/g, "u").replace(/[ǖǘǚǜ]/g, "ü");
+  }
+  function buildPinyinSoundMap(){
+    var map = {};
+    Object.keys(PINYIN_SOUND_CHARS).forEach(function(k){
+      map[k] = PINYIN_SOUND_CHARS[k];
+    });
+    function add(syl, ch){
+      if(!syl || !ch) return;
+      syl = String(syl).toLowerCase();
+      if(!map[syl]) map[syl] = ch;
+      var base = stripPinyinTone(syl);
+      if(!map[base]) map[base] = ch;
+    }
+    try{
+      PINYIN_INITIALS.concat(PINYIN_FINALS).forEach(function(x){
+        add(x.p, (x.alias && x.alias[0]) || x.word.charAt(0));
+      });
+      PINYIN_WHOLE.forEach(function(x){ add(x.p, x.word.charAt(0)); });
+      TONE_SETS.forEach(function(set){
+        set.tones.forEach(function(t){ add(t.s, t.word.charAt(0)); });
+      });
+      /* tone words whose example character is not the first one */
+      map["mǎ"] = "马"; map["mà"] = "骂"; map["bǎ"] = "把";
+      map["bà"] = "爸"; map["yí"] = "姨"; map["yǐ"] = "椅";
+      map["yì"] = "意"; map["dǎ"] = "打"; map["dà"] = "大";
+      map["chǐ"] = "尺"; map["chì"] = "翅";
+      BLEND_SYLLABLES.forEach(function(x){
+        add(x.syl, x.c); add(x.initial, null); add(x.final, null);
+      });
+      CHAR_LESSONS.forEach(function(lesson){
+        lesson.chars.forEach(function(ch){ add(ch.py, ch.c); });
+      });
+      TEXT_LESSONS.forEach(function(lesson){
+        lesson.words.forEach(function(word){
+          var pys = word.py.split(" ");
+          for(var i = 0; i < pys.length && i < word.w.length; i++)
+            add(pys[i], word.w.charAt(i));
+        });
+      });
+    }catch(e){ /* data not ready yet: the explicit map still works */ }
+    return map;
+  }
+  function pinyinTokenToZh(token){
+    if(!pinyinSoundMap) pinyinSoundMap = buildPinyinSoundMap();
+    var lower = String(token).toLowerCase();
+    if(pinyinSoundMap[lower]) return pinyinSoundMap[lower];
+    var base = stripPinyinTone(lower);
+    if(pinyinSoundMap[base]) return pinyinSoundMap[base];
+    /* concatenated syllables (speakify removes spaces):
+       qiūtiān -> 秋天， liángkuai -> 凉快 */
+    var out = "", rest = lower;
+    while(rest.length){
+      var hit = null;
+      for(var len = Math.min(6, rest.length); len >= 1; len--){
+        var part = rest.slice(0, len);
+        if(pinyinSoundMap[part]
+            || pinyinSoundMap[stripPinyinTone(part)]){
+          hit = part; break;
+        }
+      }
+      if(!hit) return token; /* unknown word: leave it as written */
+      out += pinyinSoundMap[hit]
+        || pinyinSoundMap[stripPinyinTone(hit)];
+      rest = rest.slice(hit.length);
+    }
+    return out;
+  }
+  function zhSpeechText(text){
+    return String(text || "")
+      .replace(/ˉ/g, "平平的符号")
+      .replace(/ˊ/g, "往上扬的符号")
+      .replace(/ˇ/g, "拐弯的符号")
+      .replace(/ˋ/g, "往下降的符号")
+      .replace(/□/g, "方框")
+      .replace(/[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f]+/g,
+        function(tok){ return pinyinTokenToZh(tok); });
+  }
+  /* Sunny's Chinese voice: browser speechSynthesis, zh-CN, never
+     the Jennifer cloud voice and never an English browser voice.
+     Shares the speakSeq cancellation with speak(), so a new line,
+     a tap or going home interrupts it exactly like English. */
   function speakZh(text, rate, onDone){
     text = String(text || "");
     rate = rate || 0.95;
@@ -33088,20 +33636,27 @@
     speaking = true;
     sunny.classList.add("talking");
     if(!("speechSynthesis" in window)){ setTimeout(done, 600); return; }
-    if(!zhVoice) pickZhVoice();
-    setDbgVoice("browser Chinese voice zh-CN (math)");
+    pickZhVoice(); /* voices load late; re-pick so zh-CN is explicit */
+    var spoken = zhSpeechText(text);
+    setDbgVoice("browser Chinese voice zh-CN"
+      + (zhVoice ? " (" + zhVoice.name + ")" : " (no zh voice found)"));
     try{
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = "zh-CN";
+      var u = new SpeechSynthesisUtterance(spoken);
+      u.lang = "zh-CN"; /* always, even if no zh voice is installed */
       u.volume = 1.0;
       u.rate = rate;
       u.pitch = 1.05;
-      if(zhVoice) u.voice = zhVoice;
+      /* only ever assign a Chinese voice — never fall back to an
+         English one; with no zh voice the lang alone guides TTS */
+      if(zhVoice
+          && (zhVoice.lang || "").replace(/_/g, "-")
+               .toLowerCase().indexOf("zh") === 0)
+        u.voice = zhVoice;
       u.onend = done;
       u.onerror = done;
       window.speechSynthesis.speak(u);
       /* safety net: a lost 'ended' must never stall the lesson */
-      setTimeout(done, 2600 + text.length * (240 / rate));
+      setTimeout(done, 2600 + spoken.length * (240 / rate));
     }catch(e){ done(); }
   }
   function sayZh(title, text, speakText, onDone){
@@ -33146,9 +33701,17 @@
     document.body.classList.toggle("subject-relax",
       !forceEnglish && state.subject === "relax");
     var hear = $("hearBtn");
-    if(hear) hear.textContent = math ? "🔊 听 Sunny 说" : "🔊 Hear Sunny";
+    if(hear){
+      if(!forceEnglish && state.subject === "chinese")
+        hear.innerHTML = "🔊 " + rubyHTML("听 Sunny 说");
+      else hear.textContent = math ? "🔊 听 Sunny 说" : "🔊 Hear Sunny";
+    }
     var homeSpan = document.querySelector("#homeBtn span");
-    if(homeSpan) homeSpan.textContent = math ? "主页" : "Home";
+    if(homeSpan){
+      if(!forceEnglish && state.subject === "chinese")
+        homeSpan.innerHTML = rubyHTML("主页");
+      else homeSpan.textContent = math ? "主页" : "Home";
+    }
     $("homeBtn").setAttribute("aria-label", math ? "回主页" : "Go home");
   }
   function subjectSwitcherHTML(){
@@ -33161,22 +33724,22 @@
       + ' aria-pressed="' + (state.subject === "english")
       + '" aria-label="英语 English">'
       + '<span class="s-ico" aria-hidden="true">🔤</span>'
-      + '<span class="s-main"><span class="s-name">英语</span>'
+      + '<span class="s-main"><span class="s-name">' + rubyHTML("英语") + '</span>'
       + '<span class="s-en">English</span></span></button>'
       + '<button type="button" class="subject-btn math" data-subject="math"'
       + ' aria-pressed="' + math + '" aria-label="数学 Math">'
       + '<span class="s-ico" aria-hidden="true">🧮</span>'
-      + '<span class="s-main"><span class="s-name">数学</span>'
+      + '<span class="s-main"><span class="s-name">' + rubyHTML("数学") + '</span>'
       + '<span class="s-en">Math</span></span></button>'
       + '<button type="button" class="subject-btn chinese" data-subject="chinese"'
       + ' aria-pressed="' + chinese + '" aria-label="语文 Chinese">'
       + '<span class="s-ico" aria-hidden="true">📖</span>'
-      + '<span class="s-main"><span class="s-name">语文</span>'
+      + '<span class="s-main"><span class="s-name">' + rubyHTML("语文") + '</span>'
       + '<span class="s-en">Chinese</span></span></button>'
       + '<button type="button" class="subject-btn relax" data-subject="relax"'
       + ' aria-pressed="' + relax + '" aria-label="放松 Relax">'
       + '<span class="s-ico" aria-hidden="true">🎈</span>'
-      + '<span class="s-main"><span class="s-name">放松</span>'
+      + '<span class="s-main"><span class="s-name">' + rubyHTML("放松") + '</span>'
       + '<span class="s-en">Relax</span></span></button></div>';
   }
   function bindSubjectSwitcher(root){
@@ -33205,9 +33768,11 @@
             + " 星星 " + d.stars.replace("⭐ ", "") + '">'
             + '<span class="d-check" aria-hidden="true">✓</span>'
             + '<span class="d-ico" aria-hidden="true">' + d.ico + "</span>"
-            + '<span class="d-main"><span class="d-name">' + d.zh
+            + '<span class="d-main"><span class="d-name">'
+            + maybeRuby(d.zh)
             + '<span class="d-zh">' + d.name + "</span></span>"
-            + '<span class="d-desc">' + cfg.diffDesc[d.id] + "</span></span>"
+            + '<span class="d-desc">' + maybeRuby(cfg.diffDesc[d.id])
+            + "</span></span>"
             + '<span class="d-stars" aria-hidden="true">' + d.stars
             + "</span></button>";
         }).join("")
@@ -36658,23 +37223,28 @@
     return null;
   }
   function zhTextHTML(s){
-    return esc(String(s))
+    var chinese = state.subject === "chinese"
+      || (zhSession && zhSession.subject === "chinese");
+    return (chinese ? rubyHTML(s) : esc(String(s)))
       .replace(/(\d+)\/(\d+)/g,
         '<span class="frac"><span class="frac-n">$1</span>'
         + '<span class="frac-d">$2</span></span>')
       .replace(/□/g, '<span class="q-blank">□</span>');
   }
   function zhUserBarHTML(){
-    return '<div class="user-bar"><span class="who">👋 你好，'
-      + esc(auth.username) + '！</span>'
+    return '<div class="user-bar"><span class="who">👋 '
+      + maybeRuby("你好，") + esc(auth.username) + '！</span>'
       + '<span class="home-stars" aria-label="总星星和今日星星">'
-      + '⭐ 总星星 <b id="homeStarTotal">' + totalStars() + "</b>"
-      + ' · 今日 <b id="homeStarToday">' + todayStars() + "</b></span>"
-      + '<span class="sync-status">' + syncText() + "</span>"
+      + "⭐ " + maybeRuby("总星星")
+      + ' <b id="homeStarTotal">' + totalStars() + "</b>"
+      + " · " + maybeRuby("今日")
+      + ' <b id="homeStarToday">' + todayStars() + "</b></span>"
+      + '<span class="sync-status">' + maybeRuby(syncText()) + "</span>"
       + '<button type="button" class="test-sound-btn" id="testSoundBtn"'
-      + ' title="家长：点一下测试中文语音音量">🔊 测试声音</button>'
+      + ' title="家长：点一下测试中文语音音量">🔊 '
+      + maybeRuby("测试声音") + "</button>"
       + '<button type="button" class="logout-btn" id="logoutBtn">'
-      + "切换账号 Log out</button></div>"
+      + maybeRuby("切换账号") + " Log out</button></div>"
       + micBoxHTML("home") + pwaInstallHTML();
   }
   function bindZhUserBar(){
@@ -36724,9 +37294,10 @@
           + '<span class="row-num" aria-hidden="true">' + (li + 1)
           + "</span>"
           + '<span class="row-ico" aria-hidden="true">' + L.ico + "</span>"
-          + '<span class="row-title">' + esc(L.title) + "</span>"
+          + '<span class="row-title">'
+          + subjectRuby(subject, L.title) + "</span>"
           + '<span class="row-words" aria-hidden="true">'
-          + esc(L.sub) + "</span>"
+          + subjectRuby(subject, L.sub) + "</span>"
           + (done ? doneBadgeHTML() : "")
           + '<span class="row-go" aria-hidden="true">▶</span></button>';
       }).join("");
@@ -36739,10 +37310,13 @@
         + "。点一下" + (open ? "收起" : "展开") + '">'
         + '<span class="group-ico" aria-hidden="true">' + G.ico + "</span>"
         + '<span class="group-titles"><span class="group-name">'
-        + G.title + '</span><span class="group-sub">' + G.sub
+        + subjectRuby(subject, G.title)
+        + '</span><span class="group-sub">'
+        + subjectRuby(subject, G.sub)
         + "</span></span>"
         + '<span class="group-count">'
-        + doneCountHTML(doneInGroup, G.lessons.length, " 节课")
+        + doneCountHTML(doneInGroup, G.lessons.length,
+            subject === "chinese" ? rubyHTML(" 节课") : " 节课")
         + "</span>"
         + '<span class="group-chev" aria-hidden="true">▾</span></button>'
         + '<div class="lesson-rows">' + rows + "</div></section>";
@@ -36760,10 +37334,11 @@
       + '<div class="how">'
       + cfg.how.map(function(h){
           return '<div><span class="big-ico">' + h[0] + "</span>"
-            + h[1] + "</div>";
+            + subjectRuby(subject, h[1]) + "</div>";
         }).join("")
       + "</div>"
-      + '<p class="grownups">' + cfg.grownups + "</p>";
+      + '<p class="grownups">' + subjectRuby(subject, cfg.grownups)
+      + "</p>";
     bindSubjectSwitcher(main);
     bindStarSection();
     bindZhUserBar();
@@ -36809,22 +37384,30 @@
       '<section class="panel"><div class="start-head">'
       + '<span class="start-ico" aria-hidden="true">' + L.ico + "</span>"
       + '<span class="group-titles"><span class="group-name">'
-      + esc(L.title) + '</span><span class="group-sub">' + esc(L.sub)
+      + subjectRuby(subject, L.title)
+      + '</span><span class="group-sub">'
+      + subjectRuby(subject, L.sub)
       + "</span></span></div>"
       + '<div class="word-strip" style="margin:4px 0 18px">'
-      + '<span class="word-chip">📖 先讲基础</span>'
-      + '<span class="word-chip">✏️ 再做练习</span>'
-      + '<span class="word-chip">⭐ 答对得星星</span></div>'
+      + '<span class="word-chip">📖 ' + subjectRuby(subject, "先讲基础")
+      + "</span>"
+      + '<span class="word-chip">✏️ ' + subjectRuby(subject, "再做练习")
+      + "</span>"
+      + '<span class="word-chip">⭐ ' + subjectRuby(subject, "答对得星星")
+      + "</span></div>"
       + repeatNoticeHTML(subject + ":" + id, state.difficulty)
-      + "<h2>🎚️ 难度</h2>"
-      + '<p class="sub">简单 ⭐×1/3 · 默认 ⭐×1 · 挑战 ⭐×2</p>'
+      + "<h2>🎚️ " + subjectRuby(subject, "难度") + "</h2>"
+      + '<p class="sub">' + subjectRuby(subject, "简单")
+      + " ⭐×1/3 · " + subjectRuby(subject, "默认")
+      + " ⭐×1 · " + subjectRuby(subject, "挑战") + " ⭐×2</p>"
       + subjectDifficultyHTML()
       + micBoxHTML("start")
       + '<div class="action-row">'
       + '<button type="button" class="btn green big" id="zhStartBtn">'
-      + "▶ 开始</button>"
+      + "▶ " + subjectRuby(subject, "开始") + "</button>"
       + '<button type="button" class="btn big" id="zhStartHomeBtn">'
-      + "🏠 回主页</button></div></section>";
+      + "🏠 " + subjectRuby(subject, "回主页")
+      + "</button></div></section>";
     bindSubjectDifficulty(main);
     bindRepeatNotice(main, subject + ":" + id);
     paintMicBoxes();
@@ -36880,10 +37463,13 @@
   function zhHeadHTML(label){
     var s = zhSession, dm = diffMeta(lessonDiff());
     return '<div class="q-head"><span class="stage-tag">'
-      + s.lesson.ico + " " + esc(s.lesson.title) + "</span>"
-      + '<span class="q-count">' + label + "</span>"
+      + s.lesson.ico + " " + subjectRuby(s.subject, s.lesson.title)
+      + "</span>"
+      + '<span class="q-count">' + subjectRuby(s.subject, label)
+      + "</span>"
       + '<span class="stage-tag diff-' + dm.id + '">' + dm.ico + " "
-      + dm.zh + " · " + dm.stars + "</span></div>";
+      + subjectRuby(s.subject, dm.zh) + " · " + dm.stars
+      + "</span></div>";
   }
   /* from-zero explanation slides before practice: Sunny teaches
      with a picture and an example; tap or say 下一步 to continue
@@ -36905,7 +37491,8 @@
           ? '<div class="q-pic teach-pic" aria-hidden="true">'
             + slide.pic + "</div>"
           : "")
-      + '<h2 class="teach-title">' + esc(slide.title) + "</h2>"
+      + '<h2 class="teach-title">'
+      + subjectRuby(s.subject, slide.title) + "</h2>"
       + '<p class="teach-text">' + zhTextHTML(easyNoMic()
           ? easySpeakText(slide.text) : slide.text) + "</p>"
       + listenBarHTML()
@@ -36913,12 +37500,13 @@
       + '<p class="heard-text" id="heardText"></p>'
       + '<div class="action-row">'
       + '<button type="button" class="btn big" id="teachAgainBtn">'
-      + "🔊 再听一遍</button>"
+      + "🔊 " + subjectRuby(s.subject, "再听一遍") + "</button>"
       + '<button type="button" class="btn green big" id="teachNextBtn">'
-      + (s.slideIdx >= s.slides.length - 1
-          ? "开始练习 ➜" : "下一步 ➜") + "</button>"
+      + subjectRuby(s.subject, s.slideIdx >= s.slides.length - 1
+          ? "开始练习" : "下一步") + " ➜</button>"
       + '<button type="button" class="btn big" id="teachSkipBtn">'
-      + "跳过讲解</button></div></section>";
+      + subjectRuby(s.subject, "跳过讲解")
+      + "</button></div></section>";
     $("teachAgainBtn").addEventListener("click", function(){
       ding(); renderTeachSlide();
     });
@@ -37110,7 +37698,7 @@
       + '<div class="q-explain" id="zhExplain" hidden></div>'
       + '<div class="action-row" id="zhNextRow" hidden>'
       + '<button type="button" class="btn green big" id="zhNextBtn">'
-      + "下一题 ➜</button></div></section>";
+      + subjectRuby(s.subject, "下一题") + " ➜</button></div></section>";
     Array.prototype.forEach.call(main.querySelectorAll("[data-choice]"),
       function(btn){
         btn.addEventListener("click", function(){
@@ -37222,12 +37810,14 @@
     setBubble(gentleLine + "！", "没关系，听 Sunny 讲一讲！");
     var explain = $("zhExplain");
     explain.hidden = false;
-    explain.innerHTML = '<p class="q-explain-title">💡 这样想：</p>'
+    explain.innerHTML = '<p class="q-explain-title">💡 '
+      + subjectRuby(s.subject, "这样想：") + "</p>"
       + '<ol class="q-steps">'
       + (item.explain || []).map(function(step){
           return "<li>" + zhTextHTML(step) + "</li>";
         }).join("")
-      + '</ol><p class="q-explain-answer">正确答案：<b>'
+      + '</ol><p class="q-explain-answer">'
+      + subjectRuby(s.subject, "正确答案：") + "<b>"
       + zhTextHTML(item.answer) + "</b></p>";
     $("zhNextRow").hidden = false;
     s.stage = "explain";
@@ -37322,10 +37912,11 @@
       + '<p class="heard-text" id="heardText"></p>'
       + '<div class="action-row">'
       + '<button type="button" class="btn big" id="readAgainBtn">'
-      + "🔊 再听一遍</button>"
+      + "🔊 " + subjectRuby(s.subject, "再听一遍") + "</button>"
       + (easy
           ? '<button type="button" class="btn green big" '
-            + 'id="readDoneBtn">我听完啦 ➜</button>'
+            + 'id="readDoneBtn">' + subjectRuby(s.subject, "我听完啦")
+            + " ➜</button>"
           : "")
       + "</div></section>";
     $("readAgainBtn").addEventListener("click", function(){
@@ -37420,7 +38011,8 @@
       + '<p class="q-text">' + zhTextHTML(easy
           ? "图上有什么？听Sunny说一说。" : item.text) + "</p>"
       + (easy
-          ? '<p class="q-sub">可以这样说：' + esc(item.model) + "</p>"
+          ? '<p class="q-sub">' + zhTextHTML("可以这样说：" + item.model)
+            + "</p>"
           : item.starter
             ? '<p class="q-sub">' + zhTextHTML(item.starter) + "</p>"
             : "")
@@ -37429,7 +38021,8 @@
       + '<p class="heard-text" id="heardText"></p>'
       + '<div class="action-row">'
       + '<button type="button" class="btn green big" id="speakDoneBtn">'
-      + (easy ? "我听完啦 ➜" : "我说完了 ➜") + "</button></div></section>";
+      + subjectRuby(s.subject, easy ? "我听完啦" : "我说完了")
+      + " ➜</button></div></section>";
     function finishSpeakTap(){
       if(s.answered) return;
       if(state.micBlocked || easy){
@@ -37536,20 +38129,30 @@
     main.innerHTML =
       '<section class="panel finish"><span class="trophy" '
       + 'aria-hidden="true">🏆</span>'
-      + "<h2>" + esc(celeb) + "</h2>"
-      + '<p class="sub">' + s.lesson.ico + " " + esc(s.lesson.title)
-      + "完成！</p>"
+      + "<h2>" + subjectRuby(s.subject, celeb) + "</h2>"
+      + '<p class="sub">' + s.lesson.ico + " "
+      + subjectRuby(s.subject, s.lesson.title)
+      + subjectRuby(s.subject, "完成！") + "</p>"
       + '<div class="star-line" aria-label="得到' + state.lessonStars
       + '颗星星">' + starLine + "</div>"
-      + '<p class="sub">答对 <b>' + s.correct + " / " + s.items.length
-      + "</b> · 得到 <b>" + state.lessonStars + " 颗星星</b></p>"
-      + '<p class="sub">' + dm.ico + " 难度 <b>" + dm.zh + " "
-      + dm.name + "</b> · 星星 " + dm.stars + "</p>"
+      + '<p class="sub">' + subjectRuby(s.subject, "答对")
+      + " <b>" + s.correct + " / " + s.items.length
+      + "</b> · " + subjectRuby(s.subject, "得到")
+      + " <b>" + state.lessonStars + " "
+      + subjectRuby(s.subject, "颗星星") + "</b></p>"
+      + '<p class="sub">' + dm.ico + " "
+      + subjectRuby(s.subject, "难度") + " <b>"
+      + subjectRuby(s.subject, dm.zh) + " "
+      + dm.name + "</b> · " + subjectRuby(s.subject, "星星")
+      + " " + dm.stars + "</p>"
       + repeatFinishHTML()
-      + '<p class="sub">⭐ 本节 <b>' + state.lessonStars
-      + "</b> · 今日 <b>" + todayStars()
-      + "</b> · 累计 <b>" + totalStars() + "</b></p>"
-      + '<p class="sub">' + (easy
+      + '<p class="sub">⭐ ' + subjectRuby(s.subject, "本节")
+      + " <b>" + state.lessonStars
+      + "</b> · " + subjectRuby(s.subject, "今日")
+      + " <b>" + todayStars()
+      + "</b> · " + subjectRuby(s.subject, "累计")
+      + " <b>" + totalStars() + "</b></p>"
+      + '<p class="sub">' + subjectRuby(s.subject, easy
           ? "点按钮：再来一次、下一节，或者回主页！👆"
           : "说：“再来一次”、“下一节”或者“回主页”！") + "</p>"
       + listenBarHTML()
@@ -37557,11 +38160,12 @@
       + '<p class="heard-text" id="heardText"></p>'
       + '<div class="action-row">'
       + '<button type="button" class="btn green big" id="zhAgainBtn">'
-      + "🔁 再来一次</button>"
+      + "🔁 " + subjectRuby(s.subject, "再来一次") + "</button>"
       + '<button type="button" class="btn purple big" id="zhNextLessonBtn">'
-      + esc(next.title) + " ➜</button>"
+      + subjectRuby(s.subject, next.title) + " ➜</button>"
       + '<button type="button" class="btn primary big" id="zhFinishHome">'
-      + "🏠 回主页</button></div></section>";
+      + "🏠 " + subjectRuby(s.subject, "回主页")
+      + "</button></div></section>";
     function choose(action){
       if(action === "again") startZhLesson(s.subject, s.lesson.id);
       else if(action === "next") startZhLesson(s.subject, next.id);
