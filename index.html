@@ -1,8 +1,0 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunny 学习乐园</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#ffb703"></head><body style="font-family:sans-serif;text-align:center;padding-top:40vh;background:#fff7e6"><div style="font-size:64px">🦉</div><p>Sunny 正在赶来…</p><script>
-(async()=>{try{const n=2;let s='';for(let i=0;i<n;i++){s+=await(await fetch('app-'+i+'.txt?v='+Date.now())).text()}
-const bin=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const stream=new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
-const html=await new Response(stream).text();
-document.open();document.write(html);document.close();
-}catch(e){document.body.innerHTML='<p>加载失败，请刷新重试</p><p>'+e+'</p>'}})();
-</script></body></html>
