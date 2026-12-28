@@ -26284,7 +26284,9 @@
           JSON.stringify(done));
       }
       /* every finish is timestamped in the history, not just the
-         first: repeats within 7 days pay diminished stars. The
+         first: repeats within 7 days pay diminished stars (math
+         exempt — see repeatInfo — but its finishes are still
+         recorded here for the completion history / green ✓). The
          history key carries this run's difficulty, so each
          difficulty diminishes separately (see repeatKey) */
       var hist = readHistory();
@@ -26318,6 +26320,14 @@
      following Easy run the 2nd (x1/2), and Hard done makes
      Default/Easy repeats too. Entries written before this
      split have no suffix and count as Default only.
+     Math lessons ("math:<id>") are exempt: their questions are
+     generated fresh every run, so they always pay full stars
+     however often they are repeated and whichever way the
+     difficulty moves, and no repeat notice is shown for them.
+     Their finishes are still recorded (completion history /
+     green ✓); only the diminishing is skipped. English and
+     Chinese keep the 7-day diminishing with the upward-reset
+     rule above.
      The multiplier is fixed at lesson start from the completion
      history before this run, stacks with the difficulty scaling,
      and is applied to every star paid out during the run (see
@@ -26374,9 +26384,14 @@
      finished (or not finished within the window) pays full,
      stepping down still counts the higher finishes as repeats.
      Legacy entries without a difficulty suffix (written before
-     the per-difficulty split) count as Default finishes. */
+     the per-difficulty split) count as Default finishes.
+     Math is exempt (fresh questions every run): always full
+     stars, so the start-screen notice, the locked-in run
+     multiplier and the finish summary all see count 0 / x1. */
   var DIFF_ORDER = ["easy", "default", "hard"];
   function repeatInfo(key, diff){
+    if(key && String(key).indexOf("math:") === 0)
+      return {count: 0, mult: 1};
     var now = Date.now();
     var hist = readHistory();
     var seen = {}, list = [];
