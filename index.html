@@ -434,6 +434,7 @@
   .finish{text-align:center;}
   .finish .trophy{font-size:110px;line-height:1.1;display:block;animation:bob 2.4s ease-in-out infinite;}
   .finish .star-line{font-size:44px;letter-spacing:6px;margin:8px 0;}
+  .repeat-note{display:inline-block;background:#fff6d8;border:3px dashed rgba(37,48,77,.55);border-radius:16px;padding:7px 16px;font-weight:800;color:#7a5b00;}
 
   /* discreet grown-ups override: press and hold the corner dots */
   .parent-btn{position:fixed;right:14px;z-index:60;width:46px;height:46px;border-radius:50%;overflow:hidden;
@@ -26241,11 +26242,17 @@
     if(!key) return;
     try{
       var done = readDone();
-      if(done[key]) return;
-      done[key] = Date.now();
-      window.localStorage.setItem(doneKeyFor(currentUser()),
-        JSON.stringify(done));
-      saveDone(); /* debounced cloud push; cache already saved */
+      if(!done[key]){
+        done[key] = Date.now();
+        window.localStorage.setItem(doneKeyFor(currentUser()),
+          JSON.stringify(done));
+      }
+      /* every finish is timestamped in the history, not just the
+         first: repeats within 7 days pay diminished stars */
+      var hist = readHistory();
+      (hist[key] = hist[key] || []).push(Date.now());
+      writeHistoryCache(cleanHistory(hist));
+      saveDone(); /* debounced cloud push; caches already saved */
     }catch(e){}
   }
   function doneBadgeHTML(){
@@ -26256,6 +26263,130 @@
       ? '<span class="done-count">✓ ' + done + "</span> / "
         + total + unit
       : total + unit;
+  }
+
+  /* ---------- repeat-lesson star diminishing （重复练习星星递减） ----------
+     Finishing the same lesson again within 7 days pays less:
+     the 1st finish in the rolling 7x24h window earns full stars,
+     the 2nd x1/2, the 3rd x1/4, the 4th x1/8 and so on. Once the
+     earlier finishes fall out of the window, full stars return.
+     The multiplier is fixed at lesson start from the completion
+     history before this run, stacks with the difficulty scaling,
+     and is applied to every star paid out during the run (see
+     grantStars, where fractional stars accumulate). History
+     {lessonKey:[epoch_ms]} is kept per account in a local cache
+     and syncs through the /done cloud record (union merge), so
+     repeats count across devices too. */
+  var REPEAT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+  function historyKeyFor(user){
+    return "sunny-history-v1:"
+      + (user ? String(user).toLowerCase() : "device");
+  }
+  /* keep only sane timestamps: last 30 days (older ones can never
+     affect the 7-day window again), at most an hour in the future
+     (clock skew), deduped and sorted, capped per lesson */
+  function cleanHistory(v){
+    var out = {}, now = Date.now();
+    if(!v || typeof v !== "object" || Array.isArray(v)) return out;
+    Object.keys(v).forEach(function(k){
+      if(!k || !Array.isArray(v[k])) return;
+      var seen = {}, list = [];
+      v[k].forEach(function(t){
+        t = Number(t);
+        if(!isFinite(t) || seen[t]) return;
+        if(t <= now - 30 * 24 * 60 * 60 * 1000
+            || t > now + 60 * 60 * 1000) return;
+        seen[t] = true; list.push(t);
+      });
+      list.sort(function(a, b){ return a - b; });
+      if(list.length) out[k] = list.slice(-100);
+    });
+    return out;
+  }
+  function readHistory(){
+    try{
+      return cleanHistory(JSON.parse(window.localStorage.getItem(
+        historyKeyFor(currentUser())) || "{}"));
+    }catch(e){ return {}; }
+  }
+  function writeHistoryCache(map){
+    try{
+      window.localStorage.setItem(historyKeyFor(currentUser()),
+        JSON.stringify(map));
+    }catch(e){}
+  }
+  /* how many times this lesson was finished in the last 7 days,
+     and the star multiplier that makes for the next run */
+  function repeatInfo(key){
+    var now = Date.now();
+    var list = (readHistory()[key] || []).filter(function(t){
+      return t > now - REPEAT_WINDOW_MS;
+    });
+    return {count: list.length, mult: Math.pow(0.5, list.length)};
+  }
+  function repeatFracName(mult){
+    var d = Math.round(1 / mult);
+    if(d === 2) return "减半";
+    if(d === 4) return "四分之一";
+    if(d === 8) return "八分之一";
+    if(d === 16) return "十六分之一";
+    return "×1/" + d;
+  }
+  function repeatLabel(mult){
+    return "×1/" + Math.round(1 / mult);
+  }
+  /* start-screen notice, only when this run will pay reduced stars */
+  function repeatNoticeHTML(key){
+    var info = repeatInfo(key);
+    if(info.count < 1) return "";
+    return '<p class="sub"><span class="repeat-note">🔁 重复练习：'
+      + "7天内第" + (info.count + 1) + "次，星星"
+      + repeatFracName(info.mult) + "（" + repeatLabel(info.mult)
+      + "）· Repeat practice — stars " + repeatLabel(info.mult)
+      + "</span></p>";
+  }
+  /* finish-summary line showing the multiplier this run paid at */
+  function repeatFinishHTML(){
+    if(!state.repeatCount || state.repeatMult >= 1) return "";
+    return '<p class="sub"><span class="repeat-note">🔁 重复练习'
+      + "（7天内第" + (state.repeatCount + 1) + "次）：星星"
+      + repeatFracName(state.repeatMult) + "（"
+      + repeatLabel(state.repeatMult)
+      + "）· Repeat practice — stars "
+      + repeatLabel(state.repeatMult) + "</span></p>";
+  }
+  /* lock in this run's multiplier from the history before it */
+  function beginRepeatRun(key){
+    var info = repeatInfo(key);
+    state.lessonKey = key;
+    state.repeatCount = info.count;
+    state.repeatMult = info.mult;
+    state.repeatCredit = 0;
+    if(info.count > 0)
+      dbgLog("repeat practice " + key + ": finish #"
+        + (info.count + 1) + " in 7 days, stars x" + info.mult);
+  }
+  /* union cloud history into the local cache; reports whether the
+     cache changed and whether it holds finishes the cloud lacks */
+  function mergeHistory(cloudRaw){
+    var cloud = cleanHistory(cloudRaw);
+    var local = readHistory();
+    var merged = {}, localOnly = false;
+    Object.keys(cloud).forEach(function(k){
+      merged[k] = cloud[k].slice();
+    });
+    Object.keys(local).forEach(function(k){
+      var have = {};
+      (merged[k] || []).forEach(function(t){ have[t] = true; });
+      local[k].forEach(function(t){
+        if(!have[t]){ localOnly = true;
+          (merged[k] = merged[k] || []).push(t); }
+      });
+    });
+    merged = cleanHistory(merged);
+    var changed = JSON.stringify(merged) !== JSON.stringify(local);
+    if(changed) writeHistoryCache(merged);
+    return {changed: changed, localOnly: localOnly};
   }
 
   /* the difficulty the current lesson is running at (locked when
@@ -26309,6 +26440,9 @@
     /* half-star credit: a second-try correct answer earns half
        a star; two halves pay out one whole star */
     halfStarCredit:0,
+    /* repeat-lesson diminishing: multiplier locked at lesson
+       start, fractional diminished stars accumulate in credit */
+    lessonKey:"", repeatCount:0, repeatMult:1, repeatCredit:0,
     inRecap:false, recapIdx:0, easyGen:0, easyTimer:null,
     easyChooseTargets:[],
     accent: (savedAccent === "US" ? "US" : "GB"),
@@ -26864,6 +26998,17 @@
      Whatever is paid out lands in the cumulative by-date record. */
   function grantStars(n, x, y){
     if(n <= 0) return 0;
+    /* repeat practice within 7 days: every star this run pays
+       out is scaled by the repeat multiplier (x1/2, x1/4, ...),
+       fractional stars accumulate and pay whole stars only, so
+       a run can land on 0 if it is repeated often enough */
+    var mult = state.repeatMult || 1;
+    if(mult < 1){
+      state.repeatCredit += n * mult;
+      n = Math.floor(state.repeatCredit + 1e-9);
+      state.repeatCredit -= n;
+      if(n <= 0) return 0;
+    }
     state.lessonStars += n;
     /* stars accumulate for good: today's count (Asia/Shanghai date)
        goes up and is saved to the account's cloud record */
@@ -28350,8 +28495,10 @@
     var sentIds = doneIds();
     var sentSet = {};
     sentIds.forEach(function(id){ sentSet[id] = true; });
+    var sentHist = JSON.stringify(readHistory());
     doneSyncState = "saving";
-    apiFetch("/done", {method:"POST", body:{lessons: sentIds}})
+    apiFetch("/done", {method:"POST", body:{lessons: sentIds,
+        history: JSON.parse(sentHist)}})
       .then(function(data){
         if(!auth || auth.username !== sentFor) return;
         /* server merged by union; adopt anything another device
@@ -28359,9 +28506,10 @@
         if(data && Array.isArray(data.lessons)){
           if(mergeDoneIds(data.lessons).changed) repaintDoneRows();
         }
+        if(data && data.history) mergeHistory(data.history);
         var unchanged = doneIds().every(function(id){
           return !!sentSet[id];
-        });
+        }) && JSON.stringify(readHistory()) === sentHist;
         if(unchanged){
           doneDirty = false;
           doneSyncState = "saved";
@@ -28397,7 +28545,8 @@
         if(!auth || auth.username !== forUser) return;
         var merged = mergeDoneIds((data && data.lessons) || []);
         if(merged.changed) repaintDoneRows();
-        if(merged.localOnly || doneDirty){
+        var histMerged = mergeHistory((data && data.history) || {});
+        if(merged.localOnly || histMerged.localOnly || doneDirty){
           /* this device has finishes the cloud has not seen
              (offline, or from before cloud sync): upload them */
           doneDirty = true;
@@ -29209,6 +29358,8 @@
     return idx === 0; /* first group open by default, the rest folded */
   }
   function renderHome(){
+    state.repeatMult = 1; state.repeatCount = 0;
+    state.repeatCredit = 0; state.lessonKey = "";
     if(!auth || authExpired){
       renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
       return;
@@ -29393,6 +29544,7 @@
           return '<span class="word-chip">'+w.pic+" "+esc(dispOf(w))
             +' <span class="ipa">'+esc(w.ipa)+"</span></span>";
         }).join("") + "</div>"
+      + repeatNoticeHTML("en:" + L.id)
       + "<h2>🎚️ Difficulty 难度</h2>"
       + '<p class="sub">Easy 简单 ⭐×1/3 · Default 默认 ⭐×1 · '
       + "Hard 挑战 ⭐×2</p>"
@@ -29421,6 +29573,7 @@
       state.starting = false;
       clearFlow(); cancelSpeech();
       state.lesson = LESSONS[idx];
+      beginRepeatRun("en:" + state.lesson.id);
       /* lock the chosen difficulty in for this lesson */
       state.lessonDifficulty = state.difficulty;
       state.starCreditRaw = 0; state.starCreditAwarded = 0;
@@ -32444,6 +32597,7 @@
       + '<p class="sub">You earned <b>'+state.lessonStars+" stars</b> in this lesson!</p>"
       + '<p class="sub">'+dm.ico+" Difficulty 难度 <b>"+dm.name+" "+dm.zh
       + "</b> · Stars "+dm.stars+"</p>"
+      + repeatFinishHTML()
       + '<p class="sub">⭐ This lesson 本节 <b>'+state.lessonStars
       + "</b> · Today 今日 <b>"+todayStars()
       + "</b> · All-time total 累计 <b>"+totalStars()+"</b></p>"
@@ -36374,6 +36528,7 @@
       + '<span class="word-chip">📖 先讲基础</span>'
       + '<span class="word-chip">✏️ 再做练习</span>'
       + '<span class="word-chip">⭐ 答对得星星</span></div>'
+      + repeatNoticeHTML(subject + ":" + id)
       + "<h2>🎚️ 难度</h2>"
       + '<p class="sub">简单 ⭐×1/3 · 默认 ⭐×1 · 挑战 ⭐×2</p>'
       + subjectDifficultyHTML()
@@ -36407,6 +36562,7 @@
       state.starCreditRaw = 0; state.starCreditAwarded = 0;
       state.sectionStarStart = 0;
       state.lessonStars = 0; state.streak = 0;
+      beginRepeatRun(subject + ":" + L.id);
       var diff = state.lessonDifficulty;
       var items = L.build(diff);
       zhSession = {
@@ -37099,6 +37255,7 @@
       + "</b> · 得到 <b>" + state.lessonStars + " 颗星星</b></p>"
       + '<p class="sub">' + dm.ico + " 难度 <b>" + dm.zh + " "
       + dm.name + "</b> · 星星 " + dm.stars + "</p>"
+      + repeatFinishHTML()
       + '<p class="sub">⭐ 本节 <b>' + state.lessonStars
       + "</b> · 今日 <b>" + todayStars()
       + "</b> · 累计 <b>" + totalStars() + "</b></p>"
