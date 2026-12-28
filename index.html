@@ -720,6 +720,7 @@
   .q-choice.correct{background:#e4ffe9;animation:happyhop .55s ease;}
   .q-choice.wrong{background:#ffe9e9;animation:shake .45s ease;}
   .q-choice[disabled]{cursor:default;opacity:.92;}
+  .q-choice.wrong[disabled]{opacity:.5;}
   .q-explain{max-width:680px;margin:16px auto 0;background:#fff6d8;
     border:3px dashed var(--ink);border-radius:24px;padding:14px 22px;
     text-align:left;}
@@ -820,6 +821,103 @@
   .snake-pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;
     justify-content:center;margin-top:14px;}
   .snake-btn{min-height:60px;font-size:26px;padding:6px;}
+  /* extra relax games: 2048 / blocks / bubble / puzzle / color /
+     rhythm / maze / fishing */
+  .game-pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;
+    justify-content:center;margin-top:14px;}
+  .game-btn{min-height:60px;font-size:26px;padding:6px;}
+  .game-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+    margin-top:14px;}
+  .game-row .btn{min-height:60px;font-size:24px;padding:8px 22px;}
+  .g2048-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px;max-width:440px;margin:0 auto;padding:12px;
+    background:#ffe9c9;border:4px solid var(--ink);border-radius:26px;
+    box-shadow:0 6px 0 rgba(37,48,77,.9);touch-action:none;}
+  .g2048-cell{aspect-ratio:1;border-radius:18px;background:rgba(255,255,255,.65);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-family:"Baloo 2",inherit;font-weight:800;line-height:1.05;
+    color:var(--ink);}
+  .g2048-cell .g-ico{font-size:clamp(26px,7vw,40px);}
+  .g2048-cell .g-num{font-size:clamp(16px,4.4vw,24px);}
+  .g2048-cell.pop{animation:pillpop .25s ease;}
+  .blocks-wrap{display:flex;gap:16px;justify-content:center;
+    align-items:flex-start;flex-wrap:wrap;}
+  #blocksCanvas{display:block;width:min(260px,68vw);height:auto;
+    border:4px solid var(--ink);border-radius:20px;
+    box-shadow:var(--shadow);background:#25304d;}
+  .blocks-side{display:flex;flex-direction:column;gap:10px;align-items:center;}
+  .blocks-next{background:#fff;border:4px solid var(--ink);border-radius:20px;
+    padding:8px 10px;text-align:center;font-weight:900;color:#54617f;}
+  #blocksNext{display:block;margin:2px auto 0;}
+  .bubble-stage{position:relative;height:min(56dvh,460px);min-height:320px;
+    max-width:760px;margin:0 auto;overflow:hidden;
+    background:linear-gradient(180deg,#b8ecff,#7ed6ff 55%,#4dabf7);
+    border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);}
+  .bubble{position:absolute;bottom:-110px;border-radius:50%;
+    border:3px solid rgba(255,255,255,.95);padding:0;
+    background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),
+      rgba(255,255,255,.25) 45%,rgba(255,255,255,.08) 70%);
+    display:grid;place-items:center;font-size:34px;
+    animation:bubbleRise linear forwards;}
+  @keyframes bubbleRise{to{transform:translateY(-640px);}}
+  .bubble.popped{animation:bubblePop .22s ease forwards;}
+  @keyframes bubblePop{40%{transform:scale(1.35);}100%{transform:scale(1.7);
+    opacity:0;}}
+  .puzzle-wrap{display:flex;gap:18px;justify-content:center;
+    align-items:flex-start;flex-wrap:wrap;}
+  .puzzle-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;width:min(400px,86vw);padding:10px;background:#ffe9f3;
+    border:4px solid var(--ink);border-radius:26px;
+    box-shadow:0 6px 0 rgba(37,48,77,.9);}
+  .puzzle-tile{aspect-ratio:1;background:#fff;border:3px solid var(--ink);
+    border-radius:18px;font-size:clamp(38px,11vw,58px);display:grid;
+    place-items:center;box-shadow:0 4px 0 rgba(37,48,77,.55);padding:0;}
+  .puzzle-tile:active{transform:scale(.95);}
+  .puzzle-tile.blank{background:transparent;border:3px dashed rgba(37,48,77,.45);
+    box-shadow:none;}
+  .puzzle-target{text-align:center;font-weight:900;color:#54617f;}
+  .puzzle-mini{display:grid;grid-template-columns:repeat(3,34px);gap:3px;
+    margin-top:6px;padding:6px;background:#fff;border:3px solid var(--ink);
+    border-radius:16px;}
+  .puzzle-mini span{font-size:24px;line-height:1.3;text-align:center;}
+  .puzzle-mini span.blank{opacity:.3;}
+  .color-palette{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+    margin:14px 0 12px;}
+  .color-chip{width:56px;height:56px;border-radius:50%;flex:none;padding:0;
+    border:3px solid var(--ink);box-shadow:0 4px 0 rgba(37,48,77,.9);
+    font-family:"Baloo 2",inherit;font-size:24px;font-weight:800;
+    color:#fff;text-shadow:0 2px 0 rgba(37,48,77,.55);}
+  .color-chip.on{box-shadow:0 4px 0 rgba(37,48,77,.9),
+    0 0 0 6px rgba(255,201,60,.75);transform:scale(1.14);}
+  #colorSvg{display:block;width:min(640px,94vw);height:auto;margin:0 auto;
+    border:4px solid var(--ink);border-radius:24px;box-shadow:var(--shadow);
+    background:#fff;}
+  #colorSvg .color-region{cursor:pointer;}
+  .rhythm-stage{position:relative;display:flex;gap:10px;max-width:560px;
+    height:min(52dvh,440px);min-height:320px;margin:0 auto;}
+  .rhythm-lane{position:relative;flex:1;border:4px solid var(--ink);
+    border-radius:22px;overflow:hidden;padding:0;
+    box-shadow:0 5px 0 rgba(37,48,77,.9);}
+  .rhythm-lane.lane0{background:linear-gradient(180deg,#ffe9f3,#ffc7dd);}
+  .rhythm-lane.lane1{background:linear-gradient(180deg,#fff6d8,#ffe3a3);}
+  .rhythm-lane.lane2{background:linear-gradient(180deg,#e2fbff,#b8ecff);}
+  .rhythm-target{position:absolute;left:50%;bottom:18px;width:64px;height:64px;
+    margin-left:-32px;border:5px dashed rgba(37,48,77,.65);border-radius:50%;
+    display:grid;place-items:center;font-size:30px;pointer-events:none;}
+  .rhythm-note{position:absolute;left:50%;margin-left:-27px;width:54px;
+    height:54px;font-size:44px;line-height:54px;text-align:center;
+    pointer-events:none;}
+  .rhythm-note.missed{opacity:.3;}
+  .rhythm-feedback{position:absolute;left:0;right:0;top:34%;text-align:center;
+    font-family:"Baloo 2",inherit;font-size:clamp(34px,8vw,52px);
+    font-weight:800;color:var(--ink);pointer-events:none;
+    text-shadow:0 3px 0 rgba(255,255,255,.85);}
+  #mazeCanvas{display:block;width:min(440px,90vw);height:auto;margin:0 auto;
+    border:4px solid var(--ink);border-radius:24px;box-shadow:var(--shadow);
+    background:#fff;touch-action:none;}
+  #fishCanvas{display:block;width:min(760px,96vw);height:auto;margin:0 auto;
+    border:4px solid var(--ink);border-radius:24px;box-shadow:var(--shadow);
+    background:#b8ecff;touch-action:none;}
   @media (max-width:720px){
     .relax-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
     .relax-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
@@ -26114,6 +26212,9 @@
        and pay out at 1/3; sectionStarStart backs the
        at-least-1-star-per-section top-up */
     starCreditRaw:0, starCreditAwarded:0, sectionStarStart:0,
+    /* half-star credit: a second-try correct answer earns half
+       a star; two halves pay out one whole star */
+    halfStarCredit:0,
     inRecap:false, recapIdx:0, easyGen:0, easyTimer:null,
     easyChooseTargets:[],
     accent: (savedAccent === "US" ? "US" : "GB"),
@@ -26696,6 +26797,12 @@
       var due = Math.floor(state.starCreditRaw / 3);
       n = Math.max(0, due - state.starCreditAwarded);
       state.starCreditAwarded = due;
+    }else if(raw % 1 !== 0){
+      /* fractional raw (half star for a second-try answer):
+         accumulate, pay out whole stars only */
+      state.halfStarCredit += raw;
+      n = Math.floor(state.halfStarCredit);
+      state.halfStarCredit -= n;
     }else{
       n = raw;
     }
@@ -32985,17 +33092,1021 @@
   }
   function name0(){ return pickOne(MATH_NAMES); }
 
-  /* interspersed practice: word problems, shapes and units
-     woven into every math lesson at the same number range */
-  function mathMixQ(R, diff, exclude){
-    var pools = [];
-    if(exclude !== "word") pools.push(genWordQ);
-    if(exclude !== "shape") pools.push(genShapeQ);
-    if(exclude !== "unit") pools.push(genUnitQ);
-    if(exclude !== "oral") pools.push(function(r, d){
-      return Math.random() < 0.5 ? genAddQ(r, d) : genSubQ(r, d);
+  /* ----- more math question types (same difficulty ranges) ----- */
+  function emojiRows(ico, n, perRow){
+    var rows = [], row = "", count = 0;
+    for(var i = 0; i < n; i++){
+      row += ico; count++;
+      if(count >= perRow || i === n - 1){
+        rows.push(row); row = ""; count = 0;
+      }
+    }
+    return '<span class="q-grid">' + rows.join("<br>") + "</span>";
+  }
+  function distinctNums(count, min, max){
+    var out = [], guard = 0;
+    while(out.length < count && guard++ < 200){
+      var v = ri(min, max);
+      if(out.indexOf(v) < 0) out.push(v);
+    }
+    return out;
+  }
+  /* 认识数字与数位： counting, neighbours, tens and ones */
+  function genNumberSenseQ(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["count", "neighbor", "countBack", "missingRow"]
+      : diff === "default"
+        ? ["place", "compose", "neighbor", "oddeven", "count"]
+        : ["place", "compose", "oddeven", "digitPlace", "tensIn"]);
+    var a, b, ans, text, explain, pic, hint;
+    if(type === "count"){
+      var item = pickOne([
+        {ico:"🍎", name:"苹果"}, {ico:"⭐", name:"星星"},
+        {ico:"🐶", name:"小狗"}, {ico:"🌸", name:"花"},
+        {ico:"🍓", name:"草莓"}]);
+      a = ri(3, Math.min(R, 20)); ans = a;
+      text = "数一数，一共有几个" + item.name + "？";
+      pic = emojiRows(item.ico, a, 5);
+      hint = "用手指一个一个数，数一个做个记号";
+      explain = ["一个一个数：" + a + "个",
+        "一共有" + a + "个" + item.name];
+      return mq({text:text, value:ans, pic:pic, explain:explain,
+        hint:hint});
+    }
+    if(type === "neighbor" || type === "countBack"
+        || type === "missingRow"){
+      a = ri(2, R - 1);
+      if(type === "neighbor"){
+        var bigger = Math.random() < 0.5;
+        ans = bigger ? a + 1 : a - 1;
+        text = bigger
+          ? "比" + a + "大1的数是几？"
+          : "比" + a + "小1的数是几？";
+        hint = bigger ? "从" + a + "往后数一个"
+                      : "从" + a + "往前数一个";
+        explain = [bigger
+          ? a + "往后数一个是" + ans
+          : a + "往前数一个是" + ans];
+      }else if(type === "countBack"){
+        a = ri(5, R); b = ri(2, 4); ans = a - b + 1;
+        text = "从" + a + "往前数，第" + b + "个数是几？";
+        var seq = [];
+        for(var i = 0; i < b; i++) seq.push(a - i);
+        hint = "一个一个往前数：" + a + "、" + (a - 1) + "……";
+        explain = ["往前数：" + seq.join("、"),
+          "第" + b + "个数是" + ans];
+      }else{
+        a = ri(2, R - 2); ans = a + 1;
+        text = (a - 1) + "、" + a + "、□、" + (a + 2)
+          + "，方框里填几？";
+        hint = "数字一个比一个大1";
+        explain = ["数一数：" + (a - 1) + "、" + a + "、" + ans
+          + "、" + (a + 2), "方框里填" + ans];
+      }
+      return mq({text:text, value:ans, explain:explain, hint:hint});
+    }
+    if(type === "oddeven"){
+      var wantOdd = Math.random() < 0.5;
+      var nums = distinctNums(4, 2, R);
+      var good = nums.filter(function(n){
+        return wantOdd ? n % 2 === 1 : n % 2 === 0;
+      });
+      if(!good.length || good.length === 4)
+        return genNumberSenseQ(R, diff);
+      ans = good[0];
+      text = "下面哪个是" + (wantOdd ? "单数" : "双数") + "？";
+      hint = wantOdd ? "单数是1、3、5、7、9结尾的数"
+                     : "双数是0、2、4、6、8结尾的数";
+      explain = [ans + "是" + (wantOdd ? "单数" : "双数"),
+        "个位是" + (ans % 10) + "的数是"
+        + (wantOdd ? "单数" : "双数")];
+      return mq({text:text, value:ans,
+        choices:shuffle(nums.map(String)), explain:explain,
+        hint:hint});
+    }
+    if(type === "compose"){
+      var t = ri(1, Math.floor((R - 1) / 10));
+      var o = ri(0, Math.min(9, R - t * 10));
+      ans = t * 10 + o;
+      text = o === 0
+        ? t + "个十合起来是几？"
+        : t + "个十和" + o + "个一合起来是几？";
+      hint = t + "个十就是" + (t * 10) + "，再加上" + o + "个一";
+      explain = [t + "个十是" + (t * 10),
+        o === 0 ? "合起来是" + ans
+          : (t * 10) + "+" + o + "=" + ans + "，合起来是" + ans];
+      return mq({text:text, value:ans, explain:explain, hint:hint});
+    }
+    if(type === "tensIn"){
+      a = pickOne([20, 30, 40, 50].filter(function(n){
+        return n <= R;
+      }));
+      ans = a / 10;
+      text = a + "里面有几个十？";
+      hint = "10、20、30……十个十个地数";
+      explain = ["十个十个地数到" + a + "，数了" + ans + "次",
+        a + "里面有" + ans + "个十"];
+      return mq({text:text, value:ans, explain:explain, hint:hint});
+    }
+    if(type === "digitPlace"){
+      a = ri(21, R);
+      var tens = Math.floor(a / 10), ones = a % 10;
+      if(Math.random() < 0.5){
+        var askTens = Math.random() < 0.5;
+        ans = askTens ? tens : ones;
+        text = a + "的" + (askTens ? "十位" : "个位") + "上是几？";
+        hint = "右边的数位是个位，左边的数位是十位";
+        explain = [a + "的十位是" + tens + "，个位是" + ones,
+          a + "的" + (askTens ? "十位" : "个位") + "上是" + ans];
+        return mq({text:text, value:ans, explain:explain,
+          hint:hint});
+      }
+      text = a + "中的“" + tens + "”在什么位上？";
+      hint = "想一想：" + a + "里面的" + tens + "表示几个十";
+      explain = [a + "由" + tens + "个十和" + ones + "个一组成",
+        "“" + tens + "”在十位上"];
+      return mq({text:text, answer:"十位",
+        choices:shuffle(["十位", "个位", "百位", "千位"]),
+        explain:explain, hint:hint});
+    }
+    /* place: how many tens / ones in a two-digit number */
+    a = ri(11, R);
+    var askOnes = diff === "default" || Math.random() < 0.5;
+    ans = askOnes ? a % 10 : Math.floor(a / 10);
+    text = a + "里面有几个" + (askOnes ? "一" : "十") + "？";
+    hint = a + "可以分成" + (Math.floor(a / 10) * 10) + "和"
+      + (a % 10);
+    explain = [a + "由" + Math.floor(a / 10) + "个十和" + (a % 10)
+        + "个一组成",
+      a + "里面有" + ans + "个" + (askOnes ? "一" : "十")];
+    return mq({text:text, value:ans, explain:explain, hint:hint});
+  }
+  /* 比大小： biggest / smallest, > < =, ordering */
+  function symbolItem(leftText, leftVal, rightText, rightVal, explain){
+    var sym = leftVal > rightVal ? ">" : leftVal < rightVal ? "<" : "=";
+    return mq({
+      text:leftText + " □ " + rightText
+        + "，方框里填 >、< 还是 =？",
+      big:true, answer:sym, choices:[">", "<", "="],
+      voiceAliases:{">":["大于"], "<":["小于"], "=":["等于"]},
+      speak:leftText + "和" + rightText
+        + "比大小，方框里填大于、小于还是等于？",
+      explain:explain.concat([
+        leftText + " " + sym + " " + rightText]),
+      hint:"先看看哪个数大：大口对大数，尖尖对小数"});
+  }
+  function genCompareQ(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["biggest", "symbol", "order"]
+      : diff === "default"
+        ? ["biggest", "symbol", "order", "exprSymbol"]
+        : ["biggest", "symbol", "exprSymbol", "exprBiggest", "order"]);
+    if(type === "biggest"){
+      var nums = distinctNums(4, 1, R);
+      var wantMax = Math.random() < 0.5;
+      var ans = wantMax ? Math.max.apply(null, nums)
+                        : Math.min.apply(null, nums);
+      return mq({
+        text:"下面哪个数最" + (wantMax ? "大" : "小") + "？",
+        value:ans, choices:shuffle(nums.map(String)),
+        hint:"先比十位，十位一样再比个位",
+        explain:["把四个数排一排：" + nums.slice()
+            .sort(function(x, y){ return x - y; }).join("、"),
+          "最" + (wantMax ? "大" : "小") + "的是" + ans]});
+    }
+    if(type === "order"){
+      var three = distinctNums(3, 1, R);
+      var sorted = three.slice().sort(function(x, y){ return x - y; });
+      var up = Math.random() < 0.5;
+      return mq({
+        text:"把" + three.join("、") + "从"
+          + (up ? "小到大" : "大到小") + "排，中间的数是几？",
+        value:sorted[1],
+        hint:"先找出最大的和最小的，剩下的就是中间的",
+        explain:["从小到大排：" + sorted.join("、"),
+          "中间的数是" + sorted[1]]});
+    }
+    if(type === "exprSymbol"){
+      var a = ri(2, R - 1), b = ri(1, R - a);
+      var sum = a + b;
+      var c = Math.random() < 0.25 ? sum
+        : Math.max(1, Math.min(R, sum + pickOne([-3, -2, -1, 1, 2, 3])));
+      return symbolItem(a + " + " + b, sum, String(c), c,
+        ["先算左边：" + a + "+" + b + "=" + sum,
+         "再比" + sum + "和" + c + "谁大"]);
+    }
+    if(type === "exprBiggest"){
+      var exprs = [], seen = {}, guard = 0;
+      while(exprs.length < 4 && guard++ < 200){
+        var x = ri(3, R), y = ri(1, x - 1);
+        var e = Math.random() < 0.5
+          ? {t:x + " + " + y, v:x + y}
+          : {t:x + " - " + y, v:x - y};
+        if(e.v <= R && !seen[e.v]){ seen[e.v] = 1; exprs.push(e); }
+      }
+      var best = exprs.reduce(function(m, e){
+        return e.v > m.v ? e : m;
+      }, exprs[0]);
+      var aliases = {};
+      exprs.forEach(function(e){ aliases[e.t] = [speakify(e.t)]; });
+      return mq({
+        text:"哪个算式的结果最大？", answer:best.t,
+        choices:shuffle(exprs.map(function(e){ return e.t; })),
+        voiceAliases:aliases,
+        hint:"先把每个算式算出来，再比大小",
+        explain:exprs.map(function(e){
+            return e.t + "=" + e.v;
+          }).concat(["结果最大的是" + best.t])});
+    }
+    var p = ri(1, R), q = Math.random() < 0.2 ? p : ri(1, R);
+    return symbolItem(String(p), p, String(q), q,
+      ["比一比" + p + "和" + q + "谁大"]);
+  }
+  /* 找规律： number sequences and picture patterns */
+  function genPatternQ(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["seq", "emoji"]
+      : diff === "default"
+        ? ["seq", "emoji", "shape"]
+        : ["seq", "seqGrow", "emoji", "shape"]);
+    if(type === "seq"){
+      var step = pickOne(diff === "easy" ? [1, 2]
+        : diff === "default" ? [2, 3, 5] : [3, 4, 5, 10]);
+      var down = Math.random() < 0.35;
+      var start, terms = [], i;
+      if(down){
+        start = ri(step * 4 + 1, R + step * 2);
+        for(i = 0; i < 5; i++) terms.push(start - step * i);
+      }else{
+        start = ri(1, Math.max(1, R - step * 2));
+        for(i = 0; i < 5; i++) terms.push(start + step * i);
+      }
+      var ans = terms[4];
+      return mq({
+        text:terms.slice(0, 4).join("、") + "、□，方框里填几？",
+        big:true, value:ans,
+        hint:"看看相邻两个数相差几",
+        explain:["每个数比前一个" + (down ? "小" : "大") + step,
+          terms.join("、"), "方框里填" + ans]});
+    }
+    if(type === "seqGrow"){
+      var s = ri(1, 12);
+      var t = [s, s + 1, s + 3, s + 6, s + 10];
+      return mq({
+        text:t.slice(0, 4).join("、") + "、□，方框里填几？",
+        big:true, value:t[4],
+        hint:"相差的数在变大：先差1，再差2，再差3……",
+        explain:["相邻两个数分别差1、2、3，下一个差4",
+          t[3] + "+4=" + t[4], "方框里填" + t[4]]});
+    }
+    var pool = type === "emoji"
+      ? [{ico:"🔴", name:"红圆"}, {ico:"🔵", name:"蓝圆"},
+         {ico:"🟢", name:"绿圆"}, {ico:"🟡", name:"黄圆"}]
+      : [{ico:"🔺", name:"三角形"}, {ico:"🟦", name:"正方形"},
+         {ico:"🔴", name:"圆形"}, {ico:"⭐", name:"五角星"}];
+    var pair = shuffle(pool).slice(0, 2);
+    var pat = pickOne([[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 0, 0]]);
+    var shown = [];
+    for(var k = 0; k < 6; k++) shown.push(pair[pat[k % pat.length]]);
+    var next = pair[pat[6 % pat.length]];
+    var aliases = {};
+    pool.forEach(function(x){ aliases[x.ico] = [x.name]; });
+    return mq({
+      text:"按规律排下去，下一个是什么？",
+      pic:shown.map(function(x){ return x.ico; }).join("") + "❓",
+      answer:next.ico,
+      choices:shuffle(pool.map(function(x){ return x.ico; })),
+      voiceAliases:aliases,
+      speak:"按规律排下去，下一个是什么？点一个，或者说出来！",
+      hint:"看看哪几个是一组，一组一组地重复",
+      explain:["规律是" + pat.map(function(i){
+          return pair[i].name;
+        }).join("、") + "，一组一组重复",
+        "下一个是" + next.name]});
+  }
+  /* 凑十法 / 破十法专项 */
+  function genMakeTenQ(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["partner", "split"]
+      : diff === "default"
+        ? ["carry", "carryStep", "break", "breakStep"]
+        : ["carry2", "carryStep2", "break2", "breakStep2", "partner"]);
+    var a, b, ans;
+    if(type === "partner"){
+      a = ri(2, 9); ans = 10 - a;
+      return mq({text:a + "和几凑成10？", big:true, value:ans,
+        hint:"想一想10可以分成" + a + "和几",
+        explain:[a + "+" + ans + "=10",
+          a + "和" + ans + "凑成10"]});
+    }
+    if(type === "split"){
+      a = ri(4, 9); b = ri(1, a - 1); ans = a - b;
+      return mq({text:"把" + a + "分成" + b + "和几？",
+        big:true, value:ans,
+        hint:"想一想" + b + "加几等于" + a,
+        explain:[b + "+" + ans + "=" + a,
+          a + "可以分成" + b + "和" + ans]});
+    }
+    if(type === "carry" || type === "carryStep"){
+      a = ri(6, 9); b = ri(11 - a, 9);
+      var need = 10 - a;
+      if(type === "carryStep")
+        return mq({
+          text:"算" + a + "+" + b + "，用凑十法先把" + b
+            + "分成" + need + "和□，方框里填几？",
+          value:b - need,
+          hint:a + "还差" + need + "就凑成10",
+          explain:[a + "+" + need + "=10，先凑成10",
+            b + "分成" + need + "和" + (b - need),
+            "方框里填" + (b - need)]});
+      ans = a + b;
+      return mq({text:a + " + " + b + " = ?", big:true, value:ans,
+        hint:"用凑十法：先把" + a + "凑成10",
+        explain:["用凑十法：把" + b + "分成" + need + "和"
+            + (b - need),
+          a + "+" + need + "=10",
+          "10+" + (b - need) + "=" + ans,
+          a + "+" + b + "=" + ans]});
+    }
+    if(type === "break" || type === "breakStep"){
+      a = ri(11, 18); b = ri(a - 9, 9);
+      if(type === "breakStep")
+        return mq({
+          text:"算" + a + "-" + b + "，用破十法先算10-" + b
+            + "=□，方框里填几？",
+          value:10 - b,
+          hint:"把" + a + "分成10和" + (a - 10) + "，先用10减",
+          explain:["把" + a + "分成10和" + (a - 10),
+            "10-" + b + "=" + (10 - b),
+            "方框里填" + (10 - b)]});
+      ans = a - b;
+      return mq({text:a + " - " + b + " = ?", big:true, value:ans,
+        hint:"用破十法：先把" + a + "分成10和" + (a - 10),
+        explain:["用破十法：把" + a + "分成10和" + (a - 10),
+          "10-" + b + "=" + (10 - b),
+          (10 - b) + "+" + (a - 10) + "=" + ans,
+          a + "-" + b + "=" + ans]});
+    }
+    if(type === "carry2" || type === "carryStep2"){
+      a = ri(15, 41);
+      if(a % 10 < 5) a += 5 - (a % 10);
+      var need2 = 10 - (a % 10);
+      b = ri(need2 + 1, 9);
+      if(type === "carryStep2")
+        return mq({
+          text:"算" + a + "+" + b + "，先把" + b + "分成□和"
+            + (b - need2) + "，方框里填几？",
+          value:need2,
+          hint:a + "还差几就到" + (a + need2) + "（整十数）？",
+          explain:[a + "+" + need2 + "=" + (a + need2)
+              + "，先凑成整十数",
+            b + "分成" + need2 + "和" + (b - need2),
+            "方框里填" + need2]});
+      ans = a + b;
+      return mq({text:a + " + " + b + " = ?", big:true, value:ans,
+        hint:"先把" + a + "凑成整十数" + (a + need2),
+        explain:["把" + b + "分成" + need2 + "和" + (b - need2),
+          a + "+" + need2 + "=" + (a + need2),
+          (a + need2) + "+" + (b - need2) + "=" + ans,
+          a + "+" + b + "=" + ans]});
+    }
+    /* break2 / breakStep2 */
+    a = ri(21, R);
+    b = ri((a % 10) + 1, 9);
+    var ones = a % 10;
+    if(type === "breakStep2")
+      return mq({
+        text:"算" + a + "-" + b + "，个位" + ones + "不够减" + b
+          + "，先算" + (ones + 10) + "-" + b + "=□，方框里填几？",
+        value:ones + 10 - b,
+        hint:"向十位借1，个位变成" + (ones + 10),
+        explain:["个位不够减，向十位借1",
+          (ones + 10) + "-" + b + "=" + (ones + 10 - b),
+          "方框里填" + (ones + 10 - b)]});
+    ans = a - b;
+    return mq({text:a + " - " + b + " = ?", big:true, value:ans,
+      hint:"个位不够减，向十位借1再减",
+      explain:explainSub(a, b)});
+  }
+
+  /* 连加连减： three numbers, left to right */
+  function genChainQ(R, diff){
+    var type = pickOne(["addAdd", "subSub", "addSub", "subAdd"]);
+    var a, b, c, ans, text, first;
+    if(type === "addAdd"){
+      a = ri(1, R - 2); b = ri(1, R - a - 1); c = ri(1, R - a - b);
+      first = a + b; ans = first + c;
+      text = a + " + " + b + " + " + c + " = ?";
+    }else if(type === "subSub"){
+      a = ri(5, R); b = ri(1, a - 2); c = ri(1, a - b - 1);
+      first = a - b; ans = first - c;
+      text = a + " - " + b + " - " + c + " = ?";
+    }else if(type === "addSub"){
+      a = ri(2, R - 1); b = ri(1, R - a); c = ri(1, a + b - 1);
+      first = a + b; ans = first - c;
+      text = a + " + " + b + " - " + c + " = ?";
+    }else{
+      a = ri(3, R); b = ri(1, a - 1); c = ri(1, R - (a - b));
+      first = a - b; ans = first + c;
+      text = a + " - " + b + " + " + c + " = ?";
+    }
+    var ops = text.replace(" = ?", "").split(" ");
+    return mq({text:text, big:true, value:ans,
+      hint:"从左往右算，先算前两个数",
+      explain:["从左往右算：先算" + ops[0] + ops[1] + ops[2]
+          + "=" + first,
+        "再算" + first + ops[3] + ops[4] + "=" + ans,
+        text.replace("?", ans)]});
+  }
+  /* 加减填空： find the missing number */
+  function genMissingQ(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["addFirst", "addSecond", "subSecond"]
+      : ["addFirst", "addSecond", "subSecond", "subFirst"]);
+    var a, b, ans, text, explain, hint;
+    if(type === "addFirst" || type === "addSecond"){
+      ans = ri(1, R - 1); b = ri(1, R - ans);
+      text = type === "addFirst"
+        ? "□ + " + b + " = " + (ans + b)
+        : b + " + □ = " + (ans + b);
+      hint = "想一想：几加" + b + "等于" + (ans + b)
+        + "？可以用减法想";
+      explain = ["用减法想：" + (ans + b) + "-" + b + "=" + ans,
+        "所以方框里填" + ans,
+        "检查：" + ans + "+" + b + "=" + (ans + b)];
+    }else if(type === "subSecond"){
+      a = ri(3, R); ans = ri(1, a - 1);
+      text = a + " - □ = " + (a - ans);
+      hint = "想一想：" + a + "减几等于" + (a - ans) + "？";
+      explain = ["用减法想：" + a + "-" + (a - ans) + "=" + ans,
+        "所以方框里填" + ans,
+        "检查：" + a + "-" + ans + "=" + (a - ans)];
+    }else{
+      b = ri(1, R - 2); ans = ri(b + 1, R);
+      text = "□ - " + b + " = " + (ans - b);
+      hint = "想一想：几减" + b + "等于" + (ans - b)
+        + "？可以用加法想";
+      explain = ["用加法想：" + (ans - b) + "+" + b + "=" + ans,
+        "所以方框里填" + ans,
+        "检查：" + ans + "-" + b + "=" + (ans - b)];
+    }
+    return mq({text:text, big:true, value:ans, explain:explain,
+      hint:hint});
+  }
+  /* 钱币认识与找零 */
+  function genMoneyQ(R, diff){
+    var name = pickOne(MATH_NAMES);
+    var type = pickOne(diff === "easy"
+      ? ["recognize", "total", "change"]
+      : diff === "default"
+        ? ["recognize", "change", "total", "enough", "exchange"]
+        : ["change", "total", "enough", "exchange", "unitConvert"]);
+    var a, b, ans, text, explain, hint;
+    if(type === "recognize"){
+      var facts = [
+        {q:"1元等于几角？", v:10, why:"1元=10角"},
+        {q:"1角等于几分？", v:10, why:"1角=10分"},
+        {q:"一张10元可以换几张1元？", v:10,
+         why:"10张1元合起来是10元"},
+        {q:"5角加5角等于几元？", v:1, why:"5角+5角=10角=1元"},
+        {q:"一张5元可以换几张1元？", v:5,
+         why:"5张1元合起来是5元"}];
+      var f = pickOne(facts);
+      return mq({text:f.q, value:f.v, pic:"💰",
+        hint:"想一想元、角、分之间的关系",
+        explain:[f.why]});
+    }
+    if(type === "total"){
+      var items = pickOne([
+        {n:"铅笔", ico:"✏️"}, {n:"橡皮", ico:"🧽"},
+        {n:"苹果", ico:"🍎"}, {n:"面包", ico:"🍞"},
+        {n:"贴纸", ico:"⭐"}, {n:"本子", ico:"📓"}]);
+      var items2 = pickOne([
+        {n:"尺子", ico:"📏"}, {n:"橘子", ico:"🍊"},
+        {n:"牛奶", ico:"🥛"}, {n:"糖果", ico:"🍬"}]);
+      a = ri(1, R - 1); b = ri(1, R - a); ans = a + b;
+      text = name + "买一" + (items.n === "牛奶" ? "盒" : "个")
+        + items.n + "花了" + a + "元，买一"
+        + (items2.n === "牛奶" ? "盒" : "个") + items2.n + "花了"
+        + b + "元，一共花了多少元？";
+      hint = "把两样东西的价钱合起来，用加法";
+      explain = ["一共花的钱 = " + a + "元 + " + b + "元",
+        a + "+" + b + "=" + ans, "一共花了" + ans + "元"];
+      return mq({text:text, value:ans, pic:items.ico + items2.ico,
+        explain:explain, hint:hint});
+    }
+    if(type === "change"){
+      var pay = diff === "easy" ? 10
+        : diff === "default" ? pickOne([10, 20])
+        : pickOne([20, 50]);
+      b = ri(2, Math.min(pay - 1, R)); ans = pay - b;
+      var thing = pickOne(["一本书", "一个玩具", "一盒彩笔",
+        "一个文具盒", "一顶帽子"]);
+      text = name + "买" + thing + "花了" + b + "元，付了" + pay
+        + "元，应找回多少元？";
+      hint = "找回的钱 = 付的钱 - 花的钱";
+      explain = ["找回的钱 = 付的钱 - 花的钱",
+        pay + "-" + b + "=" + ans, "应找回" + ans + "元"];
+      return mq({text:text, value:ans, pic:"💰", explain:explain,
+        hint:hint});
+    }
+    if(type === "enough"){
+      a = ri(2, R); b = ri(2, R);
+      if(a === b) b = b < R ? b + 1 : b - 1;
+      var enough = a > b;
+      text = name + "有" + a + "元，想买一个" + b
+        + "元的玩具，钱够吗？";
+      hint = "比一比" + a + "元和" + b + "元谁多";
+      explain = [a + (enough ? ">" : "<") + b,
+        enough ? "钱够，还剩" + (a - b) + "元"
+               : "钱不够，还差" + (b - a) + "元"];
+      return mq({text:text, answer:enough ? "够" : "不够",
+        choices:shuffle(["够", "不够", "正好"]),
+        pic:"🧸", explain:explain, hint:hint});
+    }
+    if(type === "exchange"){
+      var kind = pickOne(diff === "hard"
+        ? ["break50", "break20", "compose"]
+        : ["break20", "compose"]);
+      if(kind === "break50"){
+        b = pickOne([10, 5]); ans = 50 / b;
+        text = "一张50元可以换几张" + b + "元？";
+        hint = "想一想：几张" + b + "元合起来是50元";
+        explain = [ans + "张" + b + "元合起来是50元",
+          "可以换" + ans + "张"];
+      }else if(kind === "break20"){
+        b = pickOne([10, 5, 1]); ans = 20 / b;
+        text = "一张20元可以换几张" + b + "元？";
+        hint = "想一想：几张" + b + "元合起来是20元";
+        explain = [ans + "张" + b + "元合起来是20元",
+          "可以换" + ans + "张"];
+      }else{
+        a = ri(1, 4); b = ri(1, 9); ans = a * 10 + b;
+        if(ans > R) return genMoneyQ(R, diff);
+        text = a + "张10元和" + b + "张1元，一共是多少元？";
+        hint = a + "张10元就是" + (a * 10) + "元";
+        explain = [a + "张10元是" + (a * 10) + "元",
+          (a * 10) + "+" + b + "=" + ans,
+          "一共" + ans + "元"];
+      }
+      return mq({text:text, value:ans, pic:"💵", explain:explain,
+        hint:hint});
+    }
+    /* unitConvert */
+    if(Math.random() < 0.5){
+      a = ri(1, 4); b = ri(1, 9); ans = a * 10 + b;
+      text = a + "元" + b + "角 = □角，方框里填多少？";
+      hint = "1元=10角，" + a + "元就是" + (a * 10) + "角";
+      explain = ["1元=10角，" + a + "元=" + (a * 10) + "角",
+        (a * 10) + "+" + b + "=" + ans,
+        a + "元" + b + "角=" + ans + "角"];
+      return mq({text:text, value:ans, pic:"🪙", explain:explain,
+        hint:hint});
+    }
+    a = ri(1, 4); b = ri(1, 9);
+    var total = a * 10 + b;
+    var right = a + "元" + b + "角";
+    var wrongs = [(a + 1) + "元" + b + "角",
+      a + "元" + ((b + 3) % 10) + "角",
+      b + "元" + a + "角"].filter(function(x){ return x !== right; });
+    return mq({text:total + "角 = 几元几角？", answer:right,
+      choices:shuffle([right].concat(wrongs.slice(0, 3))),
+      pic:"🪙",
+      hint:"10角换1元，看看" + total + "角里有几个10角",
+      explain:["10角=1元，" + total + "角里有" + a + "个10角，"
+          + "还剩" + b + "角",
+        total + "角=" + right]});
+  }
+  /* 钟表时间：整时、半时、分钟和时长 */
+  var CLOCK_HOUR = ["🕐", "🕑", "🕒", "🕓", "🕔", "🕕", "🕖", "🕗",
+    "🕘", "🕙", "🕚", "🕛"];
+  var CLOCK_HALF = ["🕜", "🕝", "🕞", "🕟", "🕠", "🕡", "🕢", "🕣",
+    "🕤", "🕥", "🕦", "🕧"];
+  function genClockQ(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["readHour", "afterHours"]
+      : diff === "default"
+        ? ["readHour", "half", "minutes", "afterHours"]
+        : ["half", "minutes", "duration", "halfAfter"]);
+    var h, d, ans;
+    if(type === "readHour"){
+      h = ri(1, 12);
+      return mq({
+        text:"钟面上分针指着12，时针指着" + h + "，现在是几时？",
+        value:h, pic:CLOCK_HOUR[h - 1],
+        hint:"分针指着12，时针指着几就是几时",
+        explain:["分针指着12，是整时",
+          "时针指着" + h + "，现在是" + h + "时"]});
+    }
+    if(type === "afterHours"){
+      h = ri(1, 9); d = ri(1, 3); ans = h + d;
+      return mq({
+        text:"现在是" + h + "时，过" + d + "小时是几时？",
+        value:ans, pic:CLOCK_HOUR[h - 1],
+        hint:"从" + h + "时往后数" + d + "小时",
+        explain:[h + "+" + d + "=" + ans, "过" + d + "小时是"
+          + ans + "时"]});
+    }
+    if(type === "half"){
+      h = ri(1, 11);
+      var right = h + "时半";
+      var aliases = {};
+      aliases[right] = [zhNum(h) + "点半", h + "点半", right];
+      return mq({
+        text:"钟面上时针走过" + h + "，分针指着6，现在是几时半？",
+        answer:right,
+        choices:shuffle([right, h + "时", (h + 1) + "时",
+          (h + 1) + "时半"]),
+        voiceAliases:aliases, pic:CLOCK_HALF[h - 1],
+        hint:"分针指着6，就是半时；时针走过几，就是几时半",
+        explain:["分针指着6，是半时",
+          "时针走过" + h + "，现在是" + right]});
+    }
+    if(type === "minutes"){
+      var m = ri(1, 11); ans = m * 5;
+      return mq({
+        text:"分针从12走到" + m + "，走了几分钟？",
+        value:ans, pic:"🕐",
+        hint:"分针走一个大格是5分钟",
+        explain:["分针走一个大格是5分钟",
+          "走了" + m + "个大格，5×" + m + "=" + ans,
+          "走了" + ans + "分钟"]});
+    }
+    if(type === "duration"){
+      h = ri(1, 9); d = ri(1, 3); ans = d;
+      return mq({
+        text:"从" + h + "时到" + (h + d) + "时，经过了几小时？",
+        value:ans, pic:CLOCK_HOUR[h - 1],
+        hint:"用结束的时刻减开始的时刻",
+        explain:[(h + d) + "-" + h + "=" + d,
+          "经过了" + d + "小时"]});
+    }
+    /* halfAfter */
+    h = ri(1, 10);
+    var right2 = (h + 1) + "时半";
+    var aliases2 = {};
+    aliases2[right2] = [zhNum(h + 1) + "点半", (h + 1) + "点半",
+      right2];
+    return mq({
+      text:"现在是" + h + "时半，过1小时是几时半？",
+      answer:right2,
+      choices:shuffle([right2, h + "时半", (h + 1) + "时",
+        (h + 2) + "时半"]),
+      voiceAliases:aliases2, pic:CLOCK_HALF[h - 1],
+      hint:"时针再走一圈的一格，就是下一个时半",
+      explain:[h + "时半过1小时，时针走到" + (h + 1) + "和"
+          + (h + 2) + "中间",
+        "是" + right2]});
+  }
+
+  /* 位置与方向：上下左右前后 */
+  var POS_ANIMALS = [
+    {ico:"🐰", name:"小兔"}, {ico:"🐶", name:"小狗"},
+    {ico:"🐱", name:"小猫"}, {ico:"🐷", name:"小猪"},
+    {ico:"🐵", name:"小猴"}, {ico:"🐼", name:"熊猫"},
+    {ico:"🦊", name:"狐狸"}, {ico:"🐸", name:"青蛙"}];
+  function genPositionQ(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["rowOrder", "leftRight", "queue"]
+      : ["rowOrder", "leftRight", "grid", "queue", "neighbor"]);
+    var row = shuffle(POS_ANIMALS).slice(0, 5);
+    var pic = row.map(function(x){ return x.ico; }).join("");
+    var aliases = {};
+    POS_ANIMALS.forEach(function(x){ aliases[x.name] = [x.name]; });
+    if(type === "rowOrder"){
+      var k = ri(1, 5);
+      var target = row[k - 1];
+      var others = shuffle(row.filter(function(x){
+        return x.name !== target.name;
+      })).slice(0, 3);
+      return mq({
+        text:"从左数，第" + k + "个是什么动物？",
+        pic:pic, answer:target.name,
+        choices:shuffle([target.name].concat(
+          others.map(function(x){ return x.name; }))),
+        voiceAliases:aliases,
+        hint:"从最左边开始，一个一个数",
+        explain:["从左数：" + row.map(function(x){
+            return x.name;
+          }).join("、"),
+          "第" + k + "个是" + target.name]});
+    }
+    if(type === "leftRight"){
+      var i = ri(0, 4), j = ri(0, 4);
+      if(i === j) j = (j + 1) % 5;
+      var side = i < j ? "左边" : "右边";
+      return mq({
+        text:row[i].name + "在" + row[j].name + "的哪边？",
+        pic:pic, answer:side,
+        choices:shuffle(["左边", "右边", "上面", "下面"]),
+        hint:"伸出小手：写字的手是右手，另一边是左",
+        explain:["从左往右看，先看到"
+            + row[Math.min(i, j)].name,
+          row[i].name + "在" + row[j].name + "的" + side]});
+    }
+    if(type === "neighbor"){
+      var pos = ri(1, 3);
+      var askLeft = Math.random() < 0.5;
+      var target2 = row[askLeft ? pos - 1 : pos + 1];
+      var others2 = shuffle(row.filter(function(x){
+        return x.name !== target2.name;
+      })).slice(0, 3);
+      return mq({
+        text:row[pos].name + "的" + (askLeft ? "左边" : "右边")
+          + "是谁？",
+        pic:pic, answer:target2.name,
+        choices:shuffle([target2.name].concat(
+          others2.map(function(x){ return x.name; }))),
+        voiceAliases:aliases,
+        hint:"先找到" + row[pos].name + "，再看它的"
+          + (askLeft ? "左边" : "右边"),
+        explain:[row[pos].name + "的" + (askLeft ? "左边" : "右边")
+          + "是" + target2.name]});
+    }
+    if(type === "queue"){
+      var total = ri(4, 6);
+      var at = ri(1, total);
+      var line = "";
+      for(var q = 1; q <= total; q++)
+        line += q === at ? "🦉" : "🧒";
+      var askFront = Math.random() < 0.5;
+      var ans = askFront ? at - 1 : total - at;
+      return mq({
+        text:"小朋友从左往右排队，Sunny🦉的"
+          + (askFront ? "前面" : "后面") + "有几个小朋友？",
+        pic:line, value:ans,
+        hint:"排队时，左边是前面，右边是后面",
+        explain:["Sunny排在第" + at + "个",
+          "它的" + (askFront ? "前面" : "后面") + "有" + ans
+          + "个小朋友"]});
+    }
+    /* grid: up / down / left / right in a 3x3 scene */
+    var scenes = [
+      {grid:["☀️", "☁️", "🐦", "🌳", "🦉", "🌸", "🌼", "🏠", "🍄"],
+       pairs:[[4, 7, "上面"], [4, 1, "下面"], [4, 3, "右边"],
+              [4, 5, "左边"], [0, 3, "上面"], [8, 5, "下面"]]},
+      {grid:["⭐", "🌙", "☁️", "🚀", "🪐", "🌍", "☄️", "🔭", "🛸"],
+       pairs:[[3, 4, "左边"], [4, 5, "左边"], [1, 4, "上面"],
+              [7, 4, "下面"], [0, 1, "左边"], [8, 5, "下面"]]}];
+    var scene = pickOne(scenes);
+    var pair = pickOne(scene.pairs);
+    var names = {"☀️":"太阳", "☁️":"白云", "🐦":"小鸟", "🌳":"大树",
+      "🦉":"Sunny", "🌸":"花", "🌼":"小花", "🏠":"房子", "🍄":"蘑菇",
+      "⭐":"星星", "🌙":"月亮", "🚀":"火箭", "🪐":"星球", "🌍":"地球",
+      "☄️":"流星", "🔭":"望远镜", "🛸":"飞碟"};
+    var gridPic = '<span class="q-grid">'
+      + [0, 1, 2].map(function(r){
+          return scene.grid.slice(r * 3, r * 3 + 3).join("");
+        }).join("<br>") + "</span>";
+    return mq({
+      text:names[scene.grid[pair[0]]] + "在"
+        + names[scene.grid[pair[1]]] + "的哪边？",
+      pic:gridPic, answer:pair[2],
+      choices:shuffle(["上面", "下面", "左边", "右边"]),
+      hint:"先找到两个东西，再看位置",
+      explain:[names[scene.grid[pair[0]]] + "在"
+        + names[scene.grid[pair[1]]] + "的" + pair[2]]});
+  }
+  /* 分类计数： count one kind among many, odd one out */
+  var CLASSIFY_SETS = [
+    {cat:"水果", items:[
+      {ico:"🍎", name:"苹果"}, {ico:"🍌", name:"香蕉"},
+      {ico:"🍇", name:"葡萄"}, {ico:"🍓", name:"草莓"},
+      {ico:"🍊", name:"橘子"}]},
+    {cat:"动物", items:[
+      {ico:"🐶", name:"小狗"}, {ico:"🐱", name:"小猫"},
+      {ico:"🐰", name:"小兔"}, {ico:"🐷", name:"小猪"},
+      {ico:"🐵", name:"小猴"}]},
+    {cat:"交通工具", items:[
+      {ico:"🚗", name:"汽车"}, {ico:"🚌", name:"公交车"},
+      {ico:"🚲", name:"自行车"}, {ico:"✈️", name:"飞机"},
+      {ico:"🚢", name:"轮船"}]},
+    {cat:"学习用品", items:[
+      {ico:"✏️", name:"铅笔"}, {ico:"📖", name:"书"},
+      {ico:"📏", name:"尺子"}, {ico:"🎒", name:"书包"},
+      {ico:"✂️", name:"剪刀"}]}];
+  function genClassifyQ(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["countType", "oddOne"]
+      : ["countType", "compareCounts", "oddOne", "totalCount"]);
+    var set = pickOne(CLASSIFY_SETS);
+    if(type === "oddOne"){
+      var other = pickOne(CLASSIFY_SETS.filter(function(s){
+        return s.cat !== set.cat;
+      }));
+      var odd = pickOne(other.items);
+      var three = shuffle(set.items).slice(0, 3);
+      var choices = shuffle(three.concat([odd]));
+      var aliases = {};
+      choices.forEach(function(x){ aliases[x.ico] = [x.name]; });
+      return mq({
+        text:"哪个不是" + set.cat + "？",
+        answer:odd.ico,
+        choices:choices.map(function(x){ return x.ico; }),
+        voiceAliases:aliases,
+        speak:"哪个不是" + set.cat + "？点一个，或者说出来！",
+        hint:"想一想每个东西是做什么用的",
+        explain:[odd.name + "是" + other.cat + "，不是" + set.cat,
+          "其他三个都是" + set.cat]});
+    }
+    var kinds = shuffle(set.items).slice(0, 3);
+    var maxTotal = diff === "easy" ? 10 : diff === "default" ? 14 : 18;
+    var counts = kinds.map(function(){ return ri(1, 6); });
+    while(counts.reduce(function(s, n){ return s + n; }, 0) > maxTotal)
+      counts[ri(0, 2)] = Math.max(1, counts[ri(0, 2)] - 1);
+    var bag = [];
+    kinds.forEach(function(kind, i){
+      for(var k = 0; k < counts[i]; k++) bag.push(kind.ico);
     });
-    return pickOne(pools)(R, diff);
+    bag = shuffle(bag);
+    var rows = [];
+    for(var r = 0; r < bag.length; r += 7)
+      rows.push(bag.slice(r, r + 7).join(""));
+    var pic = '<span class="q-grid">' + rows.join("<br>") + "</span>";
+    var total = counts.reduce(function(s, n){ return s + n; }, 0);
+    if(type === "countType"){
+      var idx = ri(0, 2);
+      return mq({
+        text:"数一数，" + kinds[idx].name + "有几个？",
+        pic:pic, value:counts[idx],
+        hint:"只数" + kinds[idx].name + "，数一个做个记号",
+        explain:["一个一个数" + kinds[idx].name,
+          kinds[idx].name + "有" + counts[idx] + "个"]});
+    }
+    if(type === "totalCount"){
+      return mq({
+        text:"数一数，这里一共有几个" + set.cat + "？",
+        pic:pic, value:total,
+        hint:"可以先分别数每一种，再加起来",
+        explain:[kinds.map(function(kind, i){
+            return kind.name + counts[i] + "个";
+          }).join("，"),
+          counts.join("+") + "=" + total,
+          "一共有" + total + "个"]});
+    }
+    /* compareCounts */
+    var i1 = 0, i2 = 1;
+    if(counts[i1] === counts[i2])
+      return genClassifyQ(R, diff);
+    if(counts[i1] < counts[i2]){ var tmp = i1; i1 = i2; i2 = tmp; }
+    return mq({
+      text:kinds[i1].name + "比" + kinds[i2].name + "多几个？",
+      pic:pic, value:counts[i1] - counts[i2],
+      hint:"先数出两种各有几个，再相减",
+      explain:[kinds[i1].name + "有" + counts[i1] + "个，"
+          + kinds[i2].name + "有" + counts[i2] + "个",
+        counts[i1] + "-" + counts[i2] + "="
+          + (counts[i1] - counts[i2]),
+        kinds[i1].name + "比" + kinds[i2].name + "多"
+          + (counts[i1] - counts[i2]) + "个"]});
+  }
+  /* 简单统计： read a pictograph */
+  function genStatsQ(R, diff){
+    var set = pickOne(CLASSIFY_SETS);
+    var kinds = shuffle(set.items).slice(0, 3);
+    var maxEach = diff === "easy" ? 6 : 8;
+    var counts = kinds.map(function(){ return ri(2, maxEach); });
+    var pic = '<span class="q-grid">'
+      + kinds.map(function(kind, i){
+          var row = "";
+          for(var k = 0; k < counts[i]; k++) row += kind.ico;
+          return kind.name + " " + row;
+        }).join("<br>") + "</span>";
+    var type = pickOne(["most", "least", "count", "total", "diff"]);
+    var total = counts.reduce(function(s, n){ return s + n; }, 0);
+    var aliases = {};
+    kinds.forEach(function(kind){ aliases[kind.name] = [kind.name]; });
+    if(type === "most" || type === "least"){
+      var target = type === "most"
+        ? Math.max.apply(null, counts)
+        : Math.min.apply(null, counts);
+      var winners = kinds.filter(function(kind, i){
+        return counts[i] === target;
+      });
+      if(winners.length !== 1) return genStatsQ(R, diff);
+      return mq({
+        text:"小朋友们最喜欢的" + set.cat + "投票如图，哪种"
+          + (type === "most" ? "最多" : "最少") + "？",
+        pic:pic, answer:winners[0].name,
+        choices:shuffle(kinds.map(function(k){ return k.name; })
+          .concat(["都一样"])),
+        voiceAliases:aliases,
+        hint:"哪一排最长就是最多，哪一排最短就是最少",
+        explain:[kinds.map(function(kind, i){
+            return kind.name + counts[i] + "个";
+          }).join("，"),
+          winners[0].name + (type === "most" ? "最多" : "最少")]});
+    }
+    if(type === "count"){
+      var idx = ri(0, 2);
+      return mq({
+        text:"看图数一数，" + kinds[idx].name + "有几个？",
+        pic:pic, value:counts[idx],
+        hint:"找到" + kinds[idx].name + "那一排，一个一个数",
+        explain:[kinds[idx].name + "那一排有" + counts[idx] + "个"]});
+    }
+    if(type === "total"){
+      return mq({
+        text:"看图算一算，三种" + set.cat + "一共有几个？",
+        pic:pic, value:total,
+        hint:"把三种的数量加起来",
+        explain:[counts.join("+") + "=" + total,
+          "一共有" + total + "个"]});
+    }
+    var i1 = counts.indexOf(Math.max.apply(null, counts));
+    var i2 = counts.indexOf(Math.min.apply(null, counts));
+    if(i1 === i2) return genStatsQ(R, diff);
+    return mq({
+      text:kinds[i1].name + "比" + kinds[i2].name + "多几个？",
+      pic:pic, value:counts[i1] - counts[i2],
+      hint:"先看图数出两种各有几个，再相减",
+      explain:[kinds[i1].name + counts[i1] + "个，"
+          + kinds[i2].name + counts[i2] + "个",
+        counts[i1] + "-" + counts[i2] + "="
+          + (counts[i1] - counts[i2]),
+        "多" + (counts[i1] - counts[i2]) + "个"]});
+  }
+  /* 一图四式： two additions and two subtractions from one picture */
+  function genFourEqQ(R, diff){
+    var a = ri(2, Math.max(2, Math.floor(R / 2)));
+    var b = ri(2, R - a);
+    if(b < 2) b = 2;
+    if(b === a) b = b < R - a ? b + 1 : b - 1;
+    var sum = a + b;
+    var item = pickOne([
+      {ico:"🍎", name:"苹果"}, {ico:"⭐", name:"星星"},
+      {ico:"🍓", name:"草莓"}, {ico:"🌸", name:"花"}]);
+    var pic;
+    if(a <= 10 && b <= 10){
+      var ga = "", gb = "", i;
+      for(i = 0; i < a; i++) ga += item.ico;
+      for(i = 0; i < b; i++) gb += item.ico;
+      pic = ga + "　" + gb;
+    }else{
+      pic = "🧺 左边" + a + "个　🧺 右边" + b + "个";
+    }
+    var type = pickOne(["fillAdd", "fillSub", "fillTotal", "wrongEq"]);
+    var intro = "看图想一想：左边" + a + "个，右边" + b + "个。";
+    if(type === "fillAdd"){
+      return mq({
+        text:intro + a + "+" + b + "=" + sum + "，"
+          + b + "+" + a + "=□，方框里填几？",
+        pic:pic, value:sum,
+        hint:"交换两个加数的位置，和不变",
+        explain:["一图可以写四道算式：",
+          a + "+" + b + "=" + sum + "，" + b + "+" + a + "=" + sum,
+          sum + "-" + a + "=" + b + "，" + sum + "-" + b + "=" + a,
+          "方框里填" + sum]});
+    }
+    if(type === "fillSub"){
+      var useA = Math.random() < 0.5;
+      return mq({
+        text:intro + "一共" + sum + "个，"
+          + sum + "-" + (useA ? a : b) + "=□，方框里填几？",
+        pic:pic, value:useA ? b : a,
+        hint:"总数减去一部分，就是另一部分",
+        explain:["总数是" + sum + "，一部分是" + (useA ? a : b),
+          sum + "-" + (useA ? a : b) + "=" + (useA ? b : a),
+          "方框里填" + (useA ? b : a)]});
+    }
+    if(type === "fillTotal"){
+      return mq({
+        text:intro + "□-" + a + "=" + b + "，方框里填几？",
+        pic:pic, value:sum,
+        hint:"方框里是总数，把两部分合起来",
+        explain:["总数 = " + a + "+" + b + "=" + sum,
+          "方框里填" + sum,
+          "检查：" + sum + "-" + a + "=" + b]});
+    }
+    var eqs = [a + "+" + b + "=" + sum, b + "+" + a + "=" + sum,
+      sum + "-" + a + "=" + b, sum + "-" + b + "=" + (a + 1)];
+    var aliases = {};
+    eqs.forEach(function(e){ aliases[e] = [speakify(e)]; });
+    return mq({
+      text:intro + "下面哪道算式是错的？",
+      pic:pic, answer:eqs[3],
+      choices:shuffle(eqs.slice()),
+      voiceAliases:aliases,
+      hint:"一道一道算一算，看哪道不对",
+      explain:["一图四式是：" + a + "+" + b + "=" + sum + "，"
+          + b + "+" + a + "=" + sum + "，"
+          + sum + "-" + a + "=" + b + "，"
+          + sum + "-" + b + "=" + a,
+        eqs[3] + "是错的"]});
+  }
+
+  /* interspersed practice: word problems, shapes, units and the
+     newer types woven into every math lesson at the same range */
+  function mathMixQ(R, diff, exclude){
+    var pools = [
+      ["word", genWordQ], ["shape", genShapeQ], ["unit", genUnitQ],
+      ["compare", genCompareQ], ["pattern", genPatternQ],
+      ["money", genMoneyQ], ["clock", genClockQ],
+      ["oral", function(r, d){
+        return Math.random() < 0.5 ? genAddQ(r, d) : genSubQ(r, d);
+      }]];
+    var avail = pools.filter(function(p){ return p[0] !== exclude; });
+    return pickOne(avail)[1](R, diff);
   }
   function buildMathItems(topicGen, exclude, diff){
     var R = mathRange(diff);
@@ -33043,7 +34154,39 @@
   }
   var MATH_GROUPS = [
     {id:"math-oral", title:"数与运算", ico:"➕",
-     sub:"加法、减法，一步一步来", lessons:[
+     sub:"认数、比大小、加减乘法", lessons:[
+      {id:"math-numbers", title:"认识数字与数位", ico:"🔢",
+       sub:"数一数，几个十几个一",
+       teach:function(diff){
+         return [
+           teachSlide("🍎🍎🍎🍎🍎", "数一数",
+             "数东西的时候，一个一个数，数到几就是几个。手指点着数，不容易数错。"),
+           teachSlide("🧮", "几个十，几个一",
+             "10个一合起来是1个十。15里面有1个十和5个一。右边的数位是个位，左边的数位是十位。"),
+           teachSlide("🚶", "前一个和后一个",
+             "数字排着队：比7大1的是8，比7小1的是6。往后数变大，往前数变小。"),
+           teachSlide("⭐", "轮到你啦",
+             "点一个答案，或者大声说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genNumberSenseQ, "oral", diff);
+       }},
+      {id:"math-compare", title:"比大小", ico:"🐊",
+       sub:"谁大谁小，> < =",
+       teach:function(diff){
+         return [
+           teachSlide("🐊", "大口对大数",
+             "比大小的符号像鳄鱼的嘴巴：大口对着大数，尖尖对着小数。8>5，读作8大于5。"),
+           teachSlide("⚖️", "一样大用等号",
+             "两个数一样大，中间填等号。6=6，读作6等于6。"),
+           teachSlide("🔢", "先比十位",
+             "比两位数，先看十位，十位大的数就大。十位一样，再看个位。"),
+           teachSlide("⭐", "轮到你啦",
+             "点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genCompareQ, "compare", diff);
+       }},
       {id:"math-add", title:"加法", ico:"🍎", sub:"把两部分合起来",
        teach:function(diff){
          var slides = [
@@ -33078,6 +34221,37 @@
        build:function(diff){
          return buildMathItems(genSubQ, "oral", diff);
        }},
+      {id:"math-maketen", title:"凑十法与破十法", ico:"🧮",
+       sub:"先凑成10，算得又快又对",
+       teach:function(diff){
+         var slides = [
+           teachSlide("🤝", "找朋友凑成10",
+             "1和9、2和8、3和7、4和6、5和5，都是好朋友，合起来正好是10。"),
+           teachSlide("🧮", "凑十法",
+             "算8+5，把5分成2和3。8+2=10，10+3=13。先把一个数凑成10，再加剩下的。"),
+           teachSlide("💥", "破十法",
+             "算13-8，把13分成10和3。10-8=2，2+3=5。先用10去减，再加上剩下的。")];
+         slides.push(teachSlide("⭐", "轮到你啦",
+           "想想凑十和破十，点一个答案，或者说出答案！"));
+         return slides;
+       },
+       build:function(diff){
+         return buildMathItems(genMakeTenQ, "oral", diff);
+       }},
+      {id:"math-chain", title:"连加连减", ico:"🚂",
+       sub:"三个数，从左往右算",
+       teach:function(diff){
+         return [
+           teachSlide("🚶", "从左往右一步一步",
+             "连加连减有三个数，从左往右算。2+3+4，先算2+3=5，再算5+4=9。"),
+           teachSlide("🍪", "连减也一样",
+             "9-2-3，先算9-2=7，再算7-3=4。一步一步来，不会乱。"),
+           teachSlide("⭐", "轮到你啦",
+             "慢慢算，点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genChainQ, "oral", diff);
+       }},
       {id:"math-mixed", title:"加减混合", ico:"🎲",
        sub:"连加、连减和填方框",
        teach:function(diff){
@@ -33091,6 +34265,36 @@
        },
        build:function(diff){
          return buildMathItems(genMixedOralQ, "oral", diff);
+       }},
+      {id:"math-missing", title:"加减填空", ico:"□",
+       sub:"方框里填几",
+       teach:function(diff){
+         return [
+           teachSlide("□", "方框是个小秘密",
+             "□+4=9，方框里藏着一个数。想一想：几加4等于9？"),
+           teachSlide("🔄", "用反过来的方法想",
+             "加法填空用减法想：9-4=5，方框里填5。减法填空也可以反过来想。"),
+           teachSlide("✅", "填完检查一下",
+             "把答案放回方框里算一遍，对了就放心啦。"),
+           teachSlide("⭐", "轮到你啦",
+             "点一个答案，或者说出方框里的数！")];
+       },
+       build:function(diff){
+         return buildMathItems(genMissingQ, "oral", diff);
+       }},
+      {id:"math-foureq", title:"一图四式", ico:"🖼️",
+       sub:"一幅图写四道算式",
+       teach:function(diff){
+         return [
+           teachSlide("🍎🍎🍎　🍎🍎", "看图写算式",
+             "左边3个苹果，右边2个苹果。一共5个，可以写3+2=5，也可以写2+3=5。"),
+           teachSlide("🔄", "还有两道减法",
+             "一共5个，拿走左边的3个还剩2个：5-3=2。拿走右边的2个还剩3个：5-2=3。一幅图能写四道算式！"),
+           teachSlide("⭐", "轮到你啦",
+             "看清图，点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genFourEqQ, "oral", diff);
        }},
       {id:"math-mul", title:"乘法初步", ico:"✖️",
        sub:"几个几相加就是乘法",
@@ -33138,10 +34342,26 @@
        },
        build:function(diff){
          return buildMathItems(genWordQ, "word", diff);
+       }},
+      {id:"math-money", title:"钱币与找零", ico:"💰",
+       sub:"元角分，付钱找钱",
+       teach:function(diff){
+         return [
+           teachSlide("💵", "认识钱币",
+             "买东西要用钱。钱的单位有元、角、分。1元=10角，1角=10分。"),
+           teachSlide("🛒", "付钱和找钱",
+             "买6元的东西，付10元。找回的钱=付的钱-花的钱，10-6=4，找回4元。"),
+           teachSlide("🔄", "换钱",
+             "一张10元可以换10张1元。2张10元和3张1元合起来是23元。"),
+           teachSlide("⭐", "轮到你啦",
+             "点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genMoneyQ, "money", diff);
        }}
     ]},
     {id:"math-shape", title:"图形与单位", ico:"📐",
-     sub:"认识图形，学会测量", lessons:[
+     sub:"图形、位置、时间和统计", lessons:[
       {id:"math-shapes", title:"图形认识", ico:"🔺",
        sub:"三角形、正方形、圆形…",
        teach:function(diff){
@@ -33158,6 +34378,36 @@
        },
        build:function(diff){
          return buildMathItems(genShapeQ, "shape", diff);
+       }},
+      {id:"math-position", title:"位置与方向", ico:"🧭",
+       sub:"上下左右前后",
+       teach:function(diff){
+         return [
+           teachSlide("🙌", "左和右",
+             "伸出小手：写字的手是右手，另一边是左手。排队的时候，左边是前面，右边是后面。"),
+           teachSlide("🦉", "上和下",
+             "Sunny在树上，小花在树下。头顶的方向是上，脚下的方向是下。"),
+           teachSlide("🔢", "第几个",
+             "从左数，第1个、第2个、第3个……数的时候要说清从哪边开始数。"),
+           teachSlide("⭐", "轮到你啦",
+             "看清位置，点一个答案，或者说出来！")];
+       },
+       build:function(diff){
+         return buildMathItems(genPositionQ, "shape", diff);
+       }},
+      {id:"math-pattern", title:"找规律", ico:"🔍",
+       sub:"数字和图形的秘密",
+       teach:function(diff){
+         return [
+           teachSlide("2、4、6、8", "数字的规律",
+             "2、4、6、8，每个数比前一个大2。下一个就是10。找规律先看相邻两个数相差几。"),
+           teachSlide("🔴🔵🔴🔵", "图形的规律",
+             "红圆、蓝圆、红圆、蓝圆，一组一组重复。下一个是红圆。"),
+           teachSlide("⭐", "轮到你啦",
+             "开动小脑筋，点一个答案，或者说出来！")];
+       },
+       build:function(diff){
+         return buildMathItems(genPatternQ, "pattern", diff);
        }},
       {id:"math-perim-area", title:"周长和面积", ico:"📐",
        sub:"围一圈有多长，占多大地方",
@@ -33190,6 +34440,50 @@
        },
        build:function(diff){
          return buildMathItems(genUnitQ, "unit", diff);
+       }},
+      {id:"math-clock", title:"钟表时间", ico:"🕐",
+       sub:"整时、半时和分钟",
+       teach:function(diff){
+         return [
+           teachSlide("🕐", "认识钟面",
+             "钟面上有时针和分针。短短的是时针，长长的是分针。分针指着12，时针指着几，就是几时。"),
+           teachSlide("🕜", "半时",
+             "分针指着6，就是半时。时针走过1，分针指着6，是1时半。"),
+           teachSlide("⏰", "分钟",
+             "分针走一个大格是5分钟。分针从12走到3，走了15分钟。1小时=60分钟。"),
+           teachSlide("⭐", "轮到你啦",
+             "看清钟面，点一个答案，或者说出来！")];
+       },
+       build:function(diff){
+         return buildMathItems(genClockQ, "clock", diff);
+       }},
+      {id:"math-classify", title:"分类计数", ico:"🧺",
+       sub:"分一分，数一数",
+       teach:function(diff){
+         return [
+           teachSlide("🍎🍌🍇", "先分类",
+             "把一样的东西放在一起，就是分类。苹果、香蕉、葡萄都是水果。"),
+           teachSlide("👆", "再计数",
+             "数的时候只数要找的那一种，数一个做个记号，不重复也不漏掉。"),
+           teachSlide("⭐", "轮到你啦",
+             "仔细数一数，点一个答案，或者说出来！")];
+       },
+       build:function(diff){
+         return buildMathItems(genClassifyQ, "shape", diff);
+       }},
+      {id:"math-stats", title:"简单统计", ico:"📊",
+       sub:"看图数一数，比一比",
+       teach:function(diff){
+         return [
+           teachSlide("🍎🍎🍎🍎", "用图来记录",
+             "把数出来的数量画成一排一排的图，就是简单的统计图。哪一排最长，哪种就最多。"),
+           teachSlide("🔢", "看图回答问题",
+             "数一数每一排有几个，就能知道哪种最多、一共有几个、谁比谁多几个。"),
+           teachSlide("⭐", "轮到你啦",
+             "看清图，点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genStatsQ, "shape", diff);
        }}
     ]}
   ];
@@ -33247,7 +34541,8 @@
     {p:"an", word:"大山", pic:"⛰️", alias:["山", "安"]},
     {p:"en", word:"大门", pic:"🚪", alias:["门", "恩"]},
     {p:"in", word:"爱心", pic:"💖", alias:["心", "音"]},
-    {p:"un", word:"白云", pic:"☁️", alias:["云", "温"]},
+    {p:"un", word:"春天", pic:"🌸", alias:["春", "温"]},
+    {p:"ün", word:"白云", pic:"☁️", alias:["云", "军"]},
     {p:"ang", word:"山羊", pic:"🐐", alias:["羊", "昂"]},
     {p:"eng", word:"台灯", pic:"💡", alias:["灯", "风"]},
     {p:"ing", word:"星星", pic:"⭐", alias:["星", "鹰"]},
@@ -33349,6 +34644,197 @@
     return items;
   }
 
+  /* 声调： four tones on the same syllable */
+  var TONE_SETS = [
+    {base:"ma", tones:[
+      {s:"mā", word:"妈妈", pic:"👩"}, {s:"má", word:"麻花", pic:"🥨"},
+      {s:"mǎ", word:"小马", pic:"🐴"}, {s:"mà", word:"骂人", pic:"😠"}]},
+    {base:"ba", tones:[
+      {s:"bā", word:"八个", pic:"8️⃣"}, {s:"bá", word:"拔萝卜", pic:"🥕"},
+      {s:"bǎ", word:"一把伞", pic:"☂️"}, {s:"bà", word:"爸爸", pic:"👨"}]},
+    {base:"yi", tones:[
+      {s:"yī", word:"衣服", pic:"👕"}, {s:"yí", word:"阿姨", pic:"👩"},
+      {s:"yǐ", word:"椅子", pic:"🪑"}, {s:"yì", word:"意思", pic:"💡"}]},
+    {base:"da", tones:[
+      {s:"dā", word:"搭积木", pic:"🧱"}, {s:"dá", word:"回答", pic:"🙋"},
+      {s:"dǎ", word:"打鼓", pic:"🥁"}, {s:"dà", word:"大象", pic:"🐘"}]},
+    {base:"chi", tones:[
+      {s:"chī", word:"吃饭", pic:"🍚"}, {s:"chí", word:"池塘", pic:"🪷"},
+      {s:"chǐ", word:"尺子", pic:"📏"}, {s:"chì", word:"翅膀", pic:"🪽"}]}
+  ];
+  var TONE_NAMES = ["第一声", "第二声", "第三声", "第四声"];
+  var TONE_MARKS = ["ˉ", "ˊ", "ˇ", "ˋ"];
+  function buildToneItems(diff){
+    var items = [], tries = 0;
+    var aliases = {};
+    TONE_NAMES.forEach(function(name, i){
+      aliases[name] = [name, (i + 1) + "声",
+        ["一声", "二声", "三声", "四声"][i]];
+    });
+    while(items.length < 10 && tries < 200){
+      tries++;
+      var set = pickOne(TONE_SETS);
+      var toneIdx = ri(0, 3);
+      var item = set.tones[toneIdx];
+      var type = pickOne(diff === "easy"
+        ? ["whichTone", "sylWord"]
+        : ["whichTone", "findTone", "sylWord"]);
+      if(type === "whichTone"){
+        items.push({kind:"choice",
+          text:"“" + item.word + "”的拼音 " + item.s
+            + " 是第几声？",
+          bigText:item.s, pic:diff === "hard" ? "" : item.pic,
+          answer:TONE_NAMES[toneIdx],
+          choices:TONE_NAMES.slice(),
+          voiceAliases:aliases,
+          speak:item.word + "，" + item.s + "，是第几声？"
+            + "点一个，或者说出来！",
+          hint:"看看声调符号的样子：" + TONE_MARKS.join(" "),
+          explain:[item.s + " 的声调符号是 " + TONE_MARKS[toneIdx],
+            item.s + " 是" + TONE_NAMES[toneIdx]]});
+      }else if(type === "findTone"){
+        items.push({kind:"choice",
+          text:"哪个音节是" + TONE_NAMES[toneIdx] + "？",
+          pic:diff === "hard" ? "" : item.pic,
+          answer:item.s,
+          choices:shuffle(set.tones.map(function(t){ return t.s; })),
+          speak:"哪个音节是" + TONE_NAMES[toneIdx]
+            + "？点一个，或者说出来！",
+          hint:TONE_NAMES[toneIdx] + "的符号是 "
+            + TONE_MARKS[toneIdx],
+          explain:[item.s + " 是" + TONE_NAMES[toneIdx]
+            + "，读作“" + item.word + "”"]});
+      }else{
+        items.push({kind:"choice",
+          text:item.s + " 读作哪个词？",
+          bigText:item.s, pic:diff === "hard" ? "" : item.pic,
+          answer:item.word,
+          choices:shuffle(set.tones.map(function(t){
+            return t.word;
+          })),
+          speak:item.s + "，读作哪个词？点一个，或者说出来！",
+          hint:"先读声母韵母，再加上声调",
+          explain:[item.s + " 是" + TONE_NAMES[toneIdx],
+            item.s + " 读作“" + item.word + "”"]});
+      }
+    }
+    return items;
+  }
+  /* 拼读练习： initial + final + tone -> syllable -> character */
+  var BLEND_SYLLABLES = [
+    {syl:"bà", initial:"b", final:"a", tone:4, c:"爸", word:"爸爸", pic:"👨"},
+    {syl:"mā", initial:"m", final:"a", tone:1, c:"妈", word:"妈妈", pic:"👩"},
+    {syl:"mǎ", initial:"m", final:"a", tone:3, c:"马", word:"小马", pic:"🐴"},
+    {syl:"huā", initial:"h", final:"ua", tone:1, c:"花", word:"小花", pic:"🌸"},
+    {syl:"yú", initial:"y", final:"u", tone:2, c:"鱼", word:"小鱼", pic:"🐟"},
+    {syl:"niǎo", initial:"n", final:"iao", tone:3, c:"鸟", word:"小鸟", pic:"🐦"},
+    {syl:"shū", initial:"sh", final:"u", tone:1, c:"书", word:"看书", pic:"📖"},
+    {syl:"bǐ", initial:"b", final:"i", tone:3, c:"笔", word:"铅笔", pic:"✏️"},
+    {syl:"mén", initial:"m", final:"en", tone:2, c:"门", word:"大门", pic:"🚪"},
+    {syl:"yuè", initial:"y", final:"ue", tone:4, c:"月", word:"月亮", pic:"🌙"},
+    {syl:"rì", initial:"r", final:"i", tone:4, c:"日", word:"日出", pic:"🌅"},
+    {syl:"shān", initial:"sh", final:"an", tone:1, c:"山", word:"大山", pic:"⛰️"},
+    {syl:"shuǐ", initial:"sh", final:"ui", tone:3, c:"水", word:"喝水", pic:"💧"},
+    {syl:"huǒ", initial:"h", final:"uo", tone:3, c:"火", word:"火苗", pic:"🔥"},
+    {syl:"mù", initial:"m", final:"u", tone:4, c:"木", word:"木头", pic:"🪵"},
+    {syl:"tián", initial:"t", final:"ian", tone:2, c:"田", word:"田地", pic:"🌾"},
+    {syl:"rén", initial:"r", final:"en", tone:2, c:"人", word:"大人", pic:"🧑"},
+    {syl:"kǒu", initial:"k", final:"ou", tone:3, c:"口", word:"口渴", pic:"👄"},
+    {syl:"shǒu", initial:"sh", final:"ou", tone:3, c:"手", word:"小手", pic:"✋"},
+    {syl:"tóu", initial:"t", final:"ou", tone:2, c:"头", word:"头发", pic:"💇"},
+    {syl:"gǒu", initial:"g", final:"ou", tone:3, c:"狗", word:"小狗", pic:"🐶"},
+    {syl:"māo", initial:"m", final:"ao", tone:1, c:"猫", word:"小猫", pic:"🐱"},
+    {syl:"chuāng", initial:"ch", final:"uang", tone:1, c:"窗", word:"窗户", pic:"🪟"},
+    {syl:"zhuō", initial:"zh", final:"uo", tone:1, c:"桌", word:"桌子", pic:"🪑"},
+    {syl:"yǐ", initial:"y", final:"i", tone:3, c:"椅", word:"椅子", pic:"💺"}
+  ];
+  var TONE_VOWELS = {
+    a:["ā", "á", "ǎ", "à"], o:["ō", "ó", "ǒ", "ò"],
+    e:["ē", "é", "ě", "è"], i:["ī", "í", "ǐ", "ì"],
+    u:["ū", "ú", "ǔ", "ù"], "ü":["ǖ", "ǘ", "ǚ", "ǜ"]};
+  function toneVariants(item){
+    /* the four tones of this syllable, for distractors */
+    var plain = item.initial + item.final;
+    var vowelAt = -1, order = ["a", "o", "e"];
+    for(var i = 0; i < order.length && vowelAt < 0; i++)
+      vowelAt = plain.indexOf(order[i]);
+    if(vowelAt < 0){
+      for(var j = plain.length - 1; j >= 0; j--){
+        if("iuü".indexOf(plain.charAt(j)) > -1){ vowelAt = j; break; }
+      }
+    }
+    if(vowelAt < 0) return [item.syl];
+    var vowel = plain.charAt(vowelAt);
+    return [1, 2, 3, 4].map(function(t){
+      return plain.slice(0, vowelAt)
+        + TONE_VOWELS[vowel][t - 1] + plain.slice(vowelAt + 1);
+    });
+  }
+  function buildBlendItems(diff){
+    var items = [], used = {}, tries = 0;
+    while(items.length < 10 && tries < 300){
+      tries++;
+      var item = pickOne(BLEND_SYLLABLES);
+      var type = pickOne(diff === "easy"
+        ? ["sylChar", "sylChar", "wordSyl"]
+        : ["sylChar", "wordSyl", "blend"]);
+      var key = item.syl + type;
+      if(used[key]) continue;
+      used[key] = 1;
+      if(type === "sylChar"){
+        var others = shuffle(BLEND_SYLLABLES.filter(function(x){
+          return x.c !== item.c;
+        })).slice(0, 3);
+        var aliases = {};
+        BLEND_SYLLABLES.forEach(function(x){
+          aliases[x.c] = [x.c, x.word];
+        });
+        items.push({kind:"choice",
+          text:item.syl + " 读作哪个字？",
+          bigText:item.syl, pic:diff === "hard" ? "" : item.pic,
+          answer:item.c,
+          choices:shuffle([item.c].concat(
+            others.map(function(x){ return x.c; }))),
+          voiceAliases:aliases,
+          speak:item.syl + "，读作哪个字？点一个，或者说出来！",
+          hint:"声母" + item.initial + "，韵母" + item.final
+            + "，拼一拼再加声调",
+          explain:[item.initial + " 和 " + item.final + " 拼成 "
+              + item.syl,
+            item.syl + " 是“" + item.word + "”的“" + item.c + "”"]});
+      }else if(type === "wordSyl"){
+        items.push({kind:"choice",
+          text:"“" + item.word + "”的“" + item.c
+            + "”，拼音是哪个？",
+          pic:diff === "hard" ? "" : item.pic,
+          answer:item.syl,
+          choices:shuffle(toneVariants(item)),
+          speak:item.word + "的" + item.c
+            + "，拼音是哪个？点一个，或者说出来！",
+          hint:"想一想“" + item.c + "”是第几声",
+          explain:["“" + item.c + "”的拼音是 " + item.syl,
+            "声母" + item.initial + "，韵母" + item.final + "，"
+            + TONE_NAMES[item.tone - 1]]});
+      }else{
+        items.push({kind:"choice",
+          text:item.initial + " 和 " + item.final
+            + " 拼在一起，再加" + TONE_NAMES[item.tone - 1]
+            + "，是哪个音节？",
+          pic:diff === "hard" ? "" : item.pic,
+          answer:item.syl,
+          choices:shuffle(toneVariants(item)),
+          speak:item.initial + "和" + item.final + "拼在一起，再加"
+            + TONE_NAMES[item.tone - 1]
+            + "，是哪个音节？点一个，或者说出来！",
+          hint:"先拼声母和韵母，最后加声调符号",
+          explain:[item.initial + "+" + item.final + "，加"
+              + TONE_NAMES[item.tone - 1] + "就是 " + item.syl,
+            item.syl + " 读作“" + item.word + "”"]});
+      }
+    }
+    return items;
+  }
+
   var CHAR_LESSONS = [
     {id:"zh-char-nature", title:"识字·大自然", ico:"🌞",
      sub:"日月山水，认识自然", chars:[
@@ -33389,7 +34875,129 @@
       {c:"门", py:"mén", word:"大门", pic:"🚪", sentence:"大门打开了。"},
       {c:"窗", py:"chuāng", word:"窗户", pic:"🪟", sentence:"窗户亮亮的。"},
       {c:"桌", py:"zhuō", word:"桌子", pic:"🪑", sentence:"桌子上有书。"},
-      {c:"椅", py:"yǐ", word:"椅子", pic:"💺", sentence:"椅子坐一坐。"}]}
+      {c:"椅", py:"yǐ", word:"椅子", pic:"💺", sentence:"椅子坐一坐。"}]},
+    {id:"zh-char-tiandi", title:"识字·天和地", ico:"🌍",
+     sub:"天地人，你我他上下", chars:[
+      {c:"天", py:"tiān", word:"天空", pic:"☁️", sentence:"蓝蓝的天空真好看。"},
+      {c:"地", py:"dì", word:"土地", pic:"🌱", sentence:"土地里长出小苗。"},
+      {c:"人", py:"rén", word:"大人", pic:"🧑", sentence:"大人和小孩一起玩。"},
+      {c:"你", py:"nǐ", word:"你好", pic:"👋", sentence:"你好，我是Sunny。"},
+      {c:"我", py:"wǒ", word:"我们", pic:"🙋", sentence:"我们一起学汉字。"},
+      {c:"他", py:"tā", word:"他们", pic:"👦", sentence:"他是我的好朋友。"},
+      {c:"上", py:"shàng", word:"上面", pic:"⬆️", sentence:"小鸟在树上面。"},
+      {c:"下", py:"xià", word:"下面", pic:"⬇️", sentence:"小猫在桌子下面。"}]},
+    {id:"zh-char-numbers", title:"识字·一二三四五", ico:"🔢",
+     sub:"数字宝宝", chars:[
+      {c:"一", py:"yī", word:"一个", pic:"1️⃣", sentence:"我有一个苹果。"},
+      {c:"二", py:"èr", word:"二月", pic:"2️⃣", sentence:"二月有春节。"},
+      {c:"三", py:"sān", word:"三人", pic:"3️⃣", sentence:"三个小朋友一起玩。"},
+      {c:"四", py:"sì", word:"四季", pic:"4️⃣", sentence:"一年有四季。"},
+      {c:"五", py:"wǔ", word:"五星", pic:"5️⃣", sentence:"五星红旗飘呀飘。"},
+      {c:"六", py:"liù", word:"六月", pic:"6️⃣", sentence:"六月是夏天。"},
+      {c:"七", py:"qī", word:"七天", pic:"7️⃣", sentence:"一星期有七天。"},
+      {c:"八", py:"bā", word:"八月", pic:"8️⃣", sentence:"八月十五是中秋。"},
+      {c:"九", py:"jiǔ", word:"九月", pic:"9️⃣", sentence:"九月开学啦。"},
+      {c:"十", py:"shí", word:"十个", pic:"🔟", sentence:"我有十个手指。"}]},
+    {id:"zh-char-seasons", title:"识字·春夏秋冬", ico:"🍂",
+     sub:"四季和风雪花草", chars:[
+      {c:"春", py:"chūn", word:"春天", pic:"🌸", sentence:"春天花儿开。"},
+      {c:"夏", py:"xià", word:"夏天", pic:"☀️", sentence:"夏天真热呀。"},
+      {c:"秋", py:"qiū", word:"秋天", pic:"🍂", sentence:"秋天叶子黄了。"},
+      {c:"冬", py:"dōng", word:"冬天", pic:"❄️", sentence:"冬天会下雪。"},
+      {c:"风", py:"fēng", word:"大风", pic:"💨", sentence:"风把树叶吹跑了。"},
+      {c:"雪", py:"xuě", word:"雪花", pic:"❄️", sentence:"雪花白白的。"},
+      {c:"花", py:"huā", word:"小花", pic:"🌸", sentence:"小花真漂亮。"},
+      {c:"草", py:"cǎo", word:"小草", pic:"🌿", sentence:"小草绿绿的。"}]},
+    {id:"zh-char-surnames", title:"识字·姓氏歌", ico:"👨‍👩‍👧",
+     sub:"你姓什么", chars:[
+      {c:"姓", py:"xìng", word:"姓名", pic:"🏷️", sentence:"你姓什么？"},
+      {c:"氏", py:"shì", word:"姓氏", pic:"📛", sentence:"中国人有姓氏。"},
+      {c:"李", py:"lǐ", word:"李子", pic:"🟣", sentence:"李子酸酸甜甜。"},
+      {c:"张", py:"zhāng", word:"张开", pic:"👐", sentence:"张开小手。"},
+      {c:"王", py:"wáng", word:"国王", pic:"👑", sentence:"国王戴着皇冠。"},
+      {c:"刘", py:"liú", word:"刘海", pic:"💇", sentence:"她的刘海真好看。"},
+      {c:"陈", py:"chén", word:"陈列", pic:"🗄️", sentence:"书架上陈列着图书。"},
+      {c:"杨", py:"yáng", word:"杨树", pic:"🌳", sentence:"杨树长得高高的。"}]},
+    {id:"zh-char-qing", title:"识字·小青蛙", ico:"🐸",
+     sub:"青字家族", chars:[
+      {c:"青", py:"qīng", word:"青草", pic:"🌿", sentence:"青草绿油油。"},
+      {c:"清", py:"qīng", word:"清水", pic:"💧", sentence:"清水真干净。"},
+      {c:"晴", py:"qíng", word:"晴天", pic:"☀️", sentence:"今天是晴天。"},
+      {c:"情", py:"qíng", word:"心情", pic:"😊", sentence:"我的心情真好。"},
+      {c:"请", py:"qǐng", word:"请坐", pic:"🪑", sentence:"请坐，喝杯水。"},
+      {c:"睛", py:"jīng", word:"眼睛", pic:"👀", sentence:"眼睛亮亮的。"},
+      {c:"蜻", py:"qīng", word:"蜻蜓", pic:"🪰", sentence:"蜻蜓飞来飞去。"},
+      {c:"静", py:"jìng", word:"安静", pic:"🤫", sentence:"教室里很安静。"}]},
+    {id:"zh-char-insects", title:"识字·动物儿歌", ico:"🦋",
+     sub:"虫字旁的小动物", chars:[
+      {c:"蜻", py:"qīng", word:"蜻蜓", pic:"🪰", sentence:"蜻蜓有大眼睛。"},
+      {c:"蜓", py:"tíng", word:"蜻蜓", pic:"🌿", sentence:"蜻蜓停在荷叶上。"},
+      {c:"蝴", py:"hú", word:"蝴蝶", pic:"🦋", sentence:"蝴蝶在花丛中飞。"},
+      {c:"蝶", py:"dié", word:"蝴蝶", pic:"🌸", sentence:"蝴蝶的翅膀真美。"},
+      {c:"蚂", py:"mǎ", word:"蚂蚁", pic:"🐜", sentence:"蚂蚁搬食物。"},
+      {c:"蚁", py:"yǐ", word:"蚂蚁", pic:"🍬", sentence:"蚂蚁力气大。"},
+      {c:"蜘", py:"zhī", word:"蜘蛛", pic:"🕷️", sentence:"蜘蛛会织网。"},
+      {c:"蛛", py:"zhū", word:"蜘蛛", pic:"🕸️", sentence:"蜘蛛网亮晶晶。"}]},
+    {id:"zh-char-colors", title:"识字·颜色", ico:"🎨",
+     sub:"红黄蓝绿真好看", chars:[
+      {c:"红", py:"hóng", word:"红色", pic:"🔴", sentence:"红色的苹果。"},
+      {c:"黄", py:"huáng", word:"黄色", pic:"🟡", sentence:"黄色的香蕉。"},
+      {c:"蓝", py:"lán", word:"蓝色", pic:"🔵", sentence:"蓝色的天空。"},
+      {c:"绿", py:"lǜ", word:"绿色", pic:"🟢", sentence:"绿色的草地。"},
+      {c:"白", py:"bái", word:"白色", pic:"⚪", sentence:"白色的雪花。"},
+      {c:"黑", py:"hēi", word:"黑色", pic:"⚫", sentence:"黑色的头发。"},
+      {c:"紫", py:"zǐ", word:"紫色", pic:"🟣", sentence:"紫色的葡萄。"},
+      {c:"粉", py:"fěn", word:"粉色", pic:"🌸", sentence:"粉色的桃花。"}]},
+    {id:"zh-char-school", title:"识字·学校生活", ico:"🏫",
+     sub:"老师同学和课堂", chars:[
+      {c:"校", py:"xiào", word:"学校", pic:"🏫", sentence:"学校里有操场。"},
+      {c:"师", py:"shī", word:"老师", pic:"👩‍🏫", sentence:"老师教我们读书。"},
+      {c:"同", py:"tóng", word:"同学", pic:"🧒", sentence:"同学一起玩。"},
+      {c:"学", py:"xué", word:"学习", pic:"📚", sentence:"学习使人进步。"},
+      {c:"课", py:"kè", word:"上课", pic:"🔔", sentence:"上课要认真听。"},
+      {c:"堂", py:"táng", word:"课堂", pic:"🏫", sentence:"课堂上很安静。"},
+      {c:"读", py:"dú", word:"读书", pic:"📖", sentence:"我爱读书。"},
+      {c:"写", py:"xiě", word:"写字", pic:"✏️", sentence:"写字要坐端正。"}]},
+    {id:"zh-char-actions", title:"识字·动作", ico:"🏃",
+     sub:"走跑跳，听说笑", chars:[
+      {c:"走", py:"zǒu", word:"走路", pic:"🚶", sentence:"慢慢走路。"},
+      {c:"跑", py:"pǎo", word:"跑步", pic:"🏃", sentence:"跑步身体好。"},
+      {c:"跳", py:"tiào", word:"跳高", pic:"🤸", sentence:"小兔跳得高。"},
+      {c:"笑", py:"xiào", word:"大笑", pic:"😄", sentence:"大家哈哈大笑。"},
+      {c:"哭", py:"kū", word:"哭泣", pic:"😢", sentence:"不要哭，笑一笑。"},
+      {c:"看", py:"kàn", word:"看书", pic:"👀", sentence:"看书长知识。"},
+      {c:"听", py:"tīng", word:"听歌", pic:"👂", sentence:"听歌真开心。"},
+      {c:"说", py:"shuō", word:"说话", pic:"💬", sentence:"说话要清楚。"}]},
+    {id:"zh-char-food", title:"识字·食物", ico:"🍚",
+     sub:"米饭面条和水果", chars:[
+      {c:"米", py:"mǐ", word:"大米", pic:"🌾", sentence:"大米白白的。"},
+      {c:"饭", py:"fàn", word:"米饭", pic:"🍚", sentence:"米饭香喷喷。"},
+      {c:"面", py:"miàn", word:"面条", pic:"🍜", sentence:"面条长长的。"},
+      {c:"菜", py:"cài", word:"青菜", pic:"🥬", sentence:"青菜绿油油。"},
+      {c:"果", py:"guǒ", word:"水果", pic:"🍎", sentence:"水果甜甜的。"},
+      {c:"瓜", py:"guā", word:"西瓜", pic:"🍉", sentence:"西瓜大大的。"},
+      {c:"豆", py:"dòu", word:"豆子", pic:"🫘", sentence:"豆子圆圆的。"},
+      {c:"奶", py:"nǎi", word:"牛奶", pic:"🥛", sentence:"牛奶营养好。"}]},
+    {id:"zh-char-weather", title:"识字·天气", ico:"🌦️",
+     sub:"阴晴雨雪", chars:[
+      {c:"阴", py:"yīn", word:"阴天", pic:"☁️", sentence:"阴天没有太阳。"},
+      {c:"雨", py:"yǔ", word:"下雨", pic:"🌧️", sentence:"下雨要打伞。"},
+      {c:"云", py:"yún", word:"白云", pic:"☁️", sentence:"白云飘呀飘。"},
+      {c:"雷", py:"léi", word:"打雷", pic:"⚡", sentence:"打雷轰隆隆。"},
+      {c:"电", py:"diàn", word:"闪电", pic:"🌩️", sentence:"闪电亮亮的。"},
+      {c:"雾", py:"wù", word:"大雾", pic:"🌫️", sentence:"大雾看不清路。"},
+      {c:"虹", py:"hóng", word:"彩虹", pic:"🌈", sentence:"雨后有彩虹。"},
+      {c:"霜", py:"shuāng", word:"白霜", pic:"❄️", sentence:"早上草上有白霜。"}]},
+    {id:"zh-char-traffic", title:"识字·交通工具", ico:"🚗",
+     sub:"车船飞机", chars:[
+      {c:"车", py:"chē", word:"汽车", pic:"🚗", sentence:"汽车跑得快。"},
+      {c:"船", py:"chuán", word:"小船", pic:"⛵", sentence:"小船在水里游。"},
+      {c:"飞", py:"fēi", word:"飞机", pic:"✈️", sentence:"飞机飞上天。"},
+      {c:"机", py:"jī", word:"机器", pic:"🤖", sentence:"机器帮人干活。"},
+      {c:"路", py:"lù", word:"马路", pic:"🛣️", sentence:"过马路看红绿灯。"},
+      {c:"桥", py:"qiáo", word:"大桥", pic:"🌉", sentence:"大桥长长的。"},
+      {c:"站", py:"zhàn", word:"车站", pic:"🚏", sentence:"车站里等车。"},
+      {c:"票", py:"piào", word:"车票", pic:"🎫", sentence:"上车要买票。"}]}
   ];
   function stripPunct(s){
     return String(s || "").replace(/[，。！？、；：“”‘’·…—\s,.!?;:'"()（）]/g, "");
@@ -33435,7 +35043,7 @@
     /* two review questions: hear the word, pick the character */
     var review = shuffle(chars).slice(0, 2).map(function(ch){
       var others = shuffle(chars.filter(function(x){
-        return x.c !== ch.c;
+        return x.c !== ch.c && x.py !== ch.py;
       })).slice(0, 3);
       var aliases = {};
       chars.forEach(function(x){ aliases[x.c] = [x.c, x.word]; });
@@ -33490,7 +35098,94 @@
      sub:"杨万里《小池》", name:"小池", author:"杨万里", pic:"🪷",
      lines:["泉眼无声惜细流", "树阴照水爱晴柔", "小荷才露尖尖角",
        "早有蜻蜓立上头"],
-     meaning:"小池塘边荷叶刚长出来，蜻蜓站在上面。"}
+     meaning:"小池塘边荷叶刚长出来，蜻蜓站在上面。"},
+    {id:"zh-poem-jiangnan", title:"古诗·江南", ico:"🪷",
+     sub:"汉乐府《江南》", name:"江南", author:"汉乐府", pic:"🪷",
+     lines:["江南可采莲", "莲叶何田田", "鱼戏莲叶间",
+       "鱼戏莲叶东", "鱼戏莲叶西", "鱼戏莲叶南", "鱼戏莲叶北"],
+     meaning:"江南的莲叶又大又绿，小鱼在莲叶间游来游去。"},
+    {id:"zh-poem-hua", title:"古诗·画", ico:"🖼️",
+     sub:"王维《画》", name:"画", author:"王维", pic:"🖼️",
+     lines:["远看山有色", "近听水无声", "春去花还在", "人来鸟不惊"],
+     meaning:"这是一幅画：山有颜色，水没有声音，花不会凋谢，鸟不会飞走。"},
+    {id:"zh-poem-langyue", title:"古诗·古朗月行", ico:"🌕",
+     sub:"李白《古朗月行》", name:"古朗月行", author:"李白", pic:"🌕",
+     lines:["小时不识月", "呼作白玉盘", "又疑瑶台镜", "飞在青云端"],
+     meaning:"小时候不认识月亮，把它叫作白玉盘，又以为是天上的镜子。"},
+    {id:"zh-poem-feng", title:"古诗·风", ico:"💨",
+     sub:"李峤《风》", name:"风", author:"李峤", pic:"💨",
+     lines:["解落三秋叶", "能开二月花", "过江千尺浪", "入竹万竿斜"],
+     meaning:"风能吹落秋天的叶子，吹开春天的花，吹起江上的浪，吹斜竹林。"},
+    {id:"zh-poem-zengwanglun", title:"古诗·赠汪伦", ico:"⛵",
+     sub:"李白《赠汪伦》", name:"赠汪伦", author:"李白", pic:"⛵",
+     lines:["李白乘舟将欲行", "忽闻岸上踏歌声",
+       "桃花潭水深千尺", "不及汪伦送我情"],
+     meaning:"桃花潭的水再深，也比不上好朋友汪伦送我的情谊深。"},
+    {id:"zh-poem-xunyinzhe", title:"古诗·寻隐者不遇", ico:"🌲",
+     sub:"贾岛《寻隐者不遇》", name:"寻隐者不遇", author:"贾岛",
+     pic:"🌲",
+     lines:["松下问童子", "言师采药去", "只在此山中", "云深不知处"],
+     meaning:"去山里找一位老师傅，他采药去了，山里云雾深，不知道在哪里。"},
+    {id:"zh-poem-chishang", title:"古诗·池上", ico:"🛶",
+     sub:"白居易《池上》", name:"池上", author:"白居易", pic:"🛶",
+     lines:["小娃撑小艇", "偷采白莲回", "不解藏踪迹", "浮萍一道开"],
+     meaning:"小娃娃撑着小船偷采白莲，浮萍被划开一道，留下了痕迹。"},
+    {id:"zh-poem-huaji", title:"古诗·画鸡", ico:"🐓",
+     sub:"唐寅《画鸡》", name:"画鸡", author:"唐寅", pic:"🐓",
+     lines:["头上红冠不用裁", "满身雪白走将来",
+       "平生不敢轻言语", "一叫千门万户开"],
+     meaning:"大公鸡头上有红冠，浑身雪白，一叫大家都起床了。"},
+    {id:"zh-poem-meihua", title:"古诗·梅花", ico:"🌸",
+     sub:"王安石《梅花》", name:"梅花", author:"王安石", pic:"🌸",
+     lines:["墙角数枝梅", "凌寒独自开", "遥知不是雪", "为有暗香来"],
+     meaning:"墙角的梅花在寒冷中独自开放，远远就闻到它的香味。"},
+    {id:"zh-poem-yeju", title:"古诗·夜宿山寺", ico:"🏯",
+     sub:"李白《夜宿山寺》", name:"夜宿山寺", author:"李白", pic:"🏯",
+     lines:["危楼高百尺", "手可摘星辰", "不敢高声语", "恐惊天上人"],
+     meaning:"山上的楼真高，好像伸手就能摘到星星，不敢大声说话，怕惊动天上的人。"},
+    {id:"zh-poem-chile", title:"古诗·敕勒歌", ico:"🐄",
+     sub:"北朝民歌《敕勒歌》", name:"敕勒歌", author:"北朝民歌",
+     pic:"🐄",
+     lines:["敕勒川", "阴山下", "天似穹庐", "笼盖四野",
+       "天苍苍", "野茫茫", "风吹草低见牛羊"],
+     meaning:"草原辽阔，天空像大帐篷，风吹草低，能看见牛羊。"},
+    {id:"zh-poem-lushan", title:"古诗·望庐山瀑布", ico:"💦",
+     sub:"李白《望庐山瀑布》", name:"望庐山瀑布", author:"李白",
+     pic:"💦",
+     lines:["日照香炉生紫烟", "遥看瀑布挂前川",
+       "飞流直下三千尺", "疑是银河落九天"],
+     meaning:"瀑布从高高的山上飞流直下，像银河从天上落下来。"},
+    {id:"zh-poem-jueju", title:"古诗·绝句", ico:"🐦",
+     sub:"杜甫《绝句》", name:"绝句", author:"杜甫", pic:"🐦",
+     lines:["两个黄鹂鸣翠柳", "一行白鹭上青天",
+       "窗含西岭千秋雪", "门泊东吴万里船"],
+     meaning:"黄鹂在柳树上唱歌，白鹭飞上蓝天，窗外有雪山和远行的船。"},
+    {id:"zh-poem-caosong", title:"古诗·赋得古原草送别", ico:"🌿",
+     sub:"白居易《赋得古原草送别》", name:"赋得古原草送别",
+     author:"白居易", pic:"🌿",
+     lines:["离离原上草", "一岁一枯荣", "野火烧不尽", "春风吹又生"],
+     meaning:"原野上的草年年枯了又绿，野火烧不尽，春风一吹又长出来。"},
+    {id:"zh-poem-xihu", title:"古诗·晓出净慈寺送林子方", ico:"🪷",
+     sub:"杨万里《晓出净慈寺送林子方》",
+     name:"晓出净慈寺送林子方", author:"杨万里", pic:"🪷",
+     lines:["毕竟西湖六月中", "风光不与四时同",
+       "接天莲叶无穷碧", "映日荷花别样红"],
+     meaning:"六月的西湖，莲叶连到天边，荷花在阳光下格外红。"},
+    {id:"zh-poem-cunju", title:"古诗·村居", ico:"🪁",
+     sub:"高鼎《村居》", name:"村居", author:"高鼎", pic:"🪁",
+     lines:["草长莺飞二月天", "拂堤杨柳醉春烟",
+       "儿童散学归来早", "忙趁东风放纸鸢"],
+     meaning:"春天草长莺飞，孩子们放学回来，趁着东风放风筝。"},
+    {id:"zh-poem-yongliu", title:"古诗·咏柳", ico:"🌿",
+     sub:"贺知章《咏柳》", name:"咏柳", author:"贺知章", pic:"🌿",
+     lines:["碧玉妆成一树高", "万条垂下绿丝绦",
+       "不知细叶谁裁出", "二月春风似剪刀"],
+     meaning:"柳树像碧玉装扮的，细细的柳叶是二月的春风剪出来的。"},
+    {id:"zh-poem-tianmen", title:"古诗·望天门山", ico:"⛰️",
+     sub:"李白《望天门山》", name:"望天门山", author:"李白", pic:"⛰️",
+     lines:["天门中断楚江开", "碧水东流至此回",
+       "两岸青山相对出", "孤帆一片日边来"],
+     meaning:"长江冲开天门山，两岸青山相对，一只小船从太阳边驶来。"}
   ];
   function poemFillItem(poem, lineIdx){
     var line = poem.lines[lineIdx];
@@ -33540,7 +35235,7 @@
     var items = [];
     var others = POEMS.filter(function(p){ return p.id !== poem.id; });
     if(diff === "easy"){
-      poem.lines.forEach(function(line, i){
+      poem.lines.slice(0, 4).forEach(function(line, i){
         items.push(poemFillItem(poem, i));
       });
       for(var i = 0; i < 3; i++){
@@ -33584,11 +35279,17 @@
           praiseText:"整首都会背啦，太厉害了！"});
       }
     }
+    var otherAuthors = [];
+    others.forEach(function(p){
+      if(p.author !== poem.author
+          && otherAuthors.indexOf(p.author) < 0)
+        otherAuthors.push(p.author);
+    });
     items.push({kind:"choice",
       text:"《" + poem.name + "》是谁写的？", pic:"✍️",
       answer:poem.author,
       choices:shuffle([poem.author].concat(
-        shuffle(others).slice(0, 3).map(function(p){ return p.author; }))),
+        shuffle(otherAuthors).slice(0, 3))),
       speak:"《" + poem.name + "》是谁写的？点一个，或者说出来！",
       explain:["《" + poem.name + "》是" + poem.author + "写的"]});
     items.push({kind:"choice",
@@ -33611,6 +35312,276 @@
         "听Sunny读一遍：" + poem.lines.join("。") + "。"),
       teachSlide("⭐", "轮到你啦",
         "一句一句跟读，慢慢就能背下来啦！")];
+  }
+
+  /* 课文 (grade 1-2 textbook titles/themes): 生字词 + original
+     retelling sentences + comprehension questions. The retelling
+     is written for this app, not the textbook passage. */
+  var TEXT_LESSONS = [
+    {id:"zh-text-qiutian", title:"课文·秋天", ico:"🍂",
+     sub:"一年级上册", name:"秋天", pic:"🍂",
+     words:[{w:"秋天", py:"qiū tiān"}, {w:"树叶", py:"shù yè"},
+       {w:"凉快", py:"liáng kuai"}, {w:"大雁", py:"dà yàn"},
+       {w:"飞走", py:"fēi zǒu"}],
+     retell:["秋天来了，天气凉快了。",
+       "树叶变黄了，一片一片落下来。",
+       "大雁排着队，飞到南方去了。"],
+     quiz:[
+       {q:"秋天，树叶变成什么颜色？", answer:"黄色",
+        choices:["黄色", "绿色", "红色", "蓝色"]},
+       {q:"大雁秋天飞到哪里去？", answer:"南方",
+        choices:["南方", "北方", "东方", "西方"]}]},
+    {id:"zh-text-xiaochuan", title:"课文·小小的船", ico:"🌙",
+     sub:"一年级上册", name:"小小的船", pic:"🌙",
+     words:[{w:"小船", py:"xiǎo chuán"}, {w:"月亮", py:"yuè liang"},
+       {w:"星星", py:"xīng xing"}, {w:"闪闪", py:"shǎn shǎn"},
+       {w:"蓝天", py:"lán tiān"}],
+     retell:["弯弯的月亮像一条小船。",
+       "我坐在小船里，看见闪闪的星星。",
+       "蓝蓝的天空真美呀。"],
+     quiz:[
+       {q:"弯弯的月亮像什么？", answer:"小船",
+        choices:["小船", "汽车", "房子", "皮球"]},
+       {q:"天上有什么在闪？", answer:"星星",
+        choices:["星星", "太阳", "白云", "小鸟"]}]},
+    {id:"zh-text-siji", title:"课文·四季", ico:"🌸",
+     sub:"一年级上册", name:"四季", pic:"🌸",
+     words:[{w:"春天", py:"chūn tiān"}, {w:"夏天", py:"xià tiān"},
+       {w:"秋天", py:"qiū tiān"}, {w:"冬天", py:"dōng tiān"},
+       {w:"草芽", py:"cǎo yá"}],
+     retell:["春天草芽尖尖，夏天荷叶圆圆。",
+       "秋天谷穗弯弯，冬天雪人胖胖。",
+       "一年有四个季节，我都喜欢。"],
+     quiz:[
+       {q:"夏天什么圆圆的？", answer:"荷叶",
+        choices:["荷叶", "草芽", "谷穗", "雪人"]},
+       {q:"冬天可以堆什么？", answer:"雪人",
+        choices:["雪人", "沙堡", "积木", "城堡"]}]},
+    {id:"zh-text-yingzi", title:"课文·影子", ico:"👥",
+     sub:"一年级上册", name:"影子", pic:"👥",
+     words:[{w:"影子", py:"yǐng zi"}, {w:"前面", py:"qián miàn"},
+       {w:"后面", py:"hòu miàn"}, {w:"朋友", py:"péng you"},
+       {w:"跟着", py:"gēn zhe"}],
+     retell:["影子一会儿在前面，一会儿在后面。",
+       "影子常常跟着我，就像我的好朋友。",
+       "太阳出来，影子就出来陪我玩。"],
+     quiz:[
+       {q:"影子像我的什么？", answer:"好朋友",
+        choices:["好朋友", "小狗", "书包", "帽子"]},
+       {q:"什么时候能看到影子？", answer:"有太阳的时候",
+        choices:["有太阳的时候", "下雨的时候",
+          "睡觉的时候", "半夜的时候"]}]},
+    {id:"zh-text-biweiba", title:"课文·比尾巴", ico:"🐒",
+     sub:"一年级上册", name:"比尾巴", pic:"🐒",
+     words:[{w:"尾巴", py:"wěi ba"}, {w:"长长", py:"cháng cháng"},
+       {w:"短短", py:"duǎn duǎn"}, {w:"孔雀", py:"kǒng què"},
+       {w:"兔子", py:"tù zi"}],
+     retell:["猴子的尾巴长，兔子的尾巴短。",
+       "松鼠的尾巴像一把伞。",
+       "孔雀的尾巴最好看。"],
+     quiz:[
+       {q:"谁的尾巴最长？", answer:"猴子",
+        choices:["猴子", "兔子", "松鼠", "孔雀"]},
+       {q:"谁的尾巴最好看？", answer:"孔雀",
+        choices:["孔雀", "猴子", "兔子", "松鼠"]}]},
+    {id:"zh-text-wuya", title:"课文·乌鸦喝水", ico:"🐦‍⬛",
+     sub:"一年级上册", name:"乌鸦喝水", pic:"🐦‍⬛",
+     words:[{w:"乌鸦", py:"wū yā"}, {w:"喝水", py:"hē shuǐ"},
+       {w:"石子", py:"shí zi"}, {w:"瓶子", py:"píng zi"},
+       {w:"办法", py:"bàn fǎ"}],
+     retell:["乌鸦口渴了，找到一个瓶子，可是水太少，喝不着。",
+       "它把小石子一颗一颗放进瓶子里，水慢慢升高了。",
+       "乌鸦终于喝到水啦。"],
+     quiz:[
+       {q:"乌鸦把什么放进瓶子里？", answer:"小石子",
+        choices:["小石子", "树叶", "沙子", "木头"]},
+       {q:"乌鸦为什么喝不到水？", answer:"瓶子里的水太少",
+        choices:["瓶子里的水太少", "瓶子太大了",
+          "乌鸦不渴了", "水太烫了"]}]},
+    {id:"zh-text-xuedi", title:"课文·雪地里的小画家", ico:"❄️",
+     sub:"一年级上册", name:"雪地里的小画家", pic:"❄️",
+     words:[{w:"雪地", py:"xuě dì"}, {w:"画家", py:"huà jiā"},
+       {w:"竹叶", py:"zhú yè"}, {w:"梅花", py:"méi huā"},
+       {w:"脚印", py:"jiǎo yìn"}],
+     retell:["下雪啦，小动物们在雪地里画画。",
+       "小鸡画竹叶，小狗画梅花，小鸭画枫叶，小马画月牙。",
+       "青蛙在洞里睡觉，没有参加。"],
+     quiz:[
+       {q:"谁在雪地里画了竹叶？", answer:"小鸡",
+        choices:["小鸡", "小狗", "小鸭", "小马"]},
+       {q:"谁没有参加画画？", answer:"青蛙",
+        choices:["青蛙", "小鸡", "小狗", "小马"]}]},
+    {id:"zh-text-kedou", title:"课文·小蝌蚪找妈妈", ico:"🐸",
+     sub:"二年级上册", name:"小蝌蚪找妈妈", pic:"🐸",
+     words:[{w:"蝌蚪", py:"kē dǒu"}, {w:"妈妈", py:"mā ma"},
+       {w:"青蛙", py:"qīng wā"}, {w:"池塘", py:"chí táng"},
+       {w:"尾巴", py:"wěi ba"}],
+     retell:["小蝌蚪在池塘里游来游去找妈妈。",
+       "它先长出后腿，再长出前腿，尾巴慢慢变短。",
+       "最后小蝌蚪变成了小青蛙，找到了妈妈。"],
+     quiz:[
+       {q:"小蝌蚪的妈妈是谁？", answer:"青蛙",
+        choices:["青蛙", "鸭子", "乌龟", "金鱼"]},
+       {q:"小蝌蚪先长出什么？", answer:"后腿",
+        choices:["后腿", "前腿", "翅膀", "耳朵"]}]},
+    {id:"zh-text-woshishenme", title:"课文·我是什么", ico:"💧",
+     sub:"二年级上册", name:"我是什么", pic:"💧",
+     words:[{w:"太阳", py:"tài yáng"}, {w:"白云", py:"bái yún"},
+       {w:"下雨", py:"xià yǔ"}, {w:"下雪", py:"xià xuě"},
+       {w:"冰雹", py:"bīng báo"}],
+     retell:["我是水。太阳一晒，我变成汽升到天上，变成云。",
+       "云里的小水滴落下来，就是雨。",
+       "冬天，我还会变成雪和冰雹。"],
+     quiz:[
+       {q:"水被太阳晒了，会变成什么？", answer:"汽",
+        choices:["汽", "冰", "雪", "雾"]},
+       {q:"云里的小水滴落下来是什么？", answer:"雨",
+        choices:["雨", "雪", "冰雹", "露珠"]}]},
+    {id:"zh-text-caochong", title:"课文·曹冲称象", ico:"🐘",
+     sub:"二年级上册", name:"曹冲称象", pic:"🐘",
+     words:[{w:"大象", py:"dà xiàng"}, {w:"石头", py:"shí tou"},
+       {w:"大船", py:"dà chuán"}, {w:"办法", py:"bàn fǎ"},
+       {w:"聪明", py:"cōng ming"}],
+     retell:["有人送来一头大象，大家想知道它有多重。",
+       "曹冲让大象站到船上，在船边画一个记号，再往船上装石头。",
+       "称一称石头有多重，就知道大象有多重了。"],
+     quiz:[
+       {q:"曹冲用什么称大象？", answer:"船和石头",
+        choices:["船和石头", "大秤", "绳子", "尺子"]},
+       {q:"曹冲是个怎样的孩子？", answer:"聪明",
+        choices:["聪明", "懒惰", "胆小", "马虎"]}]},
+    {id:"zh-text-zuojing", title:"课文·坐井观天", ico:"🐸",
+     sub:"二年级上册", name:"坐井观天", pic:"🐸",
+     words:[{w:"水井", py:"shuǐ jǐng"}, {w:"青蛙", py:"qīng wā"},
+       {w:"小鸟", py:"xiǎo niǎo"}, {w:"天空", py:"tiān kōng"},
+       {w:"井口", py:"jǐng kǒu"}],
+     retell:["青蛙坐在井里，看见的天只有井口那么大。",
+       "小鸟告诉它，天无边无际，大得很。",
+       "青蛙不相信，还以为小鸟在说大话。"],
+     quiz:[
+       {q:"青蛙看见的天有多大？", answer:"井口那么大",
+        choices:["井口那么大", "无边无际", "像大海一样", "看不见"]},
+       {q:"谁告诉青蛙天很大？", answer:"小鸟",
+        choices:["小鸟", "小鱼", "乌龟", "蝴蝶"]}]},
+    {id:"zh-text-hanniao", title:"课文·寒号鸟", ico:"🐦",
+     sub:"二年级上册", name:"寒号鸟", pic:"🐦",
+     words:[{w:"冬天", py:"dōng tiān"}, {w:"做窝", py:"zuò wō"},
+       {w:"寒冷", py:"hán lěng"}, {w:"喜鹊", py:"xǐ què"},
+       {w:"懒惰", py:"lǎn duò"}],
+     retell:["喜鹊忙着做窝，寒号鸟却整天玩。",
+       "冬天来了，北风呼呼地吹，寒号鸟冻得直发抖。",
+       "它后悔没有早点做窝。"],
+     quiz:[
+       {q:"谁忙着做窝？", answer:"喜鹊",
+        choices:["喜鹊", "寒号鸟", "麻雀", "燕子"]},
+       {q:"寒号鸟为什么冻得发抖？", answer:"它没有做窝",
+        choices:["它没有做窝", "它生病了", "它太小了", "它没吃饱"]}]},
+    {id:"zh-text-wu", title:"课文·雾在哪里", ico:"🌫️",
+     sub:"二年级下册", name:"雾在哪里", pic:"🌫️",
+     words:[{w:"大雾", py:"dà wù"}, {w:"大海", py:"dà hǎi"},
+       {w:"城市", py:"chéng shì"}, {w:"街道", py:"jiē dào"},
+       {w:"消失", py:"xiāo shī"}],
+     retell:["雾是个淘气的孩子。",
+       "它把大海藏起来，把城市藏起来，还把街道和房子都藏起来。",
+       "太阳出来了，雾慢慢散开，什么都看得见了。"],
+     quiz:[
+       {q:"谁把城市藏起来了？", answer:"雾",
+        choices:["雾", "风", "雨", "雪"]},
+       {q:"雾什么时候散开？", answer:"太阳出来的时候",
+        choices:["太阳出来的时候", "晚上的时候",
+          "下雨的时候", "刮风的时候"]}]},
+    {id:"zh-text-huangshan", title:"课文·黄山奇石", ico:"⛰️",
+     sub:"二年级上册", name:"黄山奇石", pic:"⛰️",
+     words:[{w:"黄山", py:"Huáng shān"}, {w:"奇石", py:"qí shí"},
+       {w:"仙桃", py:"xiān táo"}, {w:"猴子", py:"hóu zi"},
+       {w:"风景", py:"fēng jǐng"}],
+     retell:["黄山风景秀丽，有许多奇形怪状的石头。",
+       "有的石头像仙桃，有的像猴子望着云海。",
+       "人们给这些石头起了有趣的名字。"],
+     quiz:[
+       {q:"黄山的石头有什么特点？", answer:"奇形怪状",
+        choices:["奇形怪状", "圆圆的", "小小的", "软软的"]},
+       {q:"有的石头像什么？", answer:"仙桃",
+        choices:["仙桃", "西瓜", "苹果", "香蕉"]}]}
+  ];
+  function buildTextItems(lesson, diff){
+    var items = [];
+    lesson.words.forEach(function(word, i){
+      var others = shuffle(lesson.words.filter(function(x){
+        return x.w !== word.w;
+      })).slice(0, 3);
+      if(diff === "hard" || (diff === "default" && i % 2 === 1)){
+        items.push({kind:"choice",
+          text:"“" + word.w + "”的拼音是哪个？",
+          pic:diff === "hard" ? "" : lesson.pic,
+          answer:word.py,
+          choices:shuffle([word.py].concat(
+            others.map(function(x){ return x.py; }))),
+          speak:word.w + "的拼音是哪个？点一个，或者说出来！",
+          hint:"慢慢拼一拼每个字的拼音",
+          explain:["“" + word.w + "”读 " + word.py]});
+      }else{
+        var aliases = {};
+        lesson.words.forEach(function(x){ aliases[x.w] = [x.w]; });
+        items.push({kind:"choice",
+          text:word.py + " 是哪个词？",
+          bigText:word.py, pic:lesson.pic,
+          answer:word.w,
+          choices:shuffle([word.w].concat(
+            others.map(function(x){ return x.w; }))),
+          voiceAliases:aliases,
+          speak:word.py + "，是哪个词？点一个，或者说出来！",
+          hint:"先拼拼音，再想想课文里的词",
+          explain:[word.py + " 是“" + word.w + "”"]});
+      }
+    });
+    lesson.quiz.forEach(function(q){
+      var aliases = {};
+      q.choices.forEach(function(c){ aliases[c] = [c]; });
+      items.push({kind:"choice",
+        text:q.q, pic:lesson.pic, answer:q.answer,
+        choices:shuffle(q.choices.slice()),
+        voiceAliases:aliases,
+        speak:q.q + "点一个，或者说出来！",
+        hint:"想一想课文《" + lesson.name + "》讲了什么",
+        explain:["答案是“" + q.answer + "”",
+          "课文讲的是：" + lesson.retell.join("")]});
+    });
+    var retellCount = diff === "easy" ? 2 : lesson.retell.length;
+    lesson.retell.slice(0, retellCount).forEach(function(sentence){
+      items.push({kind:"read",
+        pic:lesson.pic, bigText:sentence,
+        subText:"《" + lesson.name + "》复述",
+        text:"跟Sunny读，再自己读一遍！",
+        speak:"跟我读：" + sentence + "现在你读一遍！",
+        helpSpeak:"再听一遍：" + sentence + "你来读一遍！",
+        checkText:function(transcript){
+          var t = stripPunct(transcript);
+          var sent = stripPunct(sentence), hit = 0;
+          for(var i = 0; i < sent.length; i++)
+            if(t.indexOf(sent.charAt(i)) > -1) hit++;
+          return hit >= Math.ceil(sent.length * 0.5);
+        },
+        praiseText:"读得真好！"});
+    });
+    return items.slice(0, 10);
+  }
+  function textTeachSlides(lesson){
+    return [
+      teachSlide(lesson.pic, "课文《" + lesson.name + "》",
+        "这篇课文讲的是：" + lesson.retell.join(""),
+        "我们来学课文《" + lesson.name + "》。" + lesson.retell.join("")),
+      teachSlide("🔤", "生字词",
+        "先认一认这些词：" + lesson.words.map(function(w){
+          return w.w + "（" + w.py + "）";
+        }).join("、") + "。",
+        "生字词有：" + lesson.words.map(function(w){
+          return w.w;
+        }).join("、") + "。"),
+      teachSlide("💬", "读一读，说一说",
+        "听Sunny读复述的句子，再大声跟读。读完还要回答小问题哦！"),
+      teachSlide("⭐", "轮到你啦",
+        "点一个答案，或者大声读出来！")];
   }
 
   var TALK_LESSONS = [
@@ -33665,7 +35636,7 @@
 
   var CHINESE_GROUPS = [
     {id:"zh-pinyin", title:"拼音", ico:"🔤",
-     sub:"声母、韵母、整体认读音节", lessons:[
+     sub:"声母、韵母、声调和拼读", lessons:[
       {id:"zh-initials", title:"声母", ico:"🅱️", sub:"b p m f…",
        teach:function(diff){
          return [
@@ -33711,6 +35682,36 @@
        },
        build:function(diff){
          return buildPinyinItems(PINYIN_WHOLE, "whole", diff);
+       }},
+      {id:"zh-tones", title:"声调", ico:"🎵",
+       sub:"一声平，二声扬，三声拐弯，四声降",
+       teach:function(diff){
+         return [
+           teachSlide("🎵", "四个声调",
+             "拼音有四个声调：一声平平的，二声往上扬，三声拐个弯，四声往下降。"),
+           teachSlide("👩🐴", "举个例子",
+             "mā是妈妈，má是麻花，mǎ是小马，mà是骂人。同样的拼音，声调不同，意思就不一样。"),
+           teachSlide("👀", "看符号",
+             "一声是ˉ，二声是ˊ，三声是ˇ，四声是ˋ。看清符号，就知道是第几声。"),
+           teachSlide("⭐", "轮到你啦",
+             "点一个答案，或者说出来！")];
+       },
+       build:function(diff){
+         return buildToneItems(diff);
+       }},
+      {id:"zh-blend", title:"拼读练习", ico:"🧩",
+       sub:"声母韵母拼一拼",
+       teach:function(diff){
+         return [
+           teachSlide("🧩", "拼一拼",
+             "声母和韵母拼在一起，就是一个音节。b和a拼成ba，加上第四声，bà，爸爸的爸。"),
+           teachSlide("🐴🌸", "举个例子",
+             "m和a拼成ma，第三声mǎ，小马的马。h和ua拼成hua，第一声huā，小花的花。"),
+           teachSlide("⭐", "轮到你啦",
+             "慢慢拼，点一个答案，或者说出来！")];
+       },
+       build:function(diff){
+         return buildBlendItems(diff);
        }}
     ]},
     {id:"zh-chars", title:"识字", ico:"🀄",
@@ -33728,6 +35729,14 @@
          sub:poem.sub,
          teach:function(diff){ return poemTeachSlides(poem); },
          build:function(diff){ return buildPoemItems(poem, diff); }};
+     })},
+    {id:"zh-texts", title:"课文", ico:"📖",
+     sub:"一二年级课文，生字词和复述",
+     lessons:TEXT_LESSONS.map(function(lesson){
+       return {id:lesson.id, title:lesson.title, ico:lesson.ico,
+         sub:lesson.sub,
+         teach:function(diff){ return textTeachSlides(lesson); },
+         build:function(diff){ return buildTextItems(lesson, diff); }};
      })},
     {id:"zh-talk", title:"看图说话", ico:"🖼️",
      sub:"看图说一句话",
@@ -33760,10 +35769,14 @@
       how:[["👀", "1. 先听Sunny讲"], ["🤔", "2. 想一想"],
         ["👆", "3. 点选或说出答案"]],
       grownups:"家长看这里：数学难度按数字范围分——简单10以内、"
-        + "默认20以内、挑战50以内加减法。每节课先有基础说明（图画+例子），"
-        + "再做10道题，应用题、图形和单位会穿插出现，数字每次都不一样。"
+        + "默认20以内、挑战50以内加减法。题型包括认数与数位、比大小、"
+        + "加减乘法、凑十法与破十法、连加连减、加减填空、一图四式、"
+        + "找规律、钱币找零、钟表时间、位置方向、分类计数、简单统计、"
+        + "应用题、图形和单位。每节课先有基础说明（图画+例子），"
+        + "再做10道题，其他题型会穿插出现，数字每次都不一样。"
         + "可以点选答案，也可以说出数字（中文、英文都可以）。"
-        + "答错会一步一步讲解，并记入数学错题本。"
+        + "每道题有两次机会：第一次答错只给提示，不公布答案；"
+        + "第二次答对得半颗星（攒满两半换一颗），两次都错才讲解并记入错题本。"
         + "星星和英语、语文共用同一份按日期累计记录：简单×1/3、默认×1、挑战×2。"
         + "Sunny用中文语音讲数学。"
     },
@@ -33781,9 +35794,14 @@
         hard:"挑战模式！自己读自己背，星星翻倍！"},
       how:[["👂", "1. 先听Sunny讲"], ["🗣️", "2. 大声读出来"],
         ["⭐", "3. 读对得星星"]],
-      grownups:"家长看这里：语文包括拼音、识字、古诗和看图说话，"
-        + "每课先有基础说明，再练习。简单以听和点选为主，"
-        + "默认跟读句子和古诗，挑战自己读、自己背。"
+      grownups:"家长看这里：语文按上海一二年级（统编版）范围，"
+        + "包括拼音（声母、韵母、整体认读、声调、拼读）、"
+        + "识字（天地人、姓氏歌、小青蛙等主题单元）、"
+        + "古诗（咏鹅、江南、静夜思等24首必背古诗）和课文"
+        + "（秋天、乌鸦喝水、小蝌蚪找妈妈等，生字词+复述，"
+        + "复述为原创句子）。每课先有基础说明，再练习。"
+        + "简单以听和点选为主，默认跟读句子和古诗，挑战自己读、自己背。"
+        + "选择题有两次机会：第一次答错只给提示，第二次答对得半颗星。"
         + "朗读用语音识别检查（比较宽容），读错会再示范，"
         + "不会一直卡住。星星与英语、数学共用按日期累计记录："
         + "简单×1/3、默认×1、挑战×2。Sunny用中文语音讲语文。"
@@ -34104,6 +36122,7 @@
     if(s.idx >= s.items.length){ renderZhFinish(); return; }
     var item = s.items[s.idx];
     s.answered = false;
+    s.attempts = 0; /* choice questions allow two tries */
     s.stage = "item";
     state.unitsDone = s.idx;
     state.unitsTotal = s.items.length;
@@ -34118,16 +36137,20 @@
     s.idx++;
     renderZhItem();
   }
-  function zhPraiseAdvance(praiseLine, confirmText){
+  function zhPraiseAdvance(praiseLine, confirmText, raw){
     var s = zhSession;
-    var earned = awardStars(1);
+    if(raw === undefined || raw === null) raw = 1;
+    var earned = awardStars(raw);
     ding();
     confetti(45 + Math.min(60, state.streak * 10));
     starBurst(4 + Math.min(10, state.streak * 2));
     setListen("done", "⭐", praiseLine);
     setFeedback("⭐ " + praiseLine
-      + (earned > 0 && lessonDiff() !== "default"
-          ? "  +" + earned + " ⭐" : "")
+      + (raw < 1
+          ? (earned > 0 ? "  半颗星攒满啦，+1 ⭐"
+                        : "  半颗星攒起来啦⭐")
+          : (earned > 0 && lessonDiff() !== "default"
+              ? "  +" + earned + " ⭐" : ""))
       + (state.streak >= 2 ? "  🔥×" + state.streak : ""), "good");
     setBubble(praiseLine + " 🎉", confirmText || "太棒了！");
     state.pendingNext = function(){
@@ -34227,11 +36250,14 @@
     $("zhNextBtn").addEventListener("click", function(){
       ding(); advanceZhExplain();
     });
+    beginZhChoiceAwait(item, item.speak);
+  }
+  function beginZhChoiceAwait(item, promptSpeak){
     beginAwait({
       lang:"zh", fun:true,
       listenText:"我在听…说出你的答案！",
       tapText:"点一个答案，或者说出答案！👆",
-      promptSpeak:item.speak,
+      promptSpeak:promptSpeak,
       promptRate:0.92,
       check:function(alts){ return checkZhVoice(item, alts[0]); },
       wrongFeedback:function(){
@@ -34254,13 +36280,46 @@
       }
     });
   }
+  /* choice questions (math + chinese) allow two tries: the
+     first wrong answer gets a gentle hint only — the wrong
+     option is marked and disabled, the correct answer and the
+     explanation stay hidden. Second wrong reveals the answer
+     with the step-by-step explanation and records the mistake.
+     Stars: full on first try, half on second try. */
+  var ZH_RETRY_HINTS = [
+    "再想想，慢慢来，你可以的",
+    "仔细看看题目，再试一次",
+    "差一点点，换个想法试试"];
   function answerZhChoice(yours, matched){
     var s = zhSession;
     if(!s || s.answered || s.stage !== "item") return;
-    s.answered = true;
     var item = s.items[s.idx];
     var correct = matched ? !!matched.correct
       : String(yours) === item.answer;
+    if(!correct && (s.attempts || 0) < 1){
+      s.attempts = 1;
+      state.streak = 0;
+      stopZhAwait();
+      Array.prototype.forEach.call(main.querySelectorAll("[data-choice]"),
+        function(card){
+          if(card.getAttribute("data-choice") === String(yours)){
+            card.classList.add("wrong");
+            card.disabled = true;
+          }
+        });
+      setHeard("");
+      sunnyReact("gentle");
+      sillySound();
+      var hint = item.hint || pickOne(ZH_RETRY_HINTS);
+      var gentle = pickMathGentle();
+      setListen("done", "💪", "再试一次！");
+      setFeedback(gentle + "！" + hint + "，还有一次机会哦！", "try");
+      setBubble(gentle + "！", hint + "，再试一次！");
+      beginZhChoiceAwait(item,
+        gentle + "！" + hint + "。还有一次机会，再试一次！");
+      return;
+    }
+    s.answered = true;
     stopZhAwait();
     Array.prototype.forEach.call(main.querySelectorAll("[data-choice]"),
       function(card){
@@ -34272,7 +36331,12 @@
     setHeard("");
     if(correct){
       state.streak++;
-      zhPraiseAdvance(pickMathPraise(), "答案是" + item.answer + "，太棒了！");
+      if((s.attempts || 0) >= 1)
+        zhPraiseAdvance(pickMathPraise(),
+          "答案是" + item.answer + "！第二次就答对啦！", 0.5);
+      else
+        zhPraiseAdvance(pickMathPraise(),
+          "答案是" + item.answer + "，太棒了！", 1);
       return;
     }
     state.streak = 0;
@@ -34835,7 +36899,15 @@
     {id:"memory", ico:"🃏", title:"记忆翻牌", sub:"翻开两张一样的牌"},
     {id:"whack", ico:"🦉", title:"打地鼠", sub:"Sunny冒头，快点它"},
     {id:"draw", ico:"🎨", title:"画画板", sub:"涂涂画画，保存作品"},
-    {id:"snake", ico:"🐍", title:"贪吃蛇", sub:"吃苹果，越长越长"}
+    {id:"snake", ico:"🐍", title:"贪吃蛇", sub:"吃苹果，越长越长"},
+    {id:"g2048", ico:"🔢", title:"数字大合并", sub:"相同数字碰一碰变大"},
+    {id:"blocks", ico:"🧱", title:"方块掉落", sub:"摆好方块，消掉一整行"},
+    {id:"bubble", ico:"🫧", title:"戳泡泡", sub:"泡泡飘上来，快戳破"},
+    {id:"puzzle", ico:"🧩", title:"拼图", sub:"滑动方块，拼出图画"},
+    {id:"color", ico:"🖍️", title:"数字涂色", sub:"按数字涂上颜色"},
+    {id:"rhythm", ico:"🎵", title:"跟着节拍点", sub:"音符到圈圈里就点"},
+    {id:"maze", ico:"🗺️", title:"走迷宫", sub:"带Sunny找到小星星"},
+    {id:"fish", ico:"🎣", title:"钓鱼", sub:"放下鱼钩，钓大鱼"}
   ];
   var RELAX_CARTOONS = [
     {ico:"🐷", title:"小猪佩奇（英文版）", platform:"哔哩哔哩番剧",
@@ -34994,6 +37066,14 @@
     else if(id === "whack") relaxGameCleanup = initWhackGame(box);
     else if(id === "draw") relaxGameCleanup = initDrawGame(box);
     else if(id === "snake") relaxGameCleanup = initSnakeGame(box);
+    else if(id === "g2048") relaxGameCleanup = init2048Game(box);
+    else if(id === "blocks") relaxGameCleanup = initBlocksGame(box);
+    else if(id === "bubble") relaxGameCleanup = initBubbleGame(box);
+    else if(id === "puzzle") relaxGameCleanup = initPuzzleGame(box);
+    else if(id === "color") relaxGameCleanup = initColorGame(box);
+    else if(id === "rhythm") relaxGameCleanup = initRhythmGame(box);
+    else if(id === "maze") relaxGameCleanup = initMazeGame(box);
+    else if(id === "fish") relaxGameCleanup = initFishGame(box);
     startRelaxTimer();
   }
   function initMemoryGame(box){
@@ -35356,6 +37436,1347 @@
     };
   }
 
+
+  /* ----- extra relax games (all in-page, no stars) ----- */
+  function init2048Game(box){
+    var ICONS = {2:"🍒", 4:"🍓", 8:"🍎", 16:"🍊", 32:"🍋", 64:"🍇",
+      128:"🍉", 256:"🍍", 512:"🥭", 1024:"🍑", 2048:"👑", 4096:"🌈"};
+    var COLORS = {2:"#ffe9f3", 4:"#ffc7dd", 8:"#ffb3b3", 16:"#ffd0a3",
+      32:"#ffe3a3", 64:"#d3b8ff", 128:"#a3e6b8", 256:"#8fe388",
+      512:"#7ed6ff", 1024:"#b8a3ff", 2048:"#ffc93c", 4096:"#ff8fab"};
+    var grid, score, over, celebrated, lastSpawn;
+    box.innerHTML =
+      '<p class="game-status" id="g2048Status"></p>'
+      + '<div class="g2048-grid" id="g2048Grid" aria-label="数字大合并棋盘"></div>'
+      + '<div class="game-pad" role="group" aria-label="方向">'
+      + '<span></span><button type="button" class="btn game-btn" '
+      + 'data-gdir="up" aria-label="上">⬆️</button><span></span>'
+      + '<button type="button" class="btn game-btn" data-gdir="left" '
+      + 'aria-label="左">⬅️</button>'
+      + '<button type="button" class="btn game-btn" data-gdir="down" '
+      + 'aria-label="下">⬇️</button>'
+      + '<button type="button" class="btn game-btn" data-gdir="right" '
+      + 'aria-label="右">➡️</button></div>'
+      + '<div class="action-row"><button type="button" '
+      + 'class="btn big" id="g2048Again">🔁 新游戏</button></div>';
+    function spawn(){
+      var empty = [];
+      grid.forEach(function(v, i){ if(!v) empty.push(i); });
+      if(!empty.length){ lastSpawn = -1; return; }
+      lastSpawn = pickOne(empty);
+      grid[lastSpawn] = Math.random() < 0.9 ? 2 : 4;
+    }
+    function biggest(){
+      return Math.max.apply(null, grid);
+    }
+    function render(){
+      $("g2048Grid").innerHTML = grid.map(function(v, i){
+        if(!v) return '<div class="g2048-cell"></div>';
+        return '<div class="g2048-cell'
+          + (i === lastSpawn ? " pop" : "")
+          + '" style="background:' + (COLORS[v] || "#ffc93c") + '">'
+          + '<span class="g-ico">' + (ICONS[v] || "⭐") + "</span>"
+          + '<span class="g-num">' + v + "</span></div>";
+      }).join("");
+      var big = biggest();
+      $("g2048Status").textContent = over
+        ? "🎉 棋盘满啦！你合出了 " + big + " " + (ICONS[big] || "")
+          + "，得分 " + score + "！"
+        : "滑动或点箭头，相同数字碰一碰！得分 " + score
+          + " · 最大 " + big + " " + (ICONS[big] || "");
+    }
+    function lineIndices(dir, n){
+      var idx = [], i;
+      for(i = 0; i < 4; i++){
+        if(dir === "left") idx.push(n * 4 + i);
+        else if(dir === "right") idx.push(n * 4 + (3 - i));
+        else if(dir === "up") idx.push(i * 4 + n);
+        else idx.push((3 - i) * 4 + n);
+      }
+      return idx;
+    }
+    function canMove(){
+      var i, r, c;
+      for(i = 0; i < 16; i++) if(!grid[i]) return true;
+      for(r = 0; r < 4; r++) for(c = 0; c < 4; c++){
+        if(c < 3 && grid[r * 4 + c] === grid[r * 4 + c + 1]) return true;
+        if(r < 3 && grid[r * 4 + c] === grid[(r + 1) * 4 + c]) return true;
+      }
+      return false;
+    }
+    function move(dir){
+      if(over) return;
+      var changed = false, gained = 0, n, i;
+      for(n = 0; n < 4; n++){
+        var idx = lineIndices(dir, n);
+        var vals = idx.map(function(i){ return grid[i]; })
+          .filter(function(v){ return v; });
+        var out = [];
+        for(i = 0; i < vals.length; i++){
+          if(i + 1 < vals.length && vals[i] === vals[i + 1]){
+            out.push(vals[i] * 2);
+            gained += vals[i] * 2;
+            i++;
+          }else out.push(vals[i]);
+        }
+        while(out.length < 4) out.push(0);
+        idx.forEach(function(cell, k){
+          if(grid[cell] !== out[k]) changed = true;
+          grid[cell] = out[k];
+        });
+      }
+      if(!changed){ sillySound(); return; }
+      score += gained;
+      if(gained) ding();
+      spawn();
+      var big = biggest();
+      [128, 256, 512, 1024, 2048].forEach(function(m){
+        if(big >= m && !celebrated[m]){
+          celebrated[m] = true;
+          confetti(90);
+          speakZh("太厉害啦！你合出了" + m + "！", 0.95);
+        }
+      });
+      if(!canMove()){
+        over = true;
+        confetti(70);
+        speakZh("棋盘满啦！你合出了" + big + "，真棒！", 0.95);
+      }
+      render();
+    }
+    function setup(){
+      grid = [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0];
+      score = 0; over = false; celebrated = {};
+      spawn(); spawn();
+      render();
+    }
+    Array.prototype.forEach.call(box.querySelectorAll("[data-gdir]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          move(btn.getAttribute("data-gdir"));
+        });
+      });
+    $("g2048Again").addEventListener("click", function(){
+      ding(); setup();
+    });
+    var touchStart = null;
+    var gridEl = $("g2048Grid");
+    function onDown(ev){ touchStart = {x:ev.clientX, y:ev.clientY}; }
+    function onUp(ev){
+      if(!touchStart) return;
+      var dx = ev.clientX - touchStart.x;
+      var dy = ev.clientY - touchStart.y;
+      touchStart = null;
+      if(Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      move(Math.abs(dx) > Math.abs(dy)
+        ? (dx > 0 ? "right" : "left")
+        : (dy > 0 ? "down" : "up"));
+    }
+    gridEl.addEventListener("pointerdown", onDown);
+    gridEl.addEventListener("pointerup", onUp);
+    function onKey(ev){
+      var map = {ArrowUp:"up", ArrowDown:"down",
+        ArrowLeft:"left", ArrowRight:"right"};
+      if(map[ev.key]){ ev.preventDefault(); move(map[ev.key]); }
+    }
+    document.addEventListener("keydown", onKey);
+    setup();
+    return function(){
+      document.removeEventListener("keydown", onKey);
+    };
+  }
+  function initBlocksGame(box){
+    var COLS = 10, ROWS = 16, CELL = 26;
+    var SHAPES = [
+      {s:[[1,1,1,1]], c:"#4dabf7"},
+      {s:[[1,1],[1,1]], c:"#ffc93c"},
+      {s:[[0,1,0],[1,1,1]], c:"#7c5cff"},
+      {s:[[0,1,1],[1,1,0]], c:"#3ecf6f"},
+      {s:[[1,1,0],[0,1,1]], c:"#ff6b6b"},
+      {s:[[1,0,0],[1,1,1]], c:"#ff9f1c"},
+      {s:[[0,0,1],[1,1,1]], c:"#ff8fab"}
+    ];
+    box.innerHTML =
+      '<p class="game-status" id="blocksStatus"></p>'
+      + '<div class="blocks-wrap">'
+      + '<canvas id="blocksCanvas" width="' + (COLS * CELL)
+      + '" height="' + (ROWS * CELL) + '" aria-label="方块掉落"></canvas>'
+      + '<div class="blocks-side"><div class="blocks-next">下一个'
+      + '<canvas id="blocksNext" width="88" height="88"></canvas></div>'
+      + '<button type="button" class="btn big" id="blocksAgain">'
+      + "🔁 重新开始</button></div></div>"
+      + '<div class="game-row" role="group" aria-label="方块控制">'
+      + '<button type="button" class="btn" data-bact="left" '
+      + 'aria-label="左移">⬅️</button>'
+      + '<button type="button" class="btn" data-bact="right" '
+      + 'aria-label="右移">➡️</button>'
+      + '<button type="button" class="btn" data-bact="rotate" '
+      + 'aria-label="旋转">🔄 转一转</button>'
+      + '<button type="button" class="btn" data-bact="drop" '
+      + 'aria-label="直接落下">⬇️ 落下</button></div>';
+    var canvas = $("blocksCanvas"), ctx2 = canvas.getContext("2d");
+    var nextCanvas = $("blocksNext"), nctx = nextCanvas.getContext("2d");
+    var board, piece, nextPiece, score, lines, over, timer;
+    function randomPiece(){
+      var p = pickOne(SHAPES);
+      return {s:p.s.map(function(row){ return row.slice(); }), c:p.c,
+        x:Math.floor((COLS - p.s[0].length) / 2), y:-1};
+    }
+    function collide(shape, px, py){
+      for(var r = 0; r < shape.length; r++)
+        for(var c = 0; c < shape[r].length; c++){
+          if(!shape[r][c]) continue;
+          var x = px + c, y = py + r;
+          if(x < 0 || x >= COLS || y >= ROWS) return true;
+          if(y >= 0 && board[y][x]) return true;
+        }
+      return false;
+    }
+    function drawCell(g, x, y, size, color){
+      g.fillStyle = color;
+      g.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
+      g.fillStyle = "rgba(255,255,255,.35)";
+      g.fillRect(x * size + 4, y * size + 4, size - 8, 6);
+    }
+    function draw(){
+      ctx2.fillStyle = "#25304d";
+      ctx2.fillRect(0, 0, canvas.width, canvas.height);
+      ctx2.strokeStyle = "rgba(255,255,255,.08)";
+      ctx2.lineWidth = 1;
+      var i;
+      for(i = 1; i < COLS; i++){
+        ctx2.beginPath();
+        ctx2.moveTo(i * CELL, 0);
+        ctx2.lineTo(i * CELL, canvas.height);
+        ctx2.stroke();
+      }
+      for(i = 1; i < ROWS; i++){
+        ctx2.beginPath();
+        ctx2.moveTo(0, i * CELL);
+        ctx2.lineTo(canvas.width, i * CELL);
+        ctx2.stroke();
+      }
+      board.forEach(function(row, y){
+        row.forEach(function(color, x){
+          if(color) drawCell(ctx2, x, y, CELL, color);
+        });
+      });
+      if(piece && !over){
+        piece.s.forEach(function(row, r){
+          row.forEach(function(v, c){
+            if(v && piece.y + r >= 0)
+              drawCell(ctx2, piece.x + c, piece.y + r, CELL, piece.c);
+          });
+        });
+      }
+      if(over){
+        ctx2.fillStyle = "rgba(37,48,77,.6)";
+        ctx2.fillRect(0, 0, canvas.width, canvas.height);
+        ctx2.fillStyle = "#ffffff";
+        ctx2.font = "900 30px sans-serif";
+        ctx2.textAlign = "center";
+        ctx2.textBaseline = "middle";
+        ctx2.fillText("堆满啦！", canvas.width / 2, canvas.height / 2);
+      }
+      nctx.clearRect(0, 0, 88, 88);
+      if(nextPiece){
+        var w = nextPiece.s[0].length, h = nextPiece.s.length;
+        var ox = (4 - w) / 2, oy = (4 - h) / 2;
+        nextPiece.s.forEach(function(row, r){
+          row.forEach(function(v, c){
+            if(v) drawCell(nctx, ox + c, oy + r, 22, nextPiece.c);
+          });
+        });
+      }
+      var el = $("blocksStatus");
+      if(el) el.textContent = over
+        ? "🎉 游戏结束！得分 " + score + "，消掉了 " + lines + " 行！"
+        : "把方块摆好，填满一整行就消掉！得分 " + score
+          + " · 消掉 " + lines + " 行";
+    }
+    function spawnPiece(){
+      piece = nextPiece;
+      nextPiece = randomPiece();
+      if(collide(piece.s, piece.x, piece.y + 1)
+          && collide(piece.s, piece.x, piece.y)){
+        over = true;
+        confetti(60);
+        speakZh("方块堆满啦！你消掉了" + lines + "行，真棒！", 0.95);
+      }
+    }
+    function lockPiece(){
+      var topped = false;
+      piece.s.forEach(function(row, r){
+        row.forEach(function(v, c){
+          if(!v) return;
+          var y = piece.y + r, x = piece.x + c;
+          if(y < 0) topped = true;
+          else board[y][x] = piece.c;
+        });
+      });
+      if(topped){
+        over = true;
+        confetti(60);
+        speakZh("方块堆满啦！你消掉了" + lines + "行，真棒！", 0.95);
+        draw();
+        return;
+      }
+      var cleared = 0;
+      board = board.filter(function(row){
+        if(row.every(function(v){ return v; })){ cleared++; return false; }
+        return true;
+      });
+      while(board.length < ROWS)
+        board.unshift(new Array(COLS).fill(null));
+      if(cleared){
+        lines += cleared;
+        score += [0, 10, 30, 60, 100][cleared] || cleared * 25;
+        chime();
+        if(cleared >= 2) confetti(50);
+      }else ding();
+      spawnPiece();
+      draw();
+    }
+    function speed(){
+      return Math.max(320, 720 - Math.floor(lines / 5) * 60);
+    }
+    function tick(){
+      if(over) return;
+      if(!collide(piece.s, piece.x, piece.y + 1)){
+        piece.y++;
+        draw();
+      }else lockPiece();
+      if(!over) timer = setTimeout(tick, speed());
+    }
+    function act(name){
+      if(over || !piece) return;
+      if(name === "left" && !collide(piece.s, piece.x - 1, piece.y))
+        piece.x--;
+      else if(name === "right"
+          && !collide(piece.s, piece.x + 1, piece.y)) piece.x++;
+      else if(name === "rotate"){
+        var rotated = piece.s[0].map(function(_, c){
+          return piece.s.map(function(row){ return row[c]; }).reverse();
+        });
+        var kicks = [0, -1, 1, -2, 2], done = false;
+        for(var i = 0; i < kicks.length && !done; i++){
+          if(!collide(rotated, piece.x + kicks[i], piece.y)){
+            piece.s = rotated;
+            piece.x += kicks[i];
+            done = true;
+          }
+        }
+        if(done) ding();
+      }
+      else if(name === "drop"){
+        while(!collide(piece.s, piece.x, piece.y + 1)) piece.y++;
+        lockPiece();
+        return;
+      }
+      draw();
+    }
+    function setup(){
+      board = [];
+      for(var y = 0; y < ROWS; y++)
+        board.push(new Array(COLS).fill(null));
+      score = 0; lines = 0; over = false;
+      nextPiece = randomPiece();
+      spawnPiece();
+      draw();
+      if(timer) clearTimeout(timer);
+      timer = setTimeout(tick, speed());
+    }
+    Array.prototype.forEach.call(box.querySelectorAll("[data-bact]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          act(btn.getAttribute("data-bact"));
+        });
+      });
+    $("blocksAgain").addEventListener("click", function(){
+      ding(); setup();
+    });
+    function onKey(ev){
+      var map = {ArrowLeft:"left", ArrowRight:"right",
+        ArrowUp:"rotate", ArrowDown:"drop"};
+      if(map[ev.key]){ ev.preventDefault(); act(map[ev.key]); }
+    }
+    document.addEventListener("keydown", onKey);
+    setup();
+    return function(){
+      if(timer) clearTimeout(timer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }
+
+  function initBubbleGame(box){
+    var TREATS = ["🐠", "⭐", "❤️", "🌸", "🦋", "🐚"];
+    var score, popped, timeLeft, playing, spawnTimer, tickTimer;
+    function setup(){
+      score = 0; popped = 0; timeLeft = 45; playing = true;
+      box.innerHTML =
+        '<p class="game-status" id="bubbleStatus"></p>'
+        + '<div class="bubble-stage" id="bubbleStage" '
+        + 'aria-label="戳泡泡"></div>'
+        + '<div class="action-row"><button type="button" '
+        + 'class="btn big" id="bubbleAgain">🔁 再来一局</button></div>';
+      $("bubbleAgain").addEventListener("click", function(){
+        ding(); stop(); setup();
+      });
+      paint();
+      spawn();
+      spawnTimer = setInterval(spawn, 620);
+      tickTimer = setInterval(function(){
+        if(!playing) return;
+        timeLeft--;
+        paint();
+        if(timeLeft <= 0) finish();
+      }, 1000);
+    }
+    function paint(){
+      var el = $("bubbleStatus");
+      if(el) el.textContent = playing
+        ? "泡泡飘上来，快戳破它！得分 " + score
+          + " · 还剩 " + timeLeft + " 秒"
+        : "🎉 时间到！你戳破了 " + popped + " 个泡泡，得分 "
+          + score + "！";
+    }
+    function spawn(){
+      if(!playing) return;
+      var stage = $("bubbleStage");
+      if(!stage || stage.childElementCount >= 14) return;
+      var size = ri(56, 96);
+      var treat = Math.random() < 0.35 ? pickOne(TREATS) : "";
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "bubble";
+      b.textContent = treat;
+      b.setAttribute("aria-label", "泡泡");
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      b.style.left = ri(2, 88) + "%";
+      b.style.animationDuration = (ri(32, 55) / 10) + "s";
+      b.addEventListener("animationend", function(){
+        if(b.parentNode) b.parentNode.removeChild(b);
+      });
+      b.addEventListener("pointerdown", function(ev){
+        ev.preventDefault();
+        if(!playing || b.classList.contains("popped")) return;
+        popped++;
+        score += treat ? 2 : 1;
+        if(treat) chime(); else ding();
+        b.classList.add("popped");
+        b.textContent = "💥";
+        paint();
+        setTimeout(function(){
+          if(b.parentNode) b.parentNode.removeChild(b);
+        }, 230);
+      });
+      stage.appendChild(b);
+    }
+    function finish(){
+      playing = false;
+      stop();
+      paint();
+      confetti(70);
+      speakZh("时间到！你戳破了" + popped + "个泡泡，手真快！", 0.95);
+    }
+    function stop(){
+      if(spawnTimer){ clearInterval(spawnTimer); spawnTimer = null; }
+      if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+    }
+    setup();
+    return function(){ playing = false; stop(); };
+  }
+  function initPuzzleGame(box){
+    var SCENES = [
+      {name:"Sunny的花园",
+       tiles:["🌳","🌻","🦋","🌷","🦉","🐝","🌼","🍄","🌈"], blank:8},
+      {name:"海底世界",
+       tiles:["🌊","🐠","🐚","🐙","🦀","🐢","🪸","🦑","🐳"], blank:0},
+      {name:"太空旅行",
+       tiles:["⭐","🌙","🪐","🚀","👽","🛸","🌍","☄️","🔭"], blank:1},
+      {name:"快乐农场",
+       tiles:["🌻","🐮","🐷","🐔","🏠","🐴","🌽","🥕","🍎"], blank:4}
+    ];
+    var sceneIdx = 0, order, blankAt, moves, solved;
+    function neighbors(i){
+      var r = Math.floor(i / 3), c = i % 3, out = [];
+      if(r > 0) out.push(i - 3);
+      if(r < 2) out.push(i + 3);
+      if(c > 0) out.push(i - 1);
+      if(c < 2) out.push(i + 1);
+      return out;
+    }
+    function setup(){
+      var scene = SCENES[sceneIdx];
+      order = [0,1,2,3,4,5,6,7,8];
+      blankAt = scene.blank;
+      moves = 0; solved = false;
+      var last = -1, i;
+      for(i = 0; i < 70; i++){
+        var opts = neighbors(blankAt).filter(function(n){
+          return n !== last;
+        });
+        var pick = pickOne(opts);
+        order[blankAt] = order[pick];
+        order[pick] = scene.blank;
+        last = blankAt;
+        blankAt = pick;
+      }
+      if(isSolved()){ /* vanishingly rare: nudge once */
+        var n0 = neighbors(blankAt)[0];
+        order[blankAt] = order[n0];
+        order[n0] = scene.blank;
+        blankAt = n0;
+      }
+      box.innerHTML =
+        '<p class="game-status" id="puzzleStatus"></p>'
+        + '<div class="puzzle-wrap"><div class="puzzle-grid" '
+        + 'id="puzzleGrid" aria-label="拼图"></div>'
+        + '<div class="puzzle-target">拼成这样 👇'
+        + '<div class="puzzle-mini">'
+        + scene.tiles.map(function(t, i){
+            return '<span class="' + (i === scene.blank ? "blank" : "")
+              + '">' + t + "</span>";
+          }).join("")
+        + "</div></div></div>"
+        + '<div class="action-row">'
+        + '<button type="button" class="btn big" id="puzzleShuffle">'
+        + "🔁 重新打乱</button>"
+        + '<button type="button" class="btn big" id="puzzleNext">'
+        + "🖼️ 换一幅图</button></div>";
+      $("puzzleShuffle").addEventListener("click", function(){
+        ding(); setup();
+      });
+      $("puzzleNext").addEventListener("click", function(){
+        ding();
+        sceneIdx = (sceneIdx + 1) % SCENES.length;
+        setup();
+        speakZh("这一幅是" + SCENES[sceneIdx].name + "！", 0.95);
+      });
+      render();
+    }
+    function isSolved(){
+      return order.every(function(v, i){ return v === i; });
+    }
+    function render(){
+      var scene = SCENES[sceneIdx];
+      var gridEl = $("puzzleGrid");
+      if(!gridEl) return;
+      gridEl.innerHTML = order.map(function(tileIdx, pos){
+        if(pos === blankAt)
+          return '<button type="button" class="puzzle-tile blank" '
+            + 'data-pos="' + pos + '" aria-label="空格"></button>';
+        return '<button type="button" class="puzzle-tile" data-pos="'
+          + pos + '" aria-label="方块">' + scene.tiles[tileIdx]
+          + "</button>";
+      }).join("");
+      Array.prototype.forEach.call(
+        gridEl.querySelectorAll(".puzzle-tile"), function(btn){
+          btn.addEventListener("click", function(){
+            slide(parseInt(btn.getAttribute("data-pos"), 10));
+          });
+        });
+      var el = $("puzzleStatus");
+      if(el) el.textContent = solved
+        ? "🎉 拼好啦！《" + scene.name + "》一共滑了 " + moves + " 步！"
+        : "点空格旁边的方块滑过去，拼出《" + scene.name
+          + "》！已经滑了 " + moves + " 步";
+    }
+    function slide(pos){
+      if(solved || pos === blankAt) return;
+      if(neighbors(blankAt).indexOf(pos) < 0){ sillySound(); return; }
+      order[blankAt] = order[pos];
+      order[pos] = SCENES[sceneIdx].blank;
+      blankAt = pos;
+      moves++;
+      ding();
+      if(isSolved()){
+        solved = true;
+        confetti(90);
+        chime();
+        speakZh("拼好啦！你拼出了" + SCENES[sceneIdx].name + "！", 0.95);
+      }
+      render();
+    }
+    setup();
+    return function(){};
+  }
+
+  function initColorGame(box){
+    var PALETTE = [
+      {n:1, c:"#ff6b6b", name:"红色"}, {n:2, c:"#ff9f1c", name:"橙色"},
+      {n:3, c:"#ffc93c", name:"黄色"}, {n:4, c:"#3ecf6f", name:"绿色"},
+      {n:5, c:"#4dabf7", name:"蓝色"}, {n:6, c:"#7c5cff", name:"紫色"},
+      {n:7, c:"#ff8fab", name:"粉色"}
+    ];
+    function R(n, s, x, y, fs){ return {n:n, s:s, x:x, y:y, fs:fs || 21}; }
+    var PICTURES = [
+      {name:"小鱼游泳", regions:[
+        R(5, '<rect x="0" y="0" width="400" height="300"/>', 34, 36),
+        R(3, '<ellipse cx="200" cy="294" rx="215" ry="44"/>', 200, 284),
+        R(4, '<path d="M40,300 C30,250 55,235 42,195 C60,235 62,262 58,300 Z"/>', 48, 264),
+        R(4, '<path d="M352,300 C342,255 365,240 354,205 C370,240 372,266 368,300 Z"/>', 360, 270),
+        R(7, '<path d="M300,300 C295,272 282,268 278,248 C292,258 298,262 302,250 C306,264 316,266 322,252 C326,272 318,282 318,300 Z"/>', 300, 286, 17),
+        R(2, '<polygon points="122,150 62,100 62,200"/>', 90, 157),
+        R(1, '<ellipse cx="205" cy="150" rx="95" ry="62"/>', 178, 118),
+        R(3, '<path d="M238,96 C252,128 252,172 238,204 L262,196 C274,166 274,134 262,104 Z"/>', 252, 157, 17),
+        R(6, '<polygon points="188,166 224,166 206,206"/>', 206, 184, 16),
+        R(6, '<circle cx="260" cy="130" r="14"/>', 260, 136, 15),
+        R(7, '<circle cx="324" cy="86" r="17"/>', 324, 92, 16),
+        R(7, '<circle cx="352" cy="52" r="12"/>', 352, 57, 14),
+        R(7, '<circle cx="306" cy="42" r="10"/>', 306, 47, 13),
+        R(2, '<polygon points="110,254 115,265 127,265 117,272 121,284 110,277 99,284 103,272 93,265 105,265"/>', 110, 275, 13)
+      ]},
+      {name:"火箭飞上天", regions:[
+        R(6, '<rect x="0" y="0" width="400" height="300"/>', 34, 36),
+        R(3, '<circle cx="332" cy="58" r="30"/>', 332, 65),
+        R(3, '<polygon points="62,44 67,57 81,57 70,65 74,79 62,71 50,79 54,65 43,57 57,57"/>', 62, 68, 15),
+        R(3, '<polygon points="120,26 124,36 135,36 126,42 129,53 120,46 111,53 114,42 105,36 116,36"/>', 120, 44, 13),
+        R(3, '<polygon points="300,126 304,136 315,136 306,142 309,153 300,146 291,153 294,142 285,136 296,136"/>', 300, 144, 13),
+        R(2, '<ellipse cx="82" cy="240" rx="54" ry="16"/>', 44, 246, 15),
+        R(4, '<circle cx="82" cy="232" r="30"/>', 82, 239),
+        R(7, '<circle cx="338" cy="238" r="21"/>', 338, 245, 16),
+        R(1, '<path d="M200,40 C233,84 241,130 237,184 L163,184 C159,130 167,84 200,40 Z"/>', 200, 92),
+        R(5, '<circle cx="200" cy="130" r="24"/>', 200, 137),
+        R(2, '<path d="M166,148 C139,176 131,205 136,226 L168,207 Z"/>', 150, 198, 16),
+        R(2, '<path d="M234,148 C261,176 269,205 264,226 L232,207 Z"/>', 250, 198, 16),
+        R(2, '<path d="M178,188 C184,224 192,248 200,270 C208,248 216,224 222,188 Z"/>', 185, 216, 14),
+        R(3, '<path d="M190,192 C194,216 197,230 200,244 C203,230 206,216 210,192 Z"/>', 200, 220, 13)
+      ]},
+      {name:"我的小房子", regions:[
+        R(5, '<rect x="0" y="0" width="400" height="300"/>', 366, 36),
+        R(3, '<circle cx="54" cy="54" r="29"/>', 54, 61),
+        R(7, '<ellipse cx="306" cy="54" rx="47" ry="24"/>', 300, 61),
+        R(7, '<ellipse cx="348" cy="70" rx="34" ry="19"/>', 348, 77, 16),
+        R(4, '<rect x="0" y="232" width="400" height="68"/>', 36, 274),
+        R(2, '<rect x="322" y="176" width="18" height="60"/>', 331, 212, 15),
+        R(4, '<circle cx="331" cy="138" r="43"/>', 331, 145),
+        R(4, '<circle cx="298" cy="164" r="28"/>', 298, 171),
+        R(6, '<rect x="246" y="82" width="26" height="46"/>', 259, 110, 15),
+        R(7, '<rect x="128" y="152" width="144" height="88"/>', 150, 228, 17),
+        R(1, '<polygon points="110,158 200,84 290,158"/>', 200, 134),
+        R(2, '<rect x="186" y="188" width="32" height="52"/>', 202, 220),
+        R(5, '<rect x="142" y="174" width="30" height="30"/>', 157, 196, 16),
+        R(5, '<rect x="230" y="174" width="30" height="30"/>', 245, 196, 16),
+        R(1, '<circle cx="82" cy="254" r="14"/>', 82, 260, 14),
+        R(3, '<circle cx="282" cy="262" r="14"/>', 282, 268, 14),
+        R(6, '<circle cx="112" cy="272" r="12"/>', 112, 277, 13)
+      ]}
+    ];
+    var picIdx = 0, selected = 1, filled, done;
+    function colorOf(n){
+      var found = PALETTE[0];
+      PALETTE.forEach(function(p){ if(p.n === n) found = p; });
+      return found;
+    }
+    function setup(){
+      var pic = PICTURES[picIdx];
+      filled = {}; done = false;
+      box.innerHTML =
+        '<p class="game-status" id="colorStatus"></p>'
+        + '<div class="color-palette" role="group" aria-label="选颜色">'
+        + PALETTE.map(function(p){
+            return '<button type="button" class="color-chip'
+              + (p.n === selected ? " on" : "") + '" data-cn="' + p.n
+              + '" style="background:' + p.c + '" aria-label="'
+              + p.n + "号" + p.name + '">' + p.n + "</button>";
+          }).join("")
+        + "</div>"
+        + '<svg id="colorSvg" viewBox="0 0 400 300" role="img" '
+        + 'aria-label="' + pic.name + '涂色图">'
+        + pic.regions.map(function(r, i){
+            return r.s.replace("/>",
+              ' class="color-region" data-i="' + i + '"/>');
+          }).join("")
+        + pic.regions.map(function(r, i){
+            return '<text class="color-num" data-i="' + i + '" x="'
+              + r.x + '" y="' + r.y + '" font-size="' + r.fs + '">'
+              + r.n + "</text>";
+          }).join("")
+        + "</svg>"
+        + '<div class="action-row">'
+        + '<button type="button" class="btn big" id="colorNext">'
+        + "🖼️ 换一幅图</button>"
+        + '<button type="button" class="btn big" id="colorReset">'
+        + "🧹 重新涂</button>"
+        + '<button type="button" class="btn big" id="colorSave">'
+        + "💾 保存图画</button></div>";
+      var svg = $("colorSvg");
+      Array.prototype.forEach.call(
+        svg.querySelectorAll(".color-region"), function(el){
+          el.setAttribute("fill", "#ffffff");
+          el.setAttribute("stroke", "#25304d");
+          el.setAttribute("stroke-width", "4");
+          el.setAttribute("stroke-linejoin", "round");
+          el.addEventListener("click", function(){
+            tapRegion(parseInt(el.getAttribute("data-i"), 10), el);
+          });
+        });
+      Array.prototype.forEach.call(
+        svg.querySelectorAll(".color-num"), function(el){
+          el.setAttribute("text-anchor", "middle");
+          el.setAttribute("font-family", '"Baloo 2", sans-serif');
+          el.setAttribute("font-weight", "800");
+          el.setAttribute("fill", "#25304d");
+          el.setAttribute("stroke", "#ffffff");
+          el.setAttribute("stroke-width", "4");
+          el.setAttribute("style",
+            "paint-order:stroke;pointer-events:none;");
+        });
+      Array.prototype.forEach.call(box.querySelectorAll(".color-chip"),
+        function(btn){
+          btn.addEventListener("click", function(){
+            selected = parseInt(btn.getAttribute("data-cn"), 10);
+            Array.prototype.forEach.call(
+              box.querySelectorAll(".color-chip"), function(b){
+                b.classList.toggle("on", b === btn);
+              });
+            ding();
+            paint();
+          });
+        });
+      $("colorNext").addEventListener("click", function(){
+        ding();
+        picIdx = (picIdx + 1) % PICTURES.length;
+        setup();
+        speakZh("这一幅是" + PICTURES[picIdx].name + "！", 0.95);
+      });
+      $("colorReset").addEventListener("click", function(){
+        ding(); setup();
+      });
+      $("colorSave").addEventListener("click", savePicture);
+      paint();
+    }
+    function filledCount(){
+      return Object.keys(filled).length;
+    }
+    function paint(hint){
+      var el = $("colorStatus");
+      if(!el) return;
+      var total = PICTURES[picIdx].regions.length;
+      el.textContent = done
+        ? "🎉 涂好啦！《" + PICTURES[picIdx].name + "》真漂亮！"
+        : (hint || ("先选颜色，再点相同数字的地方！现在选的是 "
+            + selected + " 号" + colorOf(selected).name
+            + " · 已涂 " + filledCount() + "/" + total));
+    }
+    function tapRegion(i, el){
+      if(done || filled[i]) return;
+      var region = PICTURES[picIdx].regions[i];
+      if(region.n !== selected){
+        sillySound();
+        paint("这里是 " + region.n + " 号，要用 " + region.n + " 号"
+          + colorOf(region.n).name + "哦，找找上面的 " + region.n
+          + " 号颜色！");
+        return;
+      }
+      filled[i] = true;
+      el.setAttribute("fill", colorOf(region.n).c);
+      var label = $("colorSvg").querySelector(
+        '.color-num[data-i="' + i + '"]');
+      if(label) label.setAttribute("display", "none");
+      ding();
+      if(filledCount() >= PICTURES[picIdx].regions.length){
+        done = true;
+        confetti(90);
+        chime();
+        speakZh("涂好啦！" + PICTURES[picIdx].name + "真漂亮！", 0.95);
+      }
+      paint();
+    }
+    function savePicture(){
+      var svg = $("colorSvg");
+      if(!svg) return;
+      var clone = svg.cloneNode(true);
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      clone.setAttribute("width", "800");
+      clone.setAttribute("height", "600");
+      var blob = new Blob(
+        [new XMLSerializer().serializeToString(clone)],
+        {type:"image/svg+xml"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "sunny-coloring.svg";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+      ding();
+    }
+    setup();
+    return function(){};
+  }
+
+  function initRhythmGame(box){
+    var LANE_ICONS = ["🌸", "⭐", "🍀"];
+    var NOTE_ICONS = ["🎵", "🎶", "🎼"];
+    var PITCHES = [523, 659, 784];
+    var score, combo, bestCombo, hits, timeLeft, playing;
+    var notes, spawnTimer, tickTimer, rafId, lastTs, lastLane, feedbackTimer;
+    function setup(){
+      score = 0; combo = 0; bestCombo = 0; hits = 0;
+      timeLeft = 45; playing = true; notes = []; lastLane = -1;
+      box.innerHTML =
+        '<p class="game-status" id="rhythmStatus"></p>'
+        + '<div class="rhythm-stage" id="rhythmStage">'
+        + [0, 1, 2].map(function(lane){
+            return '<button type="button" class="rhythm-lane lane'
+              + lane + '" data-lane="' + lane + '" aria-label="第'
+              + (lane + 1) + '列">'
+              + '<span class="rhythm-target">' + LANE_ICONS[lane]
+              + "</span></button>";
+          }).join("")
+        + '<div class="rhythm-feedback" id="rhythmFeedback"></div></div>'
+        + '<div class="action-row"><button type="button" '
+        + 'class="btn big" id="rhythmAgain">🔁 再来一局</button></div>';
+      Array.prototype.forEach.call(box.querySelectorAll(".rhythm-lane"),
+        function(btn){
+          btn.addEventListener("pointerdown", function(ev){
+            ev.preventDefault();
+            tapLane(parseInt(btn.getAttribute("data-lane"), 10));
+          });
+        });
+      $("rhythmAgain").addEventListener("click", function(){
+        ding(); stop(); setup();
+      });
+      paint();
+      spawnTimer = setInterval(spawn, 620);
+      tickTimer = setInterval(function(){
+        if(!playing) return;
+        timeLeft--;
+        paint();
+        if(timeLeft <= 0) finish();
+      }, 1000);
+      lastTs = 0;
+      rafId = requestAnimationFrame(frame);
+    }
+    function paint(){
+      var el = $("rhythmStatus");
+      if(el) el.textContent = playing
+        ? "音符落到圈圈里就点那一列！得分 " + score
+          + (combo >= 3 ? " · 连对 " + combo + " 次🔥" : "")
+          + " · 还剩 " + timeLeft + " 秒"
+        : "🎉 时间到！得分 " + score + "，点中 " + hits
+          + " 个音符，最多连对 " + bestCombo + " 次！";
+    }
+    function feedback(text){
+      var el = $("rhythmFeedback");
+      if(!el) return;
+      el.textContent = text;
+      if(feedbackTimer) clearTimeout(feedbackTimer);
+      feedbackTimer = setTimeout(function(){
+        var f = $("rhythmFeedback");
+        if(f) f.textContent = "";
+      }, 650);
+    }
+    function spawn(){
+      if(!playing) return;
+      var lane = ri(0, 2);
+      if(lane === lastLane && Math.random() < 0.6)
+        lane = (lane + ri(1, 2)) % 3;
+      lastLane = lane;
+      var laneEl = box.querySelector(
+        '.rhythm-lane[data-lane="' + lane + '"]');
+      if(!laneEl) return;
+      var el = document.createElement("span");
+      el.className = "rhythm-note";
+      el.textContent = NOTE_ICONS[lane];
+      el.style.top = "-60px";
+      laneEl.appendChild(el);
+      notes.push({el:el, lane:lane, y:-40, state:"falling"});
+      tone(196, 196, 0.06, "sine", 0.1, 0);
+    }
+    function frame(ts){
+      if(!playing) return;
+      var stage = $("rhythmStage");
+      if(!stage) return;
+      var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      var targetY = stage.clientHeight - 50;
+      var speed = (targetY + 60) / 1.9;
+      notes = notes.filter(function(note){
+        if(note.state === "hit") return false;
+        note.y += speed * dt;
+        note.el.style.top = (note.y - 27) + "px";
+        if(note.state === "falling" && note.y > targetY + 64){
+          note.state = "missed";
+          note.el.classList.add("missed");
+          combo = 0;
+          feedback("加油！💪");
+          paint();
+        }
+        if(note.y > stage.clientHeight + 50){
+          if(note.el.parentNode)
+            note.el.parentNode.removeChild(note.el);
+          return false;
+        }
+        return true;
+      });
+      rafId = requestAnimationFrame(frame);
+    }
+    function tapLane(lane){
+      if(!playing) return;
+      var stage = $("rhythmStage");
+      if(!stage) return;
+      var targetY = stage.clientHeight - 50;
+      var best = null, bestDist = 999;
+      notes.forEach(function(note){
+        if(note.lane !== lane || note.state !== "falling") return;
+        var d = Math.abs(note.y - targetY);
+        if(d < bestDist){ bestDist = d; best = note; }
+      });
+      if(!best || bestDist > 50){
+        feedback("等音符到圈圈里哦！");
+        return;
+      }
+      best.state = "hit";
+      if(best.el.parentNode) best.el.parentNode.removeChild(best.el);
+      hits++;
+      combo++;
+      bestCombo = Math.max(bestCombo, combo);
+      var perfect = bestDist <= 24;
+      score += perfect ? 10 : 5;
+      tone(PITCHES[lane], PITCHES[lane], 0.22, "sine", 0.45, 0);
+      if(perfect) tone(PITCHES[lane] * 2, PITCHES[lane] * 2,
+        0.18, "sine", 0.3, 0.05);
+      feedback(perfect ? "完美！🌟" : "很好！👍");
+      paint();
+    }
+    function finish(){
+      playing = false;
+      stop();
+      notes.forEach(function(note){
+        if(note.el.parentNode) note.el.parentNode.removeChild(note.el);
+      });
+      notes = [];
+      paint();
+      confetti(80);
+      speakZh("时间到！你点中了" + hits + "个音符，节奏感真好！", 0.95);
+    }
+    function stop(){
+      if(spawnTimer){ clearInterval(spawnTimer); spawnTimer = null; }
+      if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+      if(feedbackTimer){ clearTimeout(feedbackTimer); feedbackTimer = null; }
+      if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+    }
+    setup();
+    return function(){ playing = false; stop(); };
+  }
+  function initMazeGame(box){
+    var level = 1, size, cells, pos, goal, steps, won, trail;
+    box.innerHTML =
+      '<p class="game-status" id="mazeStatus"></p>'
+      + '<canvas id="mazeCanvas" width="468" height="468" '
+      + 'aria-label="走迷宫"></canvas>'
+      + '<div class="game-pad" role="group" aria-label="方向">'
+      + '<span></span><button type="button" class="btn game-btn" '
+      + 'data-mdir="up" aria-label="上">⬆️</button><span></span>'
+      + '<button type="button" class="btn game-btn" data-mdir="left" '
+      + 'aria-label="左">⬅️</button>'
+      + '<button type="button" class="btn game-btn" data-mdir="down" '
+      + 'aria-label="下">⬇️</button>'
+      + '<button type="button" class="btn game-btn" data-mdir="right" '
+      + 'aria-label="右">➡️</button></div>'
+      + '<div class="action-row"><button type="button" '
+      + 'class="btn big" id="mazeAgain">🔁 新迷宫</button></div>';
+    var canvas = $("mazeCanvas"), ctx2 = canvas.getContext("2d");
+    var DIRS = [
+      {name:"up", dx:0, dy:-1, wall:0, opp:2},
+      {name:"right", dx:1, dy:0, wall:1, opp:3},
+      {name:"down", dx:0, dy:1, wall:2, opp:0},
+      {name:"left", dx:-1, dy:0, wall:3, opp:1}
+    ];
+    function generate(){
+      size = 9 + Math.min(level - 1, 2) * 2;
+      cells = [];
+      var i;
+      for(i = 0; i < size * size; i++)
+        cells.push({walls:[true, true, true, true], seen:false});
+      var stack = [0];
+      cells[0].seen = true;
+      while(stack.length){
+        var cur = stack[stack.length - 1];
+        var cx = cur % size, cy = Math.floor(cur / size);
+        var opts = DIRS.filter(function(d){
+          var nx = cx + d.dx, ny = cy + d.dy;
+          return nx >= 0 && ny >= 0 && nx < size && ny < size
+            && !cells[ny * size + nx].seen;
+        });
+        if(!opts.length){ stack.pop(); continue; }
+        var d = pickOne(opts);
+        var next = (cy + d.dy) * size + (cx + d.dx);
+        cells[cur].walls[d.wall] = false;
+        cells[next].walls[d.opp] = false;
+        cells[next].seen = true;
+        stack.push(next);
+      }
+      pos = {x:0, y:0};
+      goal = {x:size - 1, y:size - 1};
+      steps = 0; won = false;
+      trail = {"0,0":true};
+    }
+    function draw(){
+      var cell = canvas.width / size;
+      ctx2.fillStyle = "#ffffff";
+      ctx2.fillRect(0, 0, canvas.width, canvas.height);
+      ctx2.fillStyle = "#e4ffe9";
+      Object.keys(trail).forEach(function(key){
+        var parts = key.split(",");
+        ctx2.beginPath();
+        ctx2.arc((+parts[0] + 0.5) * cell, (+parts[1] + 0.5) * cell,
+          cell * 0.16, 0, Math.PI * 2);
+        ctx2.fill();
+      });
+      ctx2.strokeStyle = "#25304d";
+      ctx2.lineWidth = 5;
+      ctx2.lineCap = "round";
+      cells.forEach(function(c, i){
+        var x = (i % size) * cell, y = Math.floor(i / size) * cell;
+        ctx2.beginPath();
+        if(c.walls[0]){ ctx2.moveTo(x, y); ctx2.lineTo(x + cell, y); }
+        if(c.walls[1]){
+          ctx2.moveTo(x + cell, y); ctx2.lineTo(x + cell, y + cell);
+        }
+        if(c.walls[2]){
+          ctx2.moveTo(x, y + cell); ctx2.lineTo(x + cell, y + cell);
+        }
+        if(c.walls[3]){ ctx2.moveTo(x, y); ctx2.lineTo(x, y + cell); }
+        ctx2.stroke();
+      });
+      ctx2.font = Math.floor(cell * 0.72) + "px serif";
+      ctx2.textAlign = "center";
+      ctx2.textBaseline = "middle";
+      ctx2.fillText("⭐", (goal.x + 0.5) * cell, (goal.y + 0.54) * cell);
+      ctx2.fillText("🦉", (pos.x + 0.5) * cell, (pos.y + 0.54) * cell);
+      var el = $("mazeStatus");
+      if(el) el.textContent = won
+        ? "🎉 走出迷宫啦！第 " + level + " 关用了 " + steps
+          + " 步，点「新迷宫」挑战下一关！"
+        : "带Sunny🦉找到小星星⭐！第 " + level + " 关 · 走了 "
+          + steps + " 步";
+    }
+    function move(name){
+      if(won) return;
+      var d = null;
+      DIRS.forEach(function(x){ if(x.name === name) d = x; });
+      if(!d) return;
+      var cellNow = cells[pos.y * size + pos.x];
+      if(cellNow.walls[d.wall]){ sillySound(); return; }
+      pos.x += d.dx;
+      pos.y += d.dy;
+      steps++;
+      trail[pos.x + "," + pos.y] = true;
+      tone(660, 880, 0.1, "sine", 0.25, 0);
+      if(pos.x === goal.x && pos.y === goal.y){
+        won = true;
+        confetti(90);
+        chime();
+        speakZh("走出迷宫啦！你用了" + steps + "步，真聪明！", 0.95);
+      }
+      draw();
+    }
+    function setup(){
+      generate();
+      draw();
+    }
+    Array.prototype.forEach.call(box.querySelectorAll("[data-mdir]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          move(btn.getAttribute("data-mdir"));
+        });
+      });
+    $("mazeAgain").addEventListener("click", function(){
+      ding();
+      if(won) level++;
+      setup();
+    });
+    var touchStart = null;
+    function onDown(ev){ touchStart = {x:ev.clientX, y:ev.clientY}; }
+    function onUp(ev){
+      if(!touchStart) return;
+      var dx = ev.clientX - touchStart.x;
+      var dy = ev.clientY - touchStart.y;
+      touchStart = null;
+      if(Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      move(Math.abs(dx) > Math.abs(dy)
+        ? (dx > 0 ? "right" : "left")
+        : (dy > 0 ? "down" : "up"));
+    }
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointerup", onUp);
+    function onKey(ev){
+      var map = {ArrowUp:"up", ArrowDown:"down",
+        ArrowLeft:"left", ArrowRight:"right"};
+      if(map[ev.key]){ ev.preventDefault(); move(map[ev.key]); }
+    }
+    document.addEventListener("keydown", onKey);
+    setup();
+    return function(){
+      document.removeEventListener("keydown", onKey);
+    };
+  }
+  function initFishGame(box){
+    var W = 720, H = 440, WATER = 150;
+    var KINDS = [
+      {ico:"🐠", pts:1, w:34}, {ico:"🐟", pts:2, w:26},
+      {ico:"🐡", pts:3, w:16}, {ico:"🦀", pts:3, w:12},
+      {ico:"🐙", pts:5, w:7}, {ico:"👢", pts:0, w:5}
+    ];
+    box.innerHTML =
+      '<p class="game-status" id="fishStatus"></p>'
+      + '<canvas id="fishCanvas" width="' + W + '" height="' + H
+      + '" aria-label="钓鱼"></canvas>'
+      + '<div class="game-row" role="group" aria-label="钓鱼控制">'
+      + '<button type="button" class="btn" id="fishLeft" '
+      + 'aria-label="船向左">⬅️</button>'
+      + '<button type="button" class="btn primary" id="fishCast">'
+      + "🎣 放钩</button>"
+      + '<button type="button" class="btn" id="fishRight" '
+      + 'aria-label="船向右">➡️</button></div>'
+      + '<div class="action-row"><button type="button" '
+      + 'class="btn big" id="fishAgain">🔁 再来一局</button></div>';
+    var canvas = $("fishCanvas"), ctx2 = canvas.getContext("2d");
+    var boatX, hook, fishes, caught, score, caughtCount;
+    var timeLeft, playing, tickTimer, rafId, lastTs, message;
+    function randomKind(){
+      var total = 0, roll = Math.random() * 100, i;
+      for(i = 0; i < KINDS.length; i++){
+        total += KINDS[i].w;
+        if(roll < total) return KINDS[i];
+      }
+      return KINDS[0];
+    }
+    function newFish(fromEdge){
+      var kind = randomKind();
+      var dir = Math.random() < 0.5 ? -1 : 1;
+      return {
+        ico:kind.ico, pts:kind.pts,
+        x:fromEdge ? (dir > 0 ? -50 : W + 50) : ri(60, W - 60),
+        y:ri(WATER + 55, H - 45),
+        vx:dir * ri(38, 82),
+        phase:Math.random() * 6.28,
+        size:ri(38, 52)
+      };
+    }
+    function setup(){
+      boatX = W / 2;
+      hook = {state:"idle", y:WATER + 10};
+      fishes = [];
+      for(var i = 0; i < 7; i++) fishes.push(newFish(false));
+      caught = null; score = 0; caughtCount = 0;
+      timeLeft = 60; playing = true; message = "";
+      paintCast();
+      paint();
+      if(tickTimer) clearInterval(tickTimer);
+      tickTimer = setInterval(function(){
+        if(!playing) return;
+        timeLeft--;
+        paint();
+        if(timeLeft <= 0) finish();
+      }, 1000);
+      lastTs = 0;
+      if(rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(frame);
+    }
+    function paintCast(){
+      var btn = $("fishCast");
+      if(btn) btn.textContent = hook.state === "idle"
+        ? "🎣 放钩" : (hook.state === "drop" ? "🎣 收钩" : "🎣 收钩中…");
+    }
+    function paint(){
+      var el = $("fishStatus");
+      if(el) el.textContent = playing
+        ? "移动小船，放下鱼钩钓大鱼！得分 " + score
+          + " · 钓到 " + caughtCount + " 条 · 还剩 " + timeLeft + " 秒"
+          + (message ? " " + message : "")
+        : "🎉 时间到！你钓到了 " + caughtCount + " 条鱼，得分 "
+          + score + "！";
+    }
+    function hookX(){ return boatX + 26; }
+    function update(dt, ts){
+      fishes.forEach(function(f){
+        if(f === caught) return;
+        f.x += f.vx * dt;
+        if(f.x < -60) f.x = W + 55;
+        if(f.x > W + 60) f.x = -55;
+      });
+      if(hook.state === "drop"){
+        hook.y += 200 * dt;
+        if(hook.y >= H - 24){ hook.y = H - 24; hook.state = "rise"; }
+      }else if(hook.state === "rise"){
+        hook.y -= 280 * dt;
+        if(hook.y <= WATER + 10){
+          hook.y = WATER + 10;
+          hook.state = "idle";
+          if(caught) landCatch();
+        }
+      }
+      if(caught){
+        caught.x = hookX();
+        caught.y = hook.y + 26;
+      }else if(hook.state !== "idle"){
+        for(var i = 0; i < fishes.length; i++){
+          var f = fishes[i];
+          var fy = f.y + Math.sin(ts / 420 + f.phase) * 4;
+          if(Math.abs(f.x - hookX()) < 38
+              && Math.abs(fy - hook.y) < 32){
+            caught = f;
+            hook.state = "rise";
+            tone(880, 1320, 0.18, "sine", 0.4, 0);
+            message = "钓到了！快收钩！";
+            paint();
+            break;
+          }
+        }
+      }
+      paintCast();
+    }
+    function landCatch(){
+      var f = caught;
+      caught = null;
+      var idx = fishes.indexOf(f);
+      if(idx >= 0) fishes[idx] = newFish(true);
+      if(f.pts > 0){
+        score += f.pts;
+        caughtCount++;
+        message = "钓到 " + f.ico + " +" + f.pts + " 分！";
+        chime();
+        if(f.pts >= 5) confetti(50);
+      }else{
+        message = "哎呀，钓到一只旧靴子👢！";
+        sillySound();
+      }
+      paint();
+    }
+    function draw(ts){
+      var sky = ctx2.createLinearGradient(0, 0, 0, WATER);
+      sky.addColorStop(0, "#7ed6ff");
+      sky.addColorStop(1, "#d9f6ff");
+      ctx2.fillStyle = sky;
+      ctx2.fillRect(0, 0, W, WATER);
+      ctx2.fillStyle = "#ffc93c";
+      ctx2.beginPath();
+      ctx2.arc(64, 56, 30, 0, Math.PI * 2);
+      ctx2.fill();
+      ctx2.fillStyle = "rgba(255,255,255,.92)";
+      [[180, 48], [520, 38], [640, 74]].forEach(function(c){
+        ctx2.beginPath();
+        ctx2.ellipse(c[0], c[1], 44, 17, 0, 0, Math.PI * 2);
+        ctx2.ellipse(c[0] + 30, c[1] + 5, 32, 14, 0, 0, Math.PI * 2);
+        ctx2.fill();
+      });
+      var sea = ctx2.createLinearGradient(0, WATER, 0, H);
+      sea.addColorStop(0, "#4dabf7");
+      sea.addColorStop(1, "#1971c2");
+      ctx2.fillStyle = sea;
+      ctx2.fillRect(0, WATER, W, H - WATER);
+      ctx2.strokeStyle = "rgba(255,255,255,.65)";
+      ctx2.lineWidth = 3;
+      ctx2.beginPath();
+      for(var x = 0; x <= W; x += 8){
+        var y = WATER + 4 + Math.sin(x / 34 + ts / 380) * 3;
+        if(x === 0) ctx2.moveTo(x, y); else ctx2.lineTo(x, y);
+      }
+      ctx2.stroke();
+      ctx2.font = "34px serif";
+      ctx2.textAlign = "center";
+      ctx2.textBaseline = "middle";
+      [70, 250, 470, 655].forEach(function(x){
+        ctx2.fillText("🌿", x, H - 22);
+      });
+      fishes.forEach(function(f){
+        var fy = f.y + Math.sin(ts / 420 + f.phase) * 4;
+        ctx2.save();
+        ctx2.translate(f.x, fy);
+        if(f.vx > 0 && f !== caught) ctx2.scale(-1, 1);
+        ctx2.font = f.size + "px serif";
+        ctx2.fillText(f.ico, 0, 0);
+        ctx2.restore();
+      });
+      ctx2.strokeStyle = "#25304d";
+      ctx2.lineWidth = 3;
+      ctx2.beginPath();
+      ctx2.moveTo(hookX(), WATER - 34);
+      ctx2.lineTo(hookX(), hook.y);
+      ctx2.stroke();
+      ctx2.font = "30px serif";
+      ctx2.fillText("🪝", hookX(), hook.y + 8);
+      ctx2.font = "56px serif";
+      ctx2.fillText("⛵", boatX, WATER - 26);
+      ctx2.font = "34px serif";
+      ctx2.fillText("🦉", boatX - 34, WATER - 40);
+      if(!playing){
+        ctx2.fillStyle = "rgba(37,48,77,.45)";
+        ctx2.fillRect(0, 0, W, H);
+        ctx2.fillStyle = "#ffffff";
+        ctx2.font = "900 40px sans-serif";
+        ctx2.fillText("钓鱼结束啦！", W / 2, H / 2);
+      }
+    }
+    function frame(ts){
+      var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+      if(playing) update(dt, ts);
+      draw(ts);
+      rafId = requestAnimationFrame(frame);
+    }
+    function finish(){
+      playing = false;
+      if(tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+      paint();
+      confetti(80);
+      speakZh("时间到！你钓到了" + caughtCount + "条鱼，真厉害！", 0.95);
+    }
+    function moveBoat(dx){
+      boatX = Math.max(70, Math.min(W - 70, boatX + dx));
+    }
+    $("fishLeft").addEventListener("click", function(){ moveBoat(-52); });
+    $("fishRight").addEventListener("click", function(){ moveBoat(52); });
+    $("fishCast").addEventListener("click", function(){
+      if(!playing) return;
+      if(hook.state === "idle"){
+        hook.state = "drop";
+        message = "";
+        ding();
+        paint();
+      }else if(hook.state === "drop"){
+        hook.state = "rise";
+        ding();
+      }
+      paintCast();
+    });
+    $("fishAgain").addEventListener("click", function(){
+      ding(); setup();
+    });
+    function onDrag(ev){
+      if(ev.type === "pointerdown" || ev.buttons){
+        var r = canvas.getBoundingClientRect();
+        boatX = Math.max(70, Math.min(W - 70,
+          (ev.clientX - r.left) * W / r.width));
+      }
+    }
+    canvas.addEventListener("pointerdown", onDrag);
+    canvas.addEventListener("pointermove", onDrag);
+    function onKey(ev){
+      if(ev.key === "ArrowLeft"){ ev.preventDefault(); moveBoat(-52); }
+      else if(ev.key === "ArrowRight"){
+        ev.preventDefault(); moveBoat(52);
+      }else if(ev.key === " "){
+        ev.preventDefault();
+        $("fishCast").click();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    setup();
+    return function(){
+      playing = false;
+      if(tickTimer) clearInterval(tickTimer);
+      if(rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener("keydown", onKey);
+    };
+  }
 
   /* ---------- top bar ---------- */
   $("homeBtn").addEventListener("click", function(){ renderHome(); });
