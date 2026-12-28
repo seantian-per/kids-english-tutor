@@ -26242,6 +26242,30 @@
   /* the difficulty the current lesson is running at (locked when
      the lesson starts, so it can't change mid-lesson) */
   function lessonDiff(){ return state.lessonDifficulty || "default"; }
+  /* Easy never touches the microphone in any subject (English,
+     math, Chinese): no getUserMedia, no recording, no ASR
+     pronunciation/answer checking — listening + tap only,
+     auto-advancing where the flow allows. Only Default and Hard
+     open the mic and check pronunciation. Every mic entry point
+     (primeMic / ensureMic / startListening / speakThenListen)
+     checks this first. */
+  function easyNoMic(){ return lessonDiff() === "easy"; }
+  /* Spoken prompts are written for Default/Hard ("…或者说出来！",
+     "现在你读一遍！"); in Easy, strip the voice invitation so
+     Sunny only ever asks the child to listen and tap. */
+  function easySpeakText(t){
+    return String(t || "")
+      .replace(/，或者(大声)?(说|读)[^，。！]*([，。！])/g, "$3")
+      .replace(/或者(大声)?(说|读)[^，。！]*([，。！])/g, "$3")
+      .replace(/(现在你|你来)读一遍[！。]?/g, "")
+      .replace(/跟Sunny读，再自己读一遍[！。]?/g, "听Sunny读一读！")
+      .replace(/跟我读/g, "听Sunny读")
+      .replace(/大声(读|说)出来，Sunny会认真听。/g, "听Sunny读一读。")
+      .replace(/跟着Sunny读一读/g, "听Sunny读一读")
+      .replace(/大声跟读/g, "跟着听")
+      .replace(/(读对了|说得好)有星星/g, "听完有星星")
+      .replace(/([。！]){2,}/g, "$1");
+  }
   /* small difficulty tag for panel headings (Default needs none —
      the progress steps already carry the chip) */
   function diffTagHTML(){
@@ -27189,6 +27213,7 @@
       "Microphone is off. Grown-ups: " + skipHint() + ".");
   }
   function startListening(){
+    if(easyNoMic()) return; /* Easy: never open the microphone */
     var cfg = state.await;
     if(!cfg || cfg.done || speaking) return;
     if(state.micBlocked){
@@ -27445,6 +27470,7 @@
     return btoa(binary);
   }
   function speakThenListen(text, rate, cfg){
+    if(easyNoMic()) text = easySpeakText(text);
     cfg.currentPrompt = text;
     cfg.currentRate = rate;
     clearIdle(); stopListening();
@@ -27453,6 +27479,22 @@
     (cfg.lang === "zh" ? speakZh : speak)(text, rate, function(){
       if(state.await !== cfg || cfg.done) return;
       sunny.classList.remove("attract","attract-bounce","attract-spin");
+      if(easyNoMic()){
+        /* Easy: listening + tap only. Show the tap hint, keep the
+           silence/attention clock, and auto-advance if this step
+           asked for it — the microphone is never opened and no
+           pronunciation or spoken answer is ever checked. */
+        setListen("listening", "👆", cfg.tapText || cfg.listenText);
+        var easyDelay = cfg.nextIdleDelay || 6000;
+        cfg.nextIdleDelay = 6000;
+        if(cfg.easyAutoMs && cfg.onEasyAuto){
+          setTimeout(function(){
+            if(state.await === cfg && !cfg.done) cfg.onEasyAuto();
+          }, cfg.easyAutoMs);
+        }
+        armIdle(easyDelay);
+        return;
+      }
       if(state.micBlocked && !cfg.fun){ blockedUI(); return; }
       /* while the child is speaking, warm the next model line so
          it plays instantly (and is not re-billed) when we get there */
@@ -27632,6 +27674,10 @@
       if(reprompt)
         speakThenListen(cfg.currentPrompt || cfg.promptSpeak,
           cfg.currentRate || cfg.promptRate || INTRO_RATE, cfg);
+      else if(easyNoMic()){
+        setListen("listening", "👆", cfg.tapText || cfg.listenText);
+        armIdle(6000);
+      }
       else if(state.micBlocked && !cfg.fun) blockedUI();
       else if(state.micBlocked){
         setListen("listening", "👆", cfg.tapText || cfg.listenText);
@@ -27655,6 +27701,11 @@
      Safari can re-prompt), but PCM is only captured while Sunny is
      waiting for an answer — never while she is speaking. */
   function ensureMic(){
+    if(easyNoMic()){
+      /* Easy: no getUserMedia at all, so no permission prompt */
+      dbgLog("mic not requested: Easy is listening + tap only");
+      return Promise.resolve(false);
+    }
     if(micStream && micProcessor){
       var live = micStream.getAudioTracks()[0];
       if(live && live.readyState === "live") return Promise.resolve(true);
@@ -27725,6 +27776,7 @@
     return micRequest;
   }
   function primeMic(cb){
+    if(easyNoMic()){ releaseMic(); cb(); return; }
     if(micStream && micProcessor){ cb(); return; }
     var called = false;
     function once(){ if(!called){ called = true; cb(); } }
@@ -29272,6 +29324,9 @@
     if(state.starting) return;
     state.starting = true;
     ensureAudio();
+    /* lock the difficulty in before any microphone decision, so
+       Easy is recognised as no-mic from the very first step */
+    state.lessonDifficulty = state.difficulty;
     var begin = function(){
       state.starting = false;
       clearFlow(); cancelSpeech();
@@ -36009,11 +36064,11 @@
       greetingText:"我们一起玩数学吧！选一节课！",
       greetingSpeak:"你好！我是Sunny！我们一起玩数学吧！选一节课！",
       diffDesc:{
-        easy:"10以内加减法，慢慢来。",
+        easy:"10以内加减法，只听和点选，不用开口。",
         default:"20以内加减法，认真算。",
         hard:"50以内加减法，挑战一下！"},
       diffSpeak:{
-        easy:"简单模式！10以内加减法，星星是三分之一。",
+        easy:"简单模式！10以内加减法，不用开口，点一点就好！星星是三分之一。",
         default:"默认模式！20以内加减法，星星正常计算。",
         hard:"挑战模式！50以内加减法，星星翻倍！"},
       how:[["👀", "1. 先听Sunny讲"], ["🤔", "2. 想一想"],
@@ -36024,7 +36079,8 @@
         + "找规律、钱币找零、钟表时间、位置方向、分类计数、简单统计、"
         + "应用题、图形和单位。每节课先有基础说明（图画+例子），"
         + "再做10道题，其他题型会穿插出现，数字每次都不一样。"
-        + "可以点选答案，也可以说出数字（中文、英文都可以）。"
+        + "可以点选答案，也可以说出数字（中文、英文都可以）；"
+        + "简单模式只听和点选，不开麦克风、不校验读音。"
         + "每道题有两次机会：第一次答错只给提示，不公布答案；"
         + "第二次答对得半颗星（攒满两半换一颗），两次都错才讲解并记入错题本。"
         + "星星和英语、语文共用同一份按日期累计记录：简单×1/3、默认×1、挑战×2。"
@@ -36035,11 +36091,11 @@
       greetingText:"我们一起学语文吧！选一节课！",
       greetingSpeak:"你好！我是Sunny！我们一起学语文吧！选一节课！",
       diffDesc:{
-        easy:"拼音汉字慢慢认，听和点选为主。",
+        easy:"拼音汉字慢慢认，只听和点选，不用开口。",
         default:"认字读句，古诗一句一句跟读。",
         hard:"自己读、自己背，更挑战！"},
       diffSpeak:{
-        easy:"简单模式！慢慢认，星星是三分之一。",
+        easy:"简单模式！慢慢认，不用开口，点一点就好！星星是三分之一。",
         default:"默认模式！认字读句，星星正常计算。",
         hard:"挑战模式！自己读自己背，星星翻倍！"},
       how:[["👂", "1. 先听Sunny讲"], ["🗣️", "2. 大声读出来"],
@@ -36050,7 +36106,8 @@
         + "古诗（咏鹅、江南、静夜思等24首必背古诗）和课文"
         + "（秋天、乌鸦喝水、小蝌蚪找妈妈等，生字词+复述，"
         + "复述为原创句子）。每课先有基础说明，再练习。"
-        + "简单以听和点选为主，默认跟读句子和古诗，挑战自己读、自己背。"
+        + "简单只听和点选，不开麦克风、不校验读音；"
+        + "默认跟读句子和古诗，挑战自己读、自己背。"
         + "选择题有两次机会：第一次答错只给提示，第二次答对得半颗星。"
         + "朗读用语音识别检查（比较宽容），读错会再示范，"
         + "不会一直卡住。星星与英语、数学共用按日期累计记录："
@@ -36250,6 +36307,9 @@
     if(!L || state.starting) return;
     state.starting = true;
     ensureAudio();
+    /* lock the difficulty in before any microphone decision, so
+       Easy is recognised as no-mic from the very first step */
+    state.lessonDifficulty = state.difficulty;
     var begin = function(){
       state.starting = false;
       clearFlow(); cancelSpeech(); relaxCleanup();
@@ -36272,7 +36332,14 @@
       setScene("school", L);
       renderTeachSlide();
     };
-    primeMic(begin); /* tap or speak at every difficulty */
+    if(state.difficulty === "easy"){
+      /* Easy: listening + tap only — never ask for the
+         microphone, no pronunciation/answer checking */
+      releaseMic();
+      begin();
+    }else{
+      primeMic(begin); /* Default/Hard: tap or speak, ASR checks */
+    }
   }
   function zhHeadHTML(label){
     var s = zhSession, dm = diffMeta(lessonDiff());
@@ -36283,7 +36350,8 @@
       + dm.zh + " · " + dm.stars + "</span></div>";
   }
   /* from-zero explanation slides before practice: Sunny teaches
-     with a picture and an example; tap or say 下一步 to continue */
+     with a picture and an example; tap or say 下一步 to continue
+     (Easy: tap only, and Sunny moves on by herself) */
   function renderTeachSlide(){
     var s = zhSession;
     if(!s){ renderHome(); return; }
@@ -36302,7 +36370,8 @@
             + slide.pic + "</div>"
           : "")
       + '<h2 class="teach-title">' + esc(slide.title) + "</h2>"
-      + '<p class="teach-text">' + zhTextHTML(slide.text) + "</p>"
+      + '<p class="teach-text">' + zhTextHTML(easyNoMic()
+          ? easySpeakText(slide.text) : slide.text) + "</p>"
       + listenBarHTML()
       + '<p class="feedback" id="feedback" aria-live="polite"></p>'
       + '<p class="heard-text" id="heardText"></p>'
@@ -36325,8 +36394,11 @@
     });
     beginAwait({
       lang:"zh", fun:true, maxIdleRounds:3,
-      listenText:"说“下一步”，或者点按钮！",
+      listenText:easyNoMic() ? "听完点“下一步”哦！👆"
+        : "说“下一步”，或者点按钮！",
       tapText:"听完点“下一步”哦！👆",
+      easyAutoMs:2000,
+      onEasyAuto:function(){ advanceTeach(); },
       promptSpeak:slide.speak,
       promptRate:0.92,
       check:function(alts){
@@ -36340,8 +36412,14 @@
         return "说“下一步”，或者点按钮哦！";
       },
       helpSpeak:function(){ return "说下一步，或者点下面的按钮！"; },
-      idleFeedback:function(){ return "听完啦？说“下一步”哦！👀"; },
-      idleSpeak:function(){ return "听完了吗？说下一步，或者点按钮！"; },
+      idleFeedback:function(){
+        return easyNoMic() ? "听完啦？点“下一步”哦！👀"
+          : "听完啦？说“下一步”哦！👀";
+      },
+      idleSpeak:function(){
+        return easyNoMic() ? "听完了吗？点下一步哦！"
+          : "听完了吗？说下一步，或者点按钮！";
+      },
       onIdleGiveUp:function(){ advanceTeach(); },
       onCorrect:function(matched){
         if(matched && matched.action === "again"){
@@ -36469,7 +36547,8 @@
   }
   function renderZhChoiceItem(item){
     var s = zhSession;
-    setBubble("第" + (s.idx + 1) + "题", "点一个答案，或者说出答案！");
+    setBubble("第" + (s.idx + 1) + "题", easyNoMic()
+      ? "点一个答案！👆" : "点一个答案，或者说出答案！");
     main.innerHTML =
       '<section class="panel zh-q" aria-label="练习题">'
       + zhHeadHTML("第 " + (s.idx + 1) + " / " + s.items.length + " 题")
@@ -36508,10 +36587,11 @@
     beginZhChoiceAwait(item, item.speak);
   }
   function beginZhChoiceAwait(item, promptSpeak){
+    var easy = easyNoMic();
     beginAwait({
       lang:"zh", fun:true,
-      listenText:"我在听…说出你的答案！",
-      tapText:"点一个答案，或者说出答案！👆",
+      listenText:easy ? "点一个答案！👆" : "我在听…说出你的答案！",
+      tapText:"点一个答案！👆",
       promptSpeak:promptSpeak,
       promptRate:0.92,
       check:function(alts){ return checkZhVoice(item, alts[0]); },
@@ -36522,12 +36602,15 @@
         return "我没听清。再说一遍答案，或者点一个答案哦！";
       },
       idleFeedback:function(){
-        return "Sunny 在等你哦！点一个答案，或者说出答案！👀";
+        return easy ? "Sunny 在等你哦！点一个答案！👀"
+          : "Sunny 在等你哦！点一个答案，或者说出答案！👀";
       },
       idleSpeak:function(stage){
-        if(stage === 1) return "想一想，点一个答案，或者说出答案哦！";
+        if(stage === 1) return easy ? "想一想，点一个答案哦！"
+          : "想一想，点一个答案，或者说出答案哦！";
         if(stage === 2) return "题目是：" + item.speak + "慢慢想，你可以的！";
-        return item.speak + "点一个答案，或者说出来！";
+        return item.speak + (easy ? "点一个答案！"
+          : "点一个答案，或者说出来！");
       },
       onCorrect:function(matched){
         if(matched && matched.parent){ skipZhItem(); return; }
@@ -36621,11 +36704,16 @@
     });
   }
   function beginZhNextListen(s){
+    var easy = easyNoMic();
     beginAwait({
       lang:"zh", fun:true, maxIdleRounds:3,
-      listenText:"说“下一题”，或者点按钮！",
+      listenText:easy ? "看完点“下一题”哦！👆"
+        : "说“下一题”，或者点按钮！",
       tapText:"看完点“下一题”哦！👆",
-      promptSpeak:"看完了吗？说下一题，或者点按钮！",
+      easyAutoMs:3000,
+      onEasyAuto:function(){ nextZhItem(); },
+      promptSpeak:easy ? "看完啦！点下一题，或者等一等，Sunny带你继续！"
+        : "看完了吗？说下一题，或者点按钮！",
       promptRate:0.95,
       check:function(alts){
         var t = String(alts[0] || "");
@@ -36634,8 +36722,14 @@
       },
       wrongFeedback:function(){ return "说“下一题”，或者点按钮哦！"; },
       helpSpeak:function(){ return "说下一题，或者点下面的按钮！"; },
-      idleFeedback:function(){ return "看完讲解，说“下一题”哦！👀"; },
-      idleSpeak:function(){ return "看完了吗？说下一题，或者点按钮！"; },
+      idleFeedback:function(){
+        return easy ? "看完讲解，点“下一题”哦！👀"
+          : "看完讲解，说“下一题”哦！👀";
+      },
+      idleSpeak:function(){
+        return easy ? "看完了吗？点下一题哦！"
+          : "看完了吗？说下一题，或者点按钮！";
+      },
       onIdleGiveUp:function(){ nextZhItem(); },
       onCorrect:function(){ nextZhItem(); }
     });
@@ -36665,10 +36759,15 @@
 
   /* read-aloud item （识字句子 / 古诗）: Sunny models, the child
      reads, ASR checks leniently; three misses and Sunny reads it
-     together with the child and moves on — never stuck */
+     together with the child and moves on — never stuck. In Easy
+     there is no reading check at all: Sunny reads it aloud, the
+     child just listens, then taps 我听完啦 (or Sunny moves on by
+     herself) and still earns the star. */
   function renderZhReadItem(item){
     var s = zhSession;
-    setBubble("读一读", "大声读出来，Sunny认真听！");
+    var easy = easyNoMic();
+    setBubble(easy ? "听一听" : "读一读", easy
+      ? "听Sunny读，不用开口哦！👂" : "大声读出来，Sunny认真听！");
     main.innerHTML =
       '<section class="panel zh-q" aria-label="朗读练习">'
       + zhHeadHTML("第 " + (s.idx + 1) + " / " + s.items.length + " 题")
@@ -36680,20 +36779,40 @@
       + (item.subText
           ? '<p class="q-sub">' + zhTextHTML(item.subText) + "</p>"
           : "")
-      + '<p class="q-text">' + zhTextHTML(item.text) + "</p>"
+      + '<p class="q-text">' + zhTextHTML(easy
+          ? easySpeakText(item.text) : item.text) + "</p>"
       + listenBarHTML()
       + '<p class="feedback" id="feedback" aria-live="polite"></p>'
       + '<p class="heard-text" id="heardText"></p>'
       + '<div class="action-row">'
       + '<button type="button" class="btn big" id="readAgainBtn">'
-      + "🔊 再听一遍</button></div></section>";
+      + "🔊 再听一遍</button>"
+      + (easy
+          ? '<button type="button" class="btn green big" '
+            + 'id="readDoneBtn">我听完啦 ➜</button>'
+          : "")
+      + "</div></section>";
     $("readAgainBtn").addEventListener("click", function(){
       ding(); renderZhReadItem(item);
     });
+    function finishEasyRead(){
+      if(s.answered) return;
+      s.answered = true;
+      stopZhAwait();
+      state.streak++;
+      zhPraiseAdvance("听得真认真", "我们继续！");
+    }
+    if(easy) $("readDoneBtn").addEventListener("click", function(){
+      ding(); finishEasyRead();
+    });
     var cfg = {
       lang:"zh", fun:true,
-      listenText:"我在听…大声读出来！",
-      tapText:"大声读出来，Sunny认真听！🎤",
+      listenText:easy ? "听Sunny读，听完点“我听完啦”！👂"
+        : "我在听…大声读出来！",
+      tapText:easy ? "听Sunny读，听完点“我听完啦”！👂"
+        : "大声读出来，Sunny认真听！🎤",
+      easyAutoMs:3000,
+      onEasyAuto:finishEasyRead,
       promptSpeak:item.speak,
       promptRate:0.9,
       check:function(alts){
@@ -36705,8 +36824,11 @@
           : "再试一次，大声一点！💪";
       },
       helpSpeak:function(){ return item.helpSpeak; },
-      idleFeedback:function(){ return "Sunny 在等你读哦！👀"; },
+      idleFeedback:function(){
+        return easy ? "听Sunny读一读哦！👀" : "Sunny 在等你读哦！👀";
+      },
       idleSpeak:function(stage){
+        if(easy) return stage === 1 ? "听Sunny读一读！" : item.helpSpeak;
         if(stage === 1) return "大声读出来，我在听！";
         return item.helpSpeak;
       },
@@ -36745,44 +36867,60 @@
 
   /* speak-a-sentence item （看图说话）: any real sentence earns
      praise and a star; too short gets a gentle nudge, then a
-     model sentence — always encouraging */
+     model sentence — always encouraging. In Easy Sunny says the
+     model sentence and the child just listens and taps 我听完啦
+     (or Sunny moves on by herself); nothing is recorded. */
   function renderZhSpeakItem(item){
     var s = zhSession;
-    setBubble("看图说话", "把看到的说成一句话！");
+    var easy = easyNoMic();
+    setBubble(easy ? "听一听" : "看图说话", easy
+      ? "听Sunny说一句话！👂" : "把看到的说成一句话！");
     main.innerHTML =
       '<section class="panel zh-q" aria-label="看图说话">'
       + zhHeadHTML("第 " + (s.idx + 1) + " / " + s.items.length + " 幅图")
       + dotsHTML(s.items.length, s.idx)
       + '<div class="q-pic scene-pic" aria-hidden="true">' + item.pic
       + "</div>"
-      + '<p class="q-text">' + zhTextHTML(item.text) + "</p>"
-      + (item.starter
-          ? '<p class="q-sub">' + zhTextHTML(item.starter) + "</p>"
-          : "")
+      + '<p class="q-text">' + zhTextHTML(easy
+          ? "图上有什么？听Sunny说一说。" : item.text) + "</p>"
+      + (easy
+          ? '<p class="q-sub">可以这样说：' + esc(item.model) + "</p>"
+          : item.starter
+            ? '<p class="q-sub">' + zhTextHTML(item.starter) + "</p>"
+            : "")
       + listenBarHTML()
       + '<p class="feedback" id="feedback" aria-live="polite"></p>'
       + '<p class="heard-text" id="heardText"></p>'
       + '<div class="action-row">'
       + '<button type="button" class="btn green big" id="speakDoneBtn">'
-      + "我说完了 ➜</button></div></section>";
-    $("speakDoneBtn").addEventListener("click", function(){
+      + (easy ? "我听完啦 ➜" : "我说完了 ➜") + "</button></div></section>";
+    function finishSpeakTap(){
       if(s.answered) return;
-      ding();
-      if(state.micBlocked){
-        /* cannot hear the child: trust the tap */
+      if(state.micBlocked || easy){
+        /* Easy never opens the mic (and a blocked mic cannot hear
+           the child): trust the tap, no voice checking */
         s.answered = true;
         stopZhAwait();
         state.streak++;
-        zhPraiseAdvance("说得真好！", item.model);
+        zhPraiseAdvance(easy ? "听得真好" : "说得真好！", item.model);
       }else{
         skipZhItem();
       }
+    }
+    $("speakDoneBtn").addEventListener("click", function(){
+      ding(); finishSpeakTap();
     });
     var cfg = {
       lang:"zh", fun:true,
-      listenText:"我在听…说一句话！",
-      tapText:"大声说一句话！🎤",
-      promptSpeak:item.speak,
+      listenText:easy ? "听Sunny说，听完点“我听完啦”！👂"
+        : "我在听…说一句话！",
+      tapText:easy ? "听Sunny说，听完点“我听完啦”！👂"
+        : "大声说一句话！🎤",
+      easyAutoMs:3000,
+      onEasyAuto:finishSpeakTap,
+      promptSpeak:easy
+        ? "看这幅图。可以这样说：" + item.model
+        : item.speak,
       promptRate:0.92,
       check:function(alts){
         var t = stripPunct(alts[0]);
@@ -36794,8 +36932,12 @@
       helpSpeak:function(){
         return "想一想：谁在哪里做什么？大声说出来！";
       },
-      idleFeedback:function(){ return "Sunny 在等你说话哦！👀"; },
+      idleFeedback:function(){
+        return easy ? "听Sunny说一句话哦！👀"
+          : "Sunny 在等你说话哦！👀";
+      },
       idleSpeak:function(stage){
+        if(easy) return "可以这样说：" + item.model;
         if(stage === 1) return "看这幅图，说一句话吧！";
         return "谁在哪里做什么？说一句话！";
       },
@@ -36834,6 +36976,7 @@
   function renderZhFinish(){
     var s = zhSession;
     if(!s){ renderHome(); return; }
+    var easy = easyNoMic();
     s.stage = "finish";
     markLessonDone(s.subject + ":" + s.lesson.id);
     state.unitsDone = s.items.length;
@@ -36869,7 +37012,9 @@
       + '<p class="sub">⭐ 本节 <b>' + state.lessonStars
       + "</b> · 今日 <b>" + todayStars()
       + "</b> · 累计 <b>" + totalStars() + "</b></p>"
-      + '<p class="sub">说：“再来一次”、“下一节”或者“回主页”！</p>'
+      + '<p class="sub">' + (easy
+          ? "点按钮：再来一次、下一节，或者回主页！👆"
+          : "说：“再来一次”、“下一节”或者“回主页”！") + "</p>"
       + listenBarHTML()
       + '<p class="feedback" id="feedback" aria-live="polite"></p>'
       + '<p class="heard-text" id="heardText"></p>'
@@ -36887,10 +37032,12 @@
     }
     var cfg = {
       lang:"zh", fun:true,
-      listenText:"我在听…说“再来一次”！",
+      listenText:easy ? "点一个按钮吧！👆" : "我在听…说“再来一次”！",
       tapText:"点一个按钮吧！👆",
       promptSpeak:celeb + "你得到" + state.lessonStars
-        + "颗星星！说：再来一次！或者：下一节！或者：回主页！",
+        + (easy
+            ? "颗星星！点一个按钮：再来一次、下一节，或者回主页！"
+            : "颗星星！说：再来一次！或者：下一节！或者：回主页！"),
       promptRate:0.95,
       check:function(alts){
         var t = String(alts[0] || "");
@@ -36907,6 +37054,7 @@
       },
       idleFeedback:function(){ return "Sunny 在等你哦！👀"; },
       idleSpeak:function(stage){
+        if(easy) return "点一个按钮吧：再来一次、下一节，或者回主页！";
         if(stage === 1) return "我在听，说再来一次！";
         return "你还在吗？说再来一次、下一节，或者回主页！";
       },
