@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
+<!-- PWA: installable on the home screen like an app (GitHub Pages
+     serves manifest.json, sw.js and the icons next to this file) -->
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#7ed6ff" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Sunny 学习乐园" />
+<link rel="apple-touch-icon" href="icon-192.png" />
 <title>Kids English AI Tutor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -323,6 +332,16 @@
   .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;}
   .how div{background:#fff;border:3px solid var(--ink);border-radius:24px;padding:16px;text-align:center;font-weight:900;font-size:18px;box-shadow:0 5px 0 rgba(37,48,77,.55);}
   .how .big-ico{font-size:40px;display:block;margin-bottom:6px;}
+  /* PWA install prompt: home / login only, shown only when the
+     browser offers installation (or as an iOS Safari hint) */
+  .pwa-install{text-align:center;margin:0 0 18px;}
+  .pwa-install:empty{display:none;}
+  .login-panel .pwa-install{margin:18px 0 0;}
+  .pwa-install-btn{background:var(--purple);color:#fff;border:3px solid var(--ink);
+    border-radius:999px;padding:12px 26px;font-weight:900;font-size:18px;min-height:52px;
+    box-shadow:0 4px 0 rgba(37,48,77,.9);}
+  .pwa-install-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(37,48,77,.9);}
+  .pwa-ios-hint{font-weight:800;color:#43506e;font-size:15px;line-height:1.55;margin:0;}
   .grownups{margin-top:18px;text-align:center;font-weight:800;color:#43506e;font-size:16px;line-height:1.5;padding:0 8px;}
 
   /* word cards (auto-played by Sunny — no tapping needed) */
@@ -28743,6 +28762,75 @@
   }
   /* ==== end themed scenes ==== */
 
+  /* ---------- PWA: install to home screen ---------- */
+  var deferredInstallPrompt = null;
+  function isStandaloneApp(){
+    return (window.matchMedia
+      && window.matchMedia("(display-mode: standalone)").matches)
+      || window.navigator.standalone === true;
+  }
+  function isIosSafari(){
+    var ua = window.navigator.userAgent || "";
+    var ios = /iPad|iPhone|iPod/.test(ua)
+      || (window.navigator.platform === "MacIntel"
+          && window.navigator.maxTouchPoints > 1);
+    return ios && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  }
+  function pwaInstallBtnHTML(){
+    return '<button type="button" class="pwa-install-btn" data-pwa-install-btn>'
+      + "📲 安装到桌面 Install app</button>";
+  }
+  /* install box for the home / login screens: the install button when
+     the browser offers it, a Share -> Add to Home Screen hint on iOS
+     Safari, and nothing once already running as an installed app */
+  function pwaInstallHTML(){
+    if(isStandaloneApp()) return "";
+    var inner = "";
+    if(deferredInstallPrompt) inner = pwaInstallBtnHTML();
+    else if(isIosSafari())
+      inner = '<p class="pwa-ios-hint">📲 把 Sunny 装到桌面像 App 一样用：'
+        + "点 Safari 的「分享」→「添加到主屏幕」。<br>"
+        + "Tap Share → Add to Home Screen to install Sunny.</p>";
+    return '<div class="pwa-install" data-pwa-install>' + inner + "</div>";
+  }
+  function paintPwaInstall(){
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-pwa-install]"), function(box){
+        box.innerHTML = deferredInstallPrompt ? pwaInstallBtnHTML() : "";
+      });
+  }
+  window.addEventListener("beforeinstallprompt", function(ev){
+    ev.preventDefault();
+    deferredInstallPrompt = ev;
+    paintPwaInstall();
+  });
+  window.addEventListener("appinstalled", function(){
+    deferredInstallPrompt = null;
+    paintPwaInstall();
+  });
+  document.addEventListener("click", function(ev){
+    var btn = ev.target && ev.target.closest
+      ? ev.target.closest("[data-pwa-install-btn]") : null;
+    if(!btn || !deferredInstallPrompt) return;
+    var promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    promptEvent.prompt();
+    if(promptEvent.userChoice)
+      promptEvent.userChoice.then(paintPwaInstall, paintPwaInstall);
+    else paintPwaInstall();
+  });
+  /* service worker only on the live GitHub Pages origin; the Muse
+     preview and local copies never try to register sw.js */
+  try{
+    if("serviceWorker" in navigator
+        && window.location.protocol === "https:"
+        && /(^|\.)github\.io$/.test(window.location.hostname)){
+      window.addEventListener("load", function(){
+        navigator.serviceWorker.register("sw.js").catch(function(){});
+      });
+    }
+  }catch(e){}
+
   function renderLogin(message, kind){
     clearFlow(); cancelSpeech(); releaseMic(); relaxCleanup();
     paintSubjectChrome(true);
@@ -28799,6 +28887,7 @@
       + '<p class="login-note">Each child has their own account, so mistake '
       + "words stay separate and follow them on any device.<br>"
       + "每个孩子一个账号，换设备登录同一账号，错词都在。</p>"
+      + pwaInstallHTML()
       + "</section>";
     $("tabLogin").addEventListener("click", function(){
       switchLoginMode("login");
@@ -29184,6 +29273,7 @@
       + "🔊 Test sound 测试声音</button>"
       + '<button type="button" class="logout-btn" id="logoutBtn">'
       + "切换账号 Log out</button></div>"
+      + pwaInstallHTML()
       + '<div id="starWrap">' + starSectionHTML() + "</div>"
       + sections
       + '<div id="mistakeWrap">' + mistakeSectionHTML() + "</div>"
@@ -36144,7 +36234,7 @@
       + '<button type="button" class="test-sound-btn" id="testSoundBtn"'
       + ' title="家长：点一下测试中文语音音量">🔊 测试声音</button>'
       + '<button type="button" class="logout-btn" id="logoutBtn">'
-      + "切换账号 Log out</button></div>";
+      + "切换账号 Log out</button></div>" + pwaInstallHTML();
   }
   function bindZhUserBar(){
     var testSoundBtn = $("testSoundBtn");

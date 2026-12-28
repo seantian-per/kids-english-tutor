@@ -1,0 +1,1 @@
+{"name": "Sunny 学习乐园", "short_name": "Sunny学习", "start_url": ".", "scope": ".", "display": "standalone", "orientation": "any", "background_color": "#fff7e6", "theme_color": "#ffb703", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]}
