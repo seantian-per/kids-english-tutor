@@ -116,7 +116,7 @@
   .voice-toggle button[aria-pressed="true"]{background:var(--ink);color:#fff;}
 
   /* Sunny + bubble */
-  .stage{display:grid;grid-template-columns:250px 1fr;gap:8px;align-items:end;margin-top:6px;}
+  .stage{display:grid;grid-template-columns:250px minmax(0,1fr);gap:8px;align-items:end;margin-top:6px;}
   .sunny-box{position:relative;text-align:center;}
   .sunny{width:min(240px,52vw);height:auto;filter:drop-shadow(0 14px 14px rgba(37,48,77,.22));animation:bob 3.2s ease-in-out infinite;}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-10px) rotate(1deg);}}
@@ -198,7 +198,8 @@
   .sunny.attract-spin{animation:attractspin 1.15s ease;}
   @keyframes attractspin{30%{transform:translateY(-30px) rotate(-14deg) scale(1.08);}65%{transform:translateY(-8px) rotate(360deg) scale(1.08);}100%{transform:translateY(0) rotate(360deg);}}
   .bubble{position:relative;background:#fff;border:4px solid var(--ink);border-radius:30px;
-    padding:20px 24px;box-shadow:var(--shadow);margin-bottom:34px;}
+    padding:20px 24px;box-shadow:var(--shadow);margin-bottom:34px;min-width:0;}
+  .bubble h1,.bubble p{overflow-wrap:break-word;}
   .bubble::before{content:"";position:absolute;left:-22px;bottom:34px;width:34px;height:34px;background:#fff;
     border-left:4px solid var(--ink);border-bottom:4px solid var(--ink);transform:rotate(45deg);border-bottom-left-radius:8px;}
   .bubble h1{font-family:"Baloo 2",inherit;font-size:clamp(30px,5.4vw,46px);line-height:1.08;margin:0 0 6px;font-weight:800;}
@@ -343,6 +344,30 @@
     box-shadow:0 4px 0 rgba(37,48,77,.9);}
   .pwa-install-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(37,48,77,.9);}
   .pwa-ios-hint{font-weight:800;color:#43506e;font-size:15px;line-height:1.55;margin:0;}
+  /* explicit microphone button (home + lesson start): parents tap it
+     to grant mic permission directly, vital in the installed
+     Android app where the prompt may not appear on its own */
+  .mic-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin:0 0 14px;background:rgba(255,255,255,.85);border:2px solid rgba(37,48,77,.45);
+    border-radius:18px;padding:8px 12px;text-align:left;}
+  .mic-box.mic-start{margin:12px 0 0;}
+  .mic-btn{background:var(--teal);color:#fff;border:3px solid var(--ink);
+    border-radius:999px;padding:6px 16px;font-weight:900;font-size:15px;
+    min-height:44px;box-shadow:0 3px 0 rgba(37,48,77,.9);flex:none;}
+  .mic-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(37,48,77,.9);}
+  .mic-btn[disabled]{opacity:.55;pointer-events:none;}
+  .mic-box[data-state="granted"] .mic-btn{background:var(--green);color:#10331b;}
+  .mic-box[data-state="denied"] .mic-btn,
+  .mic-box[data-state="error"] .mic-btn,
+  .mic-box[data-state="pending"] .mic-btn{background:var(--coral);color:#fff;}
+  .mic-status{flex:1 1 260px;min-width:0;margin:0;font-weight:800;
+    color:#43506e;font-size:13.5px;line-height:1.45;overflow-wrap:break-word;}
+  .mic-guide{flex:1 1 100%;margin:0;background:#ffe9e9;border:3px solid var(--coral);
+    border-radius:14px;padding:8px 12px;font-weight:900;color:#7a1f2b;
+    font-size:14px;line-height:1.55;overflow-wrap:break-word;}
+  @media (max-width:640px){
+    .mic-status{flex-basis:100%;}
+  }
   .grownups{margin-top:18px;text-align:center;font-weight:800;color:#43506e;font-size:16px;line-height:1.5;padding:0 8px;}
 
   /* word cards (auto-played by Sunny — no tapping needed) */
@@ -884,14 +909,15 @@
     max-width:760px;margin:0 auto;overflow:hidden;
     background:linear-gradient(180deg,#b8ecff,#7ed6ff 55%,#4dabf7);
     border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);}
-  .bubble{position:absolute;bottom:-110px;border-radius:50%;
+  /* scoped: plain .bubble is Sunny's speech bubble */
+  .bubble-stage .bubble{position:absolute;bottom:-110px;border-radius:50%;
     border:3px solid rgba(255,255,255,.95);padding:0;
     background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),
       rgba(255,255,255,.25) 45%,rgba(255,255,255,.08) 70%);
     display:grid;place-items:center;font-size:34px;
     animation:bubbleRise linear forwards;}
   @keyframes bubbleRise{to{transform:translateY(-640px);}}
-  .bubble.popped{animation:bubblePop .22s ease forwards;}
+  .bubble-stage .bubble.popped{animation:bubblePop .22s ease forwards;}
   @keyframes bubblePop{40%{transform:scale(1.35);}100%{transform:scale(1.7);
     opacity:0;}}
   .puzzle-wrap{display:flex;gap:18px;justify-content:center;
@@ -977,13 +1003,15 @@
   body.in-lesson .wrap{height:100dvh;max-width:1100px;display:flex;
     flex-direction:column;padding:8px 14px
     calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
-  body.in-lesson main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
+  body.in-lesson .topbar,body.in-lesson .stage,
+  body.in-lesson .progress-wrap{flex:none;min-width:0;}
+  body.in-lesson main{flex:1 1 auto;min-height:0;min-width:0;display:flex;flex-direction:column;}
   body.in-lesson main > .panel{flex:1 1 auto;min-height:0;overflow-y:auto;
     margin-top:10px;padding:clamp(10px,2dvh,18px) 18px;border-radius:26px;
     scrollbar-width:thin;}
   body.in-lesson .panel h2{font-size:clamp(22px,3.8dvh,32px);}
   /* slim top bar */
-  body.in-lesson .topbar{gap:8px;flex-wrap:nowrap;}
+  body.in-lesson .topbar{gap:8px;flex-wrap:wrap;}
   body.in-lesson .pill{min-height:40px;padding:5px 12px;font-size:16px;}
   body.in-lesson .pill .star-ico{font-size:18px;}
   body.in-lesson .icon-btn{min-height:40px;min-width:44px;padding:5px 12px;font-size:18px;}
@@ -991,24 +1019,25 @@
   body.in-lesson .voice-toggle .voice-label{display:none;}
   body.in-lesson .voice-toggle button{min-height:32px;padding:5px 10px;font-size:14px;}
   /* compact Sunny + bubble header row */
-  body.in-lesson .stage{grid-template-columns:auto 1fr;align-items:center;
+  body.in-lesson .stage{grid-template-columns:auto minmax(0,1fr);align-items:center;
     gap:12px;margin-top:4px;}
+  body.in-lesson .sunny-box{line-height:0;}
   body.in-lesson .sunny{width:clamp(58px,12dvh,96px);}
-  body.in-lesson .bubble{margin:0;width:auto;text-align:left;border-radius:22px;
-    padding:9px 16px;display:grid;grid-template-columns:1fr auto;
+  body.in-lesson .bubble{margin:0;width:auto;min-width:0;text-align:left;border-radius:22px;
+    padding:9px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;
     grid-template-areas:"title btn" "text btn";align-items:center;column-gap:14px;}
   body.in-lesson .bubble::before{left:-17px;bottom:calc(50% - 13px);
     top:auto;width:26px;height:26px;transform:rotate(45deg);}
-  body.in-lesson .bubble h1{grid-area:title;font-size:clamp(20px,3.6dvh,30px);margin:0;}
-  body.in-lesson .bubble p{grid-area:text;font-size:clamp(15px,2.6dvh,20px);line-height:1.25;}
+  body.in-lesson .bubble h1{grid-area:title;min-width:0;font-size:clamp(20px,3.6dvh,30px);margin:0;line-height:1.15;}
+  body.in-lesson .bubble p{grid-area:text;min-width:0;font-size:clamp(15px,2.6dvh,20px);line-height:1.25;}
   body.in-lesson .listen-row{grid-area:btn;margin:0;flex-wrap:nowrap;}
   body.in-lesson .listen-row .btn{min-height:44px;padding:8px 16px;
     font-size:16px;white-space:nowrap;}
   /* slim progress + phase steps */
   body.in-lesson .progress-wrap{margin:8px 0 0;}
   body.in-lesson .progress-track{height:16px;}
-  body.in-lesson .steps{margin-top:6px;gap:6px;flex-wrap:nowrap;}
-  body.in-lesson .step{min-height:34px;padding:4px 12px 4px 6px;font-size:14px;gap:6px;}
+  body.in-lesson .steps{margin-top:6px;gap:6px;flex-wrap:wrap;}
+  body.in-lesson .step{min-height:34px;padding:4px 12px 4px 6px;font-size:14px;gap:6px;white-space:nowrap;}
   body.in-lesson .step .n{width:24px;height:24px;font-size:14px;}
   /* item / review panel contents scale with viewport height */
   body.in-lesson .build-steps{margin-top:6px;gap:6px;}
@@ -1067,7 +1096,12 @@
   body.in-lesson .parent-debug{flex:none;max-height:32px;overflow:auto;
     margin-top:6px;padding:5px 64px 5px 10px;font-size:10px;line-height:1.45;}
   @media (max-width:640px){
-    body.in-lesson .bubble{grid-template-areas:"title title" "text btn";}
+    body.in-lesson .bubble{grid-template-areas:"title title" "text text" "btn btn";
+      row-gap:6px;padding:9px 14px;}
+    body.in-lesson .listen-row{justify-self:start;}
+    body.in-lesson .listen-row .btn{min-height:40px;padding:6px 14px;font-size:15px;}
+    body.in-lesson .stage{gap:8px;}
+    body.in-lesson .sunny{width:52px;}
     body.in-lesson #homeBtn span{display:none;}
     body.in-lesson .voice-toggle button{padding:5px 8px;font-size:13px;}
     body.in-lesson .option-card{min-height:96px;padding:8px 6px;}
@@ -26184,6 +26218,7 @@
     }
   }
   function paintDifficulty(){
+    paintMicBoxes(); /* mic box shows for Default/Hard, hides in Easy */
     Array.prototype.forEach.call(document.querySelectorAll("[data-diff]"),
       function(btn){
         btn.setAttribute("aria-pressed",
@@ -26484,6 +26519,11 @@
     el.textContent =
       "家长调试 Parent debug · 服务器识别 Server ASR: Aliyun proxy"
       + " · 麦克风权限 mic permission: " + dbgPerm
+      + " · 桌面版 standalone: " + (isStandaloneApp() ? "yes" : "no")
+      + " · 开麦结果 mic: "
+      + (typeof micUiStatus === "string" ? micUiStatus : "idle")
+      + (typeof micUiError === "string" && micUiError
+          ? " (" + micUiError + ")" : "")
       + " · 页面 page: " + window.location.protocol
       + " · secure context: " + (window.isSecureContext ? "yes" : "no")
       + " · 识别 ASR: " + dbgAsr
@@ -26504,9 +26544,19 @@
     try{
       navigator.permissions.query({name:"microphone"}).then(function(st){
         dbgPerm = st.state; dbgRender();
+        if(typeof micUiStatus === "string"
+            && micUiStatus !== "requesting" && micUiStatus !== "pending"){
+          if(st.state === "granted") setMicUi("granted", "");
+          else if(st.state === "denied")
+            setMicUi("denied", "NotAllowedError");
+        }
         st.onchange = function(){
           dbgPerm = st.state;
           dbgLog("mic permission changed: " + st.state);
+          if(st.state === "granted") setMicUi("granted", "");
+          else if(st.state === "denied"
+              && micUiStatus !== "requesting")
+            setMicUi("denied", "NotAllowedError");
         };
       }).catch(function(e){
         dbgPerm = "unknown (" + ((e && e.name) || "query failed") + ")"; dbgRender();
@@ -27346,6 +27396,94 @@
   var rec = null; /* active capture session, or null */
   var micStream = null, micSource = null, micProcessor = null,
       micGain = null, micRequest = null;
+  /* explicit 🎤 开启麦克风 button (home + lesson start): in the
+     installed Android app the permission prompt may never appear
+     when the request is buried in the lesson-start/TTS flow, so a
+     parent taps this and getUserMedia is called synchronously in
+     that tap. Status + error name show here and in the parent
+     debug line. Easy lessons never show or use it. */
+  var micUiStatus = "idle", micUiError = "";
+  function micGuideText(){
+    return "家长这样开麦克风：长按桌面图标→应用信息→权限→麦克风→允许，"
+      + "或 Chrome 设置→网站设置→麦克风→seantian-per.github.io 允许，"
+      + "然后重开。";
+  }
+  function micStatusText(){
+    if(micUiStatus === "requesting")
+      return "正在请求麦克风权限…请在弹窗里选「允许」。";
+    if(micUiStatus === "pending")
+      return "还在等麦克风授权弹窗…如果一直没弹窗，请按下面步骤手动允许。";
+    if(micUiStatus === "granted")
+      return "✅ 麦克风已允许，可以开始 Default / Hard 课程了。";
+    if(micUiStatus === "denied" || micUiStatus === "error")
+      return "⚠️ 麦克风没打开（" + (micUiError || "error")
+        + "）。Default / Hard 需要麦克风才能听孩子读。";
+    return "家长：Default / Hard 要听孩子读，需要麦克风。"
+      + "先点左边按钮，在弹窗里选「允许」。Easy 不用麦克风。";
+  }
+  function micBtnLabel(){
+    if(micUiStatus === "requesting") return "🎤 正在开启…";
+    if(micUiStatus === "pending") return "🎤 等待授权…";
+    if(micUiStatus === "granted") return "🎤 麦克风已允许 ✓";
+    if(micUiStatus === "denied" || micUiStatus === "error")
+      return "🎤 重新开启麦克风";
+    return "🎤 开启麦克风";
+  }
+  function micBoxHTML(where){
+    var hide = where === "start" && state.difficulty === "easy";
+    return '<div class="mic-box mic-' + where + '" data-mic-box="' + where
+      + '" data-state="' + micUiStatus + '"' + (hide ? " hidden" : "") + ">"
+      + '<button type="button" class="mic-btn" data-mic-btn'
+      + ' aria-label="开启麦克风 Enable microphone">'
+      + micBtnLabel() + "</button>"
+      + '<p class="mic-status" data-mic-status aria-live="polite">'
+      + micStatusText() + "</p>"
+      + '<p class="mic-guide" data-mic-guide'
+      + (micUiStatus === "denied" || micUiStatus === "error"
+          || micUiStatus === "pending" ? "" : " hidden")
+      + ">" + micGuideText() + "</p></div>";
+  }
+  function paintMicBoxes(){
+    if(typeof micUiStatus !== "string") return;
+    var busy = micUiStatus === "requesting" || micUiStatus === "pending";
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-mic-box]"), function(box){
+        if(box.getAttribute("data-mic-box") === "start")
+          box.hidden = state.difficulty === "easy";
+        box.setAttribute("data-state", micUiStatus);
+        var btn = box.querySelector("[data-mic-btn]");
+        if(btn){ btn.textContent = micBtnLabel(); btn.disabled = busy; }
+        var st = box.querySelector("[data-mic-status]");
+        if(st) st.textContent = micStatusText();
+        var guide = box.querySelector("[data-mic-guide]");
+        if(guide) guide.hidden = !(micUiStatus === "denied"
+          || micUiStatus === "error" || micUiStatus === "pending");
+      });
+  }
+  function setMicUi(status, errorName){
+    micUiStatus = status; micUiError = errorName || "";
+    paintMicBoxes(); dbgRender();
+  }
+  /* direct tap -> getUserMedia, nothing (no TTS, no timer, no
+     service-worker wait) in between */
+  function requestMicFromTap(source){
+    if(source === "lesson-start" && state.difficulty === "easy")
+      return Promise.resolve(false); /* Easy: never open the mic */
+    cancelSpeech(); /* intro TTS must not talk over the prompt */
+    dbgLog("mic button tapped (" + source + ", standalone="
+      + (isStandaloneApp() ? "yes" : "no")
+      + ") — calling getUserMedia directly from the tap");
+    setMicUi("requesting", "");
+    return ensureMic({explicit:true, source:source});
+  }
+  document.addEventListener("click", function(ev){
+    var btn = ev.target && ev.target.closest
+      ? ev.target.closest("[data-mic-btn]") : null;
+    if(!btn || btn.disabled) return;
+    var box = btn.closest("[data-mic-box]");
+    var where = box ? box.getAttribute("data-mic-box") : "home";
+    requestMicFromTap(where === "start" ? "lesson-start" : "home");
+  });
 
   function clearIdle(){ if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; } }
   function armIdle(delay){
@@ -27370,12 +27508,15 @@
   function blockedUI(){
     if(state.await && state.await.lang === "zh"){
       setListen("blocked", "🎤",
-        "麦克风没打开，可以点选答案。家长："
+        "麦克风没打开，可以点选答案。家长：长按桌面图标→应用信息"
+        + "→权限→麦克风→允许，然后重开；或"
         + (canSkip() ? "点 Skip ⏭ 跳过" : "长按 ••• 跳过") + "。");
       return;
     }
     setListen("blocked", "🎤",
-      "Microphone is off. Grown-ups: " + skipHint() + ".");
+      "Microphone is off. Grown-ups: long-press the app icon → App info"
+      + " → Permissions → Microphone → Allow, then reopen. Or "
+      + skipHint() + ".");
   }
   function startListening(){
     if(easyNoMic()) return; /* Easy: never open the microphone */
@@ -27861,40 +28002,56 @@
     state.easyGen++;
     if(state.easyTimer){ clearTimeout(state.easyTimer); state.easyTimer = null; }
   }
-  /* One tap on a lesson unlocks audio + asks for the microphone.
-     The stream stays open for the whole lesson (re-asking on iOS
-     Safari can re-prompt), but PCM is only captured while Sunny is
-     waiting for an answer — never while she is speaking. */
-  function ensureMic(){
-    if(easyNoMic()){
+  /* One tap (the 🎤 button, or Start in Default/Hard) asks for the
+     microphone: getUserMedia is called synchronously in that tap,
+     before any TTS, timer or service-worker step, so the Android
+     installed app shows its permission prompt. The stream stays
+     open for the whole lesson, but PCM is only captured while
+     Sunny is waiting for an answer — never while she is speaking.
+     opts.explicit marks a parent's direct tap on the 🎤 button:
+     it bypasses the Easy gate, which otherwise refuses every
+     automatic mic request. Lesson-start mic behavior is unchanged. */
+  function ensureMic(opts){
+    opts = opts || {};
+    if(easyNoMic() && !opts.explicit){
       /* Easy: no getUserMedia at all, so no permission prompt */
       dbgLog("mic not requested: Easy is listening + tap only");
       return Promise.resolve(false);
     }
     if(micStream && micProcessor){
       var live = micStream.getAudioTracks()[0];
-      if(live && live.readyState === "live") return Promise.resolve(true);
+      if(live && live.readyState === "live"){
+        setMicUi("granted", "");
+        return Promise.resolve(true);
+      }
       releaseMic();
     }
     if(micRequest) return micRequest;
     if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
       state.micBlocked = true;
-      dbgError = "getUserMedia unavailable in this browser/context";
+      dbgError = "getUserMedia unavailable (NotSupportedError)"
+        + " in this browser/context";
       dbgLog(dbgError);
+      setMicUi("error", "NotSupportedError");
       return Promise.resolve(false);
     }
-    ensureAudio();
-    if(!audioCtx){
-      state.micBlocked = true;
-      dbgError = "Web Audio unavailable in this browser";
-      dbgLog(dbgError);
-      return Promise.resolve(false);
-    }
-    dbgLog("requesting mic via getUserMedia…");
-    micRequest = navigator.mediaDevices.getUserMedia({audio:{
-      echoCancellation: true, noiseSuppression: true, autoGainControl: true
-    }}).then(function(stream){
+    setMicUi("requesting", "");
+    dbgLog("requesting mic via getUserMedia… (source="
+      + (opts.source || "lesson") + ", standalone="
+      + (isStandaloneApp() ? "yes" : "no") + ")");
+    function onStream(stream){
       micRequest = null;
+      ensureAudio(); /* audio graph only after permission is granted */
+      if(!audioCtx){
+        stream.getTracks().forEach(function(t){
+          try{ t.stop(); }catch(e){}
+        });
+        state.micBlocked = true;
+        dbgError = "Web Audio unavailable in this browser";
+        dbgLog(dbgError);
+        setMicUi("error", "WebAudioUnavailable");
+        return false;
+      }
       micStream = stream;
       state.micPrimed = true;
       state.micBlocked = false;
@@ -27916,28 +28073,66 @@
         dbgLog(dbgError);
         state.micBlocked = true;
         releaseMic();
+        setMicUi("error", (e && e.name) || "error");
         return false;
       }
       var track = stream.getAudioTracks()[0];
       if(track) track.onended = function(){
         dbgLog("microphone track ended");
         releaseMic();
+        setMicUi("idle", "");
         if(state.await && !state.await.done && !speaking) startListening();
       };
-      dbgLog("getUserMedia granted (mic works, " + audioCtx.sampleRate + "Hz)");
+      dbgLog("getUserMedia granted (mic works, " + audioCtx.sampleRate
+        + "Hz, standalone=" + (isStandaloneApp() ? "yes" : "no") + ")");
+      setMicUi("granted", "");
       dbgPermCheck();
       return true;
-    }).catch(function(err){
+    }
+    function onError(err){
       micRequest = null;
-      if(err && (err.name === "NotAllowedError" || err.name === "NotFoundError"
-          || err.name === "NotReadableError")) state.micBlocked = true;
-      dbgError = "getUserMedia: " + ((err && err.name) || "error")
-        + (err && err.message ? " — " + err.message : "");
+      var name = (err && err.name) || "error";
+      if(["NotAllowedError", "NotFoundError", "NotReadableError",
+          "SecurityError"].indexOf(name) > -1)
+        state.micBlocked = true;
+      dbgError = "getUserMedia: " + name
+        + (err && err.message ? " — " + err.message : "")
+        + " (standalone=" + (isStandaloneApp() ? "yes" : "no") + ")";
       dbgLog(dbgError);
+      setMicUi(name === "NotAllowedError" ? "denied" : "error", name);
       dbgPermCheck();
       if(state.await && !state.await.done && state.micBlocked) blockedUI();
       return false;
-    });
+    }
+    var request;
+    try{
+      request = navigator.mediaDevices.getUserMedia({audio:{
+        echoCancellation: true, noiseSuppression: true,
+        autoGainControl: true
+      }});
+    }catch(err){ request = Promise.reject(err); }
+    micRequest = request.then(onStream, function(err){
+      /* some Android devices reject the processing constraints in
+         the installed app; plain audio still records fine */
+      if(err && (err.name === "OverconstrainedError"
+          || err.name === "TypeError")){
+        dbgLog("getUserMedia constraints rejected (" + err.name
+          + "), retrying with plain audio");
+        return navigator.mediaDevices.getUserMedia({audio:true})
+          .then(onStream);
+      }
+      throw err;
+    }).catch(onError);
+    /* if no prompt ever appears (the standalone bug), say so and
+       show the manual-permission steps instead of hanging silently */
+    var thisRequest = micRequest;
+    setTimeout(function(){
+      if(micRequest === thisRequest && micUiStatus === "requesting"){
+        dbgLog("mic request still pending after 10s — no permission"
+          + " prompt? standalone=" + (isStandaloneApp() ? "yes" : "no"));
+        setMicUi("pending", "");
+      }
+    }, 10000);
     return micRequest;
   }
   function primeMic(cb){
@@ -28919,6 +29114,8 @@
       && window.matchMedia("(display-mode: standalone)").matches)
       || window.navigator.standalone === true;
   }
+  dbgLog("display mode: " + (isStandaloneApp()
+    ? "standalone (installed app)" : "browser tab"));
   function isIosSafari(){
     var ua = window.navigator.userAgent || "";
     var ios = /iPad|iPhone|iPod/.test(ua)
@@ -28976,7 +29173,14 @@
         && window.location.protocol === "https:"
         && /(^|\.)github\.io$/.test(window.location.hostname)){
       window.addEventListener("load", function(){
-        navigator.serviceWorker.register("sw.js").catch(function(){});
+        /* registration is fire-and-forget: the mic request never
+           waits for the service worker */
+        navigator.serviceWorker.register("sw.js").then(function(){
+          dbgLog("service worker registered (mic does not depend on it)");
+        }).catch(function(e){
+          dbgLog("service worker register failed: "
+            + ((e && e.name) || "error") + " (mic unaffected)");
+        });
       });
     }
   }catch(e){}
@@ -29425,6 +29629,7 @@
       + "🔊 Test sound 测试声音</button>"
       + '<button type="button" class="logout-btn" id="logoutBtn">'
       + "切换账号 Log out</button></div>"
+      + micBoxHTML("home")
       + pwaInstallHTML()
       + '<div id="starWrap">' + starSectionHTML() + "</div>"
       + sections
@@ -29550,12 +29755,14 @@
       + '<p class="sub">Easy 简单 ⭐×1/3 · Default 默认 ⭐×1 · '
       + "Hard 挑战 ⭐×2</p>"
       + difficultyHTML()
+      + micBoxHTML("start")
       + '<div class="action-row">'
       + '<button type="button" class="btn green big" id="startBtn">'
       + "▶ Start 开始</button>"
       + '<button type="button" class="btn big" id="startHomeBtn">'
       + "🏠 Home</button></div></section>";
     bindDifficulty(main);
+    paintMicBoxes();
     $("startBtn").addEventListener("click", function(){
       ding(); startLesson(idx);
     });
@@ -36389,7 +36596,8 @@
       + '<button type="button" class="test-sound-btn" id="testSoundBtn"'
       + ' title="家长：点一下测试中文语音音量">🔊 测试声音</button>'
       + '<button type="button" class="logout-btn" id="logoutBtn">'
-      + "切换账号 Log out</button></div>" + pwaInstallHTML();
+      + "切换账号 Log out</button></div>"
+      + micBoxHTML("home") + pwaInstallHTML();
   }
   function bindZhUserBar(){
     var testSoundBtn = $("testSoundBtn");
@@ -36533,12 +36741,14 @@
       + "<h2>🎚️ 难度</h2>"
       + '<p class="sub">简单 ⭐×1/3 · 默认 ⭐×1 · 挑战 ⭐×2</p>'
       + subjectDifficultyHTML()
+      + micBoxHTML("start")
       + '<div class="action-row">'
       + '<button type="button" class="btn green big" id="zhStartBtn">'
       + "▶ 开始</button>"
       + '<button type="button" class="btn big" id="zhStartHomeBtn">'
       + "🏠 回主页</button></div></section>";
     bindSubjectDifficulty(main);
+    paintMicBoxes();
     $("zhStartBtn").addEventListener("click", function(){
       ding(); startZhLesson(subject, id);
     });
