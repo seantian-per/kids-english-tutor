@@ -539,6 +539,66 @@
     color:#fff;font-size:19px;font-weight:900;line-height:1;}
   .group-count .done-count{color:#7dffb0;}
 
+  /* textbook structure: subject -> grade -> semester -> unit -> lesson */
+  .grade-bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:10px;margin-bottom:6px;}
+  .grade-btn{border:4px solid var(--ink);border-radius:22px;
+    background:rgba(255,255,255,.92);
+    box-shadow:0 5px 0 rgba(37,48,77,.9);padding:10px 6px;font:inherit;
+    font-weight:900;font-size:clamp(17px,3vw,22px);cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    line-height:1.45;min-width:0;}
+  .grade-btn .grade-prog{font-size:13px;color:#54617f;font-weight:900;
+    line-height:1.4;}
+  .grade-btn.active{background:#fff6d8;
+    box-shadow:0 5px 0 rgba(37,48,77,.9),0 0 0 5px rgba(255,201,60,.65);}
+  .grade-btn:disabled{opacity:.55;cursor:not-allowed;
+    box-shadow:0 3px 0 rgba(37,48,77,.5);}
+  .book-line{font-weight:900;color:#54617f;font-size:18px;
+    margin:8px 4px 2px;line-height:1.75;}
+  .panel.semester{padding:20px 22px;}
+  .panel.semester.tone0{background:rgba(255,248,222,.94);}
+  .panel.semester.tone1{background:rgba(228,248,255,.94);}
+  .sem-head{display:flex;align-items:center;gap:14px;width:100%;
+    text-align:left;background:none;border:0;font:inherit;
+    cursor:pointer;padding:0;flex-wrap:wrap;}
+  .sem-name{font-family:"Baloo 2",inherit;
+    font-size:clamp(24px,4vw,32px);font-weight:800;line-height:1.35;}
+  .tb-count{background:var(--ink);color:#fff;border-radius:999px;
+    padding:5px 16px;font-weight:900;font-size:16px;flex:none;
+    line-height:1.5;}
+  .tb-count .done-count{color:#7dffb0;}
+  .sem-chev,.unit-chev{font-size:26px;font-weight:900;line-height:1;
+    flex:none;transition:transform .25s ease;margin-left:auto;}
+  .semester.open .sem-chev{transform:rotate(180deg);}
+  .sem-body{display:none;margin-top:16px;flex-direction:column;gap:14px;}
+  .semester.open .sem-body{display:flex;}
+  .unit{background:rgba(255,255,255,.65);border:3px solid var(--ink);
+    border-radius:24px;padding:14px 16px;}
+  .unit-head{display:flex;align-items:center;gap:12px;width:100%;
+    text-align:left;background:none;border:0;font:inherit;
+    cursor:pointer;padding:0;flex-wrap:wrap;}
+  .unit-ico{font-size:30px;line-height:1.15;flex:none;}
+  .unit-name{font-family:"Baloo 2",inherit;
+    font-size:clamp(20px,3.4vw,26px);font-weight:800;line-height:1.4;
+    flex:1 1 auto;min-width:0;}
+  .unit-sub{display:block;font-size:16px;color:#54617f;font-weight:800;
+    line-height:1.65;}
+  .unit.open .unit-chev{transform:rotate(180deg);}
+  .unit-rows{display:none;flex-direction:column;gap:10px;margin-top:12px;}
+  .unit.open .unit-rows{display:flex;}
+  .extra-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    margin:26px 4px 2px;}
+  .extra-head .extra-name{font-family:"Baloo 2",inherit;
+    font-size:clamp(24px,4vw,32px);font-weight:800;line-height:1.35;}
+  .extra-head .extra-sub{font-weight:900;color:#54617f;font-size:16px;
+    line-height:1.6;}
+  @media (max-width:640px){
+    .grade-bar{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+    .panel.semester{padding:16px 14px;}
+    .unit{padding:12px 10px;}
+  }
+
   /* item panel: word/phrase/sentence build-up, IPA, breakdown */
   .ipa{color:var(--purple);font-weight:900;}
   .stage-tag{display:inline-block;background:var(--ink);color:#fff;border-radius:999px;
@@ -1364,7 +1424,9 @@
     {id:"raz-y", short:"RAZ-Y", title:"RAZ-Y", ico:"🦉",
      sub:"Level Y stories — longer sentences still, with Robin Hood, Marco Polo and da Vinci!"},
     {id:"raz-z", short:"RAZ-Z", title:"RAZ-Z", ico:"🏆",
-     sub:"Level Z stories — the longest sentences yet, with King Tut, Vikings and the Olympics!"}
+     sub:"Level Z stories — the longest sentences yet, with King Tut, Vikings and the Olympics!"},
+    {id:"oxford", short:"TEXTBOOK", title:"Textbook Units", ico:"📚",
+     sub:"沪教版牛津英语课本单元"}
   ];
   var LESSONS = [
     {
@@ -25133,6 +25195,279 @@
       ],
       talk:[{"q": "What rescued the Arabian oryx?", "pic": "🦁", "answer": "breeding", "prompt": "Look! What rescued the Arabian oryx?", "hint": "Think about the story…", "options": [{"pic": "🦁", "text": "Conservation breeding programmes.", "keys": ["breeding"]}, {"pic": "💡", "text": "Bigger cages.", "keys": ["cages"]}, {"pic": "🎯", "text": "Royal menageries.", "keys": ["menageries"]}], "reply": "Yes! Conservation breeding programmes."}, {"q": "What should future zoos prioritise?", "pic": "🦁", "prompt": "Now you! What should future zoos prioritise?", "options": [{"pic": "🦁", "text": "Rescue and release!", "keys": ["rescue"], "after": "Display last."}, {"pic": "🦁", "text": "Enrichment for animal minds!", "keys": ["enrichment"], "after": "Puzzles to solve."}, {"pic": "🦁", "text": "Education inspiring protection!", "keys": ["education"], "after": "Wild places saved."}], "reply": "Good talking!"}]
     }
+,
+    {
+      id:"ox-greet", group:"oxford", num:1, title:"Unit 1 · Greetings 问候", ico:"👋",
+      intro:"Greetings! Say hello with Sunny! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"hello", ipa:"/həˈləʊ/", pic:"👋", sentence:"Hello, Sunny! Nice to meet you.", blend:"hel… lo…", hint:"Wave your hand. Hello!"},
+        {word:"hi", ipa:"/haɪ/", pic:"😊", sentence:"Hi, I am happy today.", blend:"hi…", hint:"Short and friendly. Hi!"},
+        {word:"morning", ipa:"/ˈmɔː.nɪŋ/", pic:"🌅", sentence:"Good morning, teacher!", blend:"mor… ning…", hint:"The sun is up. Morning!"},
+        {word:"afternoon", ipa:"/ˌɑːf.təˈnuːn/", pic:"☀️", sentence:"Good afternoon, everyone!", blend:"af… ter… noon…", hint:"After lunch. Afternoon!"},
+        {word:"evening", ipa:"/ˈiːv.nɪŋ/", pic:"🌆", sentence:"Good evening, Mum and Dad!", blend:"eve… ning…", hint:"The sky turns orange. Evening!"},
+        {word:"goodbye", ipa:"/ˌɡʊdˈbaɪ/", pic:"🙋", sentence:"Goodbye, see you tomorrow.", blend:"good… bye…", hint:"Wave and go. Goodbye!"},
+        {word:"please", ipa:"/pliːz/", pic:"🙏", sentence:"Please sit down.", blend:"please…", hint:"Be polite. Please!"},
+        {word:"thank", ipa:"/θæŋk/", pic:"💛", sentence:"Thank you very much.", blend:"thank…", hint:"Tongue between teeth. Thank!"},
+        {word:"sorry", ipa:"/ˈsɒr.i/", pic:"😔", sentence:"I am sorry, my friend.", blend:"sor… ry…", hint:"Say it kindly. Sorry!"},
+        {word:"welcome", ipa:"/ˈwel.kəm/", pic:"🏠", sentence:"Welcome to my home.", blend:"wel… come…", hint:"Come in! Welcome!"}
+      ],
+      talk:[{"q":"How do you say hello?","pic":"👋","options":[{"pic":"👋","text":"Hello, Sunny!","keys":["hello"]},{"pic":"😊","text":"Hi, Sunny!","keys":["hi"]}],"reply":"Lovely greeting! Good talking!"},{"q":"What do you say in the morning?","pic":"🌅","options":[{"pic":"🌅","text":"Good morning!","keys":["morning"]},{"pic":"🌆","text":"Good evening!","keys":["evening"]}],"reply":"Yes! Good talking!"}]
+    },
+    {
+      id:"ox-num10", group:"oxford", num:2, title:"Unit 2 · Numbers 数字", ico:"🔢",
+      intro:"Numbers one to ten! Count with Sunny! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"one", ipa:"/wʌn/", pic:"1️⃣", sentence:"I have one nose.", blend:"one…", hint:"Hold up one finger. One!"},
+        {word:"two", ipa:"/tuː/", pic:"2️⃣", sentence:"I have two hands.", blend:"two…", hint:"Two hands. Two!"},
+        {word:"three", ipa:"/θriː/", pic:"3️⃣", sentence:"Three birds sit in the tree.", blend:"three…", hint:"Tongue out a little. Three!"},
+        {word:"four", ipa:"/fɔː/", pic:"4️⃣", sentence:"The cat has four legs.", blend:"four…", hint:"Four legs. Four!"},
+        {word:"five", ipa:"/faɪv/", pic:"5️⃣", sentence:"Five fingers on my hand.", blend:"five…", hint:"Wiggle five fingers. Five!"},
+        {word:"six", ipa:"/sɪks/", pic:"6️⃣", sentence:"Six apples are in the basket.", blend:"six…", hint:"Sss… six!"},
+        {word:"seven", ipa:"/ˈsev.ən/", pic:"7️⃣", sentence:"Seven ducks swim in the pond.", blend:"se… ven…", hint:"Six, seven! Seven!"},
+        {word:"eight", ipa:"/eɪt/", pic:"8️⃣", sentence:"Eight candles on the cake.", blend:"eight…", hint:"Happy birthday! Eight!"},
+        {word:"nine", ipa:"/naɪn/", pic:"9️⃣", sentence:"Nine stars shine in the sky.", blend:"nine…", hint:"Twinkle twinkle. Nine!"},
+        {word:"ten", ipa:"/ten/", pic:"🔟", sentence:"I can count to ten.", blend:"ten…", hint:"Tongue taps. Ten!"}
+      ],
+      talk:[{"q":"How many hands do you have?","pic":"🙌","options":[{"pic":"2️⃣","text":"I have two hands.","keys":["two"]},{"pic":"🔟","text":"I have ten fingers.","keys":["ten"]}],"reply":"Super counting! Good talking!"},{"q":"Can you count to ten?","pic":"🔢","options":[{"pic":"⭐","text":"Yes, I can!","keys":["yes","can"],"after":"Let's count! One, two, three, four, five, six, seven, eight, nine, ten!"},{"pic":"🤝","text":"Let's count together!","keys":["count","together"],"after":"Okay! One, two, three, four, five, six, seven, eight, nine, ten!"}],"reply":"Great counting!"}]
+    },
+    {
+      id:"ox-colours", group:"oxford", num:3, title:"Unit 3 · Colours 颜色", ico:"🎨",
+      intro:"Colours all around us! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"red", ipa:"/red/", pic:"🔴", sentence:"The apple is red.", blend:"red…", hint:"Like an apple. Red!"},
+        {word:"blue", ipa:"/bluː/", pic:"🔵", sentence:"The sky is blue today.", blend:"blue…", hint:"Like the sky. Blue!"},
+        {word:"yellow", ipa:"/ˈjel.əʊ/", pic:"🟡", sentence:"The banana is yellow.", blend:"yel… low…", hint:"Like a banana. Yellow!"},
+        {word:"green", ipa:"/ɡriːn/", pic:"🟢", sentence:"The grass is green.", blend:"green…", hint:"Like grass. Green!"},
+        {word:"orange", ipa:"/ˈɒr.ɪndʒ/", pic:"🟠", sentence:"I like orange juice.", blend:"or… ange…", hint:"Like an orange. Orange!"},
+        {word:"pink", ipa:"/pɪŋk/", pic:"🩷", sentence:"The flower is pink.", blend:"pink…", hint:"Soft and sweet. Pink!"},
+        {word:"purple", ipa:"/ˈpɜː.pəl/", pic:"🟣", sentence:"Grapes can be purple.", blend:"pur… ple…", hint:"Like grapes. Purple!"},
+        {word:"brown", ipa:"/braʊn/", pic:"🟤", sentence:"The bear is brown.", blend:"brown…", hint:"Like a bear. Brown!"},
+        {word:"black", ipa:"/blæk/", pic:"⚫", sentence:"The cat is black.", blend:"black…", hint:"Dark as night. Black!"},
+        {word:"white", ipa:"/waɪt/", pic:"⚪", sentence:"Snow is white and cold.", blend:"white…", hint:"Like snow. White!"}
+      ],
+      talk:[{"q":"What colour is the sky?","pic":"☁️","options":[{"pic":"🔵","text":"The sky is blue.","keys":["blue"]},{"pic":"⚪","text":"The cloud is white.","keys":["white"]}],"reply":"Beautiful colours! Good talking!"},{"q":"What is your favourite colour?","pic":"🎨","options":[{"pic":"🔴","text":"I like red.","keys":["red"]},{"pic":"🟢","text":"I like green.","keys":["green"]},{"pic":"🩷","text":"I like pink.","keys":["pink"]}],"reply":"What a nice colour!"}]
+    },
+    {
+      id:"ox-animals", group:"oxford", num:4, title:"Unit 4 · Animals 小动物", ico:"🐶",
+      intro:"Animals! Listen to their sounds! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"cat", ipa:"/kæt/", pic:"🐱", sentence:"The cat is sleeping on the mat.", blend:"c… a… t…", hint:"Meow! Cat!"},
+        {word:"dog", ipa:"/dɒɡ/", pic:"🐶", sentence:"The dog runs in the park.", blend:"d… o… g…", hint:"Woof woof! Dog!"},
+        {word:"bird", ipa:"/bɜːd/", pic:"🐦", sentence:"The bird sings in the tree.", blend:"bird…", hint:"Tweet tweet! Bird!"},
+        {word:"fish", ipa:"/fɪʃ/", pic:"🐟", sentence:"The fish swims in the river.", blend:"f… i… sh…", hint:"Splash splash! Fish!"},
+        {word:"rabbit", ipa:"/ˈræb.ɪt/", pic:"🐰", sentence:"The rabbit has long ears.", blend:"ra… bbit…", hint:"Hop hop! Rabbit!"},
+        {word:"duck", ipa:"/dʌk/", pic:"🦆", sentence:"The duck swims on the pond.", blend:"d… u… ck…", hint:"Quack quack! Duck!"},
+        {word:"pig", ipa:"/pɪɡ/", pic:"🐷", sentence:"The pig is pink and fat.", blend:"p… i… g…", hint:"Oink oink! Pig!"},
+        {word:"cow", ipa:"/kaʊ/", pic:"🐮", sentence:"The cow eats green grass.", blend:"cow…", hint:"Moo moo! Cow!"},
+        {word:"horse", ipa:"/hɔːs/", pic:"🐴", sentence:"The horse runs very fast.", blend:"horse…", hint:"Clip clop! Horse!"},
+        {word:"frog", ipa:"/frɒɡ/", pic:"🐸", sentence:"The frog jumps into the water.", blend:"fr… o… g…", hint:"Ribbit ribbit! Frog!"}
+      ],
+      talk:[{"q":"What animal do you like?","pic":"🐾","options":[{"pic":"🐱","text":"I like cats.","keys":["cat"]},{"pic":"🐶","text":"I like dogs.","keys":["dog"]},{"pic":"🐰","text":"I like rabbits.","keys":["rabbit"]}],"reply":"Cute animals! Good talking!"},{"q":"What can a bird do?","pic":"🐦","options":[{"pic":"🐦","text":"A bird can fly.","keys":["fly"]},{"pic":"🎵","text":"A bird can sing.","keys":["sing"]}],"reply":"Yes! Good talking!"}]
+    },
+    {
+      id:"ox-family", group:"oxford", num:1, title:"Unit 1 · Family 家人", ico:"👨‍👩‍👧",
+      intro:"My family! People we love! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"father", ipa:"/ˈfɑː.ðər/", pic:"👨", sentence:"My father is tall and kind.", blend:"fa… ther…", hint:"Dad! Father!"},
+        {word:"mother", ipa:"/ˈmʌð.ər/", pic:"👩", sentence:"My mother cooks yummy food.", blend:"mo… ther…", hint:"Mum! Mother!"},
+        {word:"brother", ipa:"/ˈbrʌð.ər/", pic:"👦", sentence:"My brother plays football with me.", blend:"bro… ther…", hint:"Brother!"},
+        {word:"sister", ipa:"/ˈsɪs.tər/", pic:"👧", sentence:"My sister is kind to me.", blend:"sis… ter…", hint:"Kind sister!"},
+        {word:"baby", ipa:"/ˈbeɪ.bi/", pic:"👶", sentence:"The baby is sleeping now.", blend:"ba… by…", hint:"Shh… baby!"},
+        {word:"grandpa", ipa:"/ˈɡræn.pɑː/", pic:"👴", sentence:"Grandpa tells me stories.", blend:"grand… pa…", hint:"Grandpa!"},
+        {word:"grandma", ipa:"/ˈɡræn.mɑː/", pic:"👵", sentence:"Grandma makes sweet cakes.", blend:"grand… ma…", hint:"Grandma!"},
+        {word:"boy", ipa:"/bɔɪ/", pic:"🧒", sentence:"The boy is riding a bike.", blend:"boy…", hint:"Boy!"},
+        {word:"girl", ipa:"/ɡɜːl/", pic:"👧", sentence:"The girl is dancing happily.", blend:"girl…", hint:"Girl!"},
+        {word:"family", ipa:"/ˈfæm.əl.i/", pic:"👨‍👩‍👧", sentence:"I love my family.", blend:"fa… mi… ly…", hint:"My family!"}
+      ],
+      talk:[{"q":"Who do you love?","pic":"💛","options":[{"pic":"👩","text":"I love my mother.","keys":["mother","mum","mom"]},{"pic":"👨","text":"I love my father.","keys":["father","dad"]}],"reply":"Sweet! Good talking!"},{"q":"Do you have a brother or a sister?","pic":"👨‍👩‍👧","options":[{"pic":"👦","text":"I have a brother.","keys":["brother"]},{"pic":"👧","text":"I have a sister.","keys":["sister"]}],"reply":"Lovely family!"}]
+    },
+    {
+      id:"ox-school", group:"oxford", num:2, title:"Unit 2 · School 学校用品", ico:"🎒",
+      intro:"At school! Things in my bag! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"book", ipa:"/bʊk/", pic:"📖", sentence:"I read a book every day.", blend:"b… oo… k…", hint:"Open the book!"},
+        {word:"pencil", ipa:"/ˈpen.səl/", pic:"✏️", sentence:"My pencil is yellow.", blend:"pen… cil…", hint:"Yellow pencil!"},
+        {word:"ruler", ipa:"/ˈruː.lər/", pic:"📏", sentence:"The ruler is long and straight.", blend:"ru… ler…", hint:"Draw a line. Ruler!"},
+        {word:"bag", ipa:"/bæɡ/", pic:"🎒", sentence:"My bag is heavy today.", blend:"b… a… g…", hint:"School bag!"},
+        {word:"desk", ipa:"/desk/", pic:"🪑", sentence:"The book is on the desk.", blend:"desk…", hint:"Desk!"},
+        {word:"chair", ipa:"/tʃeər/", pic:"💺", sentence:"Please sit on the chair.", blend:"chair…", hint:"Sit down. Chair!"},
+        {word:"teacher", ipa:"/ˈtiː.tʃər/", pic:"👩‍🏫", sentence:"My teacher is very kind.", blend:"tea… cher…", hint:"Teacher!"},
+        {word:"school", ipa:"/skuːl/", pic:"🏫", sentence:"I go to school by bus.", blend:"school…", hint:"School!"},
+        {word:"classroom", ipa:"/ˈklɑːs.ruːm/", pic:"🚪", sentence:"Our classroom is big and bright.", blend:"class… room…", hint:"Classroom!"},
+        {word:"blackboard", ipa:"/ˈblæk.bɔːd/", pic:"⬛", sentence:"The teacher writes on the blackboard.", blend:"black… board…", hint:"Blackboard!"}
+      ],
+      talk:[{"q":"What is in your bag?","pic":"🎒","options":[{"pic":"📖","text":"A book is in my bag.","keys":["book"]},{"pic":"✏️","text":"A pencil is in my bag.","keys":["pencil"]}],"reply":"Good school things! Good talking!"},{"q":"Do you like school?","pic":"🏫","options":[{"pic":"⭐","text":"Yes, I do!","keys":["yes"]},{"pic":"🤝","text":"I like my teacher.","keys":["teacher"]}],"reply":"Happy school days!"}]
+    },
+    {
+      id:"ox-food", group:"oxford", num:3, title:"Unit 3 · Food 食物", ico:"🍞",
+      intro:"Yummy food! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"rice", ipa:"/raɪs/", pic:"🍚", sentence:"I eat rice for lunch.", blend:"rice…", hint:"Yummy rice!"},
+        {word:"bread", ipa:"/bred/", pic:"🍞", sentence:"The bread is soft and warm.", blend:"bread…", hint:"Soft bread!"},
+        {word:"milk", ipa:"/mɪlk/", pic:"🥛", sentence:"I drink milk every morning.", blend:"m… i… lk…", hint:"Mmm… milk!"},
+        {word:"egg", ipa:"/eɡ/", pic:"🥚", sentence:"I eat an egg for breakfast.", blend:"e… gg…", hint:"Crack! Egg!"},
+        {word:"apple", ipa:"/ˈæp.əl/", pic:"🍎", sentence:"I eat an apple every day.", blend:"a… pple…", hint:"Red apple!"},
+        {word:"banana", ipa:"/bəˈnɑː.nə/", pic:"🍌", sentence:"The monkey likes bananas.", blend:"ba… na… na…", hint:"Yellow banana!"},
+        {word:"cake", ipa:"/keɪk/", pic:"🍰", sentence:"The cake is sweet and yummy.", blend:"cake…", hint:"Sweet cake!"},
+        {word:"water", ipa:"/ˈwɔː.tər/", pic:"💧", sentence:"Please drink some water.", blend:"wa… ter…", hint:"Water!"},
+        {word:"juice", ipa:"/dʒuːs/", pic:"🧃", sentence:"I like orange juice.", blend:"juice…", hint:"Juice!"},
+        {word:"soup", ipa:"/suːp/", pic:"🍲", sentence:"The soup is hot and tasty.", blend:"soup…", hint:"Hot soup!"}
+      ],
+      talk:[{"q":"What do you like to eat?","pic":"🍽️","options":[{"pic":"🍚","text":"I like rice.","keys":["rice"]},{"pic":"🍰","text":"I like cake.","keys":["cake"]},{"pic":"🍎","text":"I like apples.","keys":["apple"]}],"reply":"Yummy! Good talking!"},{"q":"What do you drink?","pic":"🥛","options":[{"pic":"🥛","text":"I drink milk.","keys":["milk"]},{"pic":"💧","text":"I drink water.","keys":["water"]}],"reply":"Good and healthy!"}]
+    },
+    {
+      id:"ox-body", group:"oxford", num:4, title:"Unit 4 · My Body 身体", ico:"🙌",
+      intro:"My body! Touch and say! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"head", ipa:"/hed/", pic:"🗣️", sentence:"Touch your head, please.", blend:"head…", hint:"Touch your head!"},
+        {word:"eye", ipa:"/aɪ/", pic:"👁️", sentence:"I see with my eye.", blend:"eye…", hint:"Blink blink. Eye!"},
+        {word:"nose", ipa:"/nəʊz/", pic:"👃", sentence:"I smell flowers with my nose.", blend:"nose…", hint:"Sniff sniff. Nose!"},
+        {word:"mouth", ipa:"/maʊθ/", pic:"👄", sentence:"Open your mouth and say ah.", blend:"mouth…", hint:"Open wide. Mouth!"},
+        {word:"ear", ipa:"/ɪər/", pic:"👂", sentence:"I hear music with my ear.", blend:"ear…", hint:"Listen! Ear!"},
+        {word:"hand", ipa:"/hænd/", pic:"✋", sentence:"Raise your hand, please.", blend:"h… a… nd…", hint:"Wave your hand!"},
+        {word:"arm", ipa:"/ɑːm/", pic:"💪", sentence:"My arm is strong.", blend:"arm…", hint:"Strong arm!"},
+        {word:"leg", ipa:"/leɡ/", pic:"🦵", sentence:"My leg can kick the ball.", blend:"leg…", hint:"Kick! Leg!"},
+        {word:"foot", ipa:"/fʊt/", pic:"🦶", sentence:"My foot is in my shoe.", blend:"foot…", hint:"Stomp stomp. Foot!"},
+        {word:"hair", ipa:"/heər/", pic:"💇", sentence:"Her hair is long and black.", blend:"hair…", hint:"Long hair!"}
+      ],
+      talk:[{"q":"What can you do with your hands?","pic":"🙌","options":[{"pic":"👏","text":"I can clap my hands.","keys":["clap"]},{"pic":"👋","text":"I can wave my hand.","keys":["wave"]}],"reply":"Great body words! Good talking!"},{"q":"Can you touch your nose?","pic":"👃","options":[{"pic":"⭐","text":"Yes, I can!","keys":["yes","can"]},{"pic":"👃","text":"This is my nose.","keys":["nose"]}],"reply":"Well done!"}]
+    },
+    {
+      id:"ox-num20", group:"oxford", num:1, title:"Unit 1 · Numbers 11-20 数字", ico:"🔟",
+      intro:"Numbers eleven to twenty! Count higher! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"eleven", ipa:"/ɪˈlev.ən/", pic:"🔢", sentence:"Eleven stars are in the sky.", blend:"e… lev… en…", hint:"Ten and one. Eleven!"},
+        {word:"twelve", ipa:"/twelv/", pic:"🕛", sentence:"Twelve months make a year.", blend:"twelve…", hint:"Twelve!"},
+        {word:"thirteen", ipa:"/ˌθɜːˈtiːn/", pic:"🔢", sentence:"Thirteen birds sit on the wire.", blend:"thir… teen…", hint:"Thirteen!"},
+        {word:"fourteen", ipa:"/ˌfɔːˈtiːn/", pic:"🔢", sentence:"Fourteen candles shine brightly.", blend:"four… teen…", hint:"Fourteen!"},
+        {word:"fifteen", ipa:"/ˌfɪfˈtiːn/", pic:"🔢", sentence:"Fifteen apples fill the basket.", blend:"fif… teen…", hint:"Fifteen!"},
+        {word:"sixteen", ipa:"/ˌsɪkˈstiːn/", pic:"🔢", sentence:"Sixteen ducks swim together.", blend:"six… teen…", hint:"Sixteen!"},
+        {word:"seventeen", ipa:"/ˌsev.ənˈtiːn/", pic:"🔢", sentence:"Seventeen flowers bloom in spring.", blend:"sev… en… teen…", hint:"Seventeen!"},
+        {word:"eighteen", ipa:"/ˌeɪˈtiːn/", pic:"🔢", sentence:"Eighteen children play in the park.", blend:"eight… een…", hint:"Eighteen!"},
+        {word:"nineteen", ipa:"/ˌnaɪnˈtiːn/", pic:"🔢", sentence:"Nineteen balloons fly up high.", blend:"nine… teen…", hint:"Nineteen!"},
+        {word:"twenty", ipa:"/ˈtwen.ti/", pic:"🔢", sentence:"I can count to twenty.", blend:"twen… ty…", hint:"Twenty!"}
+      ],
+      talk:[{"q":"Can you count to twenty?","pic":"🔢","options":[{"pic":"⭐","text":"Yes, I can!","keys":["yes","can"],"after":"Let's count! Eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty!"},{"pic":"🤝","text":"Let's count together!","keys":["count","together"],"after":"Okay! Eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty!"}],"reply":"Super counting!"},{"q":"How many fingers and toes?","pic":"🙌","options":[{"pic":"🔢","text":"Twenty!","keys":["twenty"]},{"pic":"🔟","text":"Ten fingers!","keys":["ten"]}],"reply":"Clever counting! Good talking!"}]
+    },
+    {
+      id:"ox-wild", group:"oxford", num:2, title:"Unit 2 · Wild Animals 野生动物", ico:"🦁",
+      intro:"Wild animals! Big and strong! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"lion", ipa:"/ˈlaɪ.ən/", pic:"🦁", sentence:"The lion is the king of animals.", blend:"li… on…", hint:"Roar! Lion!"},
+        {word:"tiger", ipa:"/ˈtaɪ.ɡər/", pic:"🐯", sentence:"The tiger has orange stripes.", blend:"ti… ger…", hint:"Stripes! Tiger!"},
+        {word:"elephant", ipa:"/ˈel.ɪ.fənt/", pic:"🐘", sentence:"The elephant is very big.", blend:"e… le… phant…", hint:"Big elephant!"},
+        {word:"monkey", ipa:"/ˈmʌŋ.ki/", pic:"🐵", sentence:"The monkey climbs the tree.", blend:"mon… key…", hint:"Climb climb! Monkey!"},
+        {word:"panda", ipa:"/ˈpæn.də/", pic:"🐼", sentence:"The panda eats bamboo.", blend:"pan… da…", hint:"Black and white panda!"},
+        {word:"zebra", ipa:"/ˈzeb.rə/", pic:"🦓", sentence:"The zebra has black and white stripes.", blend:"ze… bra…", hint:"Stripes! Zebra!"},
+        {word:"giraffe", ipa:"/dʒɪˈrɑːf/", pic:"🦒", sentence:"The giraffe has a long neck.", blend:"gi… raffe…", hint:"Long neck! Giraffe!"},
+        {word:"bear", ipa:"/beər/", pic:"🐻", sentence:"The bear sleeps in winter.", blend:"bear…", hint:"Big bear!"},
+        {word:"wolf", ipa:"/wʊlf/", pic:"🐺", sentence:"The wolf howls at the moon.", blend:"wolf…", hint:"Howl! Wolf!"},
+        {word:"kangaroo", ipa:"/ˌkæŋ.ɡərˈuː/", pic:"🦘", sentence:"The kangaroo jumps very high.", blend:"kan… ga… roo…", hint:"Jump jump! Kangaroo!"}
+      ],
+      talk:[{"q":"Which animal is very big?","pic":"🐘","options":[{"pic":"🐘","text":"The elephant is big.","keys":["elephant"]},{"pic":"🦒","text":"The giraffe is tall.","keys":["giraffe"]}],"reply":"Wow! Good talking!"},{"q":"What animal do you want to see?","pic":"🦁","options":[{"pic":"🐼","text":"I want to see a panda.","keys":["panda"]},{"pic":"🦁","text":"I want to see a lion.","keys":["lion"]}],"reply":"Let's go to the zoo!"}]
+    },
+    {
+      id:"ox-fruit", group:"oxford", num:3, title:"Unit 3 · Fruit 水果", ico:"🍎",
+      intro:"Sweet fruit! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"pear", ipa:"/peər/", pic:"🍐", sentence:"The pear is sweet and juicy.", blend:"pear…", hint:"Sweet pear!"},
+        {word:"grape", ipa:"/ɡreɪp/", pic:"🍇", sentence:"I eat a grape for a snack.", blend:"grape…", hint:"Purple grape!"},
+        {word:"peach", ipa:"/piːtʃ/", pic:"🍑", sentence:"The peach is soft and pink.", blend:"peach…", hint:"Soft peach!"},
+        {word:"lemon", ipa:"/ˈlem.ən/", pic:"🍋", sentence:"The lemon tastes very sour.", blend:"le… mon…", hint:"Sour lemon!"},
+        {word:"mango", ipa:"/ˈmæŋ.ɡəʊ/", pic:"🥭", sentence:"The mango is sweet and yellow.", blend:"man… go…", hint:"Sweet mango!"},
+        {word:"strawberry", ipa:"/ˈstrɔː.bər.i/", pic:"🍓", sentence:"The strawberry is red and sweet.", blend:"straw… ber… ry…", hint:"Red strawberry!"},
+        {word:"cherry", ipa:"/ˈtʃer.i/", pic:"🍒", sentence:"The cherry is small and round.", blend:"cher… ry…", hint:"Small cherry!"},
+        {word:"watermelon", ipa:"/ˈwɔː.təˌmel.ən/", pic:"🍉", sentence:"Watermelon is cool in summer.", blend:"wa… ter… mel… on…", hint:"Big watermelon!"},
+        {word:"pineapple", ipa:"/ˈpaɪnˌæp.əl/", pic:"🍍", sentence:"The pineapple has spiky leaves.", blend:"pine… ap… ple…", hint:"Pineapple!"},
+        {word:"coconut", ipa:"/ˈkəʊ.kə.nʌt/", pic:"🥥", sentence:"Coconut milk tastes sweet.", blend:"co… co… nut…", hint:"Coconut!"}
+      ],
+      talk:[{"q":"What fruit do you like?","pic":"🍓","options":[{"pic":"🍓","text":"I like strawberries.","keys":["strawberry","strawberries"]},{"pic":"🍉","text":"I like watermelon.","keys":["watermelon"]}],"reply":"Yummy fruit! Good talking!"},{"q":"Is a lemon sweet or sour?","pic":"🍋","options":[{"pic":"🍋","text":"A lemon is sour.","keys":["sour"]},{"pic":"🍑","text":"A peach is sweet.","keys":["sweet"]}],"reply":"Yes! Good talking!"}]
+    },
+    {
+      id:"ox-clothes", group:"oxford", num:4, title:"Unit 4 · Clothes 衣服", ico:"👕",
+      intro:"Clothes we wear! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"shirt", ipa:"/ʃɜːt/", pic:"👕", sentence:"My shirt is blue today.", blend:"shirt…", hint:"Blue shirt!"},
+        {word:"dress", ipa:"/dres/", pic:"👗", sentence:"Her dress is pink and pretty.", blend:"dress…", hint:"Pretty dress!"},
+        {word:"skirt", ipa:"/skɜːt/", pic:"👗", sentence:"The skirt spins when she dances.", blend:"skirt…", hint:"Spin spin. Skirt!"},
+        {word:"trousers", ipa:"/ˈtraʊ.zəz/", pic:"👖", sentence:"My trousers are long and warm.", blend:"trou… sers…", hint:"Trousers!"},
+        {word:"shoes", ipa:"/ʃuːz/", pic:"👟", sentence:"My shoes are new and white.", blend:"shoes…", hint:"New shoes!"},
+        {word:"socks", ipa:"/sɒks/", pic:"🧦", sentence:"I wear socks on my feet.", blend:"socks…", hint:"Warm socks!"},
+        {word:"hat", ipa:"/hæt/", pic:"🎩", sentence:"Dad has a black hat.", blend:"h… a… t…", hint:"Hat!"},
+        {word:"coat", ipa:"/kəʊt/", pic:"🧥", sentence:"Wear a coat, it is cold.", blend:"coat…", hint:"Warm coat!"},
+        {word:"gloves", ipa:"/ɡlʌvz/", pic:"🧤", sentence:"Gloves keep my hands warm.", blend:"gloves…", hint:"Warm gloves!"},
+        {word:"scarf", ipa:"/skɑːf/", pic:"🧣", sentence:"The scarf is soft and red.", blend:"scarf…", hint:"Soft scarf!"}
+      ],
+      talk:[{"q":"What do you wear in winter?","pic":"🧥","options":[{"pic":"🧥","text":"I wear a coat.","keys":["coat"]},{"pic":"🧤","text":"I wear gloves.","keys":["gloves"]}],"reply":"Warm and cosy! Good talking!"},{"q":"What colour is your shirt?","pic":"👕","options":[{"pic":"🔵","text":"My shirt is blue.","keys":["blue"]},{"pic":"⚪","text":"My shirt is white.","keys":["white"]}],"reply":"Nice shirt!"}]
+    },
+    {
+      id:"ox-weather", group:"oxford", num:1, title:"Unit 1 · Weather 天气", ico:"🌦️",
+      intro:"Weather today! Look at the sky! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"sunny", ipa:"/ˈsʌn.i/", pic:"☀️", sentence:"It is sunny and warm today.", blend:"sun… ny…", hint:"Sunshine! Sunny!"},
+        {word:"rainy", ipa:"/ˈreɪ.ni/", pic:"🌧️", sentence:"It is rainy, take an umbrella.", blend:"rai… ny…", hint:"Drip drop. Rainy!"},
+        {word:"cloudy", ipa:"/ˈklaʊ.di/", pic:"☁️", sentence:"It is cloudy in the sky.", blend:"clou… dy…", hint:"Cloudy!"},
+        {word:"windy", ipa:"/ˈwɪn.di/", pic:"💨", sentence:"It is windy, hold your hat.", blend:"win… dy…", hint:"Whoosh! Windy!"},
+        {word:"snowy", ipa:"/ˈsnəʊ.i/", pic:"❄️", sentence:"It is snowy and cold outside.", blend:"snow… y…", hint:"Snowflakes! Snowy!"},
+        {word:"hot", ipa:"/hɒt/", pic:"🥵", sentence:"Summer days are hot.", blend:"hot…", hint:"Hot hot!"},
+        {word:"cold", ipa:"/kəʊld/", pic:"🥶", sentence:"Winter days are cold.", blend:"cold…", hint:"Brrr! Cold!"},
+        {word:"warm", ipa:"/wɔːm/", pic:"🌤️", sentence:"Spring is warm and nice.", blend:"warm…", hint:"Warm!"},
+        {word:"cool", ipa:"/kuːl/", pic:"🍂", sentence:"Autumn is cool and windy.", blend:"cool…", hint:"Cool!"},
+        {word:"rainbow", ipa:"/ˈreɪn.bəʊ/", pic:"🌈", sentence:"A rainbow shines after the rain.", blend:"rain… bow…", hint:"Pretty rainbow!"}
+      ],
+      talk:[{"q":"How is the weather today?","pic":"🌦️","options":[{"pic":"☀️","text":"It is sunny today.","keys":["sunny"]},{"pic":"🌧️","text":"It is rainy today.","keys":["rainy"]}],"reply":"Good weather talk!"},{"q":"What do you take on a rainy day?","pic":"☂️","options":[{"pic":"☂️","text":"I take an umbrella.","keys":["umbrella"]},{"pic":"🧥","text":"I wear a coat.","keys":["coat"]}],"reply":"Smart! Good talking!"}]
+    },
+    {
+      id:"ox-seasons", group:"oxford", num:2, title:"Unit 2 · Seasons 四季", ico:"🌸",
+      intro:"Four seasons! Spring, summer, autumn, winter! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"spring", ipa:"/sprɪŋ/", pic:"🌸", sentence:"Flowers bloom in spring.", blend:"spring…", hint:"Flowers! Spring!"},
+        {word:"summer", ipa:"/ˈsʌm.ər/", pic:"🏖️", sentence:"We swim in summer.", blend:"sum… mer…", hint:"Hot summer!"},
+        {word:"autumn", ipa:"/ˈɔː.təm/", pic:"🍂", sentence:"Leaves fall in autumn.", blend:"au… tumn…", hint:"Falling leaves. Autumn!"},
+        {word:"winter", ipa:"/ˈwɪn.tər/", pic:"⛄", sentence:"Snow falls in winter.", blend:"win… ter…", hint:"Snowman! Winter!"},
+        {word:"flower", ipa:"/ˈflaʊ.ər/", pic:"🌼", sentence:"The flower smells sweet.", blend:"flow… er…", hint:"Pretty flower!"},
+        {word:"leaf", ipa:"/liːf/", pic:"🍃", sentence:"A leaf falls from the tree.", blend:"leaf…", hint:"Green leaf!"},
+        {word:"snow", ipa:"/snəʊ/", pic:"❄️", sentence:"Snow is white and cold.", blend:"snow…", hint:"White snow!"},
+        {word:"sun", ipa:"/sʌn/", pic:"☀️", sentence:"The sun shines in the sky.", blend:"sun…", hint:"Bright sun!"},
+        {word:"rain", ipa:"/reɪn/", pic:"🌧️", sentence:"Rain falls on the roof.", blend:"rain…", hint:"Drip drop. Rain!"},
+        {word:"wind", ipa:"/wɪnd/", pic:"💨", sentence:"The wind blows the leaves.", blend:"wind…", hint:"Whoosh! Wind!"}
+      ],
+      talk:[{"q":"Which season do you like?","pic":"🌸","options":[{"pic":"🌸","text":"I like spring.","keys":["spring"]},{"pic":"🏖️","text":"I like summer.","keys":["summer"]},{"pic":"⛄","text":"I like winter.","keys":["winter"]}],"reply":"Lovely seasons! Good talking!"},{"q":"What do you do in winter?","pic":"⛄","options":[{"pic":"⛄","text":"I make a snowman.","keys":["snowman"]},{"pic":"🧣","text":"I wear a scarf.","keys":["scarf"]}],"reply":"Fun winter days!"}]
+    },
+    {
+      id:"ox-actions", group:"oxford", num:3, title:"Unit 3 · Actions 动作和运动", ico:"🏃",
+      intro:"Actions! Move your body! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"run", ipa:"/rʌn/", pic:"🏃", sentence:"I run fast in the park.", blend:"run…", hint:"Fast fast! Run!"},
+        {word:"jump", ipa:"/dʒʌmp/", pic:"🤾", sentence:"I jump up and down.", blend:"jump…", hint:"Boing! Jump!"},
+        {word:"swim", ipa:"/swɪm/", pic:"🏊", sentence:"I swim in the pool.", blend:"swim…", hint:"Splash! Swim!"},
+        {word:"sing", ipa:"/sɪŋ/", pic:"🎤", sentence:"I sing a happy song.", blend:"sing…", hint:"La la la! Sing!"},
+        {word:"dance", ipa:"/dɑːns/", pic:"💃", sentence:"I dance to the music.", blend:"dance…", hint:"Dance dance!"},
+        {word:"read", ipa:"/riːd/", pic:"📖", sentence:"I read a story book.", blend:"read…", hint:"Read read!"},
+        {word:"write", ipa:"/raɪt/", pic:"✏️", sentence:"I write my name.", blend:"write…", hint:"Write write!"},
+        {word:"draw", ipa:"/drɔː/", pic:"🎨", sentence:"I draw a picture of my house.", blend:"draw…", hint:"Draw draw!"},
+        {word:"play", ipa:"/pleɪ/", pic:"⚽", sentence:"I play football with friends.", blend:"play…", hint:"Play play!"},
+        {word:"sleep", ipa:"/sliːp/", pic:"😴", sentence:"I sleep early at night.", blend:"sleep…", hint:"Shh… sleep!"}
+      ],
+      talk:[{"q":"What can you do?","pic":"🏃","options":[{"pic":"🏊","text":"I can swim.","keys":["swim"]},{"pic":"🎤","text":"I can sing.","keys":["sing"]},{"pic":"💃","text":"I can dance.","keys":["dance"]}],"reply":"Great actions! Good talking!"},{"q":"Do you like running?","pic":"🏃","options":[{"pic":"⭐","text":"Yes, I do!","keys":["yes"]},{"pic":"⚽","text":"I like playing football.","keys":["play","playing","football"]}],"reply":"Strong and happy!"}]
+    },
+    {
+      id:"ox-places", group:"oxford", num:4, title:"Unit 4 · Places 场所", ico:"🏫",
+      intro:"Places we go! Word first, then a phrase, then the sentence!",
+      words:[
+        {word:"park", ipa:"/pɑːk/", pic:"🌳", sentence:"We play in the park.", blend:"park…", hint:"Green park!"},
+        {word:"zoo", ipa:"/zuː/", pic:"🦁", sentence:"We see pandas at the zoo.", blend:"zoo…", hint:"Zoo animals!"},
+        {word:"library", ipa:"/ˈlaɪ.brər.i/", pic:"📚", sentence:"I read books in the library.", blend:"li… bra… ry…", hint:"Quiet library!"},
+        {word:"shop", ipa:"/ʃɒp/", pic:"🛒", sentence:"Mum buys food at the shop.", blend:"shop…", hint:"Shop!"},
+        {word:"hospital", ipa:"/ˈhɒs.pɪ.təl/", pic:"🏥", sentence:"The doctor works in a hospital.", blend:"hos… pi… tal…", hint:"Hospital!"},
+        {word:"farm", ipa:"/fɑːm/", pic:"🚜", sentence:"Cows and pigs live on a farm.", blend:"farm…", hint:"Farm!"},
+        {word:"beach", ipa:"/biːtʃ/", pic:"🏖️", sentence:"We build sandcastles on the beach.", blend:"beach…", hint:"Sandy beach!"},
+        {word:"garden", ipa:"/ˈɡɑː.dən/", pic:"🌻", sentence:"Flowers grow in the garden.", blend:"gar… den…", hint:"Pretty garden!"},
+        {word:"cinema", ipa:"/ˈsɪn.ə.mə/", pic:"🎬", sentence:"We watch a film at the cinema.", blend:"ci… ne… ma…", hint:"Cinema!"},
+        {word:"museum", ipa:"/mjuːˈziː.əm/", pic:"🏛️", sentence:"We learn history at the museum.", blend:"mu… se… um…", hint:"Museum!"}
+      ],
+      talk:[{"q":"Where do you want to go?","pic":"🗺️","options":[{"pic":"🦁","text":"I want to go to the zoo.","keys":["zoo"]},{"pic":"🌳","text":"I want to go to the park.","keys":["park"]}],"reply":"Fun places! Good talking!"},{"q":"Where do you read books?","pic":"📚","options":[{"pic":"📚","text":"In the library.","keys":["library"]},{"pic":"🏫","text":"At school.","keys":["school"]}],"reply":"Great reading!"}]
+    }
   ];
 
   /* praise pools live with the rewards code further down */
@@ -28816,6 +29151,7 @@
         countEl.innerHTML = doneCountHTML(done, rows.length,
           sec.querySelector("[data-zh-lesson]") ? " 节课" : " lessons");
       });
+    refreshTextbookCounts();
   }
   function saveDone(){
     if(!auth) return;
@@ -29710,6 +30046,411 @@
     if(Object.prototype.hasOwnProperty.call(groupOpen, G.id)) return !!groupOpen[G.id];
     return idx === 0; /* first group open by default, the rest folded */
   }
+
+  /* ---------- textbook grade structure (v1: grades 1-2) ----------
+     Subject -> Grade (1-6, 3-6 即将推出) -> Semester （上/下册，
+     collapsible) -> Unit (collapsible, with progress) -> lesson
+     rows (green ✓ when done). 语文 follows 人教版（统编）, 数学 and
+     英语 follow 上海教育出版社 （沪教版 / 沪教版牛津）. Lesson ids
+     point at the existing lesson objects, so stars, difficulty,
+     mistakes, completed marks, pinyin annotations and voices all
+     keep working exactly as before. English Basic Pronunciation
+     and RAZ stay below as 课外拓展. The selected grade is
+     remembered per subject and account on this device. */
+  var TEXTBOOK = {
+    english:{
+      book:"沪教版牛津英语（上海教育出版社）",
+      grades:{
+        1:[
+          {sem:"上册", units:[
+            {title:"Unit 1 · Greetings", sub:"问候", ico:"👋",
+             lessons:["ox-greet"]},
+            {title:"Unit 2 · Numbers", sub:"数字 1-10", ico:"🔢",
+             lessons:["ox-num10"]},
+            {title:"Unit 3 · Colours", sub:"颜色", ico:"🎨",
+             lessons:["ox-colours"]},
+            {title:"Unit 4 · Animals", sub:"小动物", ico:"🐶",
+             lessons:["ox-animals"]}]},
+          {sem:"下册", units:[
+            {title:"Unit 1 · Family", sub:"家人", ico:"👨‍👩‍👧",
+             lessons:["ox-family"]},
+            {title:"Unit 2 · School", sub:"学校用品", ico:"🎒",
+             lessons:["ox-school"]},
+            {title:"Unit 3 · Food", sub:"食物", ico:"🍞",
+             lessons:["ox-food"]},
+            {title:"Unit 4 · My Body", sub:"身体", ico:"🙌",
+             lessons:["ox-body"]}]}],
+        2:[
+          {sem:"上册", units:[
+            {title:"Unit 1 · Numbers 11-20", sub:"数字 11-20", ico:"🔟",
+             lessons:["ox-num20"]},
+            {title:"Unit 2 · Wild Animals", sub:"野生动物", ico:"🦁",
+             lessons:["ox-wild"]},
+            {title:"Unit 3 · Fruit", sub:"水果",
+             ico:"🍎", lessons:["ox-fruit"]},
+            {title:"Unit 4 · Clothes", sub:"衣服", ico:"👕",
+             lessons:["ox-clothes"]}]},
+          {sem:"下册", units:[
+            {title:"Unit 1 · Weather", sub:"天气", ico:"🌦️",
+             lessons:["ox-weather"]},
+            {title:"Unit 2 · Seasons", sub:"四季", ico:"🌸",
+             lessons:["ox-seasons"]},
+            {title:"Unit 3 · Actions", sub:"动作和运动", ico:"🏃",
+             lessons:["ox-actions"]},
+            {title:"Unit 4 · Places", sub:"场所", ico:"🏫",
+             lessons:["ox-places"]}]}]}},
+    math:{
+      book:"沪教版数学（上海教育出版社）",
+      grades:{
+        1:[
+          {sem:"上册", units:[
+            {title:"第一单元 · 10以内数的认识", sub:"数一数，比一比",
+             ico:"🔢",
+             lessons:["math-numbers", "math-position",
+               "math-classify"]},
+            {title:"第二单元 · 10以内加减法", sub:"加法和减法",
+             ico:"➕",
+             lessons:["math-add", "math-sub", "math-foureq"]},
+            {title:"第三单元 · 图形", sub:"认识图形", ico:"🔺",
+             lessons:["math-shapes"]}]},
+          {sem:"下册", units:[
+            {title:"第一单元 · 20以内加减法", sub:"凑十法和破十法",
+             ico:"🧮",
+             lessons:["math-maketen", "math-chain", "math-mixed",
+               "math-missing"]},
+            {title:"第二单元 · 100以内数的认识", sub:"比大小",
+             ico:"🐊", lessons:["math-compare"]},
+            {title:"第三单元 · 人民币与时间", sub:"钱币和钟表",
+             ico:"💰", lessons:["math-money", "math-clock"]}]}],
+        2:[
+          {sem:"上册", units:[
+            {title:"第一单元 · 乘法", sub:"乘法初步和乘法口诀",
+             ico:"✖️", lessons:["math-mul", "math-koujue"]},
+            {title:"第二单元 · 除法", sub:"平均分和除法初步",
+             ico:"➗", lessons:["math-div"]},
+            {title:"第三单元 · 长度单位", sub:"米和厘米",
+             ico:"📏", lessons:["math-units", "math-length2"]},
+            {title:"第四单元 · 找规律", sub:"数字和图形的秘密",
+             ico:"🔍", lessons:["math-pattern"]}]},
+          {sem:"下册", units:[
+            {title:"第一单元 · 100以内加减法", sub:"进位加和退位减",
+             ico:"🧮", lessons:["math-hundred"]},
+            {title:"第二单元 · 应用题", sub:"读懂题目，再列式计算",
+             ico:"🛒", lessons:["math-shop", "math-share"]},
+            {title:"第三单元 · 图形与统计", sub:"周长、面积和统计",
+             ico:"📐", lessons:["math-stats", "math-perim-area"]}]}]}},
+    chinese:{
+      book:"人教版（统编）语文",
+      grades:{
+        1:[
+          {sem:"上册", units:[
+            {title:"第一单元 · 识字", sub:"天和地，数字和大自然",
+             ico:"🌞",
+             lessons:["zh-char-tiandi", "zh-char-numbers",
+               "zh-char-nature", "zh-char-family"]},
+            {title:"第二单元 · 拼音", sub:"声母、韵母、声调和拼读",
+             ico:"🔤",
+             lessons:["zh-initials", "zh-finals", "zh-whole",
+               "zh-tones", "zh-blend"]},
+            {title:"第三单元 · 课文", sub:"秋天和月亮", ico:"🍂",
+             lessons:["zh-text-qiutian", "zh-text-xiaochuan",
+               "zh-poem-jiangnan", "zh-poem-hua"]},
+            {title:"第四单元 · 课文", sub:"四季和影子", ico:"🌸",
+             lessons:["zh-text-siji", "zh-text-yingzi",
+               "zh-text-biweiba", "zh-poem-feng"]},
+            {title:"第五单元 · 识字", sub:"小动物和学习用品",
+             ico:"🐶",
+             lessons:["zh-char-animals", "zh-char-life",
+               "zh-char-colors"]},
+            {title:"第六单元 · 课文", sub:"乌鸦和雪地", ico:"❄️",
+             lessons:["zh-text-wuya", "zh-text-xuedi",
+               "zh-poem-langyue", "zh-poem-e",
+               "zh-talk-animals"]}]},
+          {sem:"下册", units:[
+            {title:"第一单元 · 识字", sub:"春夏秋冬和姓氏歌",
+             ico:"🍂",
+             lessons:["zh-char-seasons", "zh-char-surnames",
+               "zh-char-qing", "zh-char-insects"]},
+            {title:"第二单元 · 课文", sub:"春天来了", ico:"🌸",
+             lessons:["zh-poem-chunxiao", "zh-poem-xiaochi",
+               "zh-text-sun"]},
+            {title:"第三单元 · 识字", sub:"学校生活", ico:"🏫",
+             lessons:["zh-char-school", "zh-char-actions",
+               "zh-char-food", "zh-char-traffic"]},
+            {title:"第四单元 · 课文", sub:"小公鸡和喜鹊", ico:"🐓",
+             lessons:["zh-text-gongji", "zh-text-shu",
+               "zh-poem-jingye", "zh-poem-chishang"]},
+            {title:"第五单元 · 古诗与说话", sub:"画鸡和看图说话",
+             ico:"🖼️",
+             lessons:["zh-poem-huaji", "zh-talk-life"]}]}],
+        2:[
+          {sem:"上册", units:[
+            {title:"第一单元 · 课文", sub:"小蝌蚪和大自然", ico:"🐸",
+             lessons:["zh-text-kedou", "zh-text-woshishenme",
+               "zh-poem-lushan", "zh-poem-deng"]},
+            {title:"第二单元 · 识字", sub:"树和花，天气", ico:"🌳",
+             lessons:["zh-char-trees", "zh-char-weather"]},
+            {title:"第三单元 · 课文", sub:"曹冲称象和黄山", ico:"🐘",
+             lessons:["zh-text-caochong", "zh-text-huangshan",
+               "zh-poem-xunyinzhe", "zh-poem-yeju"]},
+            {title:"第四单元 · 课文", sub:"故事和古诗", ico:"🐦",
+             lessons:["zh-text-zuojing", "zh-text-hanniao",
+               "zh-poem-chile", "zh-poem-meihua"]},
+            {title:"第五单元 · 古诗", sub:"珍惜粮食", ico:"🌾",
+             lessons:["zh-poem-minnong"]}]},
+          {sem:"下册", units:[
+            {title:"第一单元 · 课文", sub:"春天来了", ico:"🪁",
+             lessons:["zh-poem-cunju", "zh-poem-yongliu",
+               "zh-text-zhaochuntian"]},
+            {title:"第二单元 · 课文", sub:"雾和千人糕", ico:"🌫️",
+             lessons:["zh-text-wu", "zh-text-gao",
+               "zh-poem-zengwanglun"]},
+            {title:"第三单元 · 识字", sub:"神州大地和传统节日",
+             ico:"🏮",
+             lessons:["zh-char-homeland", "zh-char-festival",
+               "zh-char-meishi"]},
+            {title:"第四单元 · 古诗", sub:"绝句和望天门山",
+             ico:"📜",
+             lessons:["zh-poem-jueju", "zh-poem-caosong",
+               "zh-poem-xihu", "zh-poem-tianmen"]}]}]}}
+  };
+  var GRADE_NAMES = ["一年级", "二年级", "三年级", "四年级",
+    "五年级", "六年级"];
+  function gradeKeyFor(subject, user){
+    return "sunny-grade-v1:" + subject + ":"
+      + (user ? String(user).toLowerCase() : "device");
+  }
+  function selectedGrade(subject){
+    var v = null;
+    try{
+      v = window.localStorage.getItem(
+            gradeKeyFor(subject, currentUser()))
+        || window.localStorage.getItem(gradeKeyFor(subject, null));
+    }catch(e){}
+    var g = parseInt(v, 10);
+    return (g === 1 || g === 2) ? g : 1;
+  }
+  function setSelectedGrade(subject, grade){
+    try{
+      window.localStorage.setItem(gradeKeyFor(subject, null),
+        String(grade));
+      var user = currentUser();
+      if(user)
+        window.localStorage.setItem(gradeKeyFor(subject, user),
+          String(grade));
+    }catch(e){}
+  }
+  function tbDoneKey(subject, id){
+    return (subject === "english" ? "en:" : subject + ":") + id;
+  }
+  function tbGradeCounts(subject, grade, doneMap){
+    var total = 0, done = 0;
+    (TEXTBOOK[subject].grades[grade] || []).forEach(function(sem){
+      sem.units.forEach(function(unit){
+        unit.lessons.forEach(function(id){
+          total++;
+          if(doneMap[tbDoneKey(subject, id)]) done++;
+        });
+      });
+    });
+    return {done:done, total:total};
+  }
+  function gradeBarHTML(subject, doneMap){
+    var grade = selectedGrade(subject);
+    var btns = GRADE_NAMES.map(function(name, i){
+      var g = i + 1;
+      var label = subject === "chinese" ? rubyHTML(name) : name;
+      if(g > 2)
+        return '<button type="button" class="grade-btn" disabled'
+          + ' aria-label="' + name + '，即将推出">' + label
+          + '<span class="grade-prog">'
+          + (subject === "chinese" ? rubyHTML("即将推出")
+             : "即将推出")
+          + "</span></button>";
+      var c = tbGradeCounts(subject, g, doneMap);
+      return '<button type="button" class="grade-btn'
+        + (g === grade ? " active" : "") + '" data-grade="' + g
+        + '" aria-pressed="' + (g === grade) + '" aria-label="'
+        + name + "，" + c.total + "节课"
+        + (c.done ? "，已完成" + c.done + "节" : "") + '">'
+        + label + '<span class="grade-prog" data-grade-prog="' + g
+        + '">' + (c.done ? "✓ " + c.done + " / " : "")
+        + c.total + " 节课</span></button>";
+    }).join("");
+    return '<div class="grade-bar" role="group" aria-label="选择年级">'
+      + btns + "</div>"
+      + '<p class="book-line">📚 '
+      + (subject === "chinese"
+          ? rubyHTML(TEXTBOOK[subject].book)
+          : esc(TEXTBOOK[subject].book))
+      + " · "
+      + (subject === "chinese"
+          ? rubyHTML(GRADE_NAMES[grade - 1])
+          : GRADE_NAMES[grade - 1])
+      + "</p>";
+  }
+  function tbRowHTML(subject, id, idx, doneMap){
+    var done = !!doneMap[tbDoneKey(subject, id)];
+    if(subject === "english"){
+      var L = null;
+      for(var i = 0; i < LESSONS.length; i++)
+        if(LESSONS[i].id === id){ L = LESSONS[i]; break; }
+      if(!L) return "";
+      return '<button type="button" class="lesson-row'
+        + (done ? " done" : "") + '" data-lesson="'
+        + LESSONS.indexOf(L) + '" aria-label="Start '
+        + lessonLabel(L) + ", " + esc(L.title)
+        + (done ? ", completed 已完成" : "") + '">'
+        + '<span class="row-num" aria-hidden="true">' + (idx + 1)
+        + "</span>"
+        + '<span class="row-ico" aria-hidden="true">' + L.ico
+        + "</span>"
+        + '<span class="row-title">' + esc(L.title) + "</span>"
+        + '<span class="row-words" aria-hidden="true">'
+        + L.words.slice(0, 3).map(function(w){ return w.word; })
+            .join(" · ") + " …</span>"
+        + (done ? doneBadgeHTML() : "")
+        + '<span class="row-go" aria-hidden="true">▶</span></button>';
+    }
+    var Z = zhLessonById(subject, id);
+    if(!Z) return "";
+    return '<button type="button" class="lesson-row'
+      + (done ? " done" : "") + '" data-zh-lesson="' + Z.id
+      + '" aria-label="开始' + esc(Z.title)
+      + (done ? "，已完成" : "") + '">'
+      + '<span class="row-num" aria-hidden="true">' + (idx + 1)
+      + "</span>"
+      + '<span class="row-ico" aria-hidden="true">' + Z.ico + "</span>"
+      + '<span class="row-title">'
+      + subjectRuby(subject, Z.title) + "</span>"
+      + '<span class="row-words" aria-hidden="true">'
+      + subjectRuby(subject, Z.sub) + "</span>"
+      + (done ? doneBadgeHTML() : "")
+      + '<span class="row-go" aria-hidden="true">▶</span></button>';
+  }
+  function tbFoldOpen(key, dflt){
+    if(Object.prototype.hasOwnProperty.call(groupOpen, key))
+      return !!groupOpen[key];
+    return dflt;
+  }
+  function textbookHTML(subject, doneMap){
+    var grade = selectedGrade(subject);
+    var sems = TEXTBOOK[subject].grades[grade] || [];
+    return sems.map(function(sem, si){
+      var semKey = "tb:" + subject + ":" + grade + ":" + si;
+      var semOpen = tbFoldOpen(semKey, si === 0);
+      var semTotal = 0, semDone = 0;
+      var units = sem.units.map(function(unit, ui){
+        var unitKey = semKey + ":" + ui;
+        var unitOpen = tbFoldOpen(unitKey, si === 0 && ui === 0);
+        var uDone = 0;
+        var rows = unit.lessons.map(function(id, li){
+          if(doneMap[tbDoneKey(subject, id)]) uDone++;
+          return tbRowHTML(subject, id, li, doneMap);
+        }).join("");
+        semTotal += unit.lessons.length;
+        semDone += uDone;
+        var unitTitle = subject === "chinese"
+          ? rubyHTML(unit.title) : esc(unit.title);
+        var unitSub = subject === "chinese"
+          ? rubyHTML(unit.sub) : esc(unit.sub);
+        return '<div class="unit' + (unitOpen ? " open" : "") + '">'
+          + '<button type="button" class="unit-head" data-fold="'
+          + unitKey + '" aria-expanded="' + unitOpen
+          + '" aria-label="' + esc(unit.title) + "，"
+          + unit.lessons.length + "节课"
+          + (uDone ? "，已完成" + uDone + "节" : "")
+          + "。点一下" + (unitOpen ? "收起" : "展开") + '">'
+          + '<span class="unit-ico" aria-hidden="true">' + unit.ico
+          + "</span>"
+          + '<span class="unit-name">' + unitTitle
+          + '<span class="unit-sub">' + unitSub + "</span></span>"
+          + '<span class="tb-count">'
+          + doneCountHTML(uDone, unit.lessons.length,
+              subject === "chinese" ? rubyHTML(" 节课") : " 节课")
+          + "</span>"
+          + '<span class="unit-chev" aria-hidden="true">▾</span>'
+          + "</button>"
+          + '<div class="unit-rows">' + rows + "</div></div>";
+      }).join("");
+      var semTitle = GRADE_NAMES[grade - 1] + sem.sem;
+      return '<section class="panel semester tone' + (si % 2)
+        + (semOpen ? " open" : "") + '" aria-label="' + semTitle
+        + '">'
+        + '<button type="button" class="sem-head" data-fold="'
+        + semKey + '" aria-expanded="' + semOpen
+        + '" aria-label="' + semTitle + "，" + semTotal + "节课"
+        + (semDone ? "，已完成" + semDone + "节" : "")
+        + "。点一下" + (semOpen ? "收起" : "展开") + '">'
+        + '<span class="sem-name">'
+        + (subject === "chinese" ? rubyHTML(semTitle)
+           : esc(semTitle))
+        + "</span>"
+        + '<span class="tb-count">'
+        + doneCountHTML(semDone, semTotal,
+            subject === "chinese" ? rubyHTML(" 节课") : " 节课")
+        + "</span>"
+        + '<span class="sem-chev" aria-hidden="true">▾</span>'
+        + "</button>"
+        + '<div class="sem-body">' + units + "</div></section>";
+    }).join("");
+  }
+  function bindTextbook(root, subject){
+    Array.prototype.forEach.call(root.querySelectorAll("[data-grade]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          var g = parseInt(btn.getAttribute("data-grade"), 10);
+          if(g === selectedGrade(subject)) return;
+          setSelectedGrade(subject, g);
+          ding();
+          renderHome();
+        });
+      });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-fold]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          var key = btn.getAttribute("data-fold");
+          var box = btn.parentNode;
+          var nowOpen = !box.classList.contains("open");
+          box.classList.toggle("open", nowOpen);
+          btn.setAttribute("aria-expanded",
+            nowOpen ? "true" : "false");
+          groupOpen[key] = nowOpen;
+          try{
+            window.localStorage.setItem("sunny-groups-open",
+              JSON.stringify(groupOpen));
+          }catch(e){}
+          ding();
+        });
+      });
+  }
+  /* after a cloud done-merge, refresh textbook counts in place */
+  function refreshTextbookCounts(){
+    var subject = state.subject;
+    if(!TEXTBOOK[subject]) return;
+    var doneMap = readDone();
+    Array.prototype.forEach.call(
+      document.querySelectorAll("[data-grade-prog]"),
+      function(el){
+        var c = tbGradeCounts(subject,
+          parseInt(el.getAttribute("data-grade-prog"), 10), doneMap);
+        el.textContent = (c.done ? "✓ " + c.done + " / " : "")
+          + c.total + " 节课";
+      });
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".semester, .unit"),
+      function(box){
+        var rows = box.querySelectorAll(".lesson-row");
+        var head = box.querySelector(".sem-head, .unit-head");
+        var countEl = head
+          ? head.querySelector(".tb-count") : null;
+        if(!rows.length || !countEl) return;
+        var done = box.querySelectorAll(".lesson-row.done").length;
+        countEl.innerHTML = doneCountHTML(done, rows.length,
+          subject === "chinese" ? rubyHTML(" 节课") : " 节课");
+      });
+  }
+
   function renderHome(){
     state.repeatMult = 1; state.repeatCount = 0;
     state.repeatCredit = 0; state.lessonKey = "";
@@ -29729,7 +30470,9 @@
     say("Hi! I'm Sunny!", "Let's play and learn English together! Pick a lesson!",
         "Hi! I'm Sunny! Let's play and learn English together! Pick a lesson!");
     var doneMap = readDone();
-    var sections = GROUPS.map(function(G, gi){
+    var sections = GROUPS.filter(function(G){
+      return G.id !== "oxford"; /* textbook units render above */
+    }).map(function(G, gi){
       var inGroup = LESSONS.filter(function(L){ return L.group === G.id; });
       if(!inGroup.length) return "";
       var open = isGroupOpen(G, gi);
@@ -29781,6 +30524,12 @@
       + micBoxHTML("home")
       + pwaInstallHTML()
       + '<div id="starWrap">' + starSectionHTML() + "</div>"
+      + gradeBarHTML("english", doneMap)
+      + textbookHTML("english", doneMap)
+      + '<div class="extra-head"><span class="extra-name">'
+      + "🌈 课外拓展 Extra</span>"
+      + '<span class="extra-sub">Basic Pronunciation + RAZ '
+      + "分级阅读</span></div>"
       + sections
       + '<div id="mistakeWrap">' + mistakeSectionHTML() + "</div>"
       + '<div class="how">'
@@ -29789,6 +30538,7 @@
       +   '<div><span class="big-ico">🎤</span>3. Say the whole sentence</div>'
       + "</div>"
       + '<p class="grownups">For grown-ups: tap a lesson, then pick a difficulty before it starts (remembered for this account). Green rows with a ✓ are lessons already finished. '
+      + 'Lessons are organised like the textbook: pick a grade (grades 1-2 now, 3-6 coming soon), then the semester and Unit — the grade is remembered for this account. Textbook Units follow the 沪教版牛津英语 themes; Basic Pronunciation and RAZ are under 课外拓展 Extra below. '
       + 'Easy 简单 is listening only: each word then its phrase, no speaking required and no microphone needed, stars at 1/3 of Default. '
       + 'Default 默认 is the usual listen-and-say flow. '
       + 'Hard 挑战 has no lead-reading: your child reads every sentence alone, Sunny checks it more strictly and shows any missed words '
@@ -29808,6 +30558,7 @@
       + 'Sunny 现在用云端语音 Jennifer 发音；顶部的英式/美式按钮只是云端语音加载不了时的备用语音。'
       + '声音偏小时，点页面上方的“测试声音”，并把平板媒体音量调大。</p>';
     bindSubjectSwitcher(main);
+    bindTextbook(main, "english");
     Array.prototype.forEach.call(main.querySelectorAll("[data-lesson]"), function(btn){
       btn.addEventListener("click", function(){ renderLessonStart(parseInt(btn.getAttribute("data-lesson"),10)); });
     });
@@ -32944,6 +33695,12 @@
     confetti(160);
     setTimeout(function(){ confetti(90); }, 650);
     var other = LESSONS[(LESSONS.indexOf(L) + 1) % LESSONS.length];
+    if(L.group !== "oxford" && other.group === "oxford")
+      other = LESSONS[0]; /* textbook units are not the RAZ sequel */
+    if(L.group === "oxford" && other.group !== "oxford"){
+      for(var oi = 0; oi < LESSONS.length; oi++)
+        if(LESSONS[oi].group === "oxford"){ other = LESSONS[oi]; break; }
+    }
     main.innerHTML =
       '<section class="panel finish"><span class="trophy" aria-hidden="true">🏆</span>'
       + "<h2>" + esc(celeb) + "</h2>"
@@ -33291,7 +34048,12 @@
     "鸢":"yuān","鸣":"míng","鸦":"yā","鸭":"yā","鸽":"gē","鹂":"lí",
     "鹅":"é","鹊":"què","鹭":"lù","鹰":"yīng","鹳":"guàn","麦":"mài",
     "麻":"má","黄":"huáng","黑":"hēi","默":"mò","鼎":"dǐng","鼓":"gǔ",
-    "鼠":"shǔ","龙":"lóng","龟":"guī"};
+    "鼠":"shǔ","龙":"lóng","龟":"guī",
+    "推":"tuī","粮":"liáng","神":"shén","州":"zhōu","传":"chuán",
+    "柏":"bǎi","桂":"guì","跨":"kuà","闹":"nào","团":"tuán",
+    "粽":"zòng","饺":"jiǎo","汤":"tāng","暖":"nuǎn","爷":"yé",
+    "捉":"zhuō","棵":"kē","探":"tàn","溪":"xī","叮":"dīng",
+    "劳":"láo","医":"yī","覆":"fù"};
   var PINYIN_PHRASES = {
     "音乐":"yīn yuè","汉乐府":"hàn yuè fǔ","一行":"yī háng",
     "重复":"chóng fù","重新":"chóng xīn","长长":"cháng cháng",
@@ -34162,6 +34924,223 @@
       text:n + " × " + g + " = ?", big:true, value:ans,
       explain:["想乘法口诀：" + koujue(n, g), n + "×" + g + "=" + ans]});
   }
+
+  /* grade-2 textbook topics （沪教版二年级）: 乘法口诀， 除法初步，
+     100以内加减法， 长度单位进阶. Same mq() question shape and
+     difficulty scaling as the other math topics. */
+  function genKoujueQ(R, diff){
+    var hi = diff === "easy" ? 5 : 9;
+    var a = ri(2, hi), b = ri(2, hi), ans = a * b;
+    var type = pickOne(diff === "easy"
+      ? ["times", "word"] : ["times", "missing", "say", "word"]);
+    if(type === "missing"){
+      return mq({
+        text:a + " × □ = " + ans, big:true, value:b,
+        explain:["想一想：" + a + "乘几等于" + ans + "？",
+          "想口诀：" + koujue(a, b), "所以方框里填" + b]});
+    }
+    if(type === "say"){
+      var right = a + "×" + b;
+      var opts = [right];
+      [[a, b - 1], [a - 1, b], [a + 1, b], [a, b + 1],
+       [a + 1, b + 1], [a + 2, b], [a, b + 2]]
+        .forEach(function(pair){
+          var t = pair[0] + "×" + pair[1];
+          if(pair[0] >= 2 && pair[1] >= 2 && opts.length < 4
+              && opts.indexOf(t) < 0) opts.push(t);
+        });
+      return mq({
+        text:"口诀「" + koujue(a, b) + "」说的是哪道乘法？",
+        answer:right, choices:shuffle(opts),
+        speak:"口诀" + koujue(a, b) + "，说的是哪道乘法？"
+          + "点一个答案，或者说出来！",
+        explain:["口诀" + koujue(a, b) + "，就是" + a + "×" + b
+          + "=" + ans]});
+    }
+    if(type === "word"){
+      var item = pickOne([
+        {n:"苹果", ico:"🍎"}, {n:"橘子", ico:"🍊"},
+        {n:"饼干", ico:"🍪"}, {n:"铅笔", ico:"✏️"}]);
+      return mq({
+        text:"每盘有" + a + "个" + item.n + "，有" + b
+          + "盘，一共有多少个？",
+        value:ans, pic:item.ico,
+        explain:[b + "盘，每盘" + a + "个，就是" + b + "个" + a
+            + "相加",
+          "想口诀：" + koujue(a, b),
+          a + "×" + b + "=" + ans, "一共有" + ans + "个"]});
+    }
+    return mq({
+      text:a + " × " + b + " = ?", big:true, value:ans,
+      explain:["想乘法口诀：" + koujue(a, b),
+        a + "×" + b + "=" + ans]});
+  }
+  function genDivQ(R, diff){
+    var hi = diff === "easy" ? 5 : 9;
+    var b = ri(2, hi), q = ri(2, hi), a = b * q;
+    var type = pickOne(diff === "easy"
+      ? ["div", "share"] : ["div", "share", "missing", "inverse"]);
+    if(type === "share"){
+      var item = pickOne([
+        {n:"草莓", ico:"🍓"}, {n:"糖果", ico:"🍬"},
+        {n:"苹果", ico:"🍎"}, {n:"饼干", ico:"🍪"}]);
+      return mq({
+        text:"有" + a + "个" + item.n + "，平均分给" + b
+          + "个小朋友，每人分到多少个？",
+        value:q, pic:item.ico,
+        explain:["平均分，用除法",
+          "想口诀：" + koujue(b, q),
+          a + "÷" + b + "=" + q, "每人分到" + q + "个"]});
+    }
+    if(type === "missing"){
+      return mq({
+        text:a + " ÷ □ = " + q, big:true, value:b,
+        explain:["想一想：" + a + "除以几等于" + q + "？",
+          "想口诀：" + koujue(b, q), "所以方框里填" + b]});
+    }
+    if(type === "inverse"){
+      return mq({
+        text:"□ × " + b + " = " + a + "，方框里填多少？",
+        big:true, value:q,
+        explain:["几乘" + b + "等于" + a + "？",
+          "想口诀：" + koujue(b, q),
+          "也可以用除法想：" + a + "÷" + b + "=" + q,
+          "方框里填" + q]});
+    }
+    return mq({
+      text:a + " ÷ " + b + " = ?", big:true, value:q,
+      explain:["算除法，想乘法口诀",
+        "想口诀：" + koujue(b, q),
+        a + "÷" + b + "=" + q]});
+  }
+  function genHundredQ(R, diff){
+    var a, b, ans, type;
+    if(diff === "hard" && Math.random() < 0.4){
+      /* 连加连减 within 100 */
+      a = ri(30, 80); b = ri(11, 39);
+      var c = ri(11, 39), mid = a + b;
+      if(mid > 100 || mid - c < 0)
+        return genHundredQ(R, "default");
+      ans = mid - c;
+      return mq({
+        text:a + " + " + b + " - " + c + " = ?", big:true,
+        value:ans,
+        explain:["从左往右一步一步算",
+          "先算" + a + "+" + b + "=" + mid,
+          "再算" + mid + "-" + c + "=" + ans]});
+    }
+    type = Math.random() < 0.5 ? "add" : "sub";
+    var tries = 0;
+    do{
+      tries++;
+      if(type === "add"){
+        a = ri(21, 89); b = ri(11, Math.max(11, 99 - a));
+        ans = a + b;
+        if(diff === "easy" && (a % 10) + (b % 10) >= 10) continue;
+        if(diff !== "easy" && tries < 20
+            && (a % 10) + (b % 10) < 10) continue;
+      }else{
+        a = ri(31, 99); b = ri(11, a - 1);
+        ans = a - b;
+        if(diff === "easy" && (a % 10) < (b % 10)) continue;
+        if(diff !== "easy" && tries < 20
+            && (a % 10) >= (b % 10)) continue;
+      }
+      break;
+    }while(tries < 60);
+    if(type === "add")
+      return mq({
+        text:a + " + " + b + " = ?", big:true, value:ans,
+        explain:explainAdd(a, b)});
+    return mq({
+      text:a + " - " + b + " = ?", big:true, value:ans,
+      explain:explainSub(a, b)});
+  }
+  function genLength2Q(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["convert", "compare", "estimate"]
+      : ["convert", "compound", "addLen", "compare", "estimate"]);
+    var a, b, ans;
+    if(type === "convert"){
+      a = ri(2, 9); ans = a * 100;
+      if(Math.random() < 0.5)
+        return mq({
+          text:a + "米 = □厘米，方框里填多少？", value:ans,
+          pic:"📏",
+          explain:["1米=100厘米",
+            a + "米就是" + a + "个100厘米",
+            a + "×100=" + ans]});
+      return mq({
+        text:ans + "厘米 = □米，方框里填多少？", value:a,
+        pic:"📏",
+        explain:["100厘米=1米",
+          ans + "厘米里面有" + a + "个100厘米",
+          "所以是" + a + "米"]});
+    }
+    if(type === "compound"){
+      a = ri(1, 4); b = ri(5, 95); ans = a * 100 + b;
+      if(Math.random() < 0.5)
+        return mq({
+          text:a + "米" + b + "厘米 = □厘米，方框里填多少？",
+          value:ans, pic:"📏",
+          explain:["1米=100厘米，" + a + "米=" + (a * 100)
+              + "厘米",
+            (a * 100) + "+" + b + "=" + ans]});
+      return mq({
+        text:ans + "厘米 = " + a + "米□厘米，方框里填多少？",
+        value:b, pic:"📏",
+        explain:[ans + "厘米里面有" + a + "个100厘米，还剩"
+            + b + "厘米",
+          ans + "厘米=" + a + "米" + b + "厘米"]});
+    }
+    if(type === "addLen"){
+      a = ri(15, 80); b = ri(12, 95 - a); ans = a + b;
+      if(Math.random() < 0.5)
+        return mq({
+          text:"一根绳子长" + a + "厘米，另一根长" + b
+            + "厘米，接起来一共长多少厘米？",
+          value:ans, pic:"📏",
+          explain:["把两根绳子的长度合起来，用加法",
+            a + "+" + b + "=" + ans, "一共长" + ans + "厘米"]});
+      return mq({
+        text:"一根绳子长" + ans + "厘米，剪掉" + b
+          + "厘米，还剩多少厘米？",
+        value:a, pic:"✂️",
+        explain:["剪掉以后变短了，用减法",
+          ans + "-" + b + "=" + a, "还剩" + a + "厘米"]});
+    }
+    if(type === "compare"){
+      a = ri(60, 95);
+      var right = "1米", wrong = a + "厘米";
+      return mq({
+        text:"1米和" + a + "厘米，哪个更长？",
+        answer:right, choices:shuffle([right, wrong,
+          "一样长", "比不出来"]),
+        speak:"1米和" + a + "厘米，哪个更长？点一个答案，"
+          + "或者说出来！",
+        explain:["1米=100厘米", "100厘米比" + a + "厘米长",
+          "所以1米更长"]});
+    }
+    /* estimate */
+    var facts = [
+      {q:"一张课桌的高度大约是多少？", a:"70厘米",
+       opts:["70厘米", "7米", "7厘米", "70米"],
+       why:"课桌大约到小朋友的腰，70厘米左右"},
+      {q:"一扇门的高度大约是多少？", a:"2米",
+       opts:["2米", "2厘米", "20米", "20厘米"],
+       why:"门比大人高一点，大约2米"},
+      {q:"一支铅笔的长度大约是多少？", a:"18厘米",
+       opts:["18厘米", "18米", "1米", "80厘米"],
+       why:"铅笔短短的，大约18厘米"},
+      {q:"小朋友的身高大约是多少？", a:"1米30厘米",
+       opts:["1米30厘米", "13米", "30厘米", "3米"],
+       why:"一二年级小朋友大约1米30厘米高"}];
+    var f = pickOne(facts);
+    return mq({text:f.q, answer:f.a, choices:shuffle(f.opts),
+      speak:f.q + "点一个答案，或者说出来！",
+      explain:[f.why]});
+  }
+
 
   /* word problems at the same number range: shopping, sharing,
      comparing, everyday life */
@@ -35885,6 +36864,73 @@
        build:function(diff){
          return buildMathItems(genStatsQ, "shape", diff);
        }}
+    ]},
+    {id:"math-g2", title:"二年级", ico:"✖️",
+     sub:"乘法口诀、除法、100以内加减和长度", lessons:[
+      {id:"math-koujue", title:"乘法口诀", ico:"🎵",
+       sub:"一一得一，二二得四…",
+       teach:function(diff){
+         return [
+           teachSlide("🎵", "什么是乘法口诀？",
+             "乘法口诀是帮我们算乘法的小口诀。七八五十六，就是7×8=56。记住口诀，算得又快又对。"),
+           teachSlide("🍎🍎🍎", "口诀怎么读？",
+             "口诀里先说小的数，再说大的数，最后说得数。三五十五，就是3×5=15。得数比10小的时候，要加一个“得”字：三三得九。"),
+           teachSlide("🔢", "举个例子",
+             "每盘3个苹果，有4盘。想口诀：三四十二，3×4=12，一共有12个苹果。"),
+           teachSlide("⭐", "轮到你啦",
+             "想想口诀，点一个答案，或者大声说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genKoujueQ, "g2", diff);
+       }},
+      {id:"math-div", title:"除法初步", ico:"➗",
+       sub:"平均分，用除法",
+       teach:function(diff){
+         return [
+           teachSlide("🍓🍓🍓🍓🍓🍓", "什么是除法？",
+             "把东西平均分，就是除法。6颗草莓平均分给2个小朋友，每人3颗，写成6÷2=3，读作6除以2等于3。"),
+           teachSlide("🎵", "算除法想口诀",
+             "算12÷3，想一想：三乘几等于12？三四十二，所以12÷3=4。"),
+           teachSlide("🔄", "乘法和除法是好朋友",
+             "3×4=12，所以12÷3=4，12÷4=3。一道乘法，能想出两道除法。"),
+           teachSlide("⭐", "轮到你啦",
+             "想想口诀，点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genDivQ, "g2", diff);
+       }},
+      {id:"math-hundred", title:"100以内加减法", ico:"🧮",
+       sub:"进位加，退位减",
+       teach:function(diff){
+         return [
+           teachSlide("🧮", "个位对个位",
+             "算两位数加减法，个位和个位对齐，十位和十位对齐，从个位算起。"),
+           teachSlide("➕", "进位加法",
+             "算36+27：个位6+7=13，写3进1；十位3+2再加进位的1，等于6。所以36+27=63。"),
+           teachSlide("➖", "退位减法",
+             "算52-28：个位2不够减8，向十位借1，12-8=4；十位5借走1剩4，4-2=2。所以52-28=24。"),
+           teachSlide("⭐", "轮到你啦",
+             "慢慢算，点一个答案，或者大声说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genHundredQ, "g2", diff);
+       }},
+      {id:"math-length2", title:"长度单位进阶", ico:"📏",
+       sub:"米和厘米换一换",
+       teach:function(diff){
+         return [
+           teachSlide("📏", "1米=100厘米",
+             "量长长的东西用米，量短短的东西用厘米。1米正好等于100厘米。"),
+           teachSlide("🔄", "换一换",
+             "3米就是3个100厘米，等于300厘米。250厘米里面有2个100厘米，还剩50厘米，所以250厘米=2米50厘米。"),
+           teachSlide("👀", "估一估",
+             "一扇门大约2米高，一张课桌大约70厘米高，一支铅笔大约18厘米长。"),
+           teachSlide("⭐", "轮到你啦",
+             "点一个答案，或者大声说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genLength2Q, "g2", diff);
+       }}
     ]}
   ];
 
@@ -36397,7 +37443,47 @@
       {c:"路", py:"lù", word:"马路", pic:"🛣️", sentence:"过马路看红绿灯。"},
       {c:"桥", py:"qiáo", word:"大桥", pic:"🌉", sentence:"大桥长长的。"},
       {c:"站", py:"zhàn", word:"车站", pic:"🚏", sentence:"车站里等车。"},
-      {c:"票", py:"piào", word:"车票", pic:"🎫", sentence:"上车要买票。"}]}
+      {c:"票", py:"piào", word:"车票", pic:"🎫", sentence:"上车要买票。"}]},
+    {id:"zh-char-trees", title:"识字·树和花", ico:"🌳",
+     sub:"杨柳松柏，梅竹桂花", chars:[
+      {c:"杨", py:"yáng", word:"杨树", pic:"🌳", sentence:"杨树高高的。"},
+      {c:"柳", py:"liǔ", word:"柳树", pic:"🌿", sentence:"柳树的枝条长长的。"},
+      {c:"松", py:"sōng", word:"松树", pic:"🌲", sentence:"松树冬天也是绿的。"},
+      {c:"柏", py:"bǎi", word:"柏树", pic:"🌲", sentence:"柏树叶子细细的。"},
+      {c:"枫", py:"fēng", word:"枫叶", pic:"🍁", sentence:"秋天枫叶变红了。"},
+      {c:"桂", py:"guì", word:"桂花", pic:"🌼", sentence:"桂花香香的。"},
+      {c:"梅", py:"méi", word:"梅花", pic:"🌸", sentence:"梅花在冬天开放。"},
+      {c:"竹", py:"zhú", word:"竹子", pic:"🎋", sentence:"熊猫爱吃竹子。"}]},
+    {id:"zh-char-homeland", title:"识字·神州大地", ico:"🏮",
+     sub:"长江黄河，长城大桥", chars:[
+      {c:"神", py:"shén", word:"神州", pic:"🌏", sentence:"神州大地真美丽。"},
+      {c:"州", py:"zhōu", word:"神州", pic:"🗺️", sentence:"我们住在神州大地上。"},
+      {c:"华", py:"huá", word:"中华", pic:"🇨🇳", sentence:"中华是我家。"},
+      {c:"岛", py:"dǎo", word:"小岛", pic:"🏝️", sentence:"小岛在海中间。"},
+      {c:"江", py:"jiāng", word:"长江", pic:"🌊", sentence:"长江长长的。"},
+      {c:"河", py:"hé", word:"黄河", pic:"🏞️", sentence:"黄河水黄黄的。"},
+      {c:"城", py:"chéng", word:"长城", pic:"🧱", sentence:"长城像一条长龙。"},
+      {c:"桥", py:"qiáo", word:"大桥", pic:"🌉", sentence:"大桥跨过大江。"}]},
+    {id:"zh-char-festival", title:"识字·传统节日", ico:"🏮",
+     sub:"春节花灯，中秋月饼", chars:[
+      {c:"节", py:"jié", word:"节日", pic:"🎉", sentence:"节日真热闹。"},
+      {c:"春", py:"chūn", word:"春节", pic:"🧧", sentence:"春节穿新衣服。"},
+      {c:"灯", py:"dēng", word:"花灯", pic:"🏮", sentence:"花灯亮亮的。"},
+      {c:"团", py:"tuán", word:"团圆", pic:"👨‍👩‍👧", sentence:"一家人团团圆圆。"},
+      {c:"圆", py:"yuán", word:"月圆", pic:"🌕", sentence:"中秋的月亮圆圆的。"},
+      {c:"秋", py:"qiū", word:"中秋", pic:"🥮", sentence:"中秋节吃月饼。"},
+      {c:"粽", py:"zòng", word:"粽子", pic:"🍙", sentence:"端午节吃粽子。"},
+      {c:"饼", py:"bǐng", word:"月饼", pic:"🥮", sentence:"月饼甜甜的。"}]},
+    {id:"zh-char-meishi", title:"识字·中国美食", ico:"🥟",
+     sub:"米饭面条，饺子包子", chars:[
+      {c:"美", py:"měi", word:"美食", pic:"🍽️", sentence:"中国美食真好吃。"},
+      {c:"食", py:"shí", word:"食物", pic:"🍚", sentence:"食物要慢慢吃。"},
+      {c:"饭", py:"fàn", word:"米饭", pic:"🍚", sentence:"米饭香香的。"},
+      {c:"面", py:"miàn", word:"面条", pic:"🍜", sentence:"面条长长的。"},
+      {c:"饺", py:"jiǎo", word:"饺子", pic:"🥟", sentence:"饺子像小船。"},
+      {c:"包", py:"bāo", word:"包子", pic:"🥟", sentence:"包子软软的。"},
+      {c:"汤", py:"tāng", word:"热汤", pic:"🍲", sentence:"热汤暖暖的。"},
+      {c:"茶", py:"chá", word:"喝茶", pic:"🍵", sentence:"爷爷爱喝茶。"}]}
   ];
   function stripPunct(s){
     return String(s || "").replace(/[，。！？、；：“”‘’·…—\s,.!?;:'"()（）]/g, "");
@@ -36902,7 +37988,75 @@
        {q:"黄山的石头有什么特点？", answer:"奇形怪状",
         choices:["奇形怪状", "圆圆的", "小小的", "软软的"]},
        {q:"有的石头像什么？", answer:"仙桃",
-        choices:["仙桃", "西瓜", "苹果", "香蕉"]}]}
+        choices:["仙桃", "西瓜", "苹果", "香蕉"]}]},
+    {id:"zh-text-sun", title:"课文·四个太阳", ico:"☀️",
+     sub:"一年级下册", name:"四个太阳", pic:"☀️",
+     words:[{w:"太阳", py:"tài yáng"}, {w:"夏天", py:"xià tiān"},
+       {w:"冬天", py:"dōng tiān"}, {w:"温暖", py:"wēn nuǎn"},
+       {w:"金黄", py:"jīn huáng"}],
+     retell:["我画了四个太阳，送给四个季节。",
+       "绿绿的太阳送给夏天，红红的太阳送给冬天。",
+       "金黄的太阳送给秋天，彩色的太阳送给春天。"],
+     quiz:[
+       {q:"我画了几个太阳？", answer:"四个",
+        choices:["四个", "三个", "五个", "一个"]},
+       {q:"红红的太阳送给哪个季节？", answer:"冬天",
+        choices:["冬天", "夏天", "春天", "秋天"]}]},
+    {id:"zh-text-gongji", title:"课文·小公鸡和小鸭子", ico:"🐓",
+     sub:"一年级下册", name:"小公鸡和小鸭子", pic:"🐓",
+     words:[{w:"公鸡", py:"gōng jī"}, {w:"鸭子", py:"yā zi"},
+       {w:"虫子", py:"chóng zi"}, {w:"河里", py:"hé lǐ"},
+       {w:"朋友", py:"péng you"}],
+     retell:["小公鸡和小鸭子一起去玩。",
+       "小公鸡捉虫子给小鸭子吃，小鸭子在河里游泳。",
+       "小公鸡掉进水里，小鸭子把他救了上来。"],
+     quiz:[
+       {q:"谁捉虫子给小鸭子吃？", answer:"小公鸡",
+        choices:["小公鸡", "小鸭子", "小猫", "小狗"]},
+       {q:"小公鸡掉进水里，谁救了他？", answer:"小鸭子",
+        choices:["小鸭子", "小公鸡", "大象", "小鸟"]}]},
+    {id:"zh-text-shu", title:"课文·树和喜鹊", ico:"🌳",
+     sub:"一年级下册", name:"树和喜鹊", pic:"🌳",
+     words:[{w:"喜鹊", py:"xǐ què"}, {w:"孤单", py:"gū dān"},
+       {w:"邻居", py:"lín jū"}, {w:"快乐", py:"kuài lè"},
+       {w:"大树", py:"dà shù"}],
+     retell:["从前，只有一棵树和一只喜鹊，他们都很孤单。",
+       "后来种了好多好多树，喜鹊也有了邻居。",
+       "树和喜鹊都有了朋友，每天都很快乐。"],
+     quiz:[
+       {q:"从前树和喜鹊为什么孤单？", answer:"只有他们自己",
+        choices:["只有他们自己", "天太冷了",
+          "没有吃的", "下雨了"]},
+       {q:"后来他们为什么快乐？", answer:"有了朋友",
+        choices:["有了朋友", "有吃的了",
+          "天晴了", "长大了"]}]},
+    {id:"zh-text-zhaochuntian", title:"课文·找春天", ico:"🌱",
+     sub:"二年级下册", name:"找春天", pic:"🌱",
+     words:[{w:"春天", py:"chūn tiān"}, {w:"小草", py:"xiǎo cǎo"},
+       {w:"野花", py:"yě huā"}, {w:"嫩芽", py:"nèn yá"},
+       {w:"溪水", py:"xī shuǐ"}],
+     retell:["春天来了，我们去找春天。",
+       "小草从土里探出头，野花一朵两朵开了。",
+       "小溪叮叮咚咚，春天就在我们身边。"],
+     quiz:[
+       {q:"小草从哪里探出头？", answer:"土里",
+        choices:["土里", "水里", "树上", "天上"]},
+       {q:"春天野花怎么样？", answer:"开了",
+        choices:["开了", "落了", "睡了", "藏起来了"]}]},
+    {id:"zh-text-gao", title:"课文·千人糕", ico:"🍰",
+     sub:"二年级下册", name:"千人糕", pic:"🍰",
+     words:[{w:"米糕", py:"mǐ gāo"}, {w:"大米", py:"dà mǐ"},
+       {w:"农民", py:"nóng mín"}, {w:"劳动", py:"láo dòng"},
+       {w:"珍惜", py:"zhēn xī"}],
+     retell:["爸爸说，这块米糕叫千人糕。",
+       "大米是农民种的，糖是工人做的，要经过很多人的劳动。",
+       "一块小小的糕，来得不容易，我们要珍惜。"],
+     quiz:[
+       {q:"米糕为什么叫千人糕？", answer:"经过很多人的劳动",
+        choices:["经过很多人的劳动", "有一千块糕",
+          "一千个人吃", "糕很大"]},
+       {q:"大米是谁种的？", answer:"农民",
+        choices:["农民", "工人", "老师", "医生"]}]}
   ];
   function buildTextItems(lesson, diff){
     var items = [];
@@ -37168,7 +38322,7 @@
         hard:"挑战模式！50以内加减法，星星翻倍！"},
       how:[["👀", "1. 先听Sunny讲"], ["🤔", "2. 想一想"],
         ["👆", "3. 点选或说出答案"]],
-      grownups:"家长看这里：数学难度按数字范围分——简单10以内、"
+      grownups:"家长看这里：数学按沪教版（上海教育出版社）课本排：先选年级（一二年级，三到六年级即将推出），再选上册/下册和单元，选好的年级会记住。数学难度按数字范围分——简单10以内、"
         + "默认20以内、挑战50以内加减法。题型包括认数与数位、比大小、"
         + "加减乘法、凑十法与破十法、连加连减、加减填空、一图四式、"
         + "找规律、钱币找零、钟表时间、位置方向、分类计数、简单统计、"
@@ -37195,7 +38349,7 @@
         hard:"挑战模式！自己读自己背，星星翻倍！"},
       how:[["👂", "1. 先听Sunny讲"], ["🗣️", "2. 大声读出来"],
         ["⭐", "3. 读对得星星"]],
-      grownups:"家长看这里：语文按上海一二年级（统编版）范围，"
+      grownups:"家长看这里：语文按人教版（统编）课本排：先选年级（一二年级，三到六年级即将推出），再选上册/下册和单元，选好的年级会记住。内容覆盖一二年级范围，"
         + "包括拼音（声母、韵母、整体认读、声调、拼读）、"
         + "识字（天地人、姓氏歌、小青蛙等主题单元）、"
         + "古诗（咏鹅、江南、静夜思等24首必背古诗）和课文"
@@ -37281,46 +38435,8 @@
     var cfg = ZH_SUBJECTS[subject];
     sayZh("你好！我是 Sunny！", cfg.greetingText, cfg.greetingSpeak);
     var doneMap = readDone();
-    var sections = cfg.groups.map(function(G, gi){
-      var open = groupOpen[G.id] !== false;
-      var doneInGroup = 0;
-      var rows = G.lessons.map(function(L, li){
-        var done = !!doneMap[subject + ":" + L.id];
-        if(done) doneInGroup++;
-        return '<button type="button" class="lesson-row'
-          + (done ? " done" : "") + '" data-zh-lesson="'
-          + L.id + '" aria-label="开始' + esc(L.title)
-          + (done ? "，已完成" : "") + '">'
-          + '<span class="row-num" aria-hidden="true">' + (li + 1)
-          + "</span>"
-          + '<span class="row-ico" aria-hidden="true">' + L.ico + "</span>"
-          + '<span class="row-title">'
-          + subjectRuby(subject, L.title) + "</span>"
-          + '<span class="row-words" aria-hidden="true">'
-          + subjectRuby(subject, L.sub) + "</span>"
-          + (done ? doneBadgeHTML() : "")
-          + '<span class="row-go" aria-hidden="true">▶</span></button>';
-      }).join("");
-      return '<section class="panel group zh-group tone' + (gi % 3)
-        + (open ? " open" : "") + '" aria-label="' + G.title + '">'
-        + '<button type="button" class="group-head" data-zh-group="'
-        + G.id + '" aria-expanded="' + (open ? "true" : "false")
-        + '" aria-label="' + G.title + "，" + G.lessons.length
-        + "节课" + (doneInGroup ? "，已完成" + doneInGroup + "节" : "")
-        + "。点一下" + (open ? "收起" : "展开") + '">'
-        + '<span class="group-ico" aria-hidden="true">' + G.ico + "</span>"
-        + '<span class="group-titles"><span class="group-name">'
-        + subjectRuby(subject, G.title)
-        + '</span><span class="group-sub">'
-        + subjectRuby(subject, G.sub)
-        + "</span></span>"
-        + '<span class="group-count">'
-        + doneCountHTML(doneInGroup, G.lessons.length,
-            subject === "chinese" ? rubyHTML(" 节课") : " 节课")
-        + "</span>"
-        + '<span class="group-chev" aria-hidden="true">▾</span></button>'
-        + '<div class="lesson-rows">' + rows + "</div></section>";
-    }).join("");
+    var sections = gradeBarHTML(subject, doneMap)
+      + textbookHTML(subject, doneMap);
     paintStarPill();
     main.innerHTML =
       subjectSwitcherHTML()
@@ -37349,22 +38465,7 @@
           renderZhStart(subject, btn.getAttribute("data-zh-lesson"));
         });
       });
-    Array.prototype.forEach.call(main.querySelectorAll("[data-zh-group]"),
-      function(btn){
-        btn.addEventListener("click", function(){
-          var id = btn.getAttribute("data-zh-group");
-          var section = btn.parentNode;
-          var nowOpen = !section.classList.contains("open");
-          section.classList.toggle("open", nowOpen);
-          btn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
-          groupOpen[id] = nowOpen;
-          try{
-            window.localStorage.setItem("sunny-groups-open",
-              JSON.stringify(groupOpen));
-          }catch(e){}
-          ding();
-        });
-      });
+    bindTextbook(main, subject);
   }
   function renderMathHome(){ renderZhHome("math"); }
   function renderChineseHome(){ renderZhHome("chinese"); }
