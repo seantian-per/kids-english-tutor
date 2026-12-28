@@ -26199,11 +26199,13 @@
   }
   /* ---------- completed lessons ----------
      Finishing a lesson (English, math or Chinese) marks it done
-     for the logged-in account, remembered on this device. The
-     home list paints done lessons green with a check badge so
-     read vs unread is obvious, and each group header counts
-     how many of its lessons are done. Keys: "en:<lesson id>",
-     "math:<lesson id>", "chinese:<lesson id>". */
+     for the logged-in account. The record lives in a per-account
+     local cache and syncs to the cloud (see the done-sync block
+     after the stars), so the green checks follow the child to
+     another device. The home list paints done lessons green with
+     a check badge so read vs unread is obvious, and each group
+     header counts how many of its lessons are done. Keys:
+     "en:<lesson id>", "math:<lesson id>", "chinese:<lesson id>". */
   function doneKeyFor(user){
     return "sunny-done-v1:"
       + (user ? String(user).toLowerCase() : "device");
@@ -26224,6 +26226,7 @@
       done[key] = Date.now();
       window.localStorage.setItem(doneKeyFor(currentUser()),
         JSON.stringify(done));
+      saveDone(); /* debounced cloud push; cache already saved */
     }catch(e){}
   }
   function doneBadgeHTML(){
@@ -27926,6 +27929,8 @@
     else if(syncState === "offline") loadMistakesFromCloud();
     if(starsDirty) pushStars();
     else if(starSyncState === "offline") loadStarsFromCloud();
+    if(doneDirty) pushDone();
+    else if(doneSyncState === "offline") loadDoneFromCloud();
   });
   function setAuth(token, username){
     auth = {token: token, username: username};
@@ -27937,6 +27942,9 @@
     starsDirty = false; starSyncState = "loading";
     starDays = readStarCache();
     paintStarPill();
+    if(doneSyncTimer) clearTimeout(doneSyncTimer);
+    if(doneRetryTimer) clearTimeout(doneRetryTimer);
+    doneDirty = false; doneSyncState = "loading";
     loadDifficulty(); /* this account's remembered difficulty */
     loadSubject(); /* and remembered subject */
     refreshSkipBtn(); /* Skip pill follows the account (test only) */
@@ -27952,6 +27960,9 @@
     if(starRetryTimer) clearTimeout(starRetryTimer);
     starsDirty = false; starDays = {}; starSyncState = "idle";
     paintStarPill();
+    if(doneSyncTimer) clearTimeout(doneSyncTimer);
+    if(doneRetryTimer) clearTimeout(doneRetryTimer);
+    doneDirty = false; doneSyncState = "idle";
     loadDifficulty(); /* back to the device default */
     loadSubject();
     refreshSkipBtn(); /* no account, no Skip pill */
@@ -28160,6 +28171,190 @@
   }
   starDays = auth ? readStarCache() : {};
   paintStarPill();
+
+  /* ---------- completed lessons cloud sync （完成记录） ----------
+     The done record ({key:timestamp} in the per-account local
+     cache above) also lives in the same cloud data API as stars
+     and mistakes: GET /done returns {lessons:[ids]}, POST /done
+     {lessons:[ids]} merges by union server-side, so two devices
+     can never lose a finished lesson. Same pattern as stars:
+     finishing a lesson writes the cache at once and pushes
+     debounced (retried while offline); on login the cloud list
+     is merged into the cache and any local-only ids (finished
+     offline, or before this sync existed) are uploaded. The
+     green check display is unchanged — a merge that lands while
+     the home list is showing just repaints the affected rows. */
+  var doneDirty = false;
+  var doneSyncState = auth ? "loading" : "idle"; /* loading|saving|saved|offline|expired|idle */
+  var doneSyncTimer = null, doneRetryTimer = null;
+  function doneIds(){
+    return Object.keys(readDone()).filter(function(k){ return !!k; });
+  }
+  function writeDoneCache(map){
+    try{
+      window.localStorage.setItem(doneKeyFor(currentUser()),
+        JSON.stringify(map));
+    }catch(e){}
+  }
+  /* union cloud ids into the local cache; reports whether the
+     cache gained ids (repaint) and whether it holds ids the
+     cloud has not seen yet (upload) */
+  function mergeDoneIds(ids){
+    var cloud = {};
+    (ids || []).forEach(function(id){
+      if(id) cloud[String(id)] = true;
+    });
+    var local = readDone();
+    var changed = false, localOnly = false;
+    Object.keys(cloud).forEach(function(id){
+      if(!local[id]){ local[id] = Date.now(); changed = true; }
+    });
+    Object.keys(local).forEach(function(id){
+      if(!cloud[id]) localOnly = true;
+    });
+    if(changed) writeDoneCache(local);
+    return {changed: changed, localOnly: localOnly};
+  }
+  function paintDoneRow(row, done){
+    if(done === row.classList.contains("done")) return;
+    row.classList.toggle("done", done);
+    var badge = row.querySelector(".row-done");
+    if(done && !badge){
+      var span = document.createElement("span");
+      span.className = "row-done";
+      span.setAttribute("aria-hidden", "true");
+      span.textContent = "✓";
+      var go = row.querySelector(".row-go");
+      if(go) row.insertBefore(span, go); else row.appendChild(span);
+      var label = row.getAttribute("aria-label") || "";
+      if(label.indexOf("completed") < 0
+          && label.indexOf("已完成") < 0)
+        row.setAttribute("aria-label", label
+          + (row.hasAttribute("data-zh-lesson")
+            ? "，已完成" : ", completed 已完成"));
+    }else if(!done && badge){
+      badge.remove();
+    }
+  }
+  /* after a cloud merge, repaint the home list in place (no full
+     re-render, so scroll position and Sunny's bubble stay put) */
+  function repaintDoneRows(){
+    if(state.phase !== "home") return;
+    var doneMap = readDone();
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".lesson-row[data-lesson]"),
+      function(row){
+        var L = LESSONS[Number(row.getAttribute("data-lesson"))];
+        if(L) paintDoneRow(row, !!doneMap["en:" + L.id]);
+      });
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".lesson-row[data-zh-lesson]"),
+      function(row){
+        paintDoneRow(row, !!doneMap[state.subject + ":"
+          + row.getAttribute("data-zh-lesson")]);
+      });
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".panel.group"),
+      function(sec){
+        var rows = sec.querySelectorAll(".lesson-row");
+        var countEl = sec.querySelector(".group-count");
+        if(!rows.length || !countEl) return;
+        var done = sec.querySelectorAll(".lesson-row.done").length;
+        countEl.innerHTML = doneCountHTML(done, rows.length,
+          sec.querySelector("[data-zh-lesson]") ? " 节课" : " lessons");
+      });
+  }
+  function saveDone(){
+    if(!auth) return;
+    doneDirty = true;
+    if(doneSyncTimer) clearTimeout(doneSyncTimer);
+    doneSyncTimer = setTimeout(pushDone, 800); /* debounce bursts */
+  }
+  function pushDone(){
+    if(!auth || !doneDirty) return;
+    var sentFor = auth.username;
+    /* snapshot what this request actually sends: a lesson finished
+       while the save is in flight is not in it, so it must not be
+       marked saved when this request succeeds */
+    var sentIds = doneIds();
+    var sentSet = {};
+    sentIds.forEach(function(id){ sentSet[id] = true; });
+    doneSyncState = "saving";
+    apiFetch("/done", {method:"POST", body:{lessons: sentIds}})
+      .then(function(data){
+        if(!auth || auth.username !== sentFor) return;
+        /* server merged by union; adopt anything another device
+           finished that we had not seen yet */
+        if(data && Array.isArray(data.lessons)){
+          if(mergeDoneIds(data.lessons).changed) repaintDoneRows();
+        }
+        var unchanged = doneIds().every(function(id){
+          return !!sentSet[id];
+        });
+        if(unchanged){
+          doneDirty = false;
+          doneSyncState = "saved";
+        }else{
+          /* finished during the flight: still unsaved, push again */
+          doneDirty = true;
+          doneSyncState = "saving";
+          if(doneSyncTimer) clearTimeout(doneSyncTimer);
+          doneSyncTimer = setTimeout(pushDone, 800);
+        }
+        dbgLog("done lessons saved to cloud for " + sentFor
+          + " (" + doneIds().length + " lessons)");
+      })
+      .catch(function(err){
+        if(!auth || auth.username !== sentFor) return;
+        if(err && err.status === 401){
+          authExpired = true; doneSyncState = "expired";
+          return;
+        }
+        doneSyncState = "offline";
+        dbgLog("done cloud save failed, will retry: "
+          + (err && err.message));
+        if(doneRetryTimer) clearTimeout(doneRetryTimer);
+        doneRetryTimer = setTimeout(pushDone, 20000);
+      });
+  }
+  function loadDoneFromCloud(){
+    if(!auth) return;
+    var forUser = auth.username;
+    doneSyncState = "loading";
+    apiFetch("/done")
+      .then(function(data){
+        if(!auth || auth.username !== forUser) return;
+        var merged = mergeDoneIds((data && data.lessons) || []);
+        if(merged.changed) repaintDoneRows();
+        if(merged.localOnly || doneDirty){
+          /* this device has finishes the cloud has not seen
+             (offline, or from before cloud sync): upload them */
+          doneDirty = true;
+          pushDone();
+        }else{
+          doneSyncState = "saved";
+        }
+        dbgLog("done lessons loaded for " + forUser
+          + " (" + doneIds().length + " lessons)");
+      })
+      .catch(function(err){
+        if(!auth || auth.username !== forUser) return;
+        if(err && err.status === 401){
+          authExpired = true; doneSyncState = "expired";
+          if(state.phase === "home")
+            renderLogin("Please log in again. 请重新登录。");
+          return;
+        }
+        /* offline: keep the cached copy and retry later */
+        doneSyncState = "offline";
+        dbgLog("done cloud load failed, using cache: "
+          + (err && err.message));
+        if(doneRetryTimer) clearTimeout(doneRetryTimer);
+        doneRetryTimer = setTimeout(function(){
+          if(doneDirty) pushDone(); else loadDoneFromCloud();
+        }, 20000);
+      });
+  }
 
   /* login / apply screen (grown-ups; small Chinese hints here only).
      Apply-and-approve: applying sends a request the teacher reviews
@@ -28621,6 +28816,7 @@
           renderHome();
           loadMistakesFromCloud();
           loadStarsFromCloud();
+          loadDoneFromCloud();
         })
         .catch(function(err){
           var status = err && err.status;
@@ -38891,7 +39087,9 @@
   loadSubject(); /* remembered subject: English / 数学 / 语文 / 放松 */
   pickZhVoice();
   renderHome();
-  if(auth && !authExpired){ loadMistakesFromCloud(); loadStarsFromCloud(); }
+  if(auth && !authExpired){
+    loadMistakesFromCloud(); loadStarsFromCloud(); loadDoneFromCloud();
+  }
 })();
 </script>
 </body>
