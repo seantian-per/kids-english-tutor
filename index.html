@@ -2041,15 +2041,22 @@
     .user-bar .who{flex:none;font-size:18px;}
     .user-bar .home-stars{flex:none;font-size:15px;}
   }
-  /* ---------- fold hierarchy: 项目 -> 年级 -> 学期/单元 ----------
-     Picking a level folds it back to one slim bar (the current
-     choice + ▾) so it stops taking screen space, and opens the
-     next level. Tapping the bar re-expands that level; tapping
-     the bar again, or picking an option, folds it back. The
-     first page is the exception: all six tiles stay big there
-     and no bar shows (body.at-picker / .subject-fold.picker). */
+  /* ---------- fold hierarchy: 项目 -> 版本 -> 年级 -> 学期 -> 单元
+     Progressive choice, never a default: picking a level folds
+     it back to one slim bar listed above (the current choice
+     + ▾) so it stops taking screen space, and opens only the
+     next level. Tapping a bar re-expands that level (downstream
+     levels hide meanwhile); tapping it again, or picking an
+     option, folds it back. The first page is the exception:
+     all six tiles stay big there and no bar shows
+     (body.at-picker / .subject-fold.picker). */
   .subject-fold{margin-bottom:14px;}
+  .edition-fold{margin-bottom:14px;}
   .grade-fold{margin-bottom:14px;}
+  .fold-step{font-family:"Baloo 2",inherit;font-size:26px;
+    font-weight:800;line-height:1.6;margin:2px 4px 12px;}
+  .fold-step .fs-sub{display:block;font-size:16px;
+    font-weight:900;color:#54617f;line-height:1.5;}
   .fold-bar{display:flex;align-items:center;gap:12px;width:100%;
     text-align:left;border:4px solid var(--ink);border-radius:999px;
     background:rgba(255,255,255,.94);padding:8px 18px 8px 16px;
@@ -2073,6 +2080,7 @@
     align-items:center;justify-content:center;font-size:20px;
     font-weight:900;line-height:1;transition:transform .25s ease;}
   .subject-fold.open .subject-bar .fb-chev,
+  .edition-fold.open .edition-bar-head .fb-chev,
   .grade-fold.open .grade-bar-head .fb-chev{transform:rotate(180deg);}
   .subject-bar.english{background:#fff3d6;}
   .subject-bar.math{background:#dff4ff;}
@@ -2081,16 +2089,56 @@
   .subject-bar.games{background:#ffe0ec;}
   .subject-bar.cartoons{background:#dcf7e3;}
   .grade-bar-head{background:#fff6d8;}
+  .edition-bar-head.english{background:#fff3d6;}
+  .edition-bar-head.math{background:#dff4ff;}
+  .edition-bar-head.chinese{background:#ffe7f1;}
   .subject-fold.picker .subject-bar{display:none;}
   .subject-fold:not(.open):not(.picker) .subject-switch{display:none;}
   .subject-fold .subject-switch{margin:12px 0 2px;}
+  .edition-fold:not(.open) .edition-fold-body{display:none;}
   .grade-fold:not(.open) .grade-fold-body{display:none;}
-  .grade-fold-body{padding-top:12px;}
+  .edition-fold-body,.grade-fold-body{padding-top:12px;}
+  .edition-switch.single{grid-template-columns:minmax(0,1fr);}
   .subject-fold.open:not(.picker) .subject-switch,
+  .edition-fold.open .edition-fold-body,
   .grade-fold.open .grade-fold-body{animation:foldIn .22s ease;}
+  /* downstream of an unfinished / re-opened level stays hidden:
+     no 年级 before 版本 is picked, no 学期/单元 (or 课外拓展,
+     错题, 星星 sections) before 年级 is picked, and re-opening
+     版本 / 年级 hides everything below it until it folds back */
+  #main:has(.tb-flow:not(.stage-done)) .badge-legend,
+  #main:has(.tb-flow:not(.stage-done)) .extra-head,
+  #main:has(.tb-flow:not(.stage-done)) .panel.group,
+  #main:has(.tb-flow:not(.stage-done)) #mistakeWrap,
+  #main:has(.tb-flow:not(.stage-done)) [id$="MistakeWrap"],
+  #main:has(.tb-flow:not(.stage-done)) #starWrap,
+  #main:has(.tb-flow:not(.stage-done)) .how,
+  #main:has(.tb-flow:not(.stage-done)) .grownups,
+  #main:has(.edition-fold.open.picked) .grade-fold,
+  #main:has(.edition-fold.open.picked) .sem-step,
+  #main:has(.edition-fold.open.picked) .panel.semester,
+  #main:has(.edition-fold.open.picked) .badge-legend,
+  #main:has(.edition-fold.open.picked) .extra-head,
+  #main:has(.edition-fold.open.picked) .panel.group,
+  #main:has(.edition-fold.open.picked) #mistakeWrap,
+  #main:has(.edition-fold.open.picked) [id$="MistakeWrap"],
+  #main:has(.edition-fold.open.picked) #starWrap,
+  #main:has(.edition-fold.open.picked) .how,
+  #main:has(.edition-fold.open.picked) .grownups,
+  #main:has(.grade-fold.open.picked) .sem-step,
+  #main:has(.grade-fold.open.picked) .panel.semester,
+  #main:has(.grade-fold.open.picked) .badge-legend,
+  #main:has(.grade-fold.open.picked) .extra-head,
+  #main:has(.grade-fold.open.picked) .panel.group,
+  #main:has(.grade-fold.open.picked) #mistakeWrap,
+  #main:has(.grade-fold.open.picked) [id$="MistakeWrap"],
+  #main:has(.grade-fold.open.picked) #starWrap,
+  #main:has(.grade-fold.open.picked) .how,
+  #main:has(.grade-fold.open.picked) .grownups{display:none;}
   @keyframes foldIn{from{opacity:0;transform:translateY(-6px);}}
   @media (prefers-reduced-motion:reduce){
     .subject-fold.open:not(.picker) .subject-switch,
+    .edition-fold.open .edition-fold-body,
     .grade-fold.open .grade-fold-body{animation:none;}
     .fold-bar,.fold-bar .fb-chev{transition:none;}
   }
@@ -2101,6 +2149,10 @@
     .fold-bar .fb-name{font-size:22px;}
     .fold-bar .fb-sub{font-size:12.5px;}
     .fold-bar .fb-chev{width:34px;height:34px;font-size:18px;}
+    .fold-step{font-size:23px;}
+    .edition-switch{grid-template-columns:minmax(0,1fr);gap:10px;}
+    .edition-btn{padding:10px 14px;}
+    .edition-btn .e-name{font-size:24px;}
   }
 </style>
 </head>
@@ -7052,16 +7104,34 @@
   }catch(e){}
   function isGroupOpen(G, idx){
     if(Object.prototype.hasOwnProperty.call(groupOpen, G.id)) return !!groupOpen[G.id];
-    return idx === 0; /* first group open by default, the rest folded */
+    return false; /* no default: every group starts folded,
+       the child opens the one they pick */
   }
-  /* fold hierarchy （项目 -> 年级 -> 学期/单元）: choosing a level
-     folds it back to one slim bar so it stops taking screen
-     space and opens the next level; tapping the bar (the current
-     项目 / 年级 character) re-expands it. In-memory only: the
-     first page always starts with the six tiles expanded, and
-     picking a 项目 always lands with the 年级 options expanded. */
+  /* fold hierarchy （项目 -> 版本 -> 年级 -> 学期 -> 单元）:
+     progressive choice with no defaults. Picking a 项目 lands
+     on the 版本 options only (数学： 沪教版 / 北师大版； 英语 /
+     语文： their one textbook edition); picking a 版本 folds
+     it to a slim bar listed above and opens the 年级 options
+     with none pre-picked; picking a 年级 folds it to its bar
+     under the 版本 bar and opens the 学期 bars, all folded;
+     picking a 学期 opens its 单元 bars, all folded; picking a
+     单元 opens its lessons. Tapping any bar re-expands that
+     level. In-memory only: entering a 项目 always restarts at
+     版本， while returning from a lesson keeps the choices
+     the child already made. Stored edition / grade only feed
+     progress counts, never a pre-selection. */
   var subjectFoldOpen = false;
-  var gradeFoldOpen = true;
+  var editionFoldOpen = true;
+  var gradeFoldOpen = false;
+  var tbFlow = {subject:null, edition:null, grade:null};
+  function resetTbFlow(subject){
+    tbFlow = {subject:subject || null, edition:null, grade:null};
+    editionFoldOpen = true;
+    gradeFoldOpen = false;
+  }
+  function ensureTbFlow(subject){
+    if(tbFlow.subject !== subject) resetTbFlow(subject);
+  }
   function paintFoldBars(root){
     var scope = root || document;
     Array.prototype.forEach.call(
@@ -7074,6 +7144,13 @@
           open ? "true" : "false");
       });
     Array.prototype.forEach.call(
+      scope.querySelectorAll(".edition-fold"), function(fold){
+        fold.classList.toggle("open", editionFoldOpen);
+        var bar = fold.querySelector("[data-edition-toggle]");
+        if(bar) bar.setAttribute("aria-expanded",
+          editionFoldOpen ? "true" : "false");
+      });
+    Array.prototype.forEach.call(
       scope.querySelectorAll(".grade-fold"), function(fold){
         fold.classList.toggle("open", gradeFoldOpen);
         var bar = fold.querySelector("[data-grade-toggle]");
@@ -7081,38 +7158,26 @@
           gradeFoldOpen ? "true" : "false");
       });
   }
-  /* picking a 年级 auto-expands the next level: that grade's
-     first semester and its first unit, even if they were folded
-     away on a previous visit */
-  function expandFirstTextbook(subject, grade, root){
-    var semKey = "tb:" + subject
-      + (subject === "math" ? ":" + mathEdition() : "")
-      + ":" + grade + ":0";
-    groupOpen[semKey] = true;
-    groupOpen[semKey + ":0"] = true;
+  /* a fresh 版本 / 年级 pick starts 学期 and 单元 all folded:
+     drop this subject's remembered semester / unit fold state
+     so nothing below the pick is pre-opened */
+  function clearTbFoldState(subject){
+    var prefix = "tb:" + subject + ":";
+    Object.keys(groupOpen).forEach(function(key){
+      if(key.indexOf(prefix) === 0) delete groupOpen[key];
+    });
     try{
       window.localStorage.setItem("sunny-groups-open",
         JSON.stringify(groupOpen));
     }catch(e){}
-    if(!root) return;
-    var sem = root.querySelector(".panel.semester");
-    if(!sem) return;
-    sem.classList.add("open");
-    var semHead = sem.querySelector(".sem-head");
-    if(semHead) semHead.setAttribute("aria-expanded", "true");
-    var unit = sem.querySelector(".unit");
-    if(unit){
-      unit.classList.add("open");
-      var unitHead = unit.querySelector(".unit-head");
-      if(unitHead) unitHead.setAttribute("aria-expanded", "true");
-    }
   }
   /* textbook listings live in each column chunk:
      TEXTBOOK.english / .math / .mathBSD / .chinese */
   var TEXTBOOK = {};
 
-  /* math edition: 沪教版 (default) or 北师大版, remembered per
-     account on this device; grades 1-6 switch with it */
+  /* math edition: 沪教版 or 北师大版, remembered per account
+     on this device for progress counts; the child still picks
+     it fresh in the 版本 step, it is never pre-selected */
   function mathEditionKeyFor(user){
     return "sunny-math-edition-v1:"
       + (user ? String(user).toLowerCase() : "device");
@@ -7183,77 +7248,128 @@
     });
     return {done:done, total:total};
   }
+  /* the 版本 options for a textbook column: 数学 has two
+     editions to choose between; 英语 / 语文 have one textbook
+     edition, still picked by the child, never assumed */
+  function tbEditionOptions(subject){
+    if(subject === "math") return [
+      {id:"hujiao", ico:"📘", name:"沪教版",
+       sub:"上海教育出版社 · 一至六年级"},
+      {id:"bsd", ico:"📗", name:"北师大版",
+       sub:"北京师范大学出版社 · 一至六年级"}];
+    if(subject === "chinese") return [
+      {id:"book", ico:"📕", name:"人教版（统编）语文",
+       sub:"统编教材 · 一至六年级"}];
+    return [
+      {id:"book", ico:"📘", name:"沪教版牛津英语",
+       sub:"上海教育出版社 · 一至六年级"}];
+  }
+  function tbEditionPicked(subject){
+    var opts = tbEditionOptions(subject);
+    for(var i = 0; i < opts.length; i++)
+      if(opts[i].id === tbFlow.edition) return opts[i];
+    return null;
+  }
+  /* 版本 -> 年级 levels (the name predates the 版本 level;
+     chunks call this, then textbookHTML for 学期 -> 单元）.
+     Stage 1: 版本 options expanded, nothing below. Stage 2:
+     版本 folded to its bar above, 年级 options expanded with
+     none pre-picked. Stage 3: both bars listed above, folded. */
   function gradeBarHTML(subject, doneMap){
-    var grade = selectedGrade(subject);
+    ensureTbFlow(subject);
+    var pickedEd = tbEditionPicked(subject);
+    var grade = tbFlow.grade;
+    var stage = !pickedEd ? "stage-edition"
+      : !grade ? "stage-grade" : "stage-done";
+    var zh = subject === "chinese";
+    function label(text){ return zh ? rubyHTML(text) : esc(text); }
+    /* --- 版本 level --- */
+    var edBtns = tbEditionOptions(subject).map(function(opt){
+      var on = pickedEd && opt.id === pickedEd.id;
+      return '<button type="button" class="edition-btn ' + opt.id
+        + '" data-edition="' + opt.id + '" aria-pressed="' + !!on
+        + '" aria-label="' + esc(opt.name) + "，" + esc(opt.sub)
+        + '"><span class="e-ico" aria-hidden="true">' + opt.ico
+        + '</span><span class="e-main"><span class="e-name">'
+        + label(opt.name) + '</span><span class="e-sub">'
+        + label(opt.sub) + "</span></span></button>";
+    }).join("");
+    var edHead = pickedEd
+      ? '<button type="button" class="fold-bar edition-bar-head '
+        + subject + '" data-edition-toggle aria-expanded="'
+        + editionFoldOpen + '" aria-label="当前版本：'
+        + esc(pickedEd.name) + "，" + esc(pickedEd.sub)
+        + '。点一下展开或收起版本选项">'
+        + '<span class="fb-ico" aria-hidden="true">' + pickedEd.ico
+        + '</span><span class="fb-main"><span class="fb-name">'
+        + label(pickedEd.name) + '</span><span class="fb-sub">'
+        + label(pickedEd.sub + " · 点一下换版本")
+        + '</span></span><span class="fb-chev" aria-hidden="true">'
+        + "▾</span></button>"
+      : '<p class="fold-step">' + label("① 先选版本")
+        + '<span class="fs-sub">'
+        + label(subject === "math"
+            ? "沪教版还是北师大版？点一个你用的课本"
+            : "点一下你的课本版本")
+        + "</span></p>";
+    var html = '<div class="tb-flow ' + stage + '">'
+      + '<div class="edition-fold'
+      + (editionFoldOpen ? " open" : "")
+      + (pickedEd ? " picked" : "") + '">'
+      + edHead
+      + '<div class="edition-fold-body">'
+      + '<div class="edition-switch'
+      + (subject === "math" ? "" : " single")
+      + '" role="group" aria-label="选择教材版本">'
+      + edBtns + "</div></div></div>";
+    if(!pickedEd) return html + "</div>";
+    /* --- 年级 level (only after 版本 is picked) --- */
     var btns = GRADE_NAMES.map(function(name, i){
       var g = i + 1;
-      var label = subject === "chinese" ? rubyHTML(name) : name;
       var c = tbGradeCounts(subject, g, doneMap);
       return '<button type="button" class="grade-btn'
         + (g === grade ? " active" : "") + '" data-grade="' + g
         + '" aria-pressed="' + (g === grade) + '" aria-label="'
         + name + "，" + c.total + "节课"
         + (c.done ? "，已完成" + c.done + "节" : "") + '">'
-        + label + '<span class="grade-prog" data-grade-prog="' + g
-        + '">' + (c.done ? "✓ " + c.done + " / " : "")
+        + label(name) + '<span class="grade-prog" data-grade-prog="'
+        + g + '">' + (c.done ? "✓ " + c.done + " / " : "")
         + c.total + " 节课</span></button>";
     }).join("");
-    var editionBar = "";
-    if(subject === "math"){
-      var ed = mathEdition();
-      editionBar = '<div class="edition-switch" role="group" '
-        + 'aria-label="选择数学教材版本">'
-        + '<button type="button" class="edition-btn hujiao" '
-        + 'data-edition="hujiao" aria-pressed="' + (ed === "hujiao")
-        + '" aria-label="沪教版数学，上海教育出版社，一至六年级">'
-        + '<span class="e-ico" aria-hidden="true">📘</span>'
-        + '<span class="e-main"><span class="e-name">沪教版</span>'
-        + '<span class="e-sub">上海教育出版社 · 一至六年级</span>'
-        + "</span></button>"
-        + '<button type="button" class="edition-btn bsd" '
-        + 'data-edition="bsd" aria-pressed="' + (ed === "bsd")
-        + '" aria-label="北师大版数学，北京师范大学出版社，一至六年级">'
-        + '<span class="e-ico" aria-hidden="true">📗</span>'
-        + '<span class="e-main"><span class="e-name">北师大版</span>'
-        + '<span class="e-sub">北京师范大学出版社 · 一至六年级</span>'
-        + "</span></button></div>";
-    }
-    /* folded state: one slim bar with the current 年级; tapping
-       it expands the edition + grade options, picking a grade
-       folds it back and expands the semester/unit below */
-    var headName = subject === "chinese"
-      ? rubyHTML(GRADE_NAMES[grade - 1])
-      : GRADE_NAMES[grade - 1]
-        + (subject === "english" ? " Grade " + grade : "");
-    var headSub = esc(tbBook(subject).book)
-      + " · 点一下换年级" + (subject === "math" ? "和版本" : "");
-    return '<div class="grade-fold'
-      + (gradeFoldOpen ? " open" : "") + '">'
-      + '<button type="button" class="fold-bar grade-bar-head" '
-      + 'data-grade-toggle aria-expanded="' + gradeFoldOpen
-      + '" aria-label="当前年级：' + GRADE_NAMES[grade - 1] + "，"
-      + esc(tbBook(subject).book)
-      + '。点一下展开或收起年级选项">'
-      + '<span class="fb-ico" aria-hidden="true">🎒</span>'
-      + '<span class="fb-main"><span class="fb-name">' + headName
-      + '</span><span class="fb-sub">' + headSub + "</span></span>"
-      + '<span class="fb-chev" aria-hidden="true">▾</span></button>'
+    var gradeHead = grade
+      ? '<button type="button" class="fold-bar grade-bar-head" '
+        + 'data-grade-toggle aria-expanded="' + gradeFoldOpen
+        + '" aria-label="当前年级：' + GRADE_NAMES[grade - 1]
+        + '。点一下展开或收起年级选项">'
+        + '<span class="fb-ico" aria-hidden="true">🎒</span>'
+        + '<span class="fb-main"><span class="fb-name">'
+        + label(GRADE_NAMES[grade - 1]
+            + (subject === "english" ? " Grade " + grade : ""))
+        + '</span><span class="fb-sub">'
+        + label("点一下换年级")
+        + '</span></span><span class="fb-chev" aria-hidden="true">'
+        + "▾</span></button>"
+      : '<p class="fold-step">' + label("② 再选年级")
+        + '<span class="fs-sub">'
+        + label("你现在上几年级？点一下")
+        + "</span></p>";
+    html += '<div class="grade-fold'
+      + (gradeFoldOpen ? " open" : "")
+      + (grade ? " picked" : "") + '">'
+      + gradeHead
       + '<div class="grade-fold-body">'
-      + editionBar
       + '<div class="grade-bar" role="group" aria-label="选择年级">'
       + btns + "</div>"
-      + '<p class="book-line">📚 '
-      + (subject === "chinese"
-          ? rubyHTML(tbBook(subject).book)
-          : esc(tbBook(subject).book))
-      + " · "
-      + (subject === "chinese"
-          ? rubyHTML(GRADE_NAMES[grade - 1])
-          : GRADE_NAMES[grade - 1])
-      + "</p>"
-      + '<p class="approx-note">📚 目录顺序近似对齐课本'
-      + "（一年级上册已按课本目录对齐，其余学期可能与课本略有出入）</p>"
-      + "</div></div>";
+      + (grade
+          ? '<p class="book-line">📚 '
+            + label(tbBook(subject).book) + " · "
+            + label(GRADE_NAMES[grade - 1]) + "</p>"
+          : "")
+      + '<p class="approx-note">📚 '
+      + label("目录顺序近似对齐课本"
+          + "（一年级上册已按课本目录对齐，其余学期可能与课本略有出入）")
+      + "</p></div></div></div>";
+    return html;
   }
   function tbRowHTML(subject, id, idx, doneMap, histMap){
     var key = tbDoneKey(subject, id);
@@ -7309,17 +7425,29 @@
     return dflt;
   }
   function textbookHTML(subject, doneMap, histMap){
-    var grade = selectedGrade(subject);
+    ensureTbFlow(subject);
+    /* 学期 -> 单元 only exist after 版本 and 年级 are picked */
+    if(!tbEditionPicked(subject) || !tbFlow.grade) return "";
+    var grade = tbFlow.grade;
     var sems = tbBook(subject).grades[grade] || [];
-    return sems.map(function(sem, si){
+    var step = '<p class="fold-step sem-step">'
+      + (subject === "chinese"
+          ? rubyHTML("③ 选学期，再选单元")
+          : "③ 选学期，再选单元")
+      + '<span class="fs-sub">'
+      + (subject === "chinese"
+          ? rubyHTML("点学期展开单元，点单元展开课程")
+          : "点学期展开单元，点单元展开课程")
+      + "</span></p>";
+    return step + sems.map(function(sem, si){
       var semKey = "tb:" + subject
         + (subject === "math" ? ":" + mathEdition() : "")
         + ":" + grade + ":" + si;
-      var semOpen = tbFoldOpen(semKey, si === 0);
+      var semOpen = tbFoldOpen(semKey, false);
       var semTotal = 0, semDone = 0;
       var units = sem.units.map(function(unit, ui){
         var unitKey = semKey + ":" + ui;
-        var unitOpen = tbFoldOpen(unitKey, si === 0 && ui === 0);
+        var unitOpen = tbFoldOpen(unitKey, false);
         var uDone = 0;
         var rows = unit.lessons.map(function(id, li){
           if(lessonDone(tbDoneKey(subject, id), doneMap, histMap))
@@ -7374,6 +7502,34 @@
     }).join("");
   }
   function bindTextbook(root, subject){
+    /* the 版本 bar: tap to expand the edition options, tap
+       again to fold them back without changing the edition */
+    Array.prototype.forEach.call(
+      root.querySelectorAll("[data-edition-toggle]"), function(btn){
+        btn.addEventListener("click", function(){
+          editionFoldOpen = !editionFoldOpen;
+          paintFoldBars(root);
+          ding();
+        });
+      });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-edition]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          /* picked: 版本 folds to its bar above and the 年级
+             options open with none pre-picked; any earlier
+             年级 / 学期 / 单元 choice is cleared */
+          var ed = btn.getAttribute("data-edition");
+          ensureTbFlow(subject);
+          tbFlow.edition = ed;
+          tbFlow.grade = null;
+          editionFoldOpen = false;
+          gradeFoldOpen = true;
+          if(subject === "math") setMathEdition(ed);
+          clearTbFoldState(subject);
+          ding();
+          renderHome();
+        });
+      });
     /* the 年级 bar: tap to expand the grade options, tap again
        to fold them back without changing the grade */
     Array.prototype.forEach.call(
@@ -7384,37 +7540,18 @@
           ding();
         });
       });
-    Array.prototype.forEach.call(root.querySelectorAll("[data-edition]"),
-      function(btn){
-        btn.addEventListener("click", function(){
-          var ed = btn.getAttribute("data-edition");
-          /* 版本 is part of the 年级 level: picking it keeps the
-             grade options expanded as the next step */
-          gradeFoldOpen = true;
-          if(ed === mathEdition()){ paintFoldBars(root); return; }
-          setMathEdition(ed);
-          ding();
-          renderHome();
-        });
-      });
     Array.prototype.forEach.call(root.querySelectorAll("[data-grade]"),
       function(btn){
         btn.addEventListener("click", function(){
+          /* picked: 年级 folds to its bar under the 版本 bar
+             and the 学期 bars open below, all folded */
           var g = parseInt(btn.getAttribute("data-grade"), 10);
-          /* picked: fold the grade options back to the slim bar
-             and auto-expand the next level (first semester +
-             first unit of that grade) */
+          ensureTbFlow(subject);
+          tbFlow.grade = g;
           gradeFoldOpen = false;
-          if(g === selectedGrade(subject)){
-            expandFirstTextbook(subject, g, root);
-            paintFoldBars(root);
-            ding();
-            var bar = root.querySelector("[data-grade-toggle]");
-            if(bar) bar.focus({preventScroll:true});
-            return;
-          }
-          expandFirstTextbook(subject, g, null);
+          editionFoldOpen = false;
           setSelectedGrade(subject, g);
+          clearTbFoldState(subject);
           ding();
           renderHome();
         });
@@ -7613,9 +7750,10 @@
   function renderStartPage(){
     parentPageOpen = false;
     /* first page: six tiles expanded; the fold bars only appear
-       after the child picks a 项目 */
+       after the child picks a 项目， and no 版本 / 年级 is
+       carried over as a default */
     subjectFoldOpen = false;
-    gradeFoldOpen = true;
+    resetTbFlow(null);
     state.repeatMult = 1; state.repeatCount = 0;
     state.repeatCredit = 0; state.lessonKey = "";
     state.repeatDiff = "default";
@@ -9297,36 +9435,24 @@
         btn.addEventListener("click", function(){
           var subject = btn.getAttribute("data-subject");
           ding();
-          var picking = document.body.classList
-            .contains("at-picker");
-          /* picked: the six tiles fold back to the slim bar and
-             the next level auto-expands （年级 options for 英语 /
-             数学 / 语文； the column content itself for 绘本 /
-             游戏 / 动画片） */
+          /* picked: the six tiles fold back to the slim 项目
+             bar listed above and only the next level opens —
+             版本 options for 英语 / 数学 / 语文 (no default
+             版本， no 年级 yet), the column content itself for
+             绘本 / 游戏 / 动画片. Re-picking the same 项目
+             restarts its progression at 版本； tapping the
+             项目 bar again is how to fold without restarting. */
           subjectFoldOpen = false;
-          gradeFoldOpen = true;
-          /* re-picking the current column on its own home just
-             folds / expands in place — no reload, no repeated
-             greeting. From the first page, the parent page, a
-             loading / error / relax-lock screen it enters the
-             column properly. */
-          if(subject === state.subject && !picking
-              && !parentPageOpen
-              && !root.querySelector(
-                   ".chunk-loading[role='alert'], .relax-lock")){
-            paintFoldBars(root);
-            var bar = root.querySelector("[data-subject-toggle]");
-            if(bar) bar.focus({preventScroll:true});
-            return;
-          }
+          resetTbFlow(subject);
           setSubject(subject);
           renderHome();
         });
       });
   }
   /* choosing the next level down (a lesson, book or game) also
-     folds the 项目 / 年级 bars, so coming back to the column
-     home lands on the content, not on the option tiles */
+     folds the 项目 / 版本 / 年级 bars, so coming back to the
+     column home lands on the bars listed above + content,
+     with the child's picks kept, not on the option tiles */
   document.addEventListener("click", function(ev){
     var t = ev.target;
     if(t && t.closest && t.closest(
@@ -9334,6 +9460,7 @@
         + "[data-relax-game],[data-todo-zh],[data-todo-text],"
         + "#homeCartoonBtn")){
       subjectFoldOpen = false;
+      editionFoldOpen = false;
       gradeFoldOpen = false;
     }
   }, true);
@@ -9719,7 +9846,7 @@
         btn.addEventListener("click", function(){
           ding();
           subjectFoldOpen = false;
-          gradeFoldOpen = true;
+          resetTbFlow(btn.getAttribute("data-earn"));
           setSubject(btn.getAttribute("data-earn"));
           renderHome();
         });
@@ -10061,7 +10188,7 @@
         btn.addEventListener("click", function(){
           ding();
           subjectFoldOpen = false;
-          gradeFoldOpen = true;
+          resetTbFlow(btn.getAttribute("data-earn"));
           setSubject(btn.getAttribute("data-earn"));
           renderHome();
         });
@@ -10485,7 +10612,7 @@
     get ensureAudio(){return ensureAudio},set ensureAudio(v){ensureAudio=v},
     get ensureMic(){return ensureMic},set ensureMic(v){ensureMic=v},
     get esc(){return esc},set esc(v){esc=v},
-    get expandFirstTextbook(){return expandFirstTextbook},set expandFirstTextbook(v){expandFirstTextbook=v},
+    get clearTbFoldState(){return clearTbFoldState},set clearTbFoldState(v){clearTbFoldState=v},
     get explainAdd(){return explainAdd},set explainAdd(v){explainAdd=v},
     get explainSub(){return explainSub},set explainSub(v){explainSub=v},
     get fetchTTS(){return fetchTTS},set fetchTTS(v){fetchTTS=v},
