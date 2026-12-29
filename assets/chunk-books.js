@@ -357,6 +357,13 @@
   };
 
   renderBooksHome = function renderBooksHome(){
+    /* 绘本 is a parallel track inside 语文 now: coming back
+       from a book lands on the 语文 home with its track switch */
+    if(state.subject === "chinese" && chineseTrack === "books"
+        && typeof renderChineseHome === "function"){
+      renderChineseHome();
+      return;
+    }
     if(!auth || authExpired){
       renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
       return;
