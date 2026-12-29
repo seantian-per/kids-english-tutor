@@ -4997,11 +4997,18 @@
     setListen("thinking", "👂",
       cfg.lang === "zh" ? "正在听你说…" : "Listening to you…");
     var wavB64 = encodeWavBase64(downsample(samples, srcRate, 16000), 16000);
+    /* ASR language follows the subject, never a fixed default:
+       语文/数学 (and any cfg.lang:"zh" step) -> Chinese,
+       英语 -> English. The proxy must pass this to the model
+       (asr_options.language); without it Chinese speech was
+       transcribed as English. */
+    var asrLang = (cfg.lang === "zh" || state.subject === "chinese"
+      || state.subject === "math") ? "zh" : "en";
     dbgLog("ASR request POST proxy (" + Math.round(wavB64.length * 3 / 4 / 1024)
-      + " KB WAV, 16kHz mono)");
+      + " KB WAV, 16kHz mono, language=" + asrLang + ")");
     sendAsr(wavB64, function(){
       return gen === captureGen && state.await === cfg && !cfg.done;
-    }).then(function(text){
+    }, asrLang).then(function(text){
       if(gen !== captureGen || state.await !== cfg || cfg.done){
         dbgLog("ASR response ignored (step already moved on)");
         return;
@@ -5046,8 +5053,12 @@
      total with ~0.8s then ~1.6s backoff. The exact same WAV body is
      resent, so the child never has to repeat themselves because the
      network blinked. 4xx / unreadable responses are not retried. */
-  function sendAsr(wavB64, isCurrent){
-    var body = JSON.stringify({audio: "data:audio/wav;base64," + wavB64});
+  function sendAsr(wavB64, isCurrent, lang){
+    var asrLang = lang === "zh" ? "zh" : "en";
+    var body = JSON.stringify({
+      audio: "data:audio/wav;base64," + wavB64,
+      language: asrLang, lang: asrLang,
+      subject: state.subject || ""});
     var backoffMs = [800, 1600];
     function attempt(n){
       dbgLog("ASR attempt " + n + "/3 POST proxy");
@@ -5060,7 +5071,9 @@
       }
       return settle(fetch(ASR_ENDPOINT, {
         method: "POST",
-        headers: {"Content-Type": "application/json"},
+        headers: {"Content-Type": "application/json",
+          "Accept-Language": asrLang === "zh" ? "zh-CN" : "en-GB",
+          "X-ASR-Language": asrLang},
         body: body,
         signal: controller ? controller.signal : undefined
       }).then(function(resp){
@@ -8290,8 +8303,8 @@
          aria:"RAZ分级阅读，Basic Pronunciation和RAZ AA到Z，共"
            + razCount + "节课"},
         {id:"grapeseed", ico:"🍇", name:"Grapeseed教材",
-         sub:"Unit 1–5 · " + gsCount + "节课 · Jennifer语音",
-         aria:"Grapeseed教材，Unit 1到5，共" + gsCount
+         sub:"Unit 1–25 · " + gsCount + "节课 · Jennifer语音",
+         aria:"Grapeseed教材，Unit 1到25，共" + gsCount
            + "节课，Jennifer语音同步播放"}];
     }
     if(subject === "chinese"){
@@ -8343,7 +8356,7 @@
     return '<div class="extra-head"><span class="extra-name">'
       + (gs ? "🍇 Grapeseed教材" : "🌈 RAZ分级阅读") + "</span>"
       + '<span class="extra-sub">'
-      + (gs ? "Unit 1–5 按书中顺序复述，Jennifer语音同步播放，和教材/RAZ并列，点一组开始"
+      + (gs ? "Unit 1–25 按书中顺序复述，Jennifer语音同步播放，和教材/RAZ并列，点一组开始"
             : "Basic Pronunciation + RAZ 分级阅读，和教材并列，点一组开始")
       + "</span></div>"
       + (GROUPS || []).filter(function(G){
@@ -8871,7 +8884,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261229-11";
+  var CHUNK_VERSION = "20261229-13";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -11632,7 +11645,7 @@
       + "兑换后余额相应减少，时长存入放松银行、没用完长期保留。"
       + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（两天共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用）；娱乐页有工作日星星进度条。"
       + "使用时长限制：整个App前台使用时间工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时（test账户不限时）；今日已用时长显示在娱乐页。"
-      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–5共60节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学新增生活应用题、两步应用题、跳着数数、单数双数、估一估、乘除应用题，讲解页有小互动答题，默认/挑战每课12题），语文教材与绘本阅读并列（绘本逐句播放、高亮跟随声音），娱乐里游戏（17个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有17个，新增数一数大挑战（点数图片选数字）和听音选图（听英语单词点图画）。"
+      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–25共300节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学新增生活应用题、两步应用题、跳着数数、单数双数、估一估、乘除应用题，讲解页有小互动答题，默认/挑战每课12题），语文教材与绘本阅读并列（绘本逐句播放、高亮跟随声音），娱乐里游戏（17个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有17个，新增数一数大挑战（点数图片选数字）和听音选图（听英语单词点图画）。"
       + "累计获得、已兑换时长与已用秒数都随账号同步到云端，换设备不丢失。"
       + "玩内置游戏、看家里动画时倒计时运行，切到后台暂停，"
       + "时间用完自动暂停并锁定，可再兑换或去学习。「家里动画」来自家里的"
