@@ -5871,6 +5871,9 @@
   var starDays = {};
   var starsDirty = false, starOpen = false;
   var starPushInFlight = false, starPushPending = false;
+  var starPushPromise = null; /* the in-flight POST /stars, so a
+     caller that must know the cloud has the data (redemption)
+     can wait for that exact request instead of guessing */
   var lastStarSyncAt = 0, lastDoneSyncAt = 0, lastMistakeSyncAt = 0;
   var starSyncState = auth ? "loading" : "idle"; /* loading|saving|saved|offline|expired|idle */
   var starSyncTimer = null, starRetryTimer = null;
@@ -6046,15 +6049,28 @@
   }
   /* Batch redemption: spend balance on relax minutes. The
      redeemed total only grows, so the cloud max-merge is safe;
-     the balance the child sees drops by minutes * 10 at once. */
+     the balance the child sees drops by minutes * 10 at once.
+     Redemption syncs to the cloud IMMEDIATELY (sean, 2026-12-30:
+     兑换后立即同步数据） — no 800ms debounce and no waiting for
+     the 5-minute auto sync, so the parent star report sees the
+     redeemed minutes / new balance right away. The confirm
+     handler awaits syncStarsNow() and only then reports the
+     redemption as synced (or honestly says it is still pending
+     and will auto-retry). */
   function redeemRelaxMinutes(minutes){
     minutes = Math.floor(Number(minutes));
     if(!auth || isTestAccount() || !isFinite(minutes)
         || minutes <= 0) return false;
     if(minutes * STARS_PER_RELAX_MIN > starBalance()) return false;
     starDays[STAR_REDEEMED_MIN_KEY] = redeemedMinutes() + minutes;
-    saveStars();
+    writeStarCache();
+    starsDirty = true;
     paintStarPill();
+    dbgLog("redeemed " + minutes + " relax min for "
+      + auth.username + " (redeemed total " + redeemedMinutes()
+      + " min, balance " + starBalance()
+      + "); syncing to cloud immediately");
+    syncStarsNow();
     return true;
   }
   /* (No gifted-star top-up for the test account: its unlock and
@@ -6098,13 +6114,16 @@
     starSyncTimer = setTimeout(pushStars, 800); /* debounce bursts of stars */
   }
   function pushStars(){
-    if(!auth || !starsDirty) return Promise.resolve(false);
+    if(!auth) return Promise.resolve(false);
     if(starPushInFlight){
       /* one save at a time: a second concurrent POST could land
-         out of order and mark newer stars as saved */
+         out of order and mark newer stars as saved. Hand back
+         the in-flight promise so syncStarsNow() can wait for it
+         and then push whatever changed during the flight. */
       starPushPending = true;
-      return Promise.resolve(false);
+      return starPushPromise || Promise.resolve(false);
     }
+    if(!starsDirty) return Promise.resolve(false);
     starPushInFlight = true;
     var sentFor = auth.username;
     /* snapshot what this request actually sends: a star earned
@@ -6112,9 +6131,11 @@
        be marked saved when this request succeeds */
     var sentDays = cleanDays(starDays);
     starSyncState = "saving";
-    return apiFetch("/stars", {method:"POST", body:{days: sentDays}})
+    starPushPromise = apiFetch("/stars",
+        {method:"POST", body:{days: sentDays}})
       .then(function(data){
         starPushInFlight = false;
+        starPushPromise = null;
         if(!auth || auth.username !== sentFor) return false;
         lastStarSyncAt = Date.now();
         /* unchanged = exactly what we sent, special keys included
@@ -6149,9 +6170,11 @@
           + " (balance " + starBalance() + ", cumulative "
           + totalStars() + ", redeemed " + redeemedMinutes()
           + " min)");
+        return !starsDirty;
       })
       .catch(function(err){
         starPushInFlight = false;
+        starPushPromise = null;
         starPushPending = false;
         if(!auth || auth.username !== sentFor) return false;
         if(err && err.status === 401){
@@ -6165,7 +6188,35 @@
         if(starRetryTimer) clearTimeout(starRetryTimer);
         starRetryTimer = setTimeout(pushStars, 20000);
         refreshStarSection();
+        return false;
       });
+    return starPushPromise;
+  }
+  /* Push the star record to the cloud right now and resolve
+     true only once the cloud has confirmed it (false when
+     offline / expired — the record stays dirty, the 20s retry
+     and the exit sync still apply). Used after redemption so
+     兑换数据 never waits for the debounce or the 5-minute
+     auto sync. If a save is already in flight (e.g. the
+     pre-redemption balance check just pushed), wait for it,
+     then immediately push again if the redemption landed
+     during that flight. */
+  function syncStarsNow(){
+    if(!auth) return Promise.resolve(false);
+    if(starSyncTimer){ clearTimeout(starSyncTimer);
+      starSyncTimer = null; }
+    if(starRetryTimer){ clearTimeout(starRetryTimer);
+      starRetryTimer = null; }
+    if(!starsDirty && !starPushInFlight)
+      return Promise.resolve(starSyncState !== "offline"
+        && starSyncState !== "expired");
+    return pushStars().then(function(){
+      if(starsDirty && auth && !authExpired
+          && starSyncState !== "offline"
+          && starSyncState !== "expired")
+        return syncStarsNow();
+      return !starsDirty;
+    });
   }
   function loadStarsFromCloud(){
     if(!auth) return Promise.resolve(false);
@@ -7201,7 +7252,8 @@
       + "云端余额，两台设备同时用也不会丢星星或重复兑换。"
       + "断网时已缓存的课程、绘本和游戏可以继续，记录先存在"
       + "本机，恢复网络后自动同步；弱网时同步请求会自动超时重试，"
-      + "不会一直转圈。打开期间每5分钟自动同步一次，退出、关掉页面"
+      + "不会一直转圈。兑换后立即同步到云端并等云端确认；"
+      + "打开期间每5分钟自动同步一次，退出、关掉页面"
       + "或切换账号时也会自动同步。</p>"
       + '<div class="action-row" style="justify-content:flex-start">'
       + '<button type="button" class="btn teal" id="parentSyncBtn">'
@@ -11354,7 +11406,7 @@
       + '<p class="redeem-sub">星星余额长期有效，不会过期。'
       + "<b>10 ⭐ = 1 分钟</b>，可以一次批量兑换很多分钟；"
       + "兑换后星星余额减少，时长存进放松银行，"
-      + "没用完的下次接着用。</p>"
+      + "没用完的下次接着用；兑换后立即同步到云端。</p>"
       + '<div class="redeem-chips">' + chips
       + '<label class="redeem-custom">自己选 '
       + '<input type="number" id="redeemCustomMin" min="1" step="1"'
@@ -11439,13 +11491,29 @@
           renderRelaxHome(true);
           return;
         }
-        relaxRedeemMsg = "✅ 已兑换 " + minutes + " 分钟放松时间（-"
-          + (minutes * STARS_PER_RELAX_MIN) + " ⭐），现有余额 "
-          + starBalance() + " ⭐，已兑换时长累计 "
-          + redeemedMinutes() + " 分钟。";
-        ding();
-        renderRelaxHome();
-        confetti(70);
+        /* redeemRelaxMinutes already started an immediate cloud
+           sync; wait for the cloud to confirm before reporting
+           success, so 兑换数据 is never left only on this
+           device while the page claims it is done. */
+        var redeemedFor = auth && auth.username;
+        confirmBtn.textContent = "☁️ 已兑换，正在立即同步到云端…";
+        syncStarsNow().then(function(synced){
+          if(!auth || auth.username !== redeemedFor) return;
+          relaxRedeemMsg = synced
+            ? "✅ 已兑换 " + minutes + " 分钟放松时间（-"
+              + (minutes * STARS_PER_RELAX_MIN) + " ⭐），现有余额 "
+              + starBalance() + " ⭐，已兑换时长累计 "
+              + redeemedMinutes() + " 分钟，已立即同步到云端 ☁️。"
+            : "✅ 已兑换 " + minutes + " 分钟放松时间（-"
+              + (minutes * STARS_PER_RELAX_MIN) + " ⭐），现有余额 "
+              + starBalance() + " ⭐，已兑换时长累计 "
+              + redeemedMinutes() + " 分钟。"
+              + "⚠️ 云端同步暂时没成功，已存在本机，会自动重试同步，"
+              + "不用重复兑换。";
+          ding();
+          renderRelaxHome();
+          confetti(70);
+        });
       });
     });
     paint();
