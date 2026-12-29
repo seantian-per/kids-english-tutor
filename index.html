@@ -313,7 +313,7 @@
   .login-submit{width:100%;justify-content:center;font-size:23px;padding:14px;}
   .login-submit[disabled]{opacity:.55;cursor:wait;}
   .login-note{font-weight:800;color:#54617f;text-align:center;margin:16px 0 0;line-height:1.55;font-size:15px;}
-  /* admin message: 忘记密码/修改密码/改用户名/其他留言 in one form */
+  /* self-service 修改密码 + admin message （忘记密码/改用户名/其他） */
   .msg-entry{display:block;width:100%;margin-top:14px;background:#fff6d8;
     border:3px solid var(--ink);border-radius:999px;padding:13px 10px;
     font:inherit;font-size:18px;font-weight:900;color:var(--ink);
@@ -325,6 +325,7 @@
     box-shadow:0 4px 0 rgba(37,48,77,.55);cursor:pointer;line-height:1.4;}
   .msg-type[aria-pressed="true"]{background:var(--sun);color:var(--ink);
     box-shadow:0 5px 0 rgba(37,48,77,.9);}
+  .msg-types .msg-type:last-child{grid-column:1 / -1;}
   .login-field textarea{display:block;width:100%;margin-top:6px;padding:13px 16px;
     font:inherit;font-size:18px;font-weight:800;color:var(--ink);background:#fff;
     border:3px solid var(--ink);border-radius:18px;resize:vertical;min-height:96px;}
@@ -2270,10 +2271,15 @@
         <span class="si-main">家长后台
           <span class="si-sub">进度、错词、时长和学习报告</span></span>
         <span class="si-go" aria-hidden="true">›</span></button>
+      <button type="button" class="sheet-item" id="sheetPasswordBtn">
+        <span class="si-ico" aria-hidden="true">🔐</span>
+        <span class="si-main">修改密码
+          <span class="si-sub">验证旧密码后自己改，不用联系管理员</span></span>
+        <span class="si-go" aria-hidden="true">›</span></button>
       <button type="button" class="sheet-item" id="sheetMessageBtn">
         <span class="si-ico" aria-hidden="true">✉️</span>
         <span class="si-main">给管理员留言
-          <span class="si-sub">忘记密码、修改密码、改用户名等需求都在这里提交</span></span>
+          <span class="si-sub">忘记密码、改用户名等需求都在这里提交</span></span>
         <span class="si-go" aria-hidden="true">›</span></button>
       <button type="button" class="sheet-item" id="sheetTestSoundBtn">
         <span class="si-ico" aria-hidden="true">🔊</span>
@@ -6680,11 +6686,14 @@
       + "密码提交后，要等老师审核开通才能登录；审核中登录会提示"
       + "「账号还在审核中」。每个孩子一个账号，错词、星星和完成"
       + "记录互不混淆，换设备登录同一账号即可。</p>"
-      + "<p><b>忘记密码 / 修改密码 / 改用户名：</b>目前没有自助"
-      + "找回（没有绑定邮箱/手机）。点右上角「☰ 更多」里的"
-      + "「✉️ 给管理员留言」填写需求提交（登录页下方也有入口），"
-      + "管理员收到后处理；重置/修改后用新密码登录，星星、错词"
-      + "和完成记录都保留，不会丢。留言里不要写密码。</p>"
+      + "<p><b>修改密码：</b>记得旧密码就能自己改，不用联系管理员。"
+      + "点右上角「☰ 更多」里的「🔐 修改密码」（登录页下方也有入口），"
+      + "输入旧密码验证正确后设新密码即可。</p>"
+      + "<p><b>忘记密码 / 改用户名：</b>没有绑定邮箱/手机，没法自助"
+      + "找回。点右上角「☰ 更多」里的「✉️ 给管理员留言」填写需求"
+      + "提交（登录页下方也有入口），管理员收到后处理；重置/修改后"
+      + "用新密码登录，星星、错词和完成记录都保留，不会丢。"
+      + "留言里不要写密码。</p>"
       + "<p><b>切换账号：</b>点右上角「☰ 更多」里的「切换账号 Log out」，"
       + "退出后重新登录即可；本机缓存按账号分开保存。</p></div>"
       + "</div>"
@@ -6707,26 +6716,27 @@
   }
 
   /* ---------- admin message （给管理员留言） ----------
-     One place for 忘记密码 / 修改密码 / 改用户名 / 其他留言.
+     Only for what needs the admin: 忘记密码 / 改用户名 / 其他留言.
+     修改密码 is self-service (see renderChangePassword below):
+     verify the old password, set a new one, no admin involved.
      Entries: the login page (logged out, e.g. forgot password)
      and the level-2 ☰ 更多 sheet (logged in). The user picks
-     the request type themselves — nothing is preselected.
+     the request type themselves — nothing is preselected
+     (tapping an explicit “忘记旧密码” link counts as picking).
      Submission posts to the same cloud API as login/accounts:
        POST /messages  (anonymous allowed; Bearer token sent
        too when logged in, so the admin can see which account
        it came from)
-       {type: "forgot-password"|"change-password"|
-              "rename-username"|"other",
+       {type: "forgot-password"|"rename-username"|"other",
         username, newUsername, contact, message,
         source: "login"|"menu", loggedInUsername}
      Success is shown only on a 2xx reply; on failure the
      filled form stays put for retry — never a fake success.
      Passwords are never collected here: the admin contacts
-     the parent and resets/changes it in the backend, so
-     stars, mistakes and done records are all kept. */
+     the parent and resets it in the backend, so stars,
+     mistakes and done records are all kept. */
   var MSG_TYPES = [
     {id:"forgot-password", label:"🔑 忘记密码"},
-    {id:"change-password", label:"🔐 修改密码"},
     {id:"rename-username", label:"✏️ 改用户名"},
     {id:"other", label:"💬 其他留言"}
   ];
@@ -6751,6 +6761,7 @@
   }
   function openAdminMessage(source, prefillUser){
     msgSource = source || "menu";
+    if(msgDraft.type === "change-password") msgDraft.type = "";
     if(prefillUser) msgDraft.username = prefillUser;
     else if(auth && auth.username && !msgDraft.username)
       msgDraft.username = auth.username;
@@ -6769,7 +6780,7 @@
     document.body.classList.add("at-greeting");
     setScene("sunrise");
     setBubble("给管理员留言 ✉️",
-      "忘记密码、修改密码、改用户名，都在这里填好提交。");
+      "忘记密码、改用户名，在这里填好提交。记得旧密码的话，修改密码可以自己改哦。");
     var typeBtns = MSG_TYPES.map(function(t){
       return '<button type="button" class="msg-type" data-msg-type="'
         + t.id + '" aria-pressed="' + (msgDraft.type === t.id)
@@ -6779,8 +6790,8 @@
     main.innerHTML =
       '<section class="panel login-panel" aria-label="给管理员留言">'
       + '<h2 class="login-title">✉️ 给管理员留言</h2>'
-      + '<p class="login-sub">先选需求类型，再填好提交，管理员'
-      + "收到后会处理。</p>"
+      + '<p class="login-sub">忘记密码、改用户名才需要留言。先选'
+      + "需求类型，再填好提交，管理员收到后会处理。</p>"
       + '<form id="msgForm" novalidate>'
       + '<div class="msg-types" role="group" aria-label="需求类型">'
       + typeBtns + "</div>"
@@ -6809,9 +6820,9 @@
       + '<textarea id="msgText" maxlength="500" placeholder="'
       + "补充说明一下情况…\">" + esc(msgDraft.message)
       + "</textarea></label>"
-      + '<div class="msg-warn">🔒 不要在留言里写旧密码或新密码。'
-      + "管理员收到后会联系你确认，再在后台重置/修改；星星、"
-      + "错词和完成记录都保留，不会丢。</div>"
+      + '<div class="msg-warn">🔒 不要在留言里写密码。管理员收到后'
+      + "会联系你确认，再在后台重置；星星、错词和完成记录都保留，"
+      + "不会丢。</div>"
       + '<div class="login-error' + (message ? " show" : "")
       + (kind === "ok" ? " ok" : "")
       + '" id="msgError" role="alert">' + esc(message || "")
@@ -6819,6 +6830,8 @@
       + '<button type="submit" class="btn teal login-submit"'
       + ' id="msgSubmit">提交给管理员 ▶</button>'
       + "</form>"
+      + '<button type="button" class="msg-entry" id="msgToPwBtn">'
+      + "🔐 记得旧密码？自己修改密码，不用留言 ›</button>"
       + '<button type="button" class="msg-back" id="msgBackBtn">'
       + (msgSource === "login" || !auth || authExpired
           ? "⬅ 返回登录" : "⬅ 返回首页") + "</button>"
@@ -6834,6 +6847,10 @@
     $("msgBackBtn").addEventListener("click", function(){
       ding(); saveMsgDraft(); msgBack();
     });
+    $("msgToPwBtn").addEventListener("click", function(){
+      ding(); saveMsgDraft();
+      openChangePassword(msgSource, msgDraft.username.trim());
+    });
     $("msgForm").addEventListener("submit", function(ev){
       ev.preventDefault();
       saveMsgDraft();
@@ -6848,7 +6865,7 @@
       var username = msgDraft.username.trim();
       var newUsername = msgDraft.newUsername.trim();
       if(!msgDraft.type){
-        fail("请先选需求类型：忘记密码、修改密码、改用户名或其他留言。");
+        fail("请先选需求类型：忘记密码、改用户名或其他留言。");
         return;
       }
       if(!username){
@@ -6920,6 +6937,187 @@
     window.scrollTo(0, 0);
   }
 
+  /* ---------- self-service 修改密码 ----------
+     Remember the old password? Change it yourself — no admin
+     message needed. Only 忘记密码 / 改用户名 go through the
+     admin message form above. Entries: the login page (logged
+     out) and the level-2 ☰ 更多 sheet (logged in).
+       POST /change-password
+       {username, oldPassword, newPassword}
+       (Bearer token sent too when logged in as that account;
+       the server must verify oldPassword before changing)
+     Success is shown only on a 2xx reply; on failure the
+     filled form stays put for retry — never a fake success.
+     Passwords live only in the form fields, never in a draft
+     variable or storage. If the server returns a fresh token
+     for the logged-in account, it replaces the stored one in
+     place (no cache/sync state is reset). */
+  var pwSource = "menu";
+  var pwPrefillUser = "";
+  function openChangePassword(source, prefillUser){
+    pwSource = source || "menu";
+    pwPrefillUser = prefillUser
+      || (auth && auth.username ? auth.username : "");
+    renderChangePassword();
+  }
+  function pwBack(){
+    if(pwSource === "login" || !auth || authExpired) renderLogin("");
+    else renderStartPage();
+  }
+  function renderChangePassword(){
+    parentPageOpen = false;
+    clearFlow(); cancelSpeech(); releaseMic(); relaxCleanup();
+    paintSubjectChrome(true);
+    state.inWarmup = false; state.inReview = false;
+    setPhase("home");
+    document.body.classList.add("at-greeting");
+    setScene("sunrise");
+    setBubble("修改密码 🔐",
+      "输入旧密码验证一下，就可以自己设新密码，不用联系管理员。");
+    main.innerHTML =
+      '<section class="panel login-panel" aria-label="修改密码">'
+      + '<h2 class="login-title">🔐 修改密码</h2>'
+      + '<p class="login-sub">验证旧密码正确后就能设新密码，'
+      + "不用联系管理员。忘记旧密码才需要给管理员留言。</p>"
+      + '<form id="pwForm" novalidate>'
+      + '<label class="login-field">用户名'
+      + '<input id="pwUser" type="text" autocomplete="username"'
+      + ' autocapitalize="none" autocorrect="off" spellcheck="false"'
+      + ' maxlength="32" value="' + escAttr(pwPrefillUser)
+      + '" placeholder="孩子的账号用户名"></label>'
+      + '<label class="login-field">旧密码'
+      + '<input id="pwOld" type="password"'
+      + ' autocomplete="current-password" placeholder="••••••••">'
+      + "</label>"
+      + '<label class="login-field">新密码'
+      + '<span class="zh">至少 4 位</span>'
+      + '<input id="pwNew" type="password"'
+      + ' autocomplete="new-password" placeholder="••••••••">'
+      + "</label>"
+      + '<label class="login-field">再输入一次新密码'
+      + '<input id="pwNew2" type="password"'
+      + ' autocomplete="new-password" placeholder="••••••••">'
+      + "</label>"
+      + '<div class="msg-warn">🔒 改好后下次登录用新密码；星星、'
+      + "错词和完成记录都保留，不会丢。不要把密码写在留言里，"
+      + "也不要告诉别人。</div>"
+      + '<div class="login-error" id="pwError" role="alert"></div>'
+      + '<button type="submit" class="btn teal login-submit"'
+      + ' id="pwSubmit">确认修改密码 ▶</button>'
+      + "</form>"
+      + '<button type="button" class="msg-entry" id="pwForgotBtn">'
+      + "🔑 忘记旧密码？给管理员留言 ›</button>"
+      + '<button type="button" class="msg-back" id="pwBackBtn">'
+      + (pwSource === "login" || !auth || authExpired
+          ? "⬅ 返回登录" : "⬅ 返回首页") + "</button>"
+      + "</section>";
+    $("pwBackBtn").addEventListener("click", function(){
+      ding(); pwBack();
+    });
+    $("pwForgotBtn").addEventListener("click", function(){
+      ding();
+      var u = $("pwUser");
+      msgDraft.type = "forgot-password";
+      openAdminMessage(pwSource, u ? u.value.trim() : "");
+    });
+    $("pwForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var errBox = $("pwError"), btn = $("pwSubmit");
+      function fail(msg){
+        errBox.textContent = msg;
+        errBox.classList.add("show");
+        errBox.classList.remove("ok");
+        btn.disabled = false;
+        btn.textContent = "确认修改密码 ▶";
+      }
+      var username = $("pwUser").value.trim();
+      var oldPassword = $("pwOld").value;
+      var newPassword = $("pwNew").value;
+      var newPassword2 = $("pwNew2").value;
+      if(!username){
+        fail("请填写孩子的账号用户名。");
+        return;
+      }
+      if(!oldPassword){
+        fail("请填写旧密码，先验证一下是你本人。");
+        return;
+      }
+      if(newPassword.length < 4){
+        fail("新密码太短啦，至少 4 位。");
+        return;
+      }
+      if(newPassword !== newPassword2){
+        fail("两次输入的新密码不一样，请检查后再试。");
+        return;
+      }
+      if(newPassword === oldPassword){
+        fail("新密码和旧密码一样，换一个吧。");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "修改中… 请稍等…";
+      errBox.classList.remove("show");
+      /* only attach the login token when it belongs to the
+         account being changed; otherwise verify by old
+         password alone */
+      var sameAccount = !!(auth && auth.username
+        && auth.username.toLowerCase() === username.toLowerCase());
+      apiFetch("/change-password", {method:"POST",
+          noAuth: !sameAccount,
+          body:{username: username, oldPassword: oldPassword,
+            newPassword: newPassword}})
+        .then(function(data){
+          if(data && data.token && sameAccount && auth){
+            auth.token = data.token;
+            try{ window.localStorage.setItem(AUTH_KEY,
+              JSON.stringify(auth)); }catch(e){}
+          }
+          main.innerHTML =
+            '<section class="panel login-panel" aria-label="密码已修改">'
+            + '<h2 class="login-title">✅ 密码已修改</h2>'
+            + '<div class="msg-done">账号「' + esc(username)
+            + "」的密码改好啦，下次登录用新密码。"
+            + "<br>星星、错词和完成记录都保留。</div>"
+            + '<button type="button" class="msg-back" id="pwDoneBtn">'
+            + (pwSource === "login" || !auth || authExpired
+                ? "⬅ 返回登录" : "⬅ 返回首页") + "</button>"
+            + "</section>";
+          $("pwDoneBtn").addEventListener("click", function(){
+            ding(); pwBack();
+          });
+          window.scrollTo(0, 0);
+        })
+        .catch(function(err){
+          var status = err && err.status;
+          var serverMsg = String((err && err.message) || "")
+            .toLowerCase();
+          if(status === 401
+              || /old password|wrong password|旧密码/.test(serverMsg))
+            fail("旧密码不对，请检查后再试一次；"
+              + "忘了旧密码点下面「🔑 给管理员留言」。");
+          else if(status === 429)
+            fail("试的次数太多啦，请过一会儿再试。");
+          else if(status === 400 && /password/.test(serverMsg))
+            fail("新密码太短啦，至少 4 位。");
+          else if((status === 404 || status === 405
+                || status === 501)
+              && !/user|账号|用户名/.test(serverMsg))
+            fail("修改失败：改密码接口还没开通，内容已保留，"
+              + "请稍后再试一次。");
+          else if(status === 404)
+            fail("没有找到这个账号，请检查用户名；"
+              + "或点下面「🔑 给管理员留言」。");
+          else if(status)
+            fail("修改失败（服务器返回 " + status
+              + "），内容已保留，请稍后再试一次。");
+          else
+            fail("修改失败：网络连接不上，内容已保留，"
+              + "请检查网络后再试一次。");
+        });
+    });
+    window.scrollTo(0, 0);
+  }
+
   function renderLogin(message, kind){
     parentPageOpen = false;
     clearFlow(); cancelSpeech(); releaseMic(); relaxCleanup();
@@ -6970,8 +7168,10 @@
       + '<button type="submit" class="btn teal login-submit" id="loginSubmit">'
       + (isLogin ? "Log in 登录 ▶" : "Apply 申请账号 ▶") + "</button>"
       + "</form>"
+      + '<button type="button" class="msg-entry" id="loginPasswordBtn">'
+      + "🔐 修改密码（验证旧密码自己改）›</button>"
       + '<button type="button" class="msg-entry" id="loginMessageBtn">'
-      + "✉️ 忘记密码 / 修改密码 / 改用户名 / 给管理员留言 ›</button>"
+      + "✉️ 忘记密码 / 改用户名 / 给管理员留言 ›</button>"
       + '<button type="button" class="login-switch" id="loginSwitch">'
       + (isLogin
           ? "🌟 New here? Apply for an account 申请账号"
@@ -6990,6 +7190,11 @@
     });
     $("loginSwitch").addEventListener("click", function(){
       switchLoginMode(isLogin ? "register" : "login");
+    });
+    $("loginPasswordBtn").addEventListener("click", function(){
+      ding();
+      var u = $("loginUser");
+      openChangePassword("login", u ? u.value.trim() : "");
     });
     $("loginMessageBtn").addEventListener("click", function(){
       ding();
@@ -10444,6 +10649,7 @@
     /* test sound + sound toggle stay reachable logged out;
        parent dashboard + account switch need an account */
     $("sheetParentBtn").style.display = loggedIn ? "" : "none";
+    $("sheetPasswordBtn").style.display = loggedIn ? "" : "none";
     $("sheetLogoutBtn").style.display = loggedIn ? "" : "none";
     $("sheetAccount").innerHTML = loggedIn
       ? "👋 <b>" + esc(auth.username) + "</b> · ⭐ 余额 <b>"
@@ -10489,6 +10695,9 @@
   });
   $("sheetParentBtn").addEventListener("click", function(){
     ding(); closeSheet(); openParentPage();
+  });
+  $("sheetPasswordBtn").addEventListener("click", function(){
+    ding(); closeSheet(); openChangePassword("menu", "");
   });
   $("sheetMessageBtn").addEventListener("click", function(){
     ding(); closeSheet(); openAdminMessage("menu", "");
