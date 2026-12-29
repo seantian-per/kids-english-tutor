@@ -76,6 +76,16 @@
      sub:"Level Y stories — longer sentences still, with Robin Hood, Marco Polo and da Vinci!"},
     {id:"raz-z", short:"RAZ-Z", title:"RAZ-Z", ico:"🏆",
      sub:"Level Z stories — the longest sentences yet, with King Tut, Vikings and the Olympics!"},
+    {id:"gs-1", short:"GS-1", title:"Grapeseed Unit 1", ico:"🍇",
+     sub:"Greetings, colors, numbers and family!"},
+    {id:"gs-2", short:"GS-2", title:"Grapeseed Unit 2", ico:"🍇",
+     sub:"School, body, food and animals!"},
+    {id:"gs-3", short:"GS-3", title:"Grapeseed Unit 3", ico:"🍇",
+     sub:"Weather, clothes, home and actions!"},
+    {id:"gs-4", short:"GS-4", title:"Grapeseed Unit 4", ico:"🍇",
+     sub:"Feelings, places, transport and my day!"},
+    {id:"gs-5", short:"GS-5", title:"Grapeseed Unit 5", ico:"🍇",
+     sub:"Nature, seasons, jobs and opposites!"},
     {id:"oxford", short:"TEXTBOOK", title:"Textbook Units", ico:"📚",
      sub:"沪教版牛津英语课本单元"}
   ];
@@ -24723,6 +24733,272 @@
          reply:"Well done! Good talking!"}]
     });
   });
+
+  /* ---------- Grapeseed Unit 1-5 (original same-level lessons) ----------
+     Parallel track beside 教材 / RAZ. Themes follow the early
+     Grapeseed level progression (greetings -> daily life); every
+     word, sentence and talk prompt here is original, not copied
+     from the books. Jennifer cloud voice reads them like every
+     English lesson; book audio can be synced later. */
+  var GS_UNITS = [
+   {unit:1, lessons:[
+    {id:"gs1-hello", title:"Hello, Friends 问好", ico:"👋", words:[
+      ["hello","/həˈləʊ/","👋","Hello, my friend!","hel… lo…"],
+      ["morning","/ˈmɔː.nɪŋ/","🌅","Good morning, teacher!","mor… ning…"],
+      ["afternoon","/ˌɑːf.təˈnuːn/","☀️","Good afternoon, Sunny!","af… ter… noon…"],
+      ["night","/naɪt/","🌙","Good night, sleep tight.","night…"],
+      ["please","/pliːz/","🙏","Water, please.","please…"],
+      ["thank you","/θæŋk juː/","💛","Thank you very much!","thank… you…"],
+      ["sorry","/ˈsɒr.i/","😔","I am sorry.","sor… ry…"],
+      ["goodbye","/ˌɡʊdˈbaɪ/","👋","Goodbye, see you tomorrow!","good… bye…"],
+      ["name","/neɪm/","🏷️","My name is Sunny.","name…"],
+      ["friend","/frend/","🧑‍🤝‍🧑","You are my good friend.","friend…"]]},
+    {id:"gs1-colors", title:"Colors 颜色", ico:"🎨", words:[
+      ["red","/red/","🔴","The apple is red.","red…"],
+      ["blue","/bluː/","🔵","The sky is blue.","blue…"],
+      ["yellow","/ˈjel.əʊ/","🟡","The banana is yellow.","yel… low…"],
+      ["green","/ɡriːn/","🟢","The grass is green.","green…"],
+      ["orange","/ˈɒr.ɪndʒ/","🟠","I like the orange kite.","or… ange…"],
+      ["purple","/ˈpɜː.pəl/","🟣","Her dress is purple.","pur… ple…"],
+      ["pink","/pɪŋk/","🌸","The flower is pink.","pink…"],
+      ["black","/blæk/","⚫","The cat is black.","black…"],
+      ["white","/waɪt/","⚪","The snow is white.","white…"],
+      ["brown","/braʊn/","🟤","The bear is brown.","brown…"]]},
+    {id:"gs1-numbers", title:"Numbers 1-10 数字", ico:"🔢", words:[
+      ["one","/wʌn/","1️⃣","I have one nose.","one…"],
+      ["two","/tuː/","2️⃣","I have two eyes.","two…"],
+      ["three","/θriː/","3️⃣","Three birds sing.","three…"],
+      ["four","/fɔːr/","4️⃣","The dog has four legs.","four…"],
+      ["five","/faɪv/","5️⃣","Five fingers wave hello.","five…"],
+      ["six","/sɪks/","6️⃣","Six ducks swim in a line.","six…"],
+      ["seven","/ˈsev.ən/","7️⃣","Seven stars shine tonight.","se… ven…"],
+      ["eight","/eɪt/","8️⃣","Eight candles on the cake.","eight…"],
+      ["nine","/naɪn/","9️⃣","Nine balloons fly up.","nine…"],
+      ["ten","/ten/","🔟","I can count to ten.","ten…"]]},
+    {id:"gs1-family", title:"My Family 家人", ico:"👨‍👩‍👧", words:[
+      ["mother","/ˈmʌð.ər/","👩","My mother cooks dinner.","mo… ther…"],
+      ["father","/ˈfɑː.ðər/","👨","My father reads a story.","fa… ther…"],
+      ["sister","/ˈsɪs.tər/","👧","My sister sings well.","sis… ter…"],
+      ["brother","/ˈbrʌð.ər/","👦","My brother plays football.","bro… ther…"],
+      ["baby","/ˈbeɪ.bi/","👶","The baby is sleeping.","ba… by…"],
+      ["grandma","/ˈɡræn.mɑː/","👵","Grandma makes yummy soup.","grand… ma…"],
+      ["grandpa","/ˈɡræn.pɑː/","👴","Grandpa walks in the park.","grand… pa…"],
+      ["family","/ˈfæm.əl.i/","👨‍👩‍👧","I love my family.","fa… mi… ly…"],
+      ["home","/həʊm/","🏠","We are happy at home.","home…"],
+      ["love","/lʌv/","❤️","I love you, Mum.","love…"]]}]},
+   {unit:2, lessons:[
+    {id:"gs2-school", title:"At School 学校", ico:"🎒", words:[
+      ["book","/bʊk/","📖","Open your book, please.","book…"],
+      ["pencil","/ˈpen.səl/","✏️","My pencil is yellow.","pen… cil…"],
+      ["ruler","/ˈruː.lər/","📏","The ruler is long.","ru… ler…"],
+      ["bag","/bæɡ/","🎒","My bag is on the chair.","bag…"],
+      ["desk","/desk/","🪑","Sit at your desk.","desk…"],
+      ["teacher","/ˈtiː.tʃər/","👩‍🏫","Our teacher is kind.","tea… cher…"],
+      ["student","/ˈstjuː.dənt/","🧑‍🎓","I am a good student.","stu… dent…"],
+      ["classroom","/ˈklɑːs.ruːm/","🏫","Our classroom is bright.","class… room…"],
+      ["paper","/ˈpeɪ.pər/","📄","Draw on the paper.","pa… per…"],
+      ["eraser","/ɪˈreɪ.zər/","🧽","Use the eraser, please.","e… ra… ser…"]]},
+    {id:"gs2-body", title:"My Body 身体", ico:"🙌", words:[
+      ["head","/hed/","🗣️","Touch your head.","head…"],
+      ["eye","/aɪ/","👁️","I see with my eyes.","eye…"],
+      ["nose","/nəʊz/","👃","Smell with your nose.","nose…"],
+      ["mouth","/maʊθ/","👄","Open your mouth.","mouth…"],
+      ["ear","/ɪər/","👂","Listen with your ears.","ear…"],
+      ["hand","/hænd/","✋","Raise your hand.","hand…"],
+      ["foot","/fʊt/","🦶","Stamp your foot.","foot…"],
+      ["leg","/leɡ/","🦵","Kick with your leg.","leg…"],
+      ["hair","/heər/","💇","Her hair is long.","hair…"],
+      ["tooth","/tuːθ/","🦷","Brush every tooth.","tooth…"]]},
+    {id:"gs2-food", title:"Yummy Food 食物", ico:"🍎", words:[
+      ["apple","/ˈæp.əl/","🍎","I eat an apple every day.","a… pple…"],
+      ["banana","/bəˈnɑː.nə/","🍌","The monkey likes bananas.","ba… na… na…"],
+      ["bread","/bred/","🍞","We eat bread for breakfast.","bread…"],
+      ["milk","/mɪlk/","🥛","Drink your milk, please.","milk…"],
+      ["egg","/eɡ/","🥚","I eat an egg in the morning.","egg…"],
+      ["rice","/raɪs/","🍚","Rice is white and soft.","rice…"],
+      ["cake","/keɪk/","🎂","The birthday cake is sweet.","cake…"],
+      ["water","/ˈwɔː.tər/","💧","I drink water when I am thirsty.","wa… ter…"],
+      ["juice","/dʒuːs/","🧃","Orange juice is yummy.","juice…"],
+      ["hungry","/ˈhʌŋ.ɡri/","🍽️","I am hungry. Let's eat!","hun… gry…"]]},
+    {id:"gs2-animals", title:"Animals 小动物", ico:"🐶", words:[
+      ["dog","/dɒɡ/","🐶","The dog runs fast.","dog…"],
+      ["cat","/kæt/","🐱","The cat sleeps on the mat.","cat…"],
+      ["bird","/bɜːd/","🐦","The bird can fly.","bird…"],
+      ["fish","/fɪʃ/","🐟","The fish swims in the river.","fish…"],
+      ["rabbit","/ˈræb.ɪt/","🐰","The rabbit has long ears.","ra… bbit…"],
+      ["duck","/dʌk/","🦆","The duck says quack.","duck…"],
+      ["pig","/pɪɡ/","🐷","The pig is pink.","pig…"],
+      ["cow","/kaʊ/","🐮","The cow eats grass.","cow…"],
+      ["horse","/hɔːs/","🐴","The horse runs in the field.","horse…"],
+      ["bear","/beər/","🐻","The bear is big and brown.","bear…"]]}]},
+   {unit:3, lessons:[
+    {id:"gs3-weather", title:"Weather 天气", ico:"🌦️", words:[
+      ["sunny","/ˈsʌn.i/","☀️","It is sunny today.","sun… ny…"],
+      ["rainy","/ˈreɪ.ni/","🌧️","Take an umbrella. It is rainy.","rain… y…"],
+      ["cloudy","/ˈklaʊ.di/","☁️","It is cloudy and cool.","clou… dy…"],
+      ["windy","/ˈwɪn.di/","💨","The kite flies on a windy day.","win… dy…"],
+      ["snowy","/ˈsnəʊ.i/","❄️","It is snowy. Let's make a snowman.","snow… y…"],
+      ["hot","/hɒt/","🥵","Summer is hot.","hot…"],
+      ["cold","/kəʊld/","🥶","Winter is cold.","cold…"],
+      ["warm","/wɔːm/","🌤️","Spring is warm.","warm…"],
+      ["rain","/reɪn/","🌧️","Rain falls on the roof.","rain…"],
+      ["snow","/snəʊ/","⛄","Snow is soft and white.","snow…"]]},
+    {id:"gs3-clothes", title:"Clothes 衣服", ico:"👕", words:[
+      ["shirt","/ʃɜːt/","👕","My shirt is blue.","shirt…"],
+      ["dress","/dres/","👗","She wears a pink dress.","dress…"],
+      ["pants","/pænts/","👖","These pants are too long.","pants…"],
+      ["shoes","/ʃuːz/","👟","Put on your shoes.","shoes…"],
+      ["hat","/hæt/","🎩","Dad has a black hat.","hat…"],
+      ["coat","/kəʊt/","🧥","Wear a coat. It is cold.","coat…"],
+      ["socks","/sɒks/","🧦","My socks are white.","socks…"],
+      ["gloves","/ɡlʌvz/","🧤","Gloves keep my hands warm.","gloves…"],
+      ["skirt","/skɜːt/","👗","Her skirt is yellow.","skirt…"],
+      ["wear","/weər/","👚","I wear a red shirt today.","wear…"]]},
+    {id:"gs3-home", title:"At Home 在家里", ico:"🏠", words:[
+      ["room","/ruːm/","🚪","This is my room.","room…"],
+      ["kitchen","/ˈkɪtʃ.ɪn/","🍳","Mum cooks in the kitchen.","kit… chen…"],
+      ["bed","/bed/","🛏️","The bed is soft.","bed…"],
+      ["table","/ˈteɪ.bəl/","🍽️","Dinner is on the table.","ta… ble…"],
+      ["chair","/tʃeər/","🪑","Sit on the chair.","chair…"],
+      ["door","/dɔːr/","🚪","Close the door, please.","door…"],
+      ["window","/ˈwɪn.dəʊ/","🪟","Open the window.","win… dow…"],
+      ["sofa","/ˈsəʊ.fə/","🛋️","We sit on the sofa.","so… fa…"],
+      ["lamp","/læmp/","💡","Turn on the lamp.","lamp…"],
+      ["clock","/klɒk/","🕐","The clock says seven.","clock…"]]},
+    {id:"gs3-actions", title:"I Can Do It 动作", ico:"🏃", words:[
+      ["run","/rʌn/","🏃","I can run very fast.","run…"],
+      ["jump","/dʒʌmp/","🤸","Jump up high!","jump…"],
+      ["swim","/swɪm/","🏊","Fish can swim.","swim…"],
+      ["sing","/sɪŋ/","🎤","Let's sing a song.","sing…"],
+      ["dance","/dɑːns/","💃","She can dance well.","dance…"],
+      ["draw","/drɔː/","🎨","I draw a big sun.","draw…"],
+      ["read","/riːd/","📖","We read stories at night.","read…"],
+      ["write","/raɪt/","✍️","Write your name here.","write…"],
+      ["play","/pleɪ/","⚽","Let's play together.","play…"],
+      ["sleep","/sliːp/","😴","Babies sleep a lot.","sleep…"]]}]},
+   {unit:4, lessons:[
+    {id:"gs4-feelings", title:"Feelings 心情", ico:"😊", words:[
+      ["happy","/ˈhæp.i/","😊","I am happy today.","hap… py…"],
+      ["sad","/sæd/","😢","He is sad. Give him a hug.","sad…"],
+      ["angry","/ˈæŋ.ɡri/","😠","Don't be angry. Smile!","an… gry…"],
+      ["tired","/taɪəd/","🥱","I am tired. Time for bed.","tired…"],
+      ["thirsty","/ˈθɜː.sti/","🥤","I am thirsty. I want water.","thir… sty…"],
+      ["scared","/skeəd/","😱","The little cat is scared.","scared…"],
+      ["excited","/ɪkˈsaɪ.tɪd/","🤩","We are excited about the trip.","ex… ci… ted…"],
+      ["kind","/kaɪnd/","💛","Be kind to your friends.","kind…"],
+      ["brave","/breɪv/","🦁","The brave boy helps others.","brave…"],
+      ["funny","/ˈfʌn.i/","🤣","That joke is funny!","fun… ny…"]]},
+    {id:"gs4-places", title:"Places 地方", ico:"🏙️", words:[
+      ["park","/pɑːk/","🌳","We play in the park.","park…"],
+      ["school","/skuːl/","🏫","I go to school by bus.","school…"],
+      ["shop","/ʃɒp/","🏪","Mum buys milk at the shop.","shop…"],
+      ["zoo","/zuː/","🦁","We see lions at the zoo.","zoo…"],
+      ["beach","/biːtʃ/","🏖️","We build castles on the beach.","beach…"],
+      ["library","/ˈlaɪ.brər.i/","📚","Be quiet in the library.","li… bra… ry…"],
+      ["hospital","/ˈhɒs.pɪ.təl/","🏥","The doctor works in a hospital.","hos… pi… tal…"],
+      ["farm","/fɑːm/","🚜","Cows live on the farm.","farm…"],
+      ["river","/ˈrɪv.ər/","🏞️","The river is long and blue.","ri… ver…"],
+      ["mountain","/ˈmaʊn.tɪn/","⛰️","The mountain is very high.","moun… tain…"]]},
+    {id:"gs4-transport", title:"Going Places 交通", ico:"🚌", words:[
+      ["bus","/bʌs/","🚌","The bus stops here.","bus…"],
+      ["car","/kɑːr/","🚗","Dad drives a red car.","car…"],
+      ["train","/treɪn/","🚆","The train is very long.","train…"],
+      ["plane","/pleɪn/","✈️","The plane flies in the sky.","plane…"],
+      ["bike","/baɪk/","🚲","I ride my bike to the park.","bike…"],
+      ["boat","/bəʊt/","⛵","The boat sails on the sea.","boat…"],
+      ["ship","/ʃɪp/","🚢","The big ship crosses the ocean.","ship…"],
+      ["taxi","/ˈtæk.si/","🚕","We take a taxi home.","ta… xi…"],
+      ["walk","/wɔːk/","🚶","We walk to school together.","walk…"],
+      ["fly","/flaɪ/","🕊️","Birds fly high.","fly…"]]},
+    {id:"gs4-day", title:"My Day 一天", ico:"🌅", words:[
+      ["wake up","/weɪk ʌp/","⏰","I wake up at seven.","wake… up…"],
+      ["breakfast","/ˈbrek.fəst/","🍳","Breakfast is ready!","break… fast…"],
+      ["lunch","/lʌntʃ/","🍱","We eat lunch at school.","lunch…"],
+      ["dinner","/ˈdɪn.ər/","🍽️","Dinner is at six.","din… ner…"],
+      ["brush","/brʌʃ/","🪥","Brush your teeth, please.","brush…"],
+      ["wash","/wɒʃ/","🧼","Wash your hands before eating.","wash…"],
+      ["study","/ˈstʌd.i/","📚","I study English every day.","stu… dy…"],
+      ["watch","/wɒtʃ/","📺","We watch cartoons on Sunday.","watch…"],
+      ["today","/təˈdeɪ/","📅","Today is a sunny day.","to… day…"],
+      ["tomorrow","/təˈmɒr.əʊ/","🌅","See you tomorrow!","to… mor… row…"]]}]},
+   {unit:5, lessons:[
+    {id:"gs5-nature", title:"Nature 大自然", ico:"🌿", words:[
+      ["tree","/triː/","🌳","The tree is tall and green.","tree…"],
+      ["flower","/ˈflaʊ.ər/","🌸","The flower smells sweet.","flow… er…"],
+      ["grass","/ɡrɑːs/","🌱","The grass is soft.","grass…"],
+      ["sun","/sʌn/","☀️","The sun is shining.","sun…"],
+      ["moon","/muːn/","🌙","The moon is round tonight.","moon…"],
+      ["star","/stɑːr/","⭐","Look at the bright star.","star…"],
+      ["sea","/siː/","🌊","The sea is big and blue.","sea…"],
+      ["sky","/skaɪ/","🌤️","Birds fly in the sky.","sky…"],
+      ["leaf","/liːf/","🍃","A leaf falls from the tree.","leaf…"],
+      ["stone","/stəʊn/","🪨","The stone is hard.","stone…"]]},
+    {id:"gs5-seasons", title:"Seasons 四季", ico:"🍂", words:[
+      ["spring","/sprɪŋ/","🌸","Flowers open in spring.","spring…"],
+      ["summer","/ˈsʌm.ər/","🏖️","We swim in summer.","sum… mer…"],
+      ["autumn","/ˈɔː.təm/","🍂","Leaves turn yellow in autumn.","au… tumn…"],
+      ["winter","/ˈwɪn.tər/","⛄","We play in the snow in winter.","win… ter…"],
+      ["year","/jɪər/","📅","There are four seasons in a year.","year…"],
+      ["month","/mʌnθ/","🗓️","January is the first month.","month…"],
+      ["week","/wiːk/","📆","We go to school five days a week.","week…"],
+      ["birthday","/ˈbɜːθ.deɪ/","🎂","Happy birthday to you!","birth… day…"],
+      ["holiday","/ˈhɒl.ɪ.deɪ/","🏖️","We travel on holiday.","ho… li… day…"],
+      ["festival","/ˈfes.tɪ.vəl/","🎉","The festival is fun.","fes… ti… val…"]]},
+    {id:"gs5-jobs", title:"Jobs 职业", ico:"👩‍⚕️", words:[
+      ["doctor","/ˈdɒk.tər/","👩‍⚕️","The doctor helps sick people.","doc… tor…"],
+      ["nurse","/nɜːs/","👨‍⚕️","The nurse is gentle.","nurse…"],
+      ["farmer","/ˈfɑː.mər/","🧑‍🌾","The farmer grows rice.","far… mer…"],
+      ["cook","/kʊk/","👨‍🍳","The cook makes yummy food.","cook…"],
+      ["driver","/ˈdraɪ.vər/","🚌","The bus driver drives safely.","dri… ver…"],
+      ["singer","/ˈsɪŋ.ər/","🎤","The singer has a sweet voice.","sing… er…"],
+      ["artist","/ˈɑː.tɪst/","🎨","The artist paints pictures.","ar… tist…"],
+      ["policeman","/pəˈliːs.mən/","👮","The policeman helps us cross.","po… lice… man…"],
+      ["fireman","/ˈfaɪə.mən/","🧑‍🚒","The fireman puts out fires.","fire… man…"],
+      ["worker","/ˈwɜː.kər/","👷","The worker builds houses.","wor… ker…"]]},
+    {id:"gs5-opposites", title:"Big and Small 反义词", ico:"🐘", words:[
+      ["big","/bɪɡ/","🐘","The elephant is big.","big…"],
+      ["small","/smɔːl/","🐭","The mouse is small.","small…"],
+      ["long","/lɒŋ/","🐍","The snake is long.","long…"],
+      ["short","/ʃɔːt/","✏️","This pencil is short.","short…"],
+      ["fast","/fɑːst/","🐆","The cheetah runs fast.","fast…"],
+      ["slow","/sləʊ/","🐢","The turtle walks slow.","slow…"],
+      ["high","/haɪ/","🦒","The giraffe is high.","high…"],
+      ["low","/ləʊ/","⬇️","The table is low.","low…"],
+      ["open","/ˈəʊ.pən/","📖","Open your book.","o… pen…"],
+      ["close","/kləʊz/","🚪","Close the door.","close…"]]}]}
+  ];
+  GS_UNITS.forEach(function(U){
+    U.lessons.forEach(function(u, li){
+      var words = u.words.map(function(w){
+        return {word:w[0], ipa:w[1], pic:w[2], sentence:w[3],
+          blend:w[4], hint:"Say it with Sunny: " + w[0] + "!"};
+      });
+      function keyOf(w){
+        var toks = w.toLowerCase().replace(/[^a-z ]/g, "").split(" ");
+        return toks[toks.length - 1];
+      }
+      LESSONS.push({
+        id:u.id, group:"gs-" + U.unit, num:li + 1,
+        title:"Unit " + U.unit + " · " + u.title, ico:u.ico,
+        intro:u.title.split(" ")[0] + "! Word first, then a phrase, then the sentence!",
+        words:words,
+        talk:[
+          {q:"Which sentence can you say?", pic:u.ico,
+           options:[{pic:words[0].pic, text:words[0].sentence,
+                     keys:[keyOf(words[0].word)]},
+                    {pic:words[1].pic, text:words[1].sentence,
+                     keys:[keyOf(words[1].word)]}],
+           reply:"Good talking!"},
+          {q:"Say one more sentence!", pic:u.ico,
+           options:[{pic:words[2].pic, text:words[2].sentence,
+                     keys:[keyOf(words[2].word)]},
+                    {pic:words[3].pic, text:words[3].sentence,
+                     keys:[keyOf(words[3].word)]}],
+           reply:"Well done! Good talking!"}]
+      });
+    });
+  });
+
   var CHALLENGE_PLAY_ROUNDS = 3;
   /* close pronunciations ASR often returns for a child's voice */
   var WORD_ALIASES = {
