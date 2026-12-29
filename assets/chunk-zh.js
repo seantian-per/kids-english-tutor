@@ -301,11 +301,10 @@
     paintStarPill();
     main.innerHTML =
       subjectSwitcherHTML()
-      + zhUserBarHTML()
-      + '<div id="starWrap">' + starSectionHTML() + "</div>"
       + sections
       + '<div id="' + subject + 'MistakeWrap">'
       + zhMistakeSectionHTML(subject) + "</div>"
+      + '<div id="starWrap">' + starSectionHTML() + "</div>"
       + '<div class="how">'
       + cfg.how.map(function(h){
           return '<div><span class="big-ico">' + h[0] + "</span>"
