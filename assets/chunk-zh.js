@@ -167,9 +167,14 @@
 
   /* math lessons: each starts with a from-zero explanation
      （基础说明： pictures + examples), then practice */
-  teachSlide = function teachSlide(pic, title, text, speak){
-    return {pic:pic, title:title, text:text,
-      speak:speak || (title + "。" + text)};
+  /* quiz (optional): {q, choices, answer, hint} — a tap-to-answer
+     小互动 on the teach slide itself, so listening turns into
+     doing before the practice questions start. Never blocks
+     下一步, never uses the microphone. */
+  teachSlide = function teachSlide(pic, title, text, speak, quiz){
+    return {pic:pic, title:title, text:text, quiz:quiz || null,
+      speak:speak || (title + "。" + text
+        + (quiz ? "小互动：" + quiz.q : ""))};
   };
 
   stripPunct = function stripPunct(s){
@@ -465,6 +470,17 @@
       + subjectRuby(s.subject, slide.title) + "</h2>"
       + '<p class="teach-text">' + zhTextHTML(easyNoMic()
           ? easySpeakText(slide.text) : slide.text) + "</p>"
+      + (slide.quiz
+          ? '<div class="teach-quiz"><p class="teach-quiz-q">'
+            + "🙋 小互动：" + subjectRuby(s.subject, slide.quiz.q)
+            + '</p><div class="teach-quiz-row">'
+            + slide.quiz.choices.map(function(c, ci){
+                return '<button type="button" class="teach-quiz-btn"'
+                  + ' data-teach-quiz="' + ci + '">'
+                  + subjectRuby(s.subject, String(c)) + "</button>";
+              }).join("")
+            + "</div></div>"
+          : "")
       + listenBarHTML()
       + '<p class="feedback" id="feedback" aria-live="polite"></p>'
       + '<p class="heard-text" id="heardText"></p>'
@@ -477,6 +493,30 @@
       + '<button type="button" class="btn big" id="teachSkipBtn">'
       + subjectRuby(s.subject, "跳过讲解")
       + "</button></div></section>";
+    if(slide.quiz){
+      Array.prototype.forEach.call(
+        main.querySelectorAll("[data-teach-quiz]"), function(btn){
+          btn.addEventListener("click", function(){
+            var picked = slide.quiz.choices[
+              parseInt(btn.getAttribute("data-teach-quiz"), 10)];
+            if(String(picked) === String(slide.quiz.answer)){
+              ding();
+              btn.classList.add("correct");
+              Array.prototype.forEach.call(
+                main.querySelectorAll("[data-teach-quiz]"),
+                function(b){ b.disabled = true; });
+              setFeedback("🎉 答对啦！你真棒！点“下一步”继续！",
+                "good");
+              speakZh("答对啦！你真棒！", 0.95);
+            }else{
+              btn.classList.add("wrong");
+              btn.disabled = true;
+              setFeedback("💡 " + (slide.quiz.hint
+                || "再想一想，点另一个试试！"), "try");
+            }
+          });
+        });
+    }
     $("teachAgainBtn").addEventListener("click", function(){
       ding(); renderTeachSlide();
     });
