@@ -830,12 +830,18 @@
   /* word problems at the same number range: shopping, sharing,
      comparing, everyday life */
   var MATH_NAMES = ["小明", "小红", "小华", "小丽", "小刚", "小芳"];
-  genWordQ = function genWordQ(R, diff){
+  /* grade gates the operations: 一年级 only 加减 (buyTotal is
+     solved as repeated addition, no 平均分/除法); 乘法 and 除法
+     start in 二年级上册, so only grade >= 2 sees × / ÷ here */
+  genWordQ = function genWordQ(R, diff, grade){
     var name = pickOne(MATH_NAMES);
     var type = pickOne(diff === "easy"
       ? ["buyTotal", "haveMore", "left", "compare"]
-      : ["buyTotal", "change", "left", "compare", "share",
-         "needMore", "queue", "twoStep"]);
+      : grade >= 2
+        ? ["buyTotal", "change", "left", "compare", "share",
+           "needMore", "queue", "twoStep"]
+        : ["buyTotal", "change", "haveMore", "left", "compare",
+           "needMore", "queue", "twoStep"]);
     var a, b, ans, text, explain, pic;
     if(type === "buyTotal"){
       var item = pickOne([
@@ -846,9 +852,13 @@
       ans = a * b; pic = item.ico;
       text = name + "买了" + a + "个" + item.n + "，每个" + b
         + "元，一共要付多少元？";
+      var repeated = [];
+      for(var ri2 = 0; ri2 < a; ri2++) repeated.push(b);
       explain = [a + "个" + item.n + "，每个" + b + "元",
         "就是" + a + "个" + b + "相加",
-        b + "×" + a + "=" + ans, "一共要付" + ans + "元"];
+        grade >= 2 ? b + "×" + a + "=" + ans
+          : repeated.join("+") + "=" + ans,
+        "一共要付" + ans + "元"];
     }else if(type === "change"){
       var pay = R >= 50 ? pickOne([20, 50]) : 20;
       b = ri(3, Math.min(pay - 1, R));
@@ -1124,9 +1134,11 @@
     if(Math.random() < 0.5){
       ans = a * conv.f;
       text = a + conv.big + " = □" + conv.small + "，方框里填多少？";
+      var convRepeated = [];
+      for(var ci = 0; ci < a; ci++) convRepeated.push(conv.f);
       explain = ["1" + conv.big + "=" + conv.f + conv.small,
-        a + conv.big + "就是" + a + "个" + conv.f + conv.small,
-        a + "×" + conv.f + "=" + ans];
+        a + conv.big + "就是" + a + "个" + conv.f + conv.small + "相加",
+        convRepeated.join("+") + "=" + ans];
     }else{
       ans = a;
       text = (a * conv.f) + conv.small + " = □" + conv.big
@@ -1788,7 +1800,7 @@
         value:ans, pic:"🕐",
         hint:"分针走一个大格是5分钟",
         explain:["分针走一个大格是5分钟",
-          "走了" + m + "个大格，5×" + m + "=" + ans,
+          "走了" + m + "个大格，就是" + m + "个5相加",
           "走了" + ans + "分钟"]});
     }
     if(type === "duration"){
@@ -2161,7 +2173,7 @@
 
   /* interspersed practice: word problems, shapes, units and the
      newer types woven into every math lesson at the same range */
-  mathMixQ = function mathMixQ(R, diff, exclude){
+  mathMixQ = function mathMixQ(R, diff, exclude, grade){
     var pools = [
       ["word", genWordQ], ["shape", genShapeQ], ["unit", genUnitQ],
       ["compare", genCompareQ], ["pattern", genPatternQ],
@@ -2170,7 +2182,7 @@
         return Math.random() < 0.5 ? genAddQ(r, d) : genSubQ(r, d);
       }]];
     var avail = pools.filter(function(p){ return p[0] !== exclude; });
-    return pickOne(avail)[1](R, diff);
+    return pickOne(avail)[1](R, diff, grade);
   };
 
 
@@ -2864,7 +2876,7 @@
   genReview2Q = function genReview2Q(R, diff){
     /* 二年级学期复习：乘除、100以内加减、长度、统计混合 */
     return pickOne([genKoujueQ, genDivQ, genHundredQ,
-      genLength2Q, genStatsQ, genTimesQ, genWordQ])(R, diff);
+      genLength2Q, genStatsQ, genTimesQ, genWordQ])(R, diff, 2);
   };
 
 
@@ -2922,8 +2934,10 @@
   var MATH_TRAPS = {
     carry:function(grade, diff, R){
       var a, b;
-      if(R && R <= 20){ a = ri(6, 9); b = ri(11 - a, 9); }
-      else if(R && R <= 50){ a = ri(15, 39); b = ri(16, 49 - (a % 10)); if((a % 10) + (b % 10) < 10) b += 10 - ((a % 10) + (b % 10)); }
+      /* grade caps the range too: 一年级 within 20, 二年级
+         within 100, even when no R is passed （易错题专项） */
+      if(grade <= 1 || (R && R <= 20)){ a = ri(6, 9); b = ri(11 - a, 9); }
+      else if(grade === 2 || (R && R <= 50)){ a = ri(15, 39); b = ri(16, 49 - (a % 10)); if((a % 10) + (b % 10) < 10) b += 10 - ((a % 10) + (b % 10)); }
       else if(diff === "easy"){ a = ri(25, 68); b = ri(16, 59); if((a % 10) + (b % 10) < 10) b += 5; }
       else { a = ri(268, 789); b = ri(157, 698); }
       var ans = a + b;
@@ -2935,8 +2949,8 @@
     },
     borrow:function(grade, diff, R){
       var a, b;
-      if(R && R <= 20){ a = ri(11, 18); b = ri((a % 10) + 2, 9); }
-      else if(R && R <= 50){ a = ri(31, 49); b = ri(12, 28); if(b % 10 === 0) b += 2; if((a % 10) >= (b % 10)) a -= (a % 10) - ((b % 10) - 1); }
+      if(grade <= 1 || (R && R <= 20)){ a = ri(11, 18); b = ri((a % 10) + 2, 9); }
+      else if(grade === 2 || (R && R <= 50)){ a = ri(31, 49); b = ri(12, 28); if(b % 10 === 0) b += 2; if((a % 10) >= (b % 10)) a -= (a % 10) - ((b % 10) - 1); }
       else if(diff === "hard" && Math.random() < 0.5){
         a = pickOne([1000, 2000, 3000, 5000]); b = ri(268, 789);
       }else { a = ri(342, 945); b = ri(158, a - 120); if((a % 10) >= (b % 10)) b += (a % 10) - (b % 10) + 2; }
@@ -2954,10 +2968,13 @@
         "个位够减吗？不够要借1，十位记得少1！");
     },
     zero:function(grade, diff){
-      var n = ri(3, diff === "easy" ? 9 : 96);
+      var n = ri(3, diff === "easy" ? 9 : grade <= 1 ? 20 : 96);
+      /* 0×n waits for 二年级乘法， 0÷n for later grades */
       var type = pickOne(grade >= 3
         ? ["mul0", "div0", "minus0", "plus0", "selfMinus"]
-        : ["minus0", "plus0", "selfMinus", "mul0"]);
+        : grade === 2
+          ? ["minus0", "plus0", "selfMinus", "mul0"]
+          : ["minus0", "plus0", "selfMinus"]);
       if(type === "mul0")
         return trapMq("0 × " + n + " = ?", 0, [n, n + 1, 1],
           ["0乘任何数都得0"], "0乘任何数都得0，不是原来的数。",
@@ -3250,10 +3267,14 @@
     },
     wordExtra:function(grade, diff, R){
       var name = pickOne(MATH_NAMES);
-      var type = pickOne(["extra", "hidden", "timesMore"]);
+      /* hidden （几盒×每盒） and timesMore （几倍） need 乘法：
+         二年级起才出现，一年级只练多余条件 */
+      var type = pickOne(grade >= 2
+        ? ["extra", "hidden", "timesMore"] : ["extra"]);
       if(type === "extra"){
-        var a = ri(6, R && R <= 20 ? 12 : 38), extra = ri(4, 25),
-            c = ri(3, 20);
+        var a = ri(6, grade <= 1 || (R && R <= 20) ? 12 : 38),
+            extra = ri(4, 25),
+            c = grade <= 1 ? ri(3, Math.max(3, 20 - a)) : ri(3, 20);
         return trapMq(name + "有" + a + "支铅笔，教室里有" + extra
             + "张桌子，" + name + "又买了" + c + "支铅笔，现在有几支铅笔？",
           a + c, [a + extra + c, a + extra, c + extra],
@@ -3286,9 +3307,13 @@
     },
     reverse:function(grade, diff, R){
       var cap = R || (grade <= 2 ? 20 : 90);
-      var type = pickOne(["boxAdd", "boxSub", "boxMul", "compareRev"]);
+      /* □×几 is 乘法填空：二年级起才出现 */
+      var type = pickOne(grade >= 2
+        ? ["boxAdd", "boxSub", "boxMul", "compareRev"]
+        : ["boxAdd", "boxSub", "compareRev"]);
       if(type === "boxAdd"){
-        var x = ri(4, cap), b = ri(3, cap);
+        var x = grade <= 1 ? ri(3, 15) : ri(4, cap);
+        var b = grade <= 1 ? ri(2, Math.max(2, 20 - x)) : ri(3, cap);
         return trapMq("□ + " + b + " = " + (x + b) + "，□里填多少？", x,
           [x + 2 * b, b, x + b],
           ["用减法想：□=" + (x + b) + "-" + b + "=" + x],
@@ -3296,7 +3321,8 @@
           "几加" + b + "等于" + (x + b) + "？");
       }
       if(type === "boxSub"){
-        var a = ri(15, cap + 20), x2 = ri(4, a - 5);
+        var a = grade <= 1 ? ri(11, 20) : ri(15, cap + 20);
+        var x2 = ri(4, a - 5);
         return trapMq(a + " - □ = " + (a - x2) + "，□里填多少？", x2,
           [a + (a - x2), a - x2, x2 + 10],
           ["□=" + a + "-" + (a - x2) + "=" + x2],
@@ -3311,7 +3337,9 @@
           "乘法填空用除法想，想口诀。",
           "几乘" + m + "等于" + (x3 * m) + "？");
       }
-      var red = ri(8, 40), diffN = ri(3, 15);
+      var red = grade <= 1 ? ri(5, 15) : ri(8, 40);
+      var diffN = grade <= 1
+        ? ri(2, Math.max(2, 20 - red)) : ri(3, 15);
       return trapMq("小明有" + (red + diffN) + "张贴纸，比小红多"
           + diffN + "张，小红有几张？", red,
         [red + 2 * diffN, diffN, red + diffN],
@@ -3321,9 +3349,11 @@
         "谁的贴纸少？", "⭐");
     },
     pattern:function(grade, diff){
+      /* mulAdd （乘2再加1) waits until 乘法 is taught */
       var type = pickOne(grade >= 4
         ? ["growDiff", "square", "mulAdd", "alt"]
-        : ["growDiff", "alt", "mulAdd"]);
+        : grade >= 2 ? ["growDiff", "alt", "mulAdd"]
+        : ["growDiff", "alt"]);
       if(type === "growDiff"){
         var start = ri(2, 12), d = ri(2, 5);
         var seq = [start, start + d, start + 2 * d + 1,
@@ -3370,9 +3400,10 @@
         "这一步该加还是减？", "🔢");
     },
     logic:function(grade, diff){
+      /* tree （植树， 间隔数用除法算） is not a 一年级 problem */
       var type = pickOne(grade >= 5
         ? ["queue", "tree", "chicken"]
-        : ["queue", "tree"]);
+        : grade >= 2 ? ["queue", "tree"] : ["queue"]);
       if(type === "queue"){
         var front = ri(4, 15), back = ri(4, 15);
         return trapMq("小朋友排队，从前面数小明排第" + front
@@ -3532,7 +3563,13 @@
   };
 
 
-  buildMathItems = function buildMathItems(topicGen, exclude, diff){
+  /* grade is the lesson's own grade (default 一年级）: it, not
+     the difficulty, decides which operations may appear — a
+     一年级 lesson on Default/Hard must never draw 二年级
+     乘除 traps or word problems. Lessons whose topic starts
+     in 二年级 pass grade 2 explicitly. */
+  buildMathItems = function buildMathItems(topicGen, exclude, diff, grade){
+    grade = grade || 1;
     var R = mathRange(diff);
     var items = [], seen = {}, tries = 0;
     function add(q){
@@ -3541,7 +3578,7 @@
       seen[key] = 1; items.push(q); return true;
     }
     while(items.length < 7 && tries < 120){
-      tries++; add(topicGen(R, diff));
+      tries++; add(topicGen(R, diff, grade));
     }
     var mix = [];
     /* error-prone traps ride along in every lesson: 1 in Easy /
@@ -3550,14 +3587,14 @@
     tries = 0;
     while(mix.length < trapCount && tries < 60){
       tries++;
-      var tq = genMathTrapQ(R <= 10 ? 1 : 2, diff, R);
+      var tq = genMathTrapQ(grade, diff, R);
       var tkey = tq.text + "|" + tq.answer;
       if(!seen[tkey]){ seen[tkey] = 1; mix.push(tq); }
     }
     tries = 0;
     while(mix.length < 3 && tries < 120){
       tries++;
-      var q = mathMixQ(R, diff, exclude);
+      var q = mathMixQ(R, diff, exclude, grade);
       var key = q.text + "|" + q.answer;
       if(!seen[key]){ seen[key] = 1; mix.push(q); }
     }
@@ -3566,13 +3603,13 @@
     tries = 0;
     while(items.length + mix.length < 10 && tries < 200){
       tries++;
-      var extra = mathMixQ(R, diff, exclude);
+      var extra = mathMixQ(R, diff, exclude, grade);
       var ekey = extra.text + "|" + extra.answer;
       if(!seen[ekey]){ seen[ekey] = 1; mix.push(extra); }
     }
     tries = 0;
     while(items.length + mix.length < 10 && tries < 50){
-      tries++; mix.push(topicGen(R, diff)); /* last resort: repeats */
+      tries++; mix.push(topicGen(R, diff, grade)); /* last resort: repeats */
     }
     /* first question is always on-topic, the rest are shuffled
        so word problems, shapes and units pop up along the way */
@@ -4839,7 +4876,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genMulIntroQ, "oral", diff);
+         return buildMathItems(genMulIntroQ, "oral", diff, 2);
        }}
     ]},
     {id:"math-word", title:"应用题", ico:"🛒",
@@ -4858,7 +4895,7 @@
              "慢慢读题，点一个答案，或者说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genWordQ, "word", diff);
+         return buildMathItems(genWordQ, "word", diff, 2);
        }},
       {id:"math-share", title:"分配与比较", ico:"🍓",
        sub:"平均分、还剩、谁多谁少",
@@ -4872,7 +4909,7 @@
              "读清题目，点一个答案，或者说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genWordQ, "word", diff);
+         return buildMathItems(genWordQ, "word", diff, 2);
        }},
       {id:"math-money", title:"钱币与找零", ico:"💰",
        sub:"元角分，付钱找钱",
@@ -4953,7 +4990,7 @@
              "想一想是周长还是面积，再点一个答案，或者说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genPerimAreaQ, "shape", diff);
+         return buildMathItems(genPerimAreaQ, "shape", diff, 2);
        }},
       {id:"math-units", title:"单位换算", ico:"📏",
        sub:"长度、重量和时间",
@@ -4970,7 +5007,7 @@
          return slides;
        },
        build:function(diff){
-         return buildMathItems(genUnitQ, "unit", diff);
+         return buildMathItems(genUnitQ, "unit", diff, 2);
        }},
       {id:"math-clock", title:"钟表时间", ico:"🕐",
        sub:"整时、半时和分钟",
@@ -5014,7 +5051,7 @@
              "看清图，点一个答案，或者说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genStatsQ, "shape", diff);
+         return buildMathItems(genStatsQ, "shape", diff, 2);
        }}
     ]},
     {id:"math-g2", title:"二年级", ico:"✖️",
@@ -5033,7 +5070,7 @@
              "想想口诀，点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genKoujueQ, "g2", diff);
+         return buildMathItems(genKoujueQ, "g2", diff, 2);
        }},
       {id:"math-div", title:"除法初步", ico:"➗",
        sub:"平均分，用除法",
@@ -5049,7 +5086,7 @@
              "想想口诀，点一个答案，或者说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genDivQ, "g2", diff);
+         return buildMathItems(genDivQ, "g2", diff, 2);
        }},
       {id:"math-hundred", title:"100以内加减法", ico:"🧮",
        sub:"进位加，退位减",
@@ -5081,7 +5118,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genLength2Q, "g2", diff);
+         return buildMathItems(genLength2Q, "g2", diff, 2);
        }}
     ]},
     {id:"math-more", title:"课本补全", ico:"📚",
@@ -5324,7 +5361,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genTimesQ, "g2", diff);
+         return buildMathItems(genTimesQ, "g2", diff, 2);
        }},
       {id:"math-div-word", title:"除法应用题", ico:"🍓",
        sub:"平均分和装袋子",
@@ -5340,7 +5377,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genDivWordQ, "word", diff);
+         return buildMathItems(genDivWordQ, "word", diff, 2);
        }},
       {id:"math-angle", title:"角的初步认识", ico:"📐",
        sub:"直角、锐角和钝角",
@@ -5356,7 +5393,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genAngleQ, "shape", diff);
+         return buildMathItems(genAngleQ, "shape", diff, 2);
        }},
       {id:"math-view", title:"观察物体", ico:"👀",
        sub:"从前面、上面看一看",
@@ -5404,7 +5441,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genStatsQ, "shape", diff);
+         return buildMathItems(genStatsQ, "shape", diff, 2);
        }},
       {id:"math-mul-word", title:"乘法应用题", ico:"🛒",
        sub:"每盘几个，有几盘",
@@ -5420,7 +5457,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genKoujueQ, "word", diff);
+         return buildMathItems(genKoujueQ, "word", diff, 2);
        }},
       {id:"math-review-g2a", title:"二年级上册复习", ico:"🏆",
        sub:"乘法口诀、除法、长度大复习",
@@ -5436,7 +5473,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genReview2Q, "g2", diff);
+         return buildMathItems(genReview2Q, "g2", diff, 2);
        }},
       {id:"math-remainder", title:"有余数的除法", ico:"🍓",
        sub:"分不完，剩下的叫余数",
@@ -5452,7 +5489,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genRemainderQ, "g2", diff);
+         return buildMathItems(genRemainderQ, "g2", diff, 2);
        }},
       {id:"math-bignum", title:"万以内数的认识", ico:"🔢",
        sub:"千位、百位、十位、个位",
@@ -5468,7 +5505,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genBigNumQ, "g2", diff);
+         return buildMathItems(genBigNumQ, "g2", diff, 2);
        }},
       {id:"math-weight", title:"克和千克", ico:"⚖️",
        sub:"轻的用克，重的用千克",
@@ -5484,7 +5521,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genWeightQ, "unit", diff);
+         return buildMathItems(genWeightQ, "unit", diff, 2);
        }},
       {id:"math-order", title:"混合运算", ico:"🧮",
        sub:"先乘除，后加减",
@@ -5500,7 +5537,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genOrderQ, "oral", diff);
+         return buildMathItems(genOrderQ, "oral", diff, 2);
        }},
       {id:"math-equation", title:"方程初步·方框填数", ico:"□",
        sub:"天平两边一样重",
@@ -5516,7 +5553,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genEquationQ, "oral", diff);
+         return buildMathItems(genEquationQ, "oral", diff, 2);
        }},
       {id:"math-symmetry", title:"轴对称和平移", ico:"🦋",
        sub:"对折后两边一模一样",
@@ -5532,7 +5569,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genSymmetryQ, "shape", diff);
+         return buildMathItems(genSymmetryQ, "shape", diff, 2);
        }},
       {id:"math-time2", title:"时、分、秒", ico:"⏱️",
        sub:"1时=60分，1分=60秒",
@@ -5548,7 +5585,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genTimeQ, "clock", diff);
+         return buildMathItems(genTimeQ, "clock", diff, 2);
        }},
       {id:"math-data", title:"数据收集整理", ico:"📊",
        sub:"数一数，记一记，比一比",
@@ -5564,7 +5601,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genStatsQ, "shape", diff);
+         return buildMathItems(genStatsQ, "shape", diff, 2);
        }},
       {id:"math-review-g2b", title:"二年级下册复习", ico:"🏆",
        sub:"有余数除法、万以内数大复习",
@@ -5580,7 +5617,7 @@
              "点一个答案，或者大声说出答案！")];
        },
        build:function(diff){
-         return buildMathItems(genReview2Q, "g2", diff);
+         return buildMathItems(genReview2Q, "g2", diff, 2);
        }}
     ]}
   ];
