@@ -926,13 +926,13 @@
     .step.diff-chip{display:none;}
   }
 
-  /* ---------- top-level columns: 英语 / 数学 / 语文 / 绘本 /
-     游戏 / 动画片 (six equal tiles: one row of 6 on wide
-     screens, a tidy 3 x 2 grid on phones) ---------- */
-  .subject-switch{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+  /* ---------- top-level columns: 英语 / 数学 / 语文 / 娱乐
+     (four equal tiles: one row of 4 on wide screens, a tidy
+     2 x 2 grid on phones) ---------- */
+  .subject-switch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
     gap:12px;margin-bottom:18px;}
   @media (max-width:760px){
-    .subject-switch{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+    .subject-switch{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
     .subject-btn{padding:10px 6px 8px;}
     .subject-btn .s-ico{font-size:30px;}
     .subject-btn .s-name{font-size:24px;}
@@ -956,9 +956,9 @@
     box-shadow:0 6px 0 rgba(37,48,77,.9),0 0 0 6px rgba(255,201,60,.65);}
   .subject-btn.math[aria-pressed="true"]{background:#e2fbff;}
   .subject-btn.chinese[aria-pressed="true"]{background:#ffe9f3;}
-  .subject-btn.games[aria-pressed="true"]{background:#ffc7dd;}
-  .subject-btn.cartoons[aria-pressed="true"]{background:#b5f0c8;}
-  .subject-btn.books[aria-pressed="true"]{background:#f0eaff;}
+  .subject-btn.relax[aria-pressed="true"]{background:#ffc7dd;}
+  .edition-btn.games[aria-pressed="true"]{background:#ffe0ec;}
+  .edition-btn.cartoons[aria-pressed="true"]{background:#dcf7e3;}
 
   /* math textbook edition switch （沪教版 / 北师大版） */
   .edition-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
@@ -979,6 +979,26 @@
   .edition-btn[aria-pressed="true"]{background:#e2fbff;
     box-shadow:0 6px 0 rgba(37,48,77,.9),0 0 0 6px rgba(255,201,60,.65);}
   .edition-btn.bsd[aria-pressed="true"]{background:#f0eaff;}
+
+  /* parallel tracks side by side at the top of 英语 / 数学 /
+     语文： 教材学习 next to RAZ / 基础教学 / 绘本阅读 (and the
+     reserved Grapeseed entry); track content below reuses the
+     collapsible group panels */
+  .track-switch{margin-bottom:16px;}
+  .track-switch.three{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .edition-btn.basic[aria-pressed="true"]{background:#fff3d6;}
+  .edition-btn.raz[aria-pressed="true"]{background:#ffe9f3;}
+  .edition-btn.books[aria-pressed="true"]{background:#efe9ff;}
+  .edition-btn:disabled{opacity:.55;cursor:not-allowed;
+    box-shadow:0 3px 0 rgba(37,48,77,.5);}
+  .edition-btn:disabled:hover{transform:none;}
+  @media (max-width:640px){
+    .track-switch.three{grid-template-columns:minmax(0,1fr);}
+  }
+  .panel.group-math-oral{background:rgba(255,248,222,.94);}
+  .panel.group-math-word{background:rgba(232,255,238,.94);}
+  .panel.group-math-shape{background:rgba(228,248,255,.94);}
+  .panel.group-math-g2{background:rgba(240,234,255,.94);}
 
   /* read-along highlight: only a soft background colour behind
      the character / word Sunny is reading right now (pinyin
@@ -1413,7 +1433,7 @@
     .relax-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
   }
   @media (max-width:640px){
-    .subject-switch{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;}
+    .subject-switch{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
     .subject-btn{padding:9px 4px 7px;gap:0;border-radius:20px;}
     .subject-btn .s-ico{font-size:27px;}
     .subject-btn .s-name{font-size:21px;}
@@ -1933,7 +1953,7 @@
   body:not(.in-lesson) .listen-row{margin-top:10px;}
   body:not(.in-lesson) .listen-row .btn{min-height:46px;padding:8px 20px;
     font-size:17px;}
-  /* the six columns are the hero: big, equal, softly tinted */
+  /* the four columns are the hero: big, equal, softly tinted */
   .subject-switch{gap:14px;margin-bottom:14px;}
   .subject-btn{padding:18px 6px 14px;border-radius:28px;gap:2px;}
   .subject-btn .s-ico{font-size:46px;}
@@ -1941,9 +1961,7 @@
   .subject-btn.english{background:#fff3d6;}
   .subject-btn.math{background:#dff4ff;}
   .subject-btn.chinese{background:#ffe7f1;}
-  .subject-btn.books{background:#efe9ff;}
-  .subject-btn.games{background:#ffe0ec;}
-  .subject-btn.cartoons{background:#dcf7e3;}
+  .subject-btn.relax{background:#e3f7e8;}
   .subject-btn[aria-pressed="true"]{background:#fff;
     box-shadow:0 6px 0 rgba(37,48,77,.9),0 0 0 6px rgba(255,201,60,.75);}
   /* slim account strip: greeting + balance only */
@@ -1973,7 +1991,7 @@
      the log element itself sits inside the sheet and stays hidden
      until the 家长调试 row there is tapped */
   /* strict grading: a column home is only the star balance,
-     Home, the ☰ secondary-menu entry, the six columns and that
+     Home, the ☰ secondary-menu entry, the four columns and that
      column's content. Sound, the how-to boxes and the grown-ups
      text stay off it (parent tools, test sound, mic, backup
      voice, debug and account switch live only in the ☰ sheet).
@@ -1984,13 +2002,16 @@
      start / book screens, not on a column home. */
   body.at-home:not(.at-greeting) .stage{display:none;}
   body.at-home #soundBtn{display:none;}
-  /* first page （最初页面）: Sunny's greeting, then only the six
+  /* first page （最初页面）: Sunny's greeting, then only the four
      big column tiles to choose from — no column content (and no
      column chunk) loads until the child picks one */
   body.at-picker .stage{grid-template-columns:190px minmax(0,1fr);}
   body.at-picker .sunny{width:190px;}
-  body.at-picker .subject-switch{grid-template-columns:repeat(3,minmax(0,1fr));
+  body.at-picker .subject-switch{grid-template-columns:repeat(4,minmax(0,1fr));
     gap:16px;margin-top:18px;}
+  @media (max-width:760px){
+    body.at-picker .subject-switch{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
   body.at-picker .subject-btn{padding:30px 8px 24px;border-radius:34px;}
   body.at-picker .subject-btn .s-ico{font-size:64px;}
   body.at-picker .subject-btn .s-name{font-size:36px;}
@@ -2092,7 +2113,7 @@
      next level. Tapping a bar re-expands that level (downstream
      levels hide meanwhile); tapping it again, or picking an
      option, folds it back. The first page is the exception:
-     all six tiles stay big there and no bar shows
+     all four tiles stay big there and no bar shows
      (body.at-picker / .subject-fold.picker). */
   .subject-fold{margin-bottom:14px;}
   .edition-fold{margin-bottom:14px;}
@@ -2129,9 +2150,7 @@
   .subject-bar.english{background:#fff3d6;}
   .subject-bar.math{background:#dff4ff;}
   .subject-bar.chinese{background:#ffe7f1;}
-  .subject-bar.books{background:#efe9ff;}
-  .subject-bar.games{background:#ffe0ec;}
-  .subject-bar.cartoons{background:#dcf7e3;}
+  .subject-bar.relax{background:#e3f7e8;}
   .grade-bar-head{background:#fff6d8;}
   .edition-bar-head.english{background:#fff3d6;}
   .edition-bar-head.math{background:#dff4ff;}
@@ -4498,11 +4517,13 @@
       wrap.hidden = true; return;
     }
     wrap.hidden = false;
-    /* picture books share the "zh" phase but are their own column:
-       never label them with another subject's name (数学答题 etc.)
-       or a lesson difficulty chip, and track heard pages, not the
-       stale unit counts of whatever lesson ran before */
-    var isBooks = state.subject === "books";
+    /* picture books share the "zh" phase but are their own
+       parallel track inside 语文： never label them with another
+       subject's name （数学答题 etc.) or a lesson difficulty
+       chip, and track heard pages, not the stale unit counts
+       of whatever lesson ran before */
+    var isBooks = state.subject === "chinese"
+      && chineseTrack === "books";
     var pct = state.phase==="done" ? 100
       : isBooks && typeof bookSession !== "undefined" && bookSession
         ? Math.round(Object.keys(bookSession.heard).length
@@ -4517,9 +4538,9 @@
       : (state.phase === "talk" || state.phase === "game") ? 2 : 0;
     var labels = (state.phase === "zh"
           || (state.phase === "done" && state.subject !== "english"
-              && state.subject !== "games"
-              && state.subject !== "cartoons"))
-        ? [state.subject === "chinese" ? "语文练习"
+              && state.subject !== "relax"))
+        ? [isBooks ? "绘本阅读"
+            : state.subject === "chinese" ? "语文练习"
             : state.subject === "math" ? "数学答题" : "绘本阅读"]
       : lessonDiff() === "easy"
         ? ["Listen", "Words again", "Tap & play"]
@@ -4549,12 +4570,13 @@
       inLesson || phase === "done" || phase === "start");
     /* the folded book-name-only intro belongs to book reading
        alone; leaving the book (home, another column) unfolds it */
-    if(phase !== "zh" || state.subject !== "books")
+    if(phase !== "zh" || state.subject !== "chinese"
+        || chineseTrack !== "books")
       document.body.classList.remove("book-reading");
     /* lesson start pages fold their intro the same way: only
        the lesson name stays, difficulty + Start take the screen */
     document.body.classList.toggle("lesson-start", phase === "start");
-    /* home grading: balance + Home + ☰ + six columns (see CSS);
+    /* home grading: balance + Home + ☰ + four columns (see CSS);
        Sunny's greeting stage shows on the first page / login /
        loading (those renders re-add at-greeting after setPhase)
        and on start / lesson / book screens */
@@ -6107,8 +6129,7 @@
         refreshStarSection();
         /* balance / bank may have just arrived while the relax
            page is open: repaint it without re-greeting */
-        if(state.phase === "home" && (state.subject === "games"
-            || state.subject === "cartoons"))
+        if(state.phase === "home" && state.subject === "relax")
           renderRelaxHome(true);
         dbgLog("stars loaded for " + forUser
           + " (balance " + starBalance() + ", cumulative "
@@ -7694,7 +7715,7 @@
             return;
           }
           /* logged in: straight to the first page (greeting +
-             six tiles; no column loads until one is picked) */
+             four tiles; no column loads until one is picked) */
           setAuth(data.token, data.username || username);
           loginDraft = {user:"", pass:""};
           dbgLog("logged in as " + auth.username);
@@ -8001,10 +8022,37 @@
   var editionFoldOpen = true;
   var gradeFoldOpen = false;
   var tbFlow = {subject:null, edition:null, grade:null};
+  /* parallel tracks at the top of each of the four columns,
+     side by side with the textbook flow （版本 -> 年级 -> 学期
+     -> 单元）: 英语 教材 / RAZ (+ reserved Grapeseed), 数学
+     教材 / 基础教学， 语文 教材 / 绘本， 娱乐 游戏 / 动画片.
+     In-memory only, like tbFlow: entering a column starts on
+     its first track, returning from a lesson keeps the track
+     the child picked. */
+  var mathTrack = "book";
+  var englishTrack = "book";
+  var chineseTrack = "book";
+  var relaxTrack = "games";
+  function subjectTrack(subject){
+    return subject === "math" ? mathTrack
+      : subject === "english" ? englishTrack
+      : subject === "chinese" ? chineseTrack
+      : subject === "relax" ? relaxTrack : "book";
+  }
+  function setSubjectTrack(subject, track){
+    if(subject === "math") mathTrack = track;
+    else if(subject === "english") englishTrack = track;
+    else if(subject === "chinese") chineseTrack = track;
+    else if(subject === "relax") relaxTrack = track;
+  }
   function resetTbFlow(subject){
     tbFlow = {subject:subject || null, edition:null, grade:null};
     editionFoldOpen = true;
     gradeFoldOpen = false;
+    if(subject === "math" || !subject) mathTrack = "book";
+    if(subject === "english" || !subject) englishTrack = "book";
+    if(subject === "chinese" || !subject) chineseTrack = "book";
+    if(subject === "relax" || !subject) relaxTrack = "games";
   }
   function ensureTbFlow(subject){
     if(tbFlow.subject !== subject) resetTbFlow(subject);
@@ -8147,6 +8195,226 @@
       if(opts[i].id === tbFlow.edition) return opts[i];
     return null;
   }
+  /* parallel track options per column, rendered side by side
+     at the top of the column. 英语 reserves a third, disabled
+     Grapeseed entry so that textbook can join as a parallel
+     track later without restructuring. The math basic groups
+     are the original topic groups （数与运算 / 应用题 / 图形与
+     单位 / 二年级） from before the textbooks arrived; their
+     lessons never left MATH_GROUPS, they were only reachable
+     through textbook units. */
+  var MATH_BASIC_GROUPS = ["math-oral", "math-word",
+    "math-shape", "math-g2"];
+  function mathBasicGroups(){
+    return (MATH_GROUPS || []).filter(function(G){
+      return MATH_BASIC_GROUPS.indexOf(G.id) >= 0;
+    });
+  }
+  function trackOptions(subject){
+    if(subject === "math"){
+      var basicCount = mathBasicGroups().reduce(function(n, G){
+        return n + G.lessons.length;
+      }, 0);
+      return [
+        {id:"book", ico:"📚", name:"教材学习",
+         sub:"沪教版 / 北师大版 · 一至六年级",
+         aria:"教材学习，沪教版和北师大版，一至六年级"},
+        {id:"basic", ico:"🧱", name:"基础教学",
+         sub:"从零打基础 · " + basicCount + "节课",
+         aria:"基础教学，数与运算、应用题、图形与单位、二年级，共"
+           + basicCount + "节课"}];
+    }
+    if(subject === "english"){
+      var razCount = (LESSONS || []).filter(function(L){
+        return L.group !== "oxford";
+      }).length;
+      return [
+        {id:"book", ico:"📚", name:"教材学习",
+         sub:"沪教版牛津 · 一至六年级",
+         aria:"教材学习，沪教版牛津英语，一至六年级"},
+        {id:"raz", ico:"🌈", name:"RAZ分级阅读",
+         sub:"Basic Pronunciation + RAZ AA–Z · " + razCount + "节课",
+         aria:"RAZ分级阅读，Basic Pronunciation和RAZ AA到Z，共"
+           + razCount + "节课"},
+        {id:"grapeseed", ico:"🍇", name:"Grapeseed教材",
+         sub:"即将上线 · 预留入口", disabled:true,
+         aria:"Grapeseed教材，即将上线"}];
+    }
+    if(subject === "chinese"){
+      var bookCount = (BOOKS || []).length;
+      return [
+        {id:"book", ico:"📚", name:"教材学习",
+         sub:"人教版（统编）· 一至六年级",
+         aria:"教材学习，人教版统编语文，一至六年级"},
+        {id:"books", ico:"📖", name:"绘本阅读",
+         sub:bookCount + "本绘本 · 点读跟读",
+         aria:"绘本阅读，共" + bookCount + "本绘本，点读跟读"}];
+    }
+    return [
+      {id:"games", ico:"🎮", name:"游戏",
+       sub:(RELAX_GAMES || []).length + "个小游戏 · 页内直接玩",
+       aria:"游戏，" + (RELAX_GAMES || []).length + "个小游戏"},
+      {id:"cartoons", ico:"📺", name:"动画片",
+       sub:"家里动画 + 官方动画",
+       aria:"动画片，家里动画和官方动画"}];
+  }
+  function trackSwitchHTML(subject){
+    var current = subjectTrack(subject);
+    var opts = trackOptions(subject);
+    function label(text){
+      return subject === "chinese" ? rubyHTML(text) : esc(text);
+    }
+    return '<div class="edition-switch track-switch'
+      + (opts.length > 2 ? " three" : "")
+      + '" role="group" aria-label="并列选择">'
+      + opts.map(function(opt){
+          return '<button type="button" class="edition-btn '
+            + opt.id + '" data-track="' + opt.id
+            + '" aria-pressed="' + (opt.id === current) + '"'
+            + (opt.disabled ? " disabled" : "")
+            + ' aria-label="' + esc(opt.aria) + '">'
+            + '<span class="e-ico" aria-hidden="true">' + opt.ico
+            + '</span><span class="e-main"><span class="e-name">'
+            + label(opt.name) + '</span><span class="e-sub">'
+            + label(opt.sub) + "</span></span></button>";
+        }).join("")
+      + "</div>";
+  }
+  /* 英语 RAZ track: Basic Pronunciation + RAZ groups, the same
+     collapsible panels that used to sit under the textbook */
+  function englishExtraHTML(doneMap){
+    var histMap = readHistory();
+    return '<div class="extra-head"><span class="extra-name">'
+      + "🌈 RAZ分级阅读</span>"
+      + '<span class="extra-sub">Basic Pronunciation + RAZ '
+      + "分级阅读，和教材并列，点一组开始</span></div>"
+      + (GROUPS || []).filter(function(G){
+          return G.id !== "oxford";
+        }).map(function(G, gi){
+          var inGroup = (LESSONS || []).filter(function(L){
+            return L.group === G.id;
+          });
+          if(!inGroup.length) return "";
+          var open = isGroupOpen(G, gi);
+          var doneInGroup = 0;
+          var rows = inGroup.map(function(L){
+            var done = lessonDone("en:" + L.id, doneMap, histMap);
+            if(done) doneInGroup++;
+            return '<button type="button" class="lesson-row'
+              + (done ? " done" : "") + '" data-lesson="'
+              + LESSONS.indexOf(L) + '" data-done-key="en:' + L.id
+              + '" aria-label="Start ' + lessonLabel(L) + ", "
+              + esc(L.title)
+              + (done ? ", completed 已完成 ("
+                  + diffDoneLabel("en:" + L.id, doneMap, histMap,
+                      false) + ")" : "") + '">'
+              + '<span class="row-num" aria-hidden="true">' + L.num
+              + '</span><span class="row-ico" aria-hidden="true">'
+              + L.ico + '</span><span class="row-title">'
+              + esc(L.title) + '</span>'
+              + '<span class="row-words" aria-hidden="true">'
+              + L.words.slice(0, 3).map(function(w){
+                  return w.word;
+                }).join(" · ") + " …</span>"
+              + diffBadgesHTML("en:" + L.id, doneMap, histMap)
+              + (done ? doneBadgeHTML() : "")
+              + '<span class="row-go" aria-hidden="true">▶</span>'
+              + "</button>";
+          }).join("");
+          return '<section class="panel group group-' + G.id
+            + (open ? " open" : "") + '" aria-label="'
+            + esc(G.title) + '">'
+            + '<button type="button" class="group-head" data-group="'
+            + G.id + '" aria-expanded="' + (open ? "true" : "false")
+            + '" aria-label="' + esc(G.title) + ", "
+            + inGroup.length + " lessons"
+            + (doneInGroup ? ", " + doneInGroup + " completed" : "")
+            + ". Tap to " + (open ? "fold" : "open") + '">'
+            + '<span class="group-ico" aria-hidden="true">' + G.ico
+            + '</span><span class="group-titles">'
+            + '<span class="group-name">' + esc(G.title)
+            + '</span><span class="group-sub">' + esc(G.sub)
+            + '</span></span><span class="group-count">'
+            + doneCountHTML(doneInGroup, inGroup.length, " lessons")
+            + '</span><span class="group-chev" aria-hidden="true">'
+            + "▾</span></button>"
+            + '<div class="lesson-rows">' + rows + "</div></section>";
+        }).join("");
+  }
+  /* 语文绘本 track: the picture-book shelf （未读栏 first,
+     已读栏 last), parallel to the textbook */
+  function chineseBooksHTML(doneMap){
+    var books = BOOKS || [];
+    var unread = books.filter(function(b){
+      return !bookIsRead(b, doneMap);
+    });
+    var read = books.filter(function(b){
+      return bookIsRead(b, doneMap);
+    });
+    function shelf(tone, ico, name, sub, list, empty){
+      return '<section class="panel zh-group ' + tone
+        + '" aria-label="' + name + '">'
+        + '<div class="group-head"><span class="group-ico" '
+        + 'aria-hidden="true">' + ico + "</span>"
+        + '<span class="group-titles"><span class="group-name">'
+        + rubyHTML(name) + '</span><span class="group-sub">'
+        + rubyHTML(sub) + '</span></span>'
+        + '<span class="group-count">' + list.length
+        + " 本</span></div>"
+        + (list.length
+            ? '<div class="book-grid">'
+              + list.map(function(b){
+                  return bookCardHTML(b, doneMap);
+                }).join("") + "</div>"
+            : '<p class="book-empty">' + rubyHTML(empty) + "</p>")
+        + "</section>";
+    }
+    return '<div class="extra-head"><span class="extra-name">'
+      + rubyHTML("📖 绘本阅读") + "</span>"
+      + '<span class="extra-sub">'
+      + rubyHTML("和教材并列，没读过的在前面，读完的放已读栏")
+      + "</span></div>"
+      + shelf("tone2", "📚", "未读栏", "还没读过的绘本，选一本开始吧",
+          unread, "太棒了，绘本全都读完啦！🎉")
+      + shelf("tone0", "✅", "已读栏", "读完的绘本，可以再读一次",
+          read, "还没有读完的绘本，读完一本就会出现在这里。");
+  }
+  function mathBasicsHTML(doneMap){
+    var histMap = readHistory();
+    return '<div class="extra-head"><span class="extra-name">'
+      + "🧱 基础教学</span>"
+      + '<span class="extra-sub">从零开始打基础，和教材并列，'
+      + "点一组开始</span></div>"
+      + mathBasicGroups().map(function(G, gi){
+          var open = isGroupOpen(G, gi);
+          var doneInGroup = 0;
+          var rows = G.lessons.map(function(L, li){
+            if(lessonDone(tbDoneKey("math", L.id), doneMap, histMap))
+              doneInGroup++;
+            return tbRowHTML("math", L.id, li, doneMap, histMap);
+          }).join("");
+          return '<section class="panel group group-' + G.id
+            + (open ? " open" : "") + '" aria-label="'
+            + esc(G.title) + '">'
+            + '<button type="button" class="group-head" data-group="'
+            + G.id + '" aria-expanded="' + (open ? "true" : "false")
+            + '" aria-label="' + esc(G.title) + "，"
+            + G.lessons.length + "节课"
+            + (doneInGroup ? "，已完成" + doneInGroup + "节" : "")
+            + "。点一下" + (open ? "收起" : "展开") + '">'
+            + '<span class="group-ico" aria-hidden="true">' + G.ico
+            + "</span>"
+            + '<span class="group-titles"><span class="group-name">'
+            + esc(G.title) + '</span><span class="group-sub">'
+            + esc(G.sub) + "</span></span>"
+            + '<span class="group-count">'
+            + doneCountHTML(doneInGroup, G.lessons.length, " 节课")
+            + "</span>"
+            + '<span class="group-chev" aria-hidden="true">▾</span>'
+            + "</button>"
+            + '<div class="lesson-rows">' + rows + "</div></section>";
+        }).join("");
+  }
   /* 版本 -> 年级 levels (the name predates the 版本 level;
      chunks call this, then textbookHTML for 学期 -> 单元）.
      Stage 1: 版本 options expanded, nothing below. Stage 2:
@@ -8154,6 +8422,14 @@
      none pre-picked. Stage 3: both bars listed above, folded. */
   function gradeBarHTML(subject, doneMap){
     ensureTbFlow(subject);
+    /* parallel non-textbook tracks replace the 版本 / 年级
+       levels (no textbook pick needed) */
+    if(subject === "math" && mathTrack === "basic")
+      return trackSwitchHTML(subject) + mathBasicsHTML(doneMap);
+    if(subject === "english" && englishTrack === "raz")
+      return trackSwitchHTML(subject) + englishExtraHTML(doneMap);
+    if(subject === "chinese" && chineseTrack === "books")
+      return trackSwitchHTML(subject) + chineseBooksHTML(doneMap);
     var pickedEd = tbEditionPicked(subject);
     var grade = tbFlow.grade;
     var stage = !pickedEd ? "stage-edition"
@@ -8189,7 +8465,8 @@
             ? "沪教版还是北师大版？点一个你用的课本"
             : "点一下你的课本版本")
         + "</span></p>";
-    var html = '<div class="tb-flow ' + stage + '">'
+    var html = trackSwitchHTML(subject)
+      + '<div class="tb-flow ' + stage + '">'
       + '<div class="edition-fold'
       + (editionFoldOpen ? " open" : "")
       + (pickedEd ? " picked" : "") + '">'
@@ -8303,6 +8580,9 @@
   }
   function textbookHTML(subject, doneMap, histMap){
     ensureTbFlow(subject);
+    /* parallel non-textbook tracks show their own content
+       instead of semesters */
+    if(subjectTrack(subject) !== "book") return "";
     /* 学期 -> 单元 only exist after 版本 and 年级 are picked */
     if(!tbEditionPicked(subject) || !tbFlow.grade) return "";
     var grade = tbFlow.grade;
@@ -8379,6 +8659,45 @@
     }).join("");
   }
   function bindTextbook(root, subject){
+    /* the parallel track switch at the top of the column */
+    Array.prototype.forEach.call(
+      root.querySelectorAll("[data-track]"), function(btn){
+        btn.addEventListener("click", function(){
+          setSubjectTrack(subject, btn.getAttribute("data-track"));
+          ding();
+          renderHome();
+        });
+      });
+    if(subject === "chinese"){
+      /* 绘本 track shelf cards open the book reader */
+      Array.prototype.forEach.call(
+        root.querySelectorAll("[data-book]"), function(btn){
+          btn.addEventListener("click", function(){
+            ding();
+            openBook(btn.getAttribute("data-book"));
+          });
+        });
+    }
+    if(subject === "math" || subject === "english"){
+      /* parallel-track group folds （基础教学 / RAZ groups) */
+      Array.prototype.forEach.call(
+        root.querySelectorAll("[data-group]"), function(btn){
+          btn.addEventListener("click", function(){
+            var id = btn.getAttribute("data-group");
+            var section = btn.parentNode;
+            var nowOpen = !section.classList.contains("open");
+            section.classList.toggle("open", nowOpen);
+            btn.setAttribute("aria-expanded",
+              nowOpen ? "true" : "false");
+            groupOpen[id] = nowOpen;
+            try{
+              window.localStorage.setItem("sunny-groups-open",
+                JSON.stringify(groupOpen));
+            }catch(e){}
+            ding();
+          });
+        });
+    }
     /* the 版本 bar: tap to expand the edition options, tap
        again to fold them back without changing the edition */
     Array.prototype.forEach.call(
@@ -8487,20 +8806,20 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261229-7";
+  var CHUNK_VERSION = "20261229-8";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
     math:{file:"assets/chunk-math.js", label:"数学 Math", deps:["zh"]},
     chinese:{file:"assets/chunk-chinese.js", label:"语文 Chinese",
-      deps:["zh"]},
+      deps:["zh", "books"]},
     books:{file:"assets/chunk-books.js", label:"绘本 Books"},
     games:{file:"assets/chunk-games.js", label:"游戏 Games"},
     cartoons:{file:"assets/chunk-cartoons.js", label:"动画片 Cartoons"}
   };
   var SUBJECT_CHUNKS = {
     english:["english"], math:["math"], chinese:["chinese"],
-    books:["books"], games:["games"], cartoons:["cartoons"]
+    relax:["games", "cartoons"]
   };
   var chunkState = {};   /* name -> "loading" | "done" */
   var chunkWaiters = {}; /* name -> [{ok, err}] */
@@ -8586,10 +8905,7 @@
   function renderSubjectHome(subject){
     if(subject === "math"){ renderMathHome(); return; }
     if(subject === "chinese"){ renderChineseHome(); return; }
-    if(subject === "books"){ renderBooksHome(); return; }
-    if(subject === "games" || subject === "cartoons"){
-      renderRelaxHome(); return;
-    }
+    if(subject === "relax"){ renderRelaxHome(); return; }
     renderEnglishHome();
   }
   function renderHome(){
@@ -8626,7 +8942,7 @@
      Home button returns to from anywhere. */
   function renderStartPage(){
     parentPageOpen = false;
-    /* first page: six tiles expanded; the fold bars only appear
+    /* first page: four tiles expanded; the fold bars only appear
        after the child picks a 项目， and no 版本 / 年级 is
        carried over as a default */
     subjectFoldOpen = false;
@@ -10179,14 +10495,20 @@
       v = window.localStorage.getItem(subjectKeyFor(currentUser()))
         || window.localStorage.getItem(subjectKeyFor(null));
     }catch(e){}
-    if(v === "relax") v = "games"; /* old single 娱乐 column */
-    state.subject = ["math", "chinese", "books", "games", "cartoons"]
+    /* legacy six-column names land on their parallel track:
+       绘本 -> 语文绘本 track, 游戏/动画片 -> 娱乐 tracks */
+    if(v === "books"){ v = "chinese"; chineseTrack = "books"; }
+    if(v === "games"){ v = "relax"; relaxTrack = "games"; }
+    if(v === "cartoons"){ v = "relax"; relaxTrack = "cartoons"; }
+    state.subject = ["math", "chinese", "relax"]
       .indexOf(v) > -1 ? v : "english";
     paintSubjectChrome();
   }
   function setSubject(subject){
-    if(subject === "relax") subject = "games";
-    state.subject = ["math", "chinese", "books", "games", "cartoons"]
+    if(subject === "books"){ subject = "chinese"; chineseTrack = "books"; }
+    if(subject === "games"){ subject = "relax"; relaxTrack = "games"; }
+    if(subject === "cartoons"){ subject = "relax"; relaxTrack = "cartoons"; }
+    state.subject = ["math", "chinese", "relax"]
       .indexOf(subject) > -1 ? subject : "english";
     try{
       window.localStorage.setItem(subjectKeyFor(null), state.subject);
@@ -10205,25 +10527,25 @@
     document.body.classList.toggle("subject-chinese",
       !forceEnglish && state.subject === "chinese");
     document.body.classList.toggle("subject-relax",
-      !forceEnglish && (state.subject === "games"
-        || state.subject === "cartoons"));
+      !forceEnglish && state.subject === "relax");
     document.body.classList.toggle("subject-games",
-      !forceEnglish && state.subject === "games");
+      !forceEnglish && state.subject === "relax"
+        && relaxTrack === "games");
     document.body.classList.toggle("subject-cartoons",
-      !forceEnglish && state.subject === "cartoons");
+      !forceEnglish && state.subject === "relax"
+        && relaxTrack === "cartoons");
     document.body.classList.toggle("subject-books",
-      !forceEnglish && state.subject === "books");
+      !forceEnglish && state.subject === "chinese"
+        && chineseTrack === "books");
     var hear = $("hearBtn");
     if(hear){
-      if(!forceEnglish && (state.subject === "chinese"
-          || state.subject === "books"))
+      if(!forceEnglish && state.subject === "chinese")
         hear.innerHTML = "🔊 " + rubyHTML("听 Sunny 说");
       else hear.textContent = math ? "🔊 听 Sunny 说" : "🔊 Hear Sunny";
     }
     var homeSpan = document.querySelector("#homeBtn span");
     if(homeSpan){
-      if(!forceEnglish && (state.subject === "chinese"
-          || state.subject === "books"))
+      if(!forceEnglish && state.subject === "chinese")
         homeSpan.innerHTML = rubyHTML("主页");
       else homeSpan.textContent = math ? "主页" : "Home";
     }
@@ -10235,19 +10557,15 @@
     var english = !picking && state.subject === "english";
     var math = !picking && state.subject === "math";
     var chinese = !picking && state.subject === "chinese";
-    var books = !picking && state.subject === "books";
-    var games = !picking && state.subject === "games";
-    var cartoons = !picking && state.subject === "cartoons";
-    /* once a 项目 is picked the six tiles fold back to this slim
+    var relax = !picking && state.subject === "relax";
+    /* once a 项目 is picked the four tiles fold back to this slim
        bar (current 项目 + ▾); tapping it re-expands the tiles.
        On the first page the bar hides and the tiles stay big. */
     var meta = {
       english:["🔤", "英语", "English"],
       math:["🧮", "数学", "Math"],
       chinese:["📖", "语文", "Chinese"],
-      books:["🌈", "绘本", "Books"],
-      games:["🎮", "游戏", "Games"],
-      cartoons:["📺", "动画片", "Cartoons"]
+      relax:["🎡", "娱乐", "Relax"]
     }[state.subject] || ["🔤", "英语", "English"];
     return '<div class="subject-fold'
       + (picking ? " picker open" : subjectFoldOpen ? " open" : "")
@@ -10256,7 +10574,7 @@
       + state.subject + '" data-subject-toggle aria-expanded="'
       + (picking || subjectFoldOpen)
       + '" aria-label="当前项目：' + meta[1] + " " + meta[2]
-      + '。点一下展开或收起六个项目">'
+      + '。点一下展开或收起四个项目">'
       + '<span class="fb-ico" aria-hidden="true">' + meta[0]
       + '</span><span class="fb-main"><span class="fb-name">'
       + rubyHTML(meta[1]) + '</span><span class="fb-sub">'
@@ -10280,24 +10598,14 @@
       + '<span class="s-ico" aria-hidden="true">📖</span>'
       + '<span class="s-main"><span class="s-name">' + rubyHTML("语文") + '</span>'
       + '<span class="s-en">Chinese</span></span></button>'
-      + '<button type="button" class="subject-btn books" data-subject="books"'
-      + ' aria-pressed="' + books + '" aria-label="绘本 Picture books">'
-      + '<span class="s-ico" aria-hidden="true">🌈</span>'
-      + '<span class="s-main"><span class="s-name">' + rubyHTML("绘本") + '</span>'
-      + '<span class="s-en">Books</span></span></button>'
-      + '<button type="button" class="subject-btn games" data-subject="games"'
-      + ' aria-pressed="' + games + '" aria-label="游戏 Games">'
-      + '<span class="s-ico" aria-hidden="true">🎮</span>'
-      + '<span class="s-main"><span class="s-name">' + rubyHTML("游戏") + '</span>'
-      + '<span class="s-en">Games</span></span></button>'
-      + '<button type="button" class="subject-btn cartoons" data-subject="cartoons"'
-      + ' aria-pressed="' + cartoons + '" aria-label="动画片 Cartoons">'
-      + '<span class="s-ico" aria-hidden="true">📺</span>'
-      + '<span class="s-main"><span class="s-name">' + rubyHTML("动画片") + '</span>'
-      + '<span class="s-en">Cartoons</span></span></button></div></div>';
+      + '<button type="button" class="subject-btn relax" data-subject="relax"'
+      + ' aria-pressed="' + relax + '" aria-label="娱乐 Relax，游戏和动画片">'
+      + '<span class="s-ico" aria-hidden="true">🎡</span>'
+      + '<span class="s-main"><span class="s-name">' + rubyHTML("娱乐") + '</span>'
+      + '<span class="s-en">Relax</span></span></button></div></div>';
   }
   function bindSubjectSwitcher(root){
-    /* the 项目 bar: tap to expand the six tiles, tap again to
+    /* the 项目 bar: tap to expand the four tiles, tap again to
        fold them back without changing the column */
     Array.prototype.forEach.call(
       root.querySelectorAll("[data-subject-toggle]"), function(btn){
@@ -10312,12 +10620,12 @@
         btn.addEventListener("click", function(){
           var subject = btn.getAttribute("data-subject");
           ding();
-          /* picked: the six tiles fold back to the slim 项目
+          /* picked: the four tiles fold back to the slim 项目
              bar listed above and only the next level opens —
-             版本 options for 英语 / 数学 / 语文 (no default
-             版本， no 年级 yet), the column content itself for
-             绘本 / 游戏 / 动画片. Re-picking the same 项目
-             restarts its progression at 版本； tapping the
+             the parallel track switch + 版本 options for
+             英语 / 数学 / 语文 (no default 版本， no 年级 yet),
+             游戏 / 动画片 parallel tracks for 娱乐. Re-picking
+             the same 项目 restarts its progression; tapping the
              项目 bar again is how to fold without restarting. */
           subjectFoldOpen = false;
           resetTbFlow(subject);
@@ -10407,7 +10715,7 @@
   SHAPES.forEach(function(s){ SHAPE_ALIASES[s.name] = s.alias; });
   /* no account strip on the home opening any more: the balance
      is the top-bar pill, the greeting/account detail lives in
-     the ☰ 家长区 sheet (see openSheet), and the six columns
+     the ☰ 家长区 sheet (see openSheet), and the four columns
      come first. Kept as a no-op for the column chunks. */
   function zhUserBarHTML(){
     return "";
@@ -10902,9 +11210,9 @@
     setPhase("home");
     setScene("home");
     paintSubjectChrome();
-    /* 游戏 and 动画片 are separate top-level columns; both draw
+    /* 游戏 and 动画片 are parallel tracks inside 娱乐； both draw
        on the same relax bank, countdown and redemption rules */
-    var zone = state.subject === "cartoons" ? "cartoons" : "games";
+    var zone = relaxTrack === "cartoons" ? "cartoons" : "games";
     var zoneTitle = zone === "games" ? "游戏时间！🎮" : "动画片时间！📺";
     var zonePick = zone === "games"
       ? "选一个游戏玩吧！" : "选一集动画片看吧！";
@@ -10969,6 +11277,7 @@
     main.innerHTML =
       subjectSwitcherHTML()
       + zhUserBarHTML()
+      + trackSwitchHTML("relax")
       + '<section class="panel relax-panel'
       + (zone === "games" ? " games-panel" : "")
       + '" aria-label="' + (zone === "games" ? "游戏" : "动画片") + '">'
@@ -11041,9 +11350,9 @@
       + '<p class="grownups">家长看这里：星星余额长期有效、不会过期，'
       + "用余额兑换放松时长（10星=1分钟，可批量选分钟数），"
       + "兑换后余额相应减少，时长存入放松银行、没用完长期保留。"
-      + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（两天共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用）；游戏、动画片页有工作日星星进度条。"
-      + "使用时长限制：整个App前台使用时间工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时（test账户不限时）；今日已用时长显示在游戏、动画片页。"
-      + "顶层栏目共6项：英语、数学、语文、绘本、游戏、动画片；游戏（15个小游戏）与动画片（家里动画+官方动画）是两个独立栏目，共用同一放松银行与倒计时，计时规则不变；小游戏现有15个，新增找不同（左右两图找3处不同）、Sunny躲猫猫（方向+冷热提示）和接星星（拖动篮子接星星月亮）。"
+      + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（两天共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用）；娱乐页有工作日星星进度条。"
+      + "使用时长限制：整个App前台使用时间工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时（test账户不限时）；今日已用时长显示在娱乐页。"
+      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材与RAZ分级阅读并列（Grapeseed教材入口已预留、即将上线），数学教材与基础教学并列，语文教材与绘本阅读并列，娱乐里游戏（15个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有15个，新增找不同（左右两图找3处不同）、Sunny躲猫猫（方向+冷热提示）和接星星（拖动篮子接星星月亮）。"
       + "累计获得、已兑换时长与已用秒数都随账号同步到云端，换设备不丢失。"
       + "玩内置游戏、看家里动画时倒计时运行，切到后台暂停，"
       + "时间用完自动暂停并锁定，可再兑换或去学习。「家里动画」来自家里的"
@@ -11052,6 +11361,14 @@
       + "在外部平台观看的时间无法计时，请家长陪同把关。放松不产生星星。</p>";
     bindSubjectSwitcher(main);
     bindZhUserBar();
+    Array.prototype.forEach.call(
+      main.querySelectorAll("[data-track]"), function(btn){
+        btn.addEventListener("click", function(){
+          relaxTrack = btn.getAttribute("data-track");
+          ding();
+          renderRelaxHome();
+        });
+      });
     bindRedeemBox();
     Array.prototype.forEach.call(main.querySelectorAll("[data-relax-game]"),
       function(btn){
@@ -11080,7 +11397,7 @@
 
   /* ---------- parent sheet （家长区 / 更多） ----------
      Level-2 home for everything secondary, Muse-app style:
-     the home screen keeps only the six columns and the current
+     the home screen keeps only the four columns and the current
      column's core content; parent tools, mic, install, backup
      voice and account switch live here. */
   var sheetOpen = false;
@@ -11435,6 +11752,10 @@
     get cartoonReq(){return cartoonReq},set cartoonReq(v){cartoonReq=v},
     get cartoonTrackLabel(){return cartoonTrackLabel},set cartoonTrackLabel(v){cartoonTrackLabel=v},
     get cartoonURL(){return cartoonURL},set cartoonURL(v){cartoonURL=v},
+    get mathTrack(){return mathTrack},set mathTrack(v){mathTrack=v},
+    get englishTrack(){return englishTrack},set englishTrack(v){englishTrack=v},
+    get chineseTrack(){return chineseTrack},set chineseTrack(v){chineseTrack=v},
+    get relaxTrack(){return relaxTrack},set relaxTrack(v){relaxTrack=v},
     get challengeTotal(){return challengeTotal},set challengeTotal(v){challengeTotal=v},
     get charTeachSlides(){return charTeachSlides},set charTeachSlides(v){charTeachSlides=v},
     get checkZhVoice(){return checkZhVoice},set checkZhVoice(v){checkZhVoice=v},
