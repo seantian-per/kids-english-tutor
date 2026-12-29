@@ -22,7 +22,9 @@
     {id:"fish", ico:"🎣", title:"钓鱼", sub:"放下鱼钩，钓大鱼"},
     {id:"spot", ico:"🔍", title:"找不同", sub:"左右两图，找3处不同"},
     {id:"hide", ico:"🌿", title:"Sunny躲猫猫", sub:"猜猜Sunny躲在哪片草丛"},
-    {id:"catch", ico:"🧺", title:"接星星", sub:"拖动篮子，接住星星和月亮"}
+    {id:"catch", ico:"🧺", title:"接星星", sub:"拖动篮子，接住星星和月亮"},
+    {id:"count", ico:"🔢", title:"数一数大挑战", sub:"数清有几个，点对数字"},
+    {id:"listenpick", ico:"👂", title:"听音选图", sub:"听Sunny说英语，点对图画"}
   ];
   openRelaxGame = function openRelaxGame(id){
     if(relaxRemainingSec() <= 0){ lockRelax(); return; }
@@ -64,7 +66,168 @@
     else if(id === "spot") relaxGameCleanup = initSpotGame(box);
     else if(id === "hide") relaxGameCleanup = initHideGame(box);
     else if(id === "catch") relaxGameCleanup = initCatchGame(box);
+    else if(id === "count") relaxGameCleanup = initCountGame(box);
+    else if(id === "listenpick")
+      relaxGameCleanup = initListenPickGame(box);
     startRelaxTimer();
+  };
+
+  /* 数一数大挑战： count the pictures (tap each one to mark it),
+     then tap the right number; rounds grow from 10 to 20 */
+  initCountGame = function initCountGame(box){
+    var round = 0, score = 0, answer = 0, marked = {}, done = false;
+    var THINGS = ["🍎","⭐","🐥","🎈","🍓","🦋","🐠","🌸","🍬","🚗"];
+    function setup(){
+      round++; marked = {}; done = false;
+      var maxN = round <= 3 ? 10 : round <= 6 ? 15 : 20;
+      answer = ri(3, maxN);
+      var thing = pickOne(THINGS);
+      var cells = [];
+      for(var i = 0; i < answer; i++) cells.push(thing);
+      var choices = [answer];
+      while(choices.length < 4){
+        var c = answer + pickOne([-3,-2,-1,1,2,3]);
+        if(c >= 1 && choices.indexOf(c) < 0) choices.push(c);
+      }
+      box.innerHTML =
+        '<p class="game-status" id="countStatus"></p>'
+        + '<div class="count-grid">'
+        + cells.map(function(e, i){
+            return '<button type="button" class="count-cell"'
+              + ' data-i="' + i + '" aria-label="第' + (i + 1)
+              + '个">' + e + "</button>";
+          }).join("")
+        + '</div><div class="teach-quiz-row" style="margin-top:14px">'
+        + shuffle(choices).map(function(c){
+            return '<button type="button" class="teach-quiz-btn"'
+              + ' data-count="' + c + '">' + c + "</button>";
+          }).join("")
+        + '</div><div class="action-row">'
+        + '<button type="button" class="btn big" id="countAgain">'
+        + "🔁 换一题</button></div>";
+      Array.prototype.forEach.call(
+        box.querySelectorAll(".count-cell"), function(btn){
+          btn.addEventListener("click", function(){
+            var i = btn.getAttribute("data-i");
+            if(marked[i]){ delete marked[i];
+              btn.classList.remove("marked"); }
+            else{ marked[i] = true;
+              btn.classList.add("marked"); ding(); }
+            paint();
+          });
+        });
+      Array.prototype.forEach.call(
+        box.querySelectorAll("[data-count]"), function(btn){
+          btn.addEventListener("click", function(){
+            pick(parseInt(btn.getAttribute("data-count"), 10), btn);
+          });
+        });
+      $("countAgain").addEventListener("click", function(){
+        ding(); setup();
+      });
+      paint();
+    }
+    function paint(){
+      var el = $("countStatus");
+      if(!el || done) return;
+      var n = Object.keys(marked).length;
+      el.textContent = "🔢 第 " + round + " 题：一共有几个？"
+        + "点一点数一数（已点 " + n + " 个），再点下面的数字！"
+        + "答对 " + score + " 题";
+    }
+    function pick(c, btn){
+      if(done) return;
+      if(c === answer){
+        done = true; score++;
+        btn.classList.add("correct"); ding(); confetti(60);
+        var el = $("countStatus");
+        if(el) el.textContent = "🎉 答对啦！一共 " + answer
+          + " 个！已经答对 " + score + " 题，点“换一题”继续！";
+        speakZh("答对啦！一共有" + answer + "个！", 0.95);
+      }else{
+        btn.classList.add("wrong"); btn.disabled = true;
+        sillySound();
+        var el2 = $("countStatus");
+        if(el2) el2.textContent = "💡 不对哦，一个一个点着数，"
+          + "数到几就是几个，再试试！";
+      }
+    }
+    setup();
+    return function(){};
+  };
+
+  /* 听音选图： Sunny says an English word, tap the matching
+     picture; the word is shown after a correct tap */
+  initListenPickGame = function initListenPickGame(box){
+    var round = 0, score = 0, target = null, done = false;
+    var WORDS = [
+      ["apple","🍎"],["banana","🍌"],["cat","🐱"],["dog","🐶"],
+      ["bird","🐦"],["fish","🐠"],["rabbit","🐰"],["duck","🦆"],
+      ["pig","🐷"],["cow","🐮"],["horse","🐴"],["bear","🐻"],
+      ["sun","☀️"],["moon","🌙"],["star","⭐"],["tree","🌳"],
+      ["flower","🌸"],["bus","🚌"],["car","🚗"],["train","🚂"],
+      ["book","📖"],["pencil","✏️"],["ball","⚽"],["cake","🎂"],
+      ["milk","🥛"],["egg","🥚"],["hat","🎩"],["shoe","👟"],
+      ["red","🔴"],["blue","🔵"],["yellow","🟡"],["green","🟢"],
+      ["monkey","🐵"],["elephant","🐘"],["tiger","🐯"],["frog","🐸"],
+      ["butterfly","🦋"],["kite","🪁"],["boat","⛵"],["plane","✈️"]];
+    function setup(){
+      round++; done = false;
+      var pool = shuffle(WORDS.slice()).slice(0, 4);
+      target = pickOne(pool);
+      box.innerHTML =
+        '<p class="game-status" id="listenStatus"></p>'
+        + '<div class="count-grid listen-grid">'
+        + pool.map(function(w){
+            return '<button type="button" class="count-cell"'
+              + ' data-word="' + w[0] + '" aria-label="图画">'
+              + w[1] + "</button>";
+          }).join("")
+        + '</div><div class="action-row">'
+        + '<button type="button" class="btn big" id="listenAgain">'
+        + "🔊 再听一遍</button>"
+        + '<button type="button" class="btn big" id="listenNext">'
+        + "🔁 换一题</button></div>";
+      Array.prototype.forEach.call(
+        box.querySelectorAll("[data-word]"), function(btn){
+          btn.addEventListener("click", function(){
+            pick(btn.getAttribute("data-word"), btn);
+          });
+        });
+      $("listenAgain").addEventListener("click", function(){
+        ding(); say();
+      });
+      $("listenNext").addEventListener("click", function(){
+        ding(); setup(); say();
+      });
+      paint("👂 第 " + round + " 题：听Sunny说，点对图画！"
+        + "答对 " + score + " 题");
+    }
+    function say(){
+      speak("Find the " + target[0] + "!", 0.9);
+    }
+    function paint(msg){
+      var el = $("listenStatus");
+      if(el) el.textContent = msg;
+    }
+    function pick(word, btn){
+      if(done) return;
+      if(word === target[0]){
+        done = true; score++;
+        btn.classList.add("marked"); ding(); confetti(60);
+        paint("🎉 答对啦！" + target[1] + " " + target[0]
+          + "！已经答对 " + score + " 题！");
+        speak("Yes! " + target[0] + "! Great job!", 0.95);
+      }else{
+        btn.classList.add("wrong"); btn.disabled = true;
+        sillySound();
+        paint("💡 不是这个哦，再听一遍，想一想！");
+        say();
+      }
+    }
+    setup();
+    say();
+    return function(){};
   };
 
   /* 找不同： two emoji scenes, tap the 3 cells that differ */
