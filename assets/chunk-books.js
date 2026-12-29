@@ -379,8 +379,6 @@
     paintStarPill();
     main.innerHTML =
       subjectSwitcherHTML()
-      + zhUserBarHTML()
-      + '<div id="starWrap">' + starSectionHTML() + "</div>"
       + '<section class="panel zh-group tone2" aria-label="未读绘本">'
       + '<div class="group-head"><span class="group-ico" '
       + 'aria-hidden="true">📚</span>'
@@ -416,6 +414,7 @@
             + rubyHTML("还没有读完的绘本，读完一本就会出现在这里。")
             + "</p>")
       + "</section>"
+      + '<div id="starWrap">' + starSectionHTML() + "</div>"
       + '<div class="how">'
       + '<div><span class="big-ico">👆</span>'
       + rubyHTML("1. 点一本绘本") + "</div>"
@@ -472,25 +471,28 @@
     if(!s){ renderBooksHome(); return; }
     var book = s.book, page = book.pages[s.page];
     var heardCount = Object.keys(s.heard).length;
-    setBubble(book.title + " " + book.ico,
-      "第 " + (s.page + 1) + " 页 / 共 " + book.pages.length
-        + " 页，点“读这一页”听Sunny读！");
+    /* 选完绘本后介绍页缩起，只保留绘本名称： the intro folds to
+       a slim name pill (body.book-reading in the stylesheet),
+       the page text sits in the middle of the screen, and the
+       highlight auto-scrolls to the centre while Sunny reads —
+       turning a page never needs a manual scroll */
+    document.body.classList.add("book-reading");
+    setBubble(book.title + " " + book.ico, "");
     if(first)
       speakZh("绘本：" + book.title + "。点读这一页，"
         + "Sunny读给你听，跟着亮起来的字看哦！", 0.92);
     main.innerHTML =
-      '<section class="panel zh-q" aria-label="绘本 '
-      + esc(book.title) + '">'
+      '<section class="panel zh-q book-panel" aria-label="绘本 '
+      + esc(book.title) + "，第" + (s.page + 1) + "页，共"
+      + book.pages.length + "页，已听过" + heardCount + '页">'
+      /* slim head: book name + page number only (source and
+         heard count live on the shelf card / page dots) */
       + '<div class="q-head"><span class="stage-tag">'
       + book.ico + ' <span class="book-title">'
       + rubyHTML(book.title) + "</span></span>"
-      + '<span class="stage-tag">📖 '
-      + rubyHTML(book.from || "Sunny原创") + "</span>"
       + '<span class="q-count">' + rubyHTML("第")
       + " " + (s.page + 1) + " / " + book.pages.length + " "
-      + rubyHTML("页") + "</span>"
-      + '<span class="stage-tag">👂 ' + heardCount + " / "
-      + book.pages.length + " " + rubyHTML("页听过") + "</span></div>"
+      + rubyHTML("页") + "</span></div>"
       + '<div class="book-progress" aria-hidden="true">'
       + '<div class="book-progress-fill" style="width:'
       + Math.round(heardCount / book.pages.length * 100)
@@ -682,6 +684,8 @@
       return;
     }
     s.finished = true;
+    /* finished: the intro unfolds again for the celebration */
+    document.body.classList.remove("book-reading");
     cancelSpeech();
     markLessonDone("books:" + book.id);
     var earned = grantStars(3);
