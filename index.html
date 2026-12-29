@@ -2178,6 +2178,103 @@
     .edition-btn{padding:10px 14px;}
     .edition-btn .e-name{font-size:24px;}
   }
+
+  /* ---------- main text in the middle of the screen ----------
+     Every column's core content （绘本正文 / 讲解 / 题目 / 单词句 /
+     开始页 / 完成页） sits in the centre of the panel instead of
+     hugging the top with dead space below, so nobody has to drag
+     the page around to find the key information. When the
+     content is taller than the panel, "safe center" falls back
+     to the top (nothing is clipped) and the read-along
+     highlight auto-scrolls the character being read to the
+     centre of the screen (see centerInView in the script). */
+  @supports (justify-content:safe center){
+    body.in-lesson main > .panel{display:flex;flex-direction:column;
+      justify-content:safe center;}
+    body.in-lesson main > .panel > *{flex:none;min-width:0;}
+    /* capped-width blocks keep their full capped width in the
+       flex column (auto margins centre them as before) */
+    body.in-lesson main > .panel > .book-progress,
+    body.in-lesson main > .panel > .book-page-text,
+    body.in-lesson main > .panel > .q-text,
+    body.in-lesson main > .panel > .teach-text,
+    body.in-lesson main > .panel > .q-choices,
+    body.in-lesson main > .panel > .q-explain,
+    body.in-lesson main > .panel > .listen-bar,
+    body.in-lesson main > .panel > .breakdown,
+    body.in-lesson main > .panel > .options,
+    body.in-lesson main > .panel > .count-stars{width:100%;}
+    body.in-lesson main > .panel > .btn,
+    body.in-lesson main > .panel > .trophy{align-self:center;}
+  }
+  /* lesson start pages （选完课程后的介绍页）: the intro chrome
+     shrinks like a lesson screen — small Sunny, one-line bubble,
+     compact head / word strip / difficulty cards — so the
+     difficulty choice and the Start button are on the first
+     screen, centred, with no dragging. */
+  body.in-lesson .start-head{gap:10px;margin-bottom:2px;}
+  body.in-lesson .start-ico{width:52px;height:52px;font-size:30px;
+    border-radius:18px;}
+  body.in-lesson .start-head .group-name{font-size:26px;}
+  body.in-lesson .start-head .group-sub{font-size:16px;}
+  body.in-lesson .word-strip{margin-bottom:8px !important;}
+  body.in-lesson .diff-grid{gap:10px;}
+  body.in-lesson .diff-card{padding:11px 14px;}
+  body.in-lesson .diff-card .d-ico{font-size:29px;}
+  body.in-lesson .diff-card .d-name{font-size:24px;}
+  body.in-lesson .diff-card .d-desc{font-size:14.5px;}
+  body.in-lesson .panel > h2{font-size:clamp(21px,3.4dvh,28px);}
+  body.in-lesson .panel > .sub{margin-bottom:10px;font-size:17px;}
+
+  /* picture-book reading: once a book is picked the intro folds
+     away to just the book's name — a slim pill with a small
+     Sunny, no intro sentence, no Hear button, no duplicate
+     progress bar (page dots + bar live in the panel). The page
+     picture / text / buttons are sized by viewport height so
+     the whole page fits one screen with the text in the
+     middle; turning a page never needs a manual scroll. */
+  body.book-reading .stage,body.lesson-start .stage{
+    margin-top:2px;gap:8px;}
+  body.book-reading .sunny,body.lesson-start .sunny{
+    width:clamp(42px,7.5dvh,60px);}
+  body.book-reading .bubble,body.lesson-start .bubble{
+    padding:5px 18px;border-radius:999px;
+    grid-template-areas:"title";align-self:center;}
+  body.book-reading .bubble::before,
+  body.lesson-start .bubble::before{display:none;}
+  body.book-reading .bubble h1,body.lesson-start .bubble h1{
+    font-size:clamp(19px,3.2dvh,26px);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  body.book-reading #bubbleText,body.book-reading .listen-row,
+  body.lesson-start #bubbleText,body.lesson-start .listen-row{
+    display:none;}
+  body.book-reading #progressWrap{display:none !important;}
+  body.in-lesson .panel.book-panel{padding:10px 16px 12px;}
+  body.in-lesson .book-panel .q-head{gap:8px;flex-wrap:nowrap;
+    justify-content:space-between;}
+  body.in-lesson .book-panel .stage-tag{font-size:16px;
+    padding:3px 14px;line-height:1.55;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  body.in-lesson .book-panel .q-count{font-size:16px;
+    white-space:nowrap;}
+  body.in-lesson .book-progress{height:12px;margin:7px auto 2px;}
+  body.in-lesson .book-dots{margin:5px 0 0;gap:6px;}
+  body.in-lesson .book-dot{width:15px;height:15px;border-width:2px;}
+  body.in-lesson .book-page-pic{
+    font-size:clamp(52px,12.5dvh,104px);line-height:1.18;margin:2px 0 0;}
+  body.in-lesson .book-page-text{
+    font-size:clamp(23px,4.4dvh,37px);line-height:2.05;margin:4px auto 2px;}
+  body.in-lesson .book-panel .feedback{min-height:26px;
+    font-size:18px;margin-top:4px;}
+  body.in-lesson .book-panel .action-row{margin-top:8px;gap:8px;}
+  body.in-lesson .book-panel .action-row .btn{flex:1 1 118px;
+    min-height:50px;font-size:18px;padding:9px 12px;}
+  @media (max-width:640px){
+    body.book-reading .bubble,body.lesson-start .bubble{
+      grid-template-areas:"title";padding:5px 14px;}
+    body.in-lesson .book-panel .action-row .btn{flex-basis:102px;
+      font-size:16.5px;}
+  }
 </style>
 </head>
 <body class="at-home">
@@ -3028,6 +3125,143 @@
   function ding(){ tone(1046,1568,0.22,"sine",0.45,0); }
 
 
+  /* ---------- keep the main text in the middle of the screen ----
+     The highlighted character being read, a fresh picture-book
+     page, a teach slide's text, an explanation that just opened,
+     a cartoon video, a game board and the next level of options
+     after a pick （项目 -> 版本 -> 年级 -> 学期） all come to the
+     centre of the screen by themselves — the child never has to
+     drag the page back and forth to find the key information.
+     Lesson panels already centre their content with CSS when it
+     fits (see "main text in the middle" in the stylesheet);
+     this engine scrolls the panel (or the page, on home / game /
+     cartoon screens) when the content is taller than the
+     screen. Small offsets are left alone so the view does not
+     jitter character by character: it glides only when the
+     reading line has drifted away from the centre. */
+  var centerLastAt = 0, centerTimer = null, centerSeenEl = null;
+  function centerReducedMotion(){
+    try{
+      return window.matchMedia
+        && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }catch(e){ return false; }
+  }
+  function centerScroller(el){
+    var node = el.parentElement;
+    while(node && node !== document.body){
+      var style = window.getComputedStyle(node);
+      if(/(auto|scroll)/.test(style.overflowY)
+          && node.scrollHeight > node.clientHeight + 4)
+        return node;
+      node = node.parentElement;
+    }
+    return null; /* the page itself scrolls */
+  }
+  /* scroll so el's centre sits at the centre of the screen;
+     opts: {force: scroll even for a small offset,
+            instant: no glide} */
+  function centerInView(el, opts){
+    if(!el || !document.contains(el)) return;
+    opts = opts || {};
+    try{
+      var rect = el.getBoundingClientRect();
+      if(!rect.height && !rect.width) return;
+      var viewH = window.innerHeight || document.documentElement.clientHeight;
+      var delta = (rect.top + rect.height / 2) - viewH / 2;
+      var threshold = opts.force ? 4 : Math.max(36, viewH * 0.07);
+      if(Math.abs(delta) <= threshold) return;
+      var now = Date.now();
+      if(!opts.force && now - centerLastAt < 320
+          && Math.abs(delta) < viewH * 0.28) return;
+      centerLastAt = now;
+      var behavior = (opts.instant || centerReducedMotion())
+        ? "auto" : "smooth";
+      var scroller = centerScroller(el);
+      if(scroller){
+        var maxTop = scroller.scrollHeight - scroller.clientHeight;
+        var top = Math.max(0, Math.min(maxTop,
+          scroller.scrollTop + delta));
+        if(Math.abs(top - scroller.scrollTop) > 2)
+          scroller.scrollTo({top:top, behavior:behavior});
+      }else{
+        var pageTop = (window.scrollY || window.pageYOffset || 0)
+          + delta;
+        window.scrollTo({top:Math.max(0, pageTop),
+          behavior:behavior});
+      }
+    }catch(e){}
+  }
+  /* the element that should be centred on the current screen,
+     or null when the screen is a browsing list (column homes,
+     book shelf, cartoon list) whose top is the right place */
+  function centerTarget(){
+    if(!main) return null;
+    var explain = main.querySelector(".q-explain:not([hidden])");
+    if(explain && explain.textContent.trim()) return explain;
+    var video = main.querySelector("#cartoonVideo");
+    if(video) return video;
+    var bookText = main.querySelector(".book-page-text");
+    if(bookText) return bookText;
+    if(document.body.classList.contains("in-lesson")){
+      /* teach / reading text: centre it; question panels keep
+         question + options together (CSS centres the block,
+         the highlight scrolls while reading) */
+      return main.querySelector(".teach-text");
+    }
+    var gameBox = main.querySelector("#relaxGameBox");
+    if(gameBox && gameBox.firstElementChild) return gameBox;
+    /* after picking a level, the next level's options come to
+       the middle instead of hiding below the folded bars */
+    return main.querySelector(
+      ".edition-fold.open .edition-fold-body,"
+      + ".grade-fold.open .grade-fold-body,"
+      + ".subject-fold.open:not(.picker) .subject-switch,"
+      + ".sem-step");
+  }
+  function centerMainContent(force){
+    var el = centerTarget();
+    if(!el){ centerSeenEl = null; return; }
+    if(!force && el === centerSeenEl) return;
+    centerSeenEl = el;
+    /* let the new screen lay out (and any fold animation start)
+       before measuring; a second pass catches late layout such
+       as ruby pinyin or a video's metadata */
+    if(centerTimer) clearTimeout(centerTimer);
+    centerTimer = setTimeout(function(){
+      if(document.contains(el)) centerInView(el, {force:!!force});
+      setTimeout(function(){
+        if(document.contains(el) && el === centerTarget())
+          centerInView(el, {});
+      }, 280);
+    }, 60);
+  }
+  if(window.MutationObserver && main){
+    /* throttled: games repaint their board many times a second,
+       and re-checking the centre target on every repaint would
+       waste the tablet's frame budget */
+    var centerCheckTimer = null;
+    new MutationObserver(function(){
+      if(centerCheckTimer) return;
+      centerCheckTimer = setTimeout(function(){
+        centerCheckTimer = null;
+        centerMainContent(false);
+      }, 120);
+    }).observe(main, {childList:true, subtree:true,
+        attributes:true, attributeFilter:["hidden"]});
+  }
+  var centerResizeTimer = null;
+  window.addEventListener("resize", function(){
+    if(centerResizeTimer) clearTimeout(centerResizeTimer);
+    centerResizeTimer = setTimeout(function(){
+      var now = document.querySelector("#main .read-tok.now");
+      if(now) centerInView(now, {force:true, instant:true});
+      else centerMainContent(true);
+    }, 180);
+  });
+  window.addEventListener("orientationchange", function(){
+    setTimeout(function(){ centerMainContent(true); }, 320);
+  });
+
   /* ---------- read-along highlight （跟读高亮） ----------
      While Sunny reads, the exact character / word being read in
      the on-screen text gets a soft background highlight — size,
@@ -3219,10 +3453,20 @@
           });
         item.el.classList.remove("done");
         item.el.classList.add("now");
+        /* the character / word being read glides to the centre
+           of the screen (绘本换页、讲解、题目都一样), so the
+           child never drags the page to follow the highlight.
+           Header tags and Sunny's bubble stay put: only the
+           main text in the panel is centred. */
         try{
-          var r = item.el.getBoundingClientRect();
-          if(r.bottom > window.innerHeight - 8 || r.top < 0)
-            item.el.scrollIntoView({block:"nearest"});
+          if(item.el.closest
+              && item.el.closest("#main")
+              && !item.el.closest(".q-head")
+              && item.el.closest(".book-page-text,.teach-text,"
+                + ".q-text,.q-big,.q-sub,.focus-sentence,"
+                + ".focus-word,.fun-say,.q-explain-answer,"
+                + ".q-steps,.blend-chips"))
+            centerInView(item.el, {});
         }catch(e){}
       }, delay));
       readTimers.push(setTimeout(function(){
@@ -4111,9 +4355,19 @@
   function setPhase(phase){
     state.phase = phase; updateProgress();
     var inLesson = ["learn","talk","game","chat","fun","zh"].indexOf(phase) > -1;
-    /* compact one-screen layout while a lesson (or its finish
-       screen) is showing; home/login keep the big Sunny + scroll */
-    document.body.classList.toggle("in-lesson", inLesson || phase === "done");
+    /* compact one-screen layout while a lesson, its start page
+       （选完课程后的介绍页： intro folded small, difficulty +
+       Start centred on the first screen) or its finish screen
+       is showing; home/login keep the big Sunny + scroll */
+    document.body.classList.toggle("in-lesson",
+      inLesson || phase === "done" || phase === "start");
+    /* the folded book-name-only intro belongs to book reading
+       alone; leaving the book (home, another column) unfolds it */
+    if(phase !== "zh" || state.subject !== "books")
+      document.body.classList.remove("book-reading");
+    /* lesson start pages fold their intro the same way: only
+       the lesson name stays, difficulty + Start take the screen */
+    document.body.classList.toggle("lesson-start", phase === "start");
     /* home grading: balance + Home + ☰ + six columns (see CSS);
        Sunny's greeting stage shows on the first page / login /
        loading (those renders re-add at-greeting after setPhase)
@@ -8047,7 +8301,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261229-3";
+  var CHUNK_VERSION = "20261229-4";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
