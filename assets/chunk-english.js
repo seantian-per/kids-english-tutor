@@ -25866,58 +25866,12 @@
         + "I'm Sunny! Let's play and learn English together! Pick a lesson!");
     var doneMap = readDone();
     var histMap = readHistory();
-    var sections = GROUPS.filter(function(G){
-      return G.id !== "oxford"; /* textbook units render above */
-    }).map(function(G, gi){
-      var inGroup = LESSONS.filter(function(L){ return L.group === G.id; });
-      if(!inGroup.length) return "";
-      var open = isGroupOpen(G, gi);
-      var doneInGroup = 0;
-      var rows = inGroup.map(function(L){
-        var done = lessonDone("en:" + L.id, doneMap, histMap);
-        if(done) doneInGroup++;
-        return '<button type="button" class="lesson-row'+(done?" done":"")
-          + '" data-lesson="'+LESSONS.indexOf(L)
-          + '" data-done-key="en:' + L.id + '"'
-          +'" aria-label="Start '+lessonLabel(L)+", "+esc(L.title)
-          + (done ? ", completed 已完成 ("
-              + diffDoneLabel("en:" + L.id, doneMap, histMap, false)
-              + ")" : "")+'">'
-          + '<span class="row-num" aria-hidden="true">'+L.num+"</span>"
-          + '<span class="row-ico" aria-hidden="true">'+L.ico+"</span>"
-          + '<span class="row-title">'+esc(L.title)+"</span>"
-          + '<span class="row-words" aria-hidden="true">'
-          + L.words.slice(0,3).map(function(w){ return w.word; }).join(" · ")+" …</span>"
-          + diffBadgesHTML("en:" + L.id, doneMap, histMap)
-          + (done ? doneBadgeHTML() : "")
-          + '<span class="row-go" aria-hidden="true">▶</span></button>';
-      }).join("");
-      return '<section class="panel group group-'+G.id+(open?" open":"")+'" aria-label="'+G.title+'">'
-        + '<button type="button" class="group-head" data-group="'+G.id
-        + '" aria-expanded="'+(open?"true":"false")+'" aria-label="'+G.title+", "
-        + inGroup.length+" lessons"
-        + (doneInGroup ? ", "+doneInGroup+" completed" : "")
-        + '. Tap to '+(open?"fold":"open")+'">'
-        + '<span class="group-ico" aria-hidden="true">'+G.ico+"</span>"
-        + '<span class="group-titles"><span class="group-name">'+G.title+"</span>"
-        + '<span class="group-sub">'+G.sub+"</span></span>"
-        + '<span class="group-count">'
-        + doneCountHTML(doneInGroup, inGroup.length, " lessons")
-        + "</span>"
-        + '<span class="group-chev" aria-hidden="true">▾</span></button>'
-        + '<div class="lesson-rows">'+rows+"</div></section>";
-    }).join("");
     paintStarPill();
     main.innerHTML =
       subjectSwitcherHTML()
       + badgeLegendHTML(false)
       + gradeBarHTML("english", doneMap)
       + textbookHTML("english", doneMap, histMap)
-      + '<div class="extra-head"><span class="extra-name">'
-      + "🌈 课外拓展 Extra</span>"
-      + '<span class="extra-sub">Basic Pronunciation + RAZ '
-      + "分级阅读</span></div>"
-      + sections
       + '<div id="mistakeWrap">' + mistakeSectionHTML() + "</div>"
       + '<div id="starWrap">' + starSectionHTML() + "</div>"
       + '<div class="how">'
@@ -25926,7 +25880,7 @@
       +   '<div><span class="big-ico">🎤</span>3. Say the whole sentence</div>'
       + "</div>"
       + '<p class="grownups">For grown-ups: tap a lesson, then pick a difficulty before it starts (remembered for this account). Green rows with a ✓ are lessons already finished. '
-      + 'Lessons are organised like the textbook: pick a grade (grades 1-6), then the semester and Unit — the grade is remembered for this account. Textbook Units follow the 沪教版牛津英语 themes (grade 5 semester 1 follows the 8 Big Questions in the book: weekend, health, countries, holidays, living things, Earth, festivals and music); Basic Pronunciation and RAZ are under 课外拓展 Extra below. '
+      + 'Lessons are organised like the textbook: pick a grade (grades 1-6), then the semester and Unit — the grade is remembered for this account. Textbook Units follow the 沪教版牛津英语 themes (grade 5 semester 1 follows the 8 Big Questions in the book: weekend, health, countries, holidays, living things, Earth, festivals and music); At the top of the English column, 教材学习 (textbook), 🌈 RAZ分级阅读 (Basic Pronunciation + RAZ) and the reserved 🍇 Grapeseed教材 entry sit side by side as parallel tracks — tap RAZ分级阅读 for Basic Pronunciation and RAZ; Grapeseed is coming soon. '
       + 'Easy 简单 is listening only: each word then its phrase, no speaking required and no microphone needed, stars at 1/3 of Default. '
       + 'Default 默认 is the usual listen-and-say flow. '
       + 'Hard 挑战 has no lead-reading: your child reads every sentence alone, Sunny checks it more strictly and shows any missed words '
@@ -25950,18 +25904,6 @@
     bindTextbook(main, "english");
     Array.prototype.forEach.call(main.querySelectorAll("[data-lesson]"), function(btn){
       btn.addEventListener("click", function(){ renderLessonStart(parseInt(btn.getAttribute("data-lesson"),10)); });
-    });
-    Array.prototype.forEach.call(main.querySelectorAll("[data-group]"), function(btn){
-      btn.addEventListener("click", function(){
-        var id = btn.getAttribute("data-group");
-        var section = btn.parentNode;
-        var nowOpen = !section.classList.contains("open");
-        section.classList.toggle("open", nowOpen);
-        btn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
-        groupOpen[id] = nowOpen;
-        try{ window.localStorage.setItem("sunny-groups-open", JSON.stringify(groupOpen)); }catch(e){}
-        ding();
-      });
     });
     bindStarSection();
     bindMistakeSection();
