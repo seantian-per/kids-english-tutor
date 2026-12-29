@@ -2203,15 +2203,19 @@
      Every column's core content （绘本正文 / 讲解 / 题目 / 单词句 /
      开始页 / 完成页） sits in the centre of the panel instead of
      hugging the top with dead space below, so nobody has to drag
-     the page around to find the key information. When the
-     content is taller than the panel, "safe center" falls back
-     to the top (nothing is clipped) and the read-along
-     highlight auto-scrolls the character being read to the
-     centre of the screen (see centerInView in the script). */
-  @supports (justify-content:safe center){
-    body.in-lesson main > .panel{display:flex;flex-direction:column;
-      justify-content:safe center;}
+     the page around to find the key information. Centring uses
+     auto margins on the first/last child, NOT justify-content:
+     center — centred flex content that is taller than the panel
+     overflows past the panel's top edge on tablet browsers and
+     can never be scrolled back into view (the lesson title and
+     the word picture vanished that way, 显示不全）. Auto margins
+     centre the content when it fits and collapse to zero when
+     it does not, so an overflowing panel always starts at the
+     top with the picture visible and scrolls normally. */
+    body.in-lesson main > .panel{display:flex;flex-direction:column;}
     body.in-lesson main > .panel > *{flex:none;min-width:0;}
+    body.in-lesson main > .panel > :first-child{margin-top:auto;}
+    body.in-lesson main > .panel > :last-child{margin-bottom:auto;}
     /* capped-width blocks keep their full capped width in the
        flex column (auto margins centre them as before) */
     body.in-lesson main > .panel > .book-progress,
@@ -2226,7 +2230,6 @@
     body.in-lesson main > .panel > .count-stars{width:100%;}
     body.in-lesson main > .panel > .btn,
     body.in-lesson main > .panel > .trophy{align-self:center;}
-  }
   /* lesson start pages （选完课程后的介绍页）: the intro chrome
      shrinks like a lesson screen — small Sunny, one-line bubble,
      compact head / word strip / difficulty cards — so the
@@ -2294,6 +2297,169 @@
       grid-template-areas:"title";padding:5px 14px;}
     body.in-lesson .book-panel .action-row .btn{flex-basis:102px;
       font-size:16.5px;}
+  }
+
+  /* ---------- Again on the left, Next on the right ----------
+     Easy listening used to stack the word picture, the word,
+     the sounding-out chips, the phrase, the listen bar, a wide
+     Again/Next button row and a two-row word strip in one
+     column: on a landscape tablet that was ~190px taller than
+     the panel, so the top (title + picture) scrolled away and
+     the picture was never seen （图片都没显示出来）. Now Again
+     （再听一次） lives on the panel's left side and Next （下一个）
+     on its right side as tall side buttons, the picture sits
+     beside the word/phrase instead of above them, and the word
+     strip is one compact row — the whole item, picture
+     included, fits one screen with nothing to scroll.
+     Portrait / narrow screens keep the two buttons in one row
+     at the bottom, Again left and Next right, stuck to the
+     panel bottom so they are always reachable. */
+  body.in-lesson .panel.easy{position:relative;}
+  .side-btn .side-ico{line-height:1;}
+  @media (min-width:700px) and (orientation:landscape){
+    body.in-lesson .panel.easy{padding-left:116px;padding-right:116px;}
+    body.in-lesson .panel.easy .side-actions{position:absolute;inset:0;
+      margin:0;pointer-events:none;}
+    body.in-lesson .panel.easy .side-btn{position:absolute;top:50%;
+      transform:translateY(-50%);pointer-events:auto;width:90px;
+      min-height:min(230px,62%);border-radius:30px;padding:16px 6px;
+      flex-direction:column;gap:5px;font-size:20px;line-height:1.2;}
+    body.in-lesson .panel.easy .side-btn:active{
+      transform:translateY(calc(-50% + 4px));}
+    body.in-lesson .panel.easy .side-left{left:13px;}
+    body.in-lesson .panel.easy .side-right{right:13px;}
+    body.in-lesson .panel.easy .side-btn .side-ico{font-size:36px;}
+    body.in-lesson .panel.easy .side-btn .side-zh{font-size:18px;}
+    /* the picture beside the word and phrase, big and always
+       on screen — tap it to hear the word again */
+    body.in-lesson .panel.easy .focus-card:has(> .easy-part){
+      display:grid;grid-template-columns:auto minmax(0,1fr);
+      grid-template-areas:"pic word" "pic phrase";
+      align-items:center;column-gap:20px;padding:0;}
+    body.in-lesson .panel.easy .focus-card:has(> .easy-part)
+      > .focus-pic{grid-area:pic;margin:0;
+      font-size:clamp(88px,16dvh,132px);line-height:1.15;}
+    body.in-lesson .panel.easy #easyWordBox{grid-area:word;min-width:0;}
+    body.in-lesson .panel.easy #easyPhraseBox{grid-area:phrase;min-width:0;}
+    /* one compact word-strip row instead of two tall ones;
+       in Easy the strip drops its IPA (the current word's IPA
+       is already big beside the picture) so ten words fit
+       the one row */
+    body.in-lesson .panel.item .word-strip{gap:5px;margin-top:7px;}
+    body.in-lesson .panel.item .word-chip{padding:3px 9px;font-size:13.5px;
+      white-space:nowrap;}
+    body.in-lesson .panel.item .word-chip .ipa{font-size:11.5px;}
+    body.in-lesson .panel.easy .word-chip .ipa{display:none;}
+    body.in-lesson .panel.easy .listen-bar{margin-top:8px;}
+    body.in-lesson .panel.easy .feedback{min-height:27px;margin-top:4px;}
+    /* the word strip already shows ✓ done / now, so the dots
+       give their height to the picture and phrase */
+    body.in-lesson .panel.easy .dots{display:none;}
+    body.in-lesson .panel.easy .focus-word{
+      font-size:clamp(32px,6.2dvh,50px);}
+    body.in-lesson .panel.easy .focus-sentence{
+      font-size:clamp(23px,4.6dvh,36px);}
+    body.in-lesson .panel.easy .focus-ipa{
+      font-size:clamp(17px,3.2dvh,24px);}
+    body.in-lesson .panel.easy .phon-chip{min-height:46px;}
+    /* Default/Hard item panels: a slightly smaller picture so
+       picture + word/sentence + listen bar + strip also fit
+       the landscape panel without scrolling the picture away */
+    body.in-lesson .panel.item:not(.easy) .focus-pic{
+      font-size:clamp(56px,11dvh,88px);line-height:1.12;}
+    body.in-lesson .panel.count.item:not(.easy) .focus-pic{
+      font-size:clamp(28px,7dvh,46px);}
+    body.in-lesson .panel.item .feedback{min-height:27px;}
+    body.in-lesson .panel.item .feedback:empty{min-height:0;margin:0;}
+  }
+  @media (max-width:699px), (orientation:portrait){
+    body.in-lesson .panel.easy .side-actions{flex-wrap:nowrap;
+      justify-content:space-between;gap:10px;position:sticky;
+      bottom:6px;z-index:4;}
+    body.in-lesson .panel.easy .side-btn{flex:1 1 0;min-width:0;
+      flex-wrap:wrap;gap:4px 8px;padding:10px 8px;font-size:18px;
+      min-height:56px;}
+    body.in-lesson .panel.easy .side-btn .side-ico{font-size:22px;}
+  }
+  /* phones in a lesson: the header chrome (Sunny bubble with
+     its Hear button on its own row, wrapping phase steps) ate
+     half the screen and left the panel too short to show the
+     picture with the word — slim it so the panel gets the
+     height */
+  @media (max-width:640px){
+    body.in-lesson .bubble{grid-template-areas:"title btn" "text btn";
+      column-gap:10px;padding:8px 12px;}
+    body.in-lesson .bubble h1{font-size:18px;}
+    body.in-lesson .bubble p{font-size:13.5px;}
+    body.in-lesson .listen-row .btn{min-height:38px;padding:5px 11px;
+      font-size:14px;}
+    body.in-lesson .sunny{width:46px;}
+    body.in-lesson .steps{flex-wrap:nowrap;gap:5px;}
+    body.in-lesson .step{min-height:30px;padding:3px 9px 3px 4px;
+      font-size:12.5px;gap:5px;}
+    body.in-lesson .step .n{width:20px;height:20px;font-size:12px;}
+    body.in-lesson .topbar{gap:6px;}
+    body.in-lesson .pill,body.in-lesson .icon-btn{min-height:36px;}
+  }
+
+  /* ---------- finish screen: recommended next mode ----------
+     Easy done -> Normal mode is recommended; Normal done ->
+     Hard mode, Next lesson or Normal again, the child picks.
+     The recommended choice is first, ringed and badged ⭐推荐；
+     every other choice stays one tap away. */
+  .rec-banner{margin:10px auto 2px;max-width:760px;background:#fff6d8;
+    border:3px dashed rgba(37,48,77,.55);border-radius:20px;
+    padding:10px 18px;font-weight:900;font-size:19px;line-height:1.45;
+    text-align:center;}
+  .btn.recommended{box-shadow:0 6px 0 rgba(37,48,77,.9),
+    0 0 0 6px rgba(255,201,60,.75);}
+  .rec-badge{background:#fff;color:var(--ink);border:2px solid var(--ink);
+    border-radius:999px;padding:1px 10px;font-size:15px;font-weight:900;
+    white-space:nowrap;}
+  body.in-lesson .panel.finish .sub{margin:3px 0;}
+  body.in-lesson .panel.finish .feedback:empty{display:none;}
+  /* the choices stay stuck to the panel bottom, so they are
+     always tappable even if the summary above has to scroll */
+  body.in-lesson .panel.finish .action-row{margin-top:10px;
+    position:sticky;bottom:6px;z-index:4;}
+  body.in-lesson .panel.finish .action-row .btn{flex:1 1 200px;
+    flex-wrap:wrap;gap:4px 10px;font-size:19px;padding:11px 16px;
+    min-height:58px;line-height:1.25;}
+  .btn .btn-sub{flex:1 1 100%;font-size:14.5px;font-weight:800;
+    opacity:.85;line-height:1.2;}
+  .finish-head{display:flex;align-items:center;justify-content:center;
+    gap:12px;flex-wrap:wrap;}
+  body.in-lesson .finish-head .trophy{line-height:1.05;}
+  body.in-lesson .finish-head h2{margin:0;}
+  @media (min-width:700px) and (orientation:landscape){
+    body.in-lesson .panel.finish .trophy{
+      font-size:clamp(38px,7.5dvh,58px);}
+    body.in-lesson .panel.finish h2{font-size:clamp(24px,4dvh,32px);}
+    body.in-lesson .panel.finish .star-line{font-size:26px;margin:1px 0;}
+    body.in-lesson .panel.finish .sub{font-size:15.5px;line-height:1.35;
+      margin:1px 0;}
+    body.in-lesson .panel.finish .rec-banner{font-size:17px;
+      padding:7px 16px;margin-top:6px;line-height:1.4;}
+    body.in-lesson .panel.finish .word-strip{gap:5px;
+      margin-bottom:5px !important;}
+    body.in-lesson .panel.finish .word-chip{padding:3px 9px;
+      font-size:13.5px;white-space:nowrap;}
+    /* ten learned words on one row (IPA was practised all
+       lesson; the strip here is the trophy list) */
+    body.in-lesson .panel.finish .word-chip .ipa{display:none;}
+    body.in-lesson .panel.finish .listen-bar{min-height:46px;
+      padding:6px 16px;margin-top:8px;font-size:18px;}
+    body.in-lesson .panel.finish .action-row .btn{font-size:18.5px;
+      padding:9px 14px;min-height:56px;}
+  }
+  @media (max-width:699px), (orientation:portrait){
+    /* four choices as a 2 x 2 grid stuck to the bottom */
+    body.in-lesson .panel.finish .action-row{display:grid;
+      grid-template-columns:1fr 1fr;gap:9px;}
+    body.in-lesson .panel.finish .action-row .btn{font-size:16.5px;
+      padding:9px 8px;min-height:56px;}
+    body.in-lesson .panel.finish .rec-banner{font-size:16.5px;
+      padding:8px 14px;}
   }
 </style>
 </head>
@@ -8321,7 +8487,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261229-6";
+  var CHUNK_VERSION = "20261229-7";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
