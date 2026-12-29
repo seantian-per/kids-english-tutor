@@ -1107,10 +1107,34 @@
   };
 
 
+  /* Finish: recommend the next mode up (Easy -> Normal,
+     Normal -> Hard) on the same lesson, with Next lesson,
+     current-mode again and Home beside it — the child picks. */
   renderZhFinish = function renderZhFinish(){
     var s = zhSession;
     if(!s){ renderHome(); return; }
     var easy = easyNoMic();
+    var diff = lessonDiff();
+    var nextDiff = diff === "easy" ? "default"
+      : diff === "default" ? "hard" : null;
+    var modeName = diff === "easy" ? "Easy"
+      : diff === "default" ? "Normal" : "Hard";
+    var recText = diff === "easy"
+      ? "⭐ " + subjectRuby(s.subject, "推荐")
+        + " Recommended: <b>Normal mode</b>（"
+        + subjectRuby(s.subject, "默认模式") + "）— "
+        + subjectRuby(s.subject, "同一节，现在开口说！") + "🦉"
+      : diff === "default"
+      ? "⭐ " + subjectRuby(s.subject, "推荐")
+        + " Recommended: <b>Hard mode</b>（"
+        + subjectRuby(s.subject, "挑战模式") + "）— "
+        + subjectRuby(s.subject, "同一节，自己读、自己说！") + "🔥<br>"
+        + subjectRuby(s.subject,
+            "也可以选下一节或再练一遍，你自己选！") + "👆"
+      : "⭐ " + subjectRuby(s.subject, "挑战完成，太厉害了！推荐")
+        + " <b>" + subjectRuby(s.subject, "下一节")
+        + "</b>，"
+        + subjectRuby(s.subject, "继续往前学！") + "➜";
     s.stage = "finish";
     markLessonDone(s.subject + ":" + s.lesson.id);
     state.unitsDone = s.items.length;
@@ -1134,9 +1158,9 @@
     for(var i = 0; i < Math.min(state.lessonStars, 10); i++)
       starLine += "⭐";
     main.innerHTML =
-      '<section class="panel finish"><span class="trophy" '
-      + 'aria-hidden="true">🏆</span>'
-      + "<h2>" + subjectRuby(s.subject, celeb) + "</h2>"
+      '<section class="panel finish"><div class="finish-head">'
+      + '<span class="trophy" aria-hidden="true">🏆</span>'
+      + "<h2>" + subjectRuby(s.subject, celeb) + "</h2></div>"
       + '<p class="sub">' + s.lesson.ico + " "
       + subjectRuby(s.subject, s.lesson.title)
       + subjectRuby(s.subject, "完成！") + "</p>"
@@ -1161,47 +1185,76 @@
       + " <b>" + starBalance()
       + "</b> · " + subjectRuby(s.subject, "累计获得")
       + " <b>" + totalStars() + "</b></p>"
-      + '<p class="sub">' + subjectRuby(s.subject,
-          "点按钮：再来一次、下一节，或者回主页！👆") + "</p>"
+      + '<p class="rec-banner">' + recText + "</p>"
       + listenBarHTML()
       + '<p class="feedback" id="feedback" aria-live="polite"></p>'
       + '<p class="heard-text" id="heardText"></p>'
       + '<div class="action-row">'
-      + '<button type="button" class="btn green big" id="zhAgainBtn">'
-      + "🔁 " + subjectRuby(s.subject, "再来一次") + "</button>"
-      + '<button type="button" class="btn purple big" id="zhNextLessonBtn">'
-      + subjectRuby(s.subject, next.title) + " ➜</button>"
+      + (nextDiff
+          ? '<button type="button" class="btn '
+            + (nextDiff === "hard" ? "coral" : "purple")
+            + ' big recommended pulse" id="zhUpgradeBtn">'
+            + (nextDiff === "hard"
+                ? "🔥 Hard mode " + subjectRuby(s.subject, "挑战模式")
+                : "🦉 Normal mode " + subjectRuby(s.subject, "正常模式"))
+            + ' <span class="rec-badge">⭐ '
+            + subjectRuby(s.subject, "推荐") + "</span></button>"
+          : "")
+      + '<button type="button" class="btn green big'
+      + (nextDiff ? "" : " recommended pulse")
+      + '" id="zhNextLessonBtn">➜ '
+      + subjectRuby(s.subject, "下一节")
+      + '<span class="btn-sub">'
+      + subjectRuby(s.subject, next.title) + "</span>"
+      + (nextDiff ? "" : ' <span class="rec-badge">⭐ '
+          + subjectRuby(s.subject, "推荐") + "</span>")
+      + "</button>"
+      + '<button type="button" class="btn teal big" id="zhAgainBtn">'
+      + "🔁 " + modeName + " again "
+      + subjectRuby(s.subject, "再练一遍") + "</button>"
       + '<button type="button" class="btn primary big" id="zhFinishHome">'
       + "🏠 " + subjectRuby(s.subject, "回主页")
       + "</button></div></section>";
     function choose(action){
-      if(action === "again") startZhLesson(s.subject, s.lesson.id);
-      else if(action === "next") startZhLesson(s.subject, next.id);
-      else renderHome();
+      if(action === "upgrade" && nextDiff){
+        setDifficulty(nextDiff, false); /* same lesson, one mode up */
+        startZhLesson(s.subject, s.lesson.id);
+      }else if(action === "again"){
+        setDifficulty(diff, false); /* current mode again */
+        startZhLesson(s.subject, s.lesson.id);
+      }else if(action === "next"){
+        setDifficulty(diff, false); /* next lesson, same mode */
+        startZhLesson(s.subject, next.id);
+      }else renderHome();
     }
+    var choiceSpeak = diff === "easy"
+      ? "推荐试试 Normal mode，正常模式！也可以选下一节、再练一遍，或者回主页，你自己选！"
+      : diff === "default"
+      ? "推荐试试 Hard mode，挑战模式！也可以选下一节、再练一遍，或者回主页，你自己选！"
+      : "推荐下一节！也可以再练一遍，或者回主页，你自己选！";
     var cfg = {
       lang:"zh", fun:true,
-      listenText:"点一个按钮吧！👆",
-      tapText:"点一个按钮吧！👆",
+      listenText:"点一个按钮吧，你自己选！👆",
+      tapText:"点一个按钮吧，你自己选！👆",
       promptSpeak:celeb + "你得到" + state.lessonStars
-        + "颗星星！点一个按钮：再来一次、下一节，或者回主页！",
+        + "颗星星！" + choiceSpeak,
       promptRate:0.95,
       check:function(alts){
         var t = String(alts[0] || "");
         if(/主页|回家|home/i.test(t)) return {ok:true, action:"home"};
+        if(nextDiff && /normal|hard|正常|默认|挑战/i.test(t))
+          return {ok:true, action:"upgrade"};
         if(/下一|next/i.test(t)) return {ok:true, action:"next"};
-        if(/再来|重来|again/i.test(t)) return {ok:true, action:"again"};
+        if(/再来|重来|再练|again/i.test(t)) return {ok:true, action:"again"};
         return null;
       },
       wrongFeedback:function(){
-        return "点一个按钮：再来一次、下一节，或者回主页！💪";
+        return "点一个按钮吧，你自己选！💪";
       },
-      helpSpeak:function(){
-        return "点按钮：再来一次、下一节，或者回主页！";
-      },
+      helpSpeak:function(){ return choiceSpeak; },
       idleFeedback:function(){ return "Sunny 在等你哦！👀"; },
       idleSpeak:function(stage){
-        if(stage === 1) return "点一个按钮吧：再来一次、下一节，或者回主页！";
+        if(stage === 1) return "点一个按钮吧，你自己选！";
         return "你还在吗？点一个按钮吧！";
       },
       onCorrect:function(matched){ choose(matched.action || "home"); }
@@ -1209,8 +1262,12 @@
     function buttonChoose(action){
       if(state.await === cfg) cfg.done = true;
       state.await = null; clearIdle(); stopListening(); cancelSpeech();
+      ding();
       choose(action);
     }
+    if(nextDiff) $("zhUpgradeBtn").addEventListener("click", function(){
+      buttonChoose("upgrade");
+    });
     $("zhAgainBtn").addEventListener("click", function(){
       buttonChoose("again");
     });
