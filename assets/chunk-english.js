@@ -25905,22 +25905,10 @@
       subjectSwitcherHTML()
       + '<div class="user-bar"><span class="who">👋 Hi, '
       + esc(auth.username) + '!</span>'
-      + '<span class="home-stars" aria-label="Star balance, cumulative stars, redeemed relax minutes and stars earned this week">'
+      + '<span class="home-stars" aria-label="Star balance and stars earned this week">'
       + '⭐ Balance 余额 <b id="homeStarBalance">' + starBalance() + "</b>"
-      + ' · Cumulative 累计获得 <b id="homeStarTotal">' + totalStars() + "</b>"
-      + ' · Redeemed 已兑换 <b id="homeStarRedeemed">' + redeemedMinutes()
-      + "</b> 分钟"
-      + ' · This week 本周获得 <b id="homeStarWeek">' + weekStars()
-      + "</b></span>"
-      + '<span class="sync-status">' + syncText() + "</span>"
-      + '<button type="button" class="test-sound-btn" id="testSoundBtn"'
-      + ' title="家长：点一下测试音量，听不清请调高平板媒体音量">'
-      + "🔊 Test sound 测试声音</button>"
-      + parentBtnHTML()
-      + '<button type="button" class="logout-btn" id="logoutBtn">'
-      + "切换账号 Log out</button></div>"
-      + micBoxHTML("home")
-      + pwaInstallHTML()
+      + ' · This week 本周 <b id="homeStarWeek">' + weekStars()
+      + "</b></span></div>"
       + '<div id="starWrap">' + starSectionHTML() + "</div>"
       + badgeLegendHTML(false)
       + gradeBarHTML("english", doneMap)
@@ -25953,10 +25941,10 @@
           : 'if recognition gets stuck, press and hold the small ••• button in the bottom corner to move on. ')
       + 'While Sunny reads a word, phrase or sentence aloud, the exact word being read lights up with a soft background colour (nothing grows or moves) so your child can follow along. '
       + 'Sunny speaks with Jennifer, a cloud voice with standard pronunciation; '
-      + 'the British/American buttons at the top only choose the backup voice used if the cloud voice cannot load. '
-      + 'If Sunny sounds quiet, tap “🔊 Test sound 测试声音” at the top of this page and turn the tablet media volume up. '
-      + 'Sunny 现在用云端语音 Jennifer 发音；顶部的英式/美式按钮只是云端语音加载不了时的备用语音。'
-      + '声音偏小时，点页面上方的“测试声音”，并把平板媒体音量调大。</p>';
+      + 'the British/American buttons in the ☰ More sheet only choose the backup voice used if the cloud voice cannot load. '
+      + 'If Sunny sounds quiet, tap “🔊 Test sound 测试声音” in the ☰ More sheet and turn the tablet media volume up. '
+      + 'Sunny 现在用云端语音 Jennifer 发音；右上角「☰ 更多」里的英式/美式按钮只是云端语音加载不了时的备用语音。'
+      + '声音偏小时，点右上角「☰ 更多」里的“测试声音”，并把平板媒体音量调大。</p>';
     bindSubjectSwitcher(main);
     bindTextbook(main, "english");
     Array.prototype.forEach.call(main.querySelectorAll("[data-lesson]"), function(btn){
