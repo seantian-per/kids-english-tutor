@@ -25903,13 +25903,6 @@
     paintStarPill();
     main.innerHTML =
       subjectSwitcherHTML()
-      + '<div class="user-bar"><span class="who">👋 Hi, '
-      + esc(auth.username) + '!</span>'
-      + '<span class="home-stars" aria-label="Star balance and stars earned this week">'
-      + '⭐ Balance 余额 <b id="homeStarBalance">' + starBalance() + "</b>"
-      + ' · This week 本周 <b id="homeStarWeek">' + weekStars()
-      + "</b></span></div>"
-      + '<div id="starWrap">' + starSectionHTML() + "</div>"
       + badgeLegendHTML(false)
       + gradeBarHTML("english", doneMap)
       + textbookHTML("english", doneMap, histMap)
@@ -25919,6 +25912,7 @@
       + "分级阅读</span></div>"
       + sections
       + '<div id="mistakeWrap">' + mistakeSectionHTML() + "</div>"
+      + '<div id="starWrap">' + starSectionHTML() + "</div>"
       + '<div class="how">'
       +   '<div><span class="big-ico">🔤</span>1. Say the word + IPA</div>'
       +   '<div><span class="big-ico">💬</span>2. Say a short phrase</div>'
