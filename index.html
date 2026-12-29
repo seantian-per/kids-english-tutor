@@ -30,6 +30,9 @@
   body{
     font-family:"Nunito","Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;
     color:var(--ink); min-height:100dvh; overflow-x:hidden;
+    /* clip (where supported) keeps the sticky top bar working,
+       unlike overflow-x:hidden on body */
+    overflow-x:clip;
     background:
       radial-gradient(220px 220px at 88% -40px, #fff3b0 0 38%, rgba(255,243,176,0) 70%),
       linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 46%,#eaffef 78%,#c9f7c0 100%);
@@ -1858,10 +1861,25 @@
   .topbar .pill{min-height:48px;padding:7px 16px;font-size:17px;}
   .topbar .icon-btn{min-width:48px;min-height:48px;padding:6px 12px;
     justify-content:center;}
-  #homeBtn span{display:none;} /* icon-only; aria-label carries it */
+  /* Home keeps its label （主页 / Home) so the way back to the
+     first page is obvious; phones drop to the house icon alone
+     (see the max-width:640px block below) */
+  #homeBtn{font-size:20px;}
+  #homeBtn span{font-size:16px;line-height:1.15;}
   .more-btn{font-size:17px !important;gap:6px;padding:6px 16px !important;}
-  /* greeting row: Sunny stays, but no longer dominates the screen */
-  .topbar{position:relative;z-index:2;}
+  /* The top bar is pinned: star balance, Home (between the stars
+     and ☰ 更多） and 更多 stay at the top while the page scrolls,
+     on every screen including home. The frosted strip keeps the
+     buttons readable over whatever scrolls underneath. */
+  .topbar{position:sticky;top:10px;z-index:40;padding:6px;
+    border-radius:999px;background:rgba(255,255,255,.68);
+    -webkit-backdrop-filter:blur(12px) saturate(1.25);
+    backdrop-filter:blur(12px) saturate(1.25);
+    box-shadow:0 8px 24px rgba(37,48,77,.14);}
+  /* while the offline banner is up, the pinned bar sticks below
+     it instead of sliding underneath (banner heights: see
+     body.net-banner-on padding) */
+  body.net-banner-on .topbar{top:80px;}
   body:not(.in-lesson) .stage{grid-template-columns:148px minmax(0,1fr);
     align-items:center;gap:4px;margin-top:12px;}
   body:not(.in-lesson) .sunny{width:148px;}
@@ -1915,15 +1933,29 @@
   body.debug-on .parent-debug{display:block;}
   body.in-lesson .parent-debug{display:none;}
   body.in-lesson.debug-on .parent-debug{display:block;}
-  /* strict grading: the home opening is only the star balance,
-     the ☰ secondary-menu entry and the six columns. Sunny's
-     greeting stage, Home, sound, the how-to boxes and the
-     grown-ups text stay off it (Sunny still speaks the greeting;
-     the stage returns on lesson / start / book screens, and
-     parent tools, test sound, mic, backup voice, debug and
-     account switch live only in the ☰ sheet). */
-  body.at-home .stage{display:none;}
-  body.at-home #homeBtn,body.at-home #soundBtn{display:none;}
+  /* strict grading: a column home is only the star balance,
+     Home, the ☰ secondary-menu entry, the six columns and that
+     column's content. Sound, the how-to boxes and the grown-ups
+     text stay off it (parent tools, test sound, mic, backup
+     voice, debug and account switch live only in the ☰ sheet).
+     Home is never hidden: it sits between the stars and 更多 in
+     the pinned top bar and returns to the first page from
+     anywhere. Sunny's greeting stage shows on that first page
+     (and login / loading, body.at-greeting) and on lesson /
+     start / book screens, not on a column home. */
+  body.at-home:not(.at-greeting) .stage{display:none;}
+  body.at-home #soundBtn{display:none;}
+  /* first page （最初页面）: Sunny's greeting, then only the six
+     big column tiles to choose from — no column content (and no
+     column chunk) loads until the child picks one */
+  body.at-picker .stage{grid-template-columns:190px minmax(0,1fr);}
+  body.at-picker .sunny{width:190px;}
+  body.at-picker .subject-switch{grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;margin-top:18px;}
+  body.at-picker .subject-btn{padding:30px 8px 24px;border-radius:34px;}
+  body.at-picker .subject-btn .s-ico{font-size:64px;}
+  body.at-picker .subject-btn .s-name{font-size:36px;}
+  body.at-picker .subject-btn .s-en{font-size:16px;}
   body.at-home .how,body.at-home .grownups{display:none;}
   body.at-home .topbar{margin-bottom:14px;}
   body.at-home main{margin-top:0;}
@@ -2000,6 +2032,16 @@
     body:not(.in-lesson) .bubble::before{left:-15px;bottom:20px;top:auto;
       transform:rotate(45deg);width:24px;height:24px;}
     .more-btn{padding:6px 13px !important;}
+    /* phones: house icon only, so star + Home + 更多 always fit
+       the pinned bar on one line even with a big star balance */
+    #homeBtn span{display:none;}
+    body.net-banner-on .topbar{top:110px;}
+    /* first page on phones: six big tiles, two across */
+    body.at-picker .subject-switch{grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;margin-top:14px;}
+    body.at-picker .subject-btn{padding:22px 6px 18px;border-radius:28px;}
+    body.at-picker .subject-btn .s-ico{font-size:52px;}
+    body.at-picker .subject-btn .s-name{font-size:30px;}
     .user-bar{border-radius:999px;padding:7px 16px;}
     .user-bar .who{flex:none;font-size:18px;}
     .user-bar .home-stars{flex:none;font-size:15px;}
@@ -2014,8 +2056,8 @@
   <div class="topbar">
     <span class="pill" id="starPill" aria-label="Star balance 星星余额"><span class="star-ico" aria-hidden="true">⭐</span><span id="starCount">0</span></span>
     <div class="spacer"></div>
-    <button class="icon-btn" id="homeBtn" type="button" aria-label="Go home" title="主页 Home">🏠 <span>Home</span></button>
     <button class="icon-btn" id="soundBtn" type="button" aria-label="Turn sound off" aria-pressed="true">🔊</button>
+    <button class="icon-btn" id="homeBtn" type="button" aria-label="Go home" title="主页 Home">🏠 <span>Home</span></button>
     <button class="icon-btn more-btn" id="moreBtn" type="button"
       aria-haspopup="dialog" aria-expanded="false"
       aria-label="更多：家长区、设置和账号" title="家长区 · 更多">☰ 更多</button>
@@ -3931,9 +3973,12 @@
     /* compact one-screen layout while a lesson (or its finish
        screen) is showing; home/login keep the big Sunny + scroll */
     document.body.classList.toggle("in-lesson", inLesson || phase === "done");
-    /* home grading: balance + ☰ + six columns only (see CSS);
-       Sunny's stage returns on start / lesson / book screens */
+    /* home grading: balance + Home + ☰ + six columns (see CSS);
+       Sunny's greeting stage shows on the first page / login /
+       loading (those renders re-add at-greeting after setPhase)
+       and on start / lesson / book screens */
     document.body.classList.toggle("at-home", phase === "home");
+    document.body.classList.remove("at-picker", "at-greeting");
     $("parentBtn").style.display = inLesson ? "block" : "none";
     refreshSkipBtn(); /* Skip pill: test account only */
     window.scrollTo({top:0,behavior:"smooth"});
@@ -6437,6 +6482,7 @@
     paintSubjectChrome(true);
     state.inWarmup = false; state.inReview = false;
     setPhase("home");
+    document.body.classList.add("at-greeting");
     setScene("sunrise");
     say("Hi! I'm Sunny!", "Grown-ups, please log in first, then we can play!",
         "Hi! I'm Sunny! Grown-ups, please log in first!");
@@ -6569,11 +6615,12 @@
             fail("Something went wrong. Please try again. 出了点问题，请重试。");
             return;
           }
-          /* logged in: straight to the home screen */
+          /* logged in: straight to the first page (greeting +
+             six tiles; no column loads until one is picked) */
           setAuth(data.token, data.username || username);
           loginDraft = {user:"", pass:""};
           dbgLog("logged in as " + auth.username);
-          renderHome();
+          renderStartPage();
           loadMistakesFromCloud();
           loadStarsFromCloud();
           loadDoneFromCloud();
@@ -7242,6 +7289,7 @@
   function renderChunkLoading(label){
     clearFlow(); cancelSpeech(); releaseMic(); relaxCleanup();
     setPhase("home");
+    document.body.classList.add("at-greeting");
     setScene("home");
     paintSubjectChrome();
     setBubble("等一等哦！🦉", "正在打开" + label + "，马上就好…");
@@ -7256,6 +7304,7 @@
     bindSubjectSwitcher(main);
   }
   function renderChunkError(label, retry){
+    document.body.classList.add("at-greeting");
     setBubble("哎呀！🦉", label + "没加载出来，检查一下网络再试试。");
     main.innerHTML =
       subjectSwitcherHTML()
@@ -7305,6 +7354,38 @@
       if(seq !== homeRenderSeq || state.subject !== subject) return;
       renderChunkError(label, function(){ renderHome(); });
     });
+  }
+  /* the first page （最初页面）: Sunny's greeting plus only the
+     six column tiles, so the child picks what they are
+     interested in. No column chunk loads here — a column's data
+     loads when its tile is tapped (renderHome). This is where
+     the app opens, where login lands, and where the pinned
+     Home button returns to from anywhere. */
+  function renderStartPage(){
+    parentPageOpen = false;
+    state.repeatMult = 1; state.repeatCount = 0;
+    state.repeatCredit = 0; state.lessonKey = "";
+    state.repeatDiff = "default";
+    if(!auth || authExpired){
+      renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
+      return;
+    }
+    if(appLimitReached()){ renderUsageLock(); return; }
+    clearFlow(); cancelSpeech(); releaseMic(); relaxCleanup();
+    state.inWarmup = false; state.inReview = false; state.inRecap = false;
+    setPhase("home");
+    document.body.classList.add("at-picker", "at-greeting");
+    setScene("home");
+    paintSubjectChrome();
+    paintStarPill();
+    var name = childName();
+    setBubble((name ? "Hi, " + name + "! " : "Hi! ")
+        + "I'm Sunny! 你好呀！",
+      "今天想玩哪个项目？点一个你喜欢的吧！ Pick one you like!");
+    speakZh("你好呀！我是 Sunny！今天想玩哪个项目？"
+      + "点一个你喜欢的吧！", 0.95);
+    main.innerHTML = subjectSwitcherHTML();
+    bindSubjectSwitcher(main);
   }
   /* parent page reads every column's progress, so it loads the
      learning columns first (cached afterwards like any column) */
@@ -8881,15 +8962,18 @@
     $("homeBtn").setAttribute("aria-label", math ? "回主页" : "Go home");
   }
   function subjectSwitcherHTML(){
-    var math = state.subject === "math";
-    var chinese = state.subject === "chinese";
-    var books = state.subject === "books";
-    var games = state.subject === "games";
-    var cartoons = state.subject === "cartoons";
+    /* on the first page nothing is chosen yet: no tile pressed */
+    var picking = document.body.classList.contains("at-picker");
+    var english = !picking && state.subject === "english";
+    var math = !picking && state.subject === "math";
+    var chinese = !picking && state.subject === "chinese";
+    var books = !picking && state.subject === "books";
+    var games = !picking && state.subject === "games";
+    var cartoons = !picking && state.subject === "cartoons";
     return '<div class="subject-switch" role="group" '
       + 'aria-label="选择科目 Choose a subject">'
       + '<button type="button" class="subject-btn english" data-subject="english"'
-      + ' aria-pressed="' + (state.subject === "english")
+      + ' aria-pressed="' + english
       + '" aria-label="英语 English">'
       + '<span class="s-ico" aria-hidden="true">🔤</span>'
       + '<span class="s-main"><span class="s-name">' + rubyHTML("英语") + '</span>'
@@ -8926,7 +9010,10 @@
         btn.addEventListener("click", function(){
           var subject = btn.getAttribute("data-subject");
           ding();
-          if(subject === state.subject) return;
+          /* on the first page every tile enters its column,
+             including the remembered one */
+          if(subject === state.subject
+              && !document.body.classList.contains("at-picker")) return;
           setSubject(subject);
           renderHome();
         });
@@ -9144,7 +9231,7 @@
       if(usageLocked){
         /* a new day started while the lock screen was up */
         usageLocked = false;
-        renderHome();
+        renderStartPage();
         return;
       }
       var key = "__app_used_" + todayKey() + "__";
@@ -9762,7 +9849,8 @@
   });
 
   /* ---------- top bar ---------- */
-  $("homeBtn").addEventListener("click", function(){ renderHome(); });
+  /* Home always returns to the first page: greeting + six tiles */
+  $("homeBtn").addEventListener("click", function(){ renderStartPage(); });
   $("soundBtn").addEventListener("click", function(){
     state.soundOn = !state.soundOn;
     this.textContent = state.soundOn ? "🔊" : "🔇";
@@ -9808,13 +9896,14 @@
   $("voiceUS").addEventListener("click", function(){ setAccent("US"); });
   paintVoiceToggle();
 
-  /* logged in: straight home, then refresh mistakes from the cloud;
-     logged out: renderHome shows the login screen */
+  /* open on the first page only: greeting + six tiles, no column
+     chunk loads until the child picks one; logged out, the
+     login screen shows instead */
   loadDifficulty(); /* remembered difficulty for this account/device */
   loadSubject(); /* remembered column: 英语/数学/语文/绘本/游戏/动画片 */
   pickZhVoice();
   startUsageTimer(); /* daily foreground usage cap (test exempt) */
-  renderHome();
+  renderStartPage();
   /* SunnyScope: bridge between this closure and the lazy column
      chunks. Generated list — every top-level name, so chunk
      code can use the same bare identifiers as the original
