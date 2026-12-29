@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunny 学习乐园</title><link rel="manifest" href="manifest.json"></head><body style="font-family:sans-serif;text-align:center;padding-top:20vh;background:#fff8e1"><div style="font-size:64px">🦉</div><p id="m">Sunny 正在赶来…</p><script>
 (async()=>{try{
-const n=2;let ver='';try{ver=(await (await fetch('version.txt',{cache:'no-store'})).text()).trim()}catch(e){}
+const n=3;let ver='';try{ver=(await (await fetch('version.txt',{cache:'no-store'})).text()).trim()}catch(e){}
 const cache=await caches.open('sunny-app');
 let parts=[],hit=ver&&localStorage.getItem('sunny_ver')===ver;
 if(hit){for(let i=0;i<n;i++){const r=await cache.match('app-'+i+'.txt');if(!r){hit=false;break}parts.push(await r.text())}}
