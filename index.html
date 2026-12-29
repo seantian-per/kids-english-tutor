@@ -1,9 +1,9 @@
 <!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sunny 学习乐园</title><link rel="manifest" href="manifest.json"></head><body style="font-family:sans-serif;text-align:center;padding-top:20vh;background:#fff8e1"><div style="font-size:64px">🦉</div><p id="m">Sunny 正在赶来…</p><script>
-(async()=>{try{
+(async()=>{try{if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.update().catch(()=>{})}
 const n=3;let ver='';try{ver=(await (await fetch('version.txt',{cache:'no-store'})).text()).trim()}catch(e){}
 const cache=await caches.open('sunny-app');
 if(ver&&localStorage.getItem('sunny_ver')===ver){const r=await cache.match('app.html');if(r){const html=await r.text();document.open();document.write(html);document.close();return}}
-let parts=[];for(let i=0;i<n;i++){document.getElementById('m').textContent='Sunny 更新中… '+(i+1)+'/'+n;parts.push(await (await fetch('app-'+i+'.txt?v='+encodeURIComponent(ver||Date.now()))).text())}
+let parts=[];for(let i=0;i<n;i++){document.getElementById('m').textContent='Sunny 更新中… '+(i+1)+'/'+n;let ok=false;for(let t=0;t<3&&!ok;t++){try{parts.push(await (await fetch('app-'+i+'.txt?v='+encodeURIComponent(ver||Date.now()))).text());ok=true}catch(e){await new Promise(r=>setTimeout(r,1500))}}if(!ok)throw new Error('网络不稳定')}
 const bin=Uint8Array.from(atob(parts.join('')),c=>c.charCodeAt(0));
 const html=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
 try{for(const k of await caches.keys())if(k!=='sunny-app')await caches.delete(k);for(let i=0;i<n;i++)await cache.delete('app-'+i+'.txt');await cache.put('app.html',new Response(html));if(ver)localStorage.setItem('sunny_ver',ver)}catch(e){}
