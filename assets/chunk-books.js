@@ -978,7 +978,7 @@
         return;
       }
       renderBookPage(false);
-    }, {readEl:textEl});
+    }, {readEl:textEl, sentenceSync:true});
   };
 
   finishBook = function finishBook(){
