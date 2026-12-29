@@ -505,9 +505,11 @@
   .float-star{position:fixed;z-index:51;font-size:40px;pointer-events:none;animation:floatup 1.15s ease-out forwards;}
   @keyframes floatup{to{transform:translateY(-150px) rotate(30deg) scale(1.4);opacity:0;}}
 
-  /* small parent-only diagnostics line at the very bottom */
-  .parent-debug{margin:30px 0 0;padding:10px 64px 10px 12px;border-radius:14px;
-    background:rgba(255,255,255,.62);color:#5f6b7a;text-align:left;
+  /* parent debug log: lives only in the level-2 sheet （家长区 ·
+     更多）, never on the home screen or in a lesson */
+  .parent-debug{margin:10px 0 0;padding:10px 12px;border-radius:14px;
+    background:#f4f7fc;border:2px solid #d7e0ef;color:#43506e;
+    text-align:left;max-height:240px;overflow:auto;
     font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     white-space:pre-wrap;word-break:break-word;}
 
@@ -1499,9 +1501,6 @@
   body.in-lesson .action-row{margin-top:12px;gap:10px;}
   body.in-lesson .btn.big{width:auto;font-size:20px;padding:12px 24px;min-height:54px;}
   body.in-lesson .action-row .btn{flex:1 1 170px;}
-  /* parent debug: a slim scrollable strip, not a tall block */
-  body.in-lesson .parent-debug{flex:none;max-height:32px;overflow:auto;
-    margin-top:6px;padding:5px 64px 5px 10px;font-size:10px;line-height:1.45;}
   @media (max-width:640px){
     body.in-lesson .bubble{grid-template-areas:"title title" "text text" "btn btn";
       row-gap:6px;padding:9px 14px;}
@@ -1519,9 +1518,8 @@
   }
   @media (max-height:700px){
     /* very short screens: the dots already show progress, so the
-       word strip and debug strip give their height to the card */
+       word strip gives its height to the card */
     body.in-lesson .word-strip{display:none;}
-    body.in-lesson .parent-debug{display:none;}
     body.in-lesson .feedback{min-height:26px;}
   }
 
@@ -1678,7 +1676,6 @@
   /* short screens (tablet landscape, split windows): the header
      chrome gives its height to the question and options */
   @media (max-height:860px){
-    body.in-lesson .parent-debug{display:none;}
     body.in-lesson .topbar .pill,
     body.in-lesson .topbar .icon-btn{min-height:36px;}
     body.in-lesson .sunny{width:clamp(52px,10dvh,80px);}
@@ -1928,11 +1925,9 @@
   .how .big-ico{font-size:28px;margin-bottom:2px;}
   .grownups{font-size:13.5px;color:#6a7694;max-width:880px;
     margin:16px auto 0;line-height:1.6;}
-  /* diagnostics live in the parent sheet, not on the home screen */
-  .parent-debug{display:none;}
-  body.debug-on .parent-debug{display:block;}
-  body.in-lesson .parent-debug{display:none;}
-  body.in-lesson.debug-on .parent-debug{display:block;}
+  /* diagnostics live in the parent sheet, not on the home screen:
+     the log element itself sits inside the sheet and stays hidden
+     until the 家长调试 row there is tapped */
   /* strict grading: a column home is only the star balance,
      Home, the ☰ secondary-menu entry, the six columns and that
      column's content. Sound, the how-to boxes and the grown-ups
@@ -2120,8 +2115,6 @@
   </div>
 
   <main id="main"></main>
-
-  <div class="parent-debug" id="parentDebug" aria-hidden="true"></div>
 </div>
 
 
@@ -2178,9 +2171,10 @@
         aria-pressed="false">
         <span class="si-ico" aria-hidden="true">🧪</span>
         <span class="si-main">调试信息
-          <span class="si-sub">麦克风、语音和同步状态（页面底部）</span></span>
+          <span class="si-sub">麦克风、语音和同步状态，只在这里看</span></span>
         <span class="si-go" aria-hidden="true">›</span></button>
     </div>
+    <div class="parent-debug" id="parentDebug" hidden></div>
   </section>
 </div>
 
@@ -4968,6 +4962,9 @@
     return fetch(API_BASE + path, {
       method: opts.method || "GET", headers: headers,
       body: opts.body ? JSON.stringify(opts.body) : undefined,
+      /* keepalive lets an exit-time save finish after the page
+         is closed / the app is swiped away */
+      keepalive: !!opts.keepalive,
       signal: ctrl ? ctrl.signal : undefined
     }).then(function(res){
       if(timer) clearTimeout(timer);
@@ -5120,6 +5117,7 @@
   if(navigator.onLine === false)
     setTimeout(paintNetBanner, 600);
   function setAuth(token, username){
+    exitSyncDone = false; /* new account: its exit syncs anew */
     auth = {token: token, username: username};
     authExpired = false; mistakesDirty = false; pendingMigration = false;
     try{ window.localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); }catch(e){}
@@ -5137,6 +5135,8 @@
     refreshSkipBtn(); /* Skip pill follows the account (test only) */
   }
   function logout(){
+    flushSyncOnExit("logout"); /* 退出账号前先把没同步的推上去 */
+    exitSyncDone = false;
     auth = null; authExpired = false;
     mistakesDirty = false; pendingMigration = false;
     if(syncTimer) clearTimeout(syncTimer);
@@ -5793,6 +5793,95 @@
       });
   }
 
+  /* ---------- auto sync: every 5 minutes + on exit ----------
+     Change-driven saves already push within ~1s (debounced);
+     this is the safety net sean asked for: while the app stays
+     open, a full sync runs every 5 minutes (upload anything
+     dirty, otherwise pull the cloud copy so another device's
+     stars / mistakes / finishes show up), and leaving — closing
+     the page, switching away / locking the tablet, or logging
+     out — flushes whatever is still unsaved with keepalive
+     requests that finish even as the page goes away. Usage and
+     relax seconds ride in the star record, so the star record
+     is pushed on exit even when nothing else is dirty. */
+  var AUTO_SYNC_MS = 5 * 60 * 1000;
+  function syncAllData(reason){
+    if(!auth || authExpired) return;
+    if(typeof flushRelaxUsed === "function") flushRelaxUsed();
+    writeCache(); writeStarCache();
+    if(syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+    if(starSyncTimer){ clearTimeout(starSyncTimer); starSyncTimer = null; }
+    if(doneSyncTimer){ clearTimeout(doneSyncTimer); doneSyncTimer = null; }
+    loadStarsFromCloud(); /* merges, and uploads if this device is ahead */
+    if(mistakesDirty) pushMistakes(); else loadMistakesFromCloud();
+    if(doneDirty) pushDone(); else loadDoneFromCloud();
+    dbgLog("auto sync (" + reason + ") for " + auth.username);
+  }
+  setInterval(function(){
+    if(document.hidden) return; /* hidden already exit-synced */
+    syncAllData("every 5 min");
+  }, AUTO_SYNC_MS);
+  var exitSyncDone = false;
+  function flushSyncOnExit(reason){
+    if(!auth || authExpired || exitSyncDone) return;
+    exitSyncDone = true;
+    if(typeof flushRelaxUsed === "function") flushRelaxUsed();
+    writeCache(); writeStarCache();
+    if(syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+    if(starSyncTimer){ clearTimeout(starSyncTimer); starSyncTimer = null; }
+    if(doneSyncTimer){ clearTimeout(doneSyncTimer); doneSyncTimer = null; }
+    var sentFor = auth.username, sent = [];
+    function exitPost(path, body, onOk){
+      apiFetch(path, {method:"POST", body:body, keepalive:true,
+          timeoutMs:10000})
+        .then(function(){
+          if(auth && auth.username === sentFor && onOk) onOk();
+        })
+        .catch(function(){
+          /* keepalive caps the body (~64KB); retry plain as a
+             best effort while the page is still around */
+          apiFetch(path, {method:"POST", body:body,
+              timeoutMs:10000})
+            .then(function(){
+              if(auth && auth.username === sentFor && onOk) onOk();
+            })
+            .catch(function(){});
+        });
+    }
+    if(mistakesDirty){
+      sent.push("mistakes");
+      exitPost("/mistakes", {mistakes: mistakeList()}, function(){
+        mistakesDirty = false; lastMistakeSyncAt = Date.now();
+        setSync("saved");
+      });
+    }
+    sent.push("stars");
+    exitPost("/stars", {days: cleanDays(starDays)}, function(){
+      starsDirty = false; lastStarSyncAt = Date.now();
+      starSyncState = "saved"; refreshStarSection();
+    });
+    if(doneDirty){
+      sent.push("done");
+      exitPost("/done", {lessons: doneIds(),
+          history: readHistory()}, function(){
+        doneDirty = false; lastDoneSyncAt = Date.now();
+        doneSyncState = "saved";
+      });
+    }
+    dbgLog("exit sync (" + reason + "): " + sent.join(", ")
+      + " for " + sentFor);
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) flushSyncOnExit("hidden");
+    else exitSyncDone = false; /* back again: next exit syncs anew */
+  });
+  window.addEventListener("pagehide", function(){
+    flushSyncOnExit("pagehide");
+  });
+  window.addEventListener("beforeunload", function(){
+    flushSyncOnExit("beforeunload");
+  });
+
   /* login / apply screen (grown-ups; small Chinese hints here only).
      Apply-and-approve: applying sends a request the teacher reviews
      before the account can log in. Big obvious tabs + a prominent
@@ -6440,7 +6529,8 @@
       + "云端余额，两台设备同时用也不会丢星星或重复兑换。"
       + "断网时已缓存的课程、绘本和游戏可以继续，记录先存在"
       + "本机，恢复网络后自动同步；弱网时同步请求会自动超时重试，"
-      + "不会一直转圈。</p>"
+      + "不会一直转圈。打开期间每5分钟自动同步一次，退出、关掉页面"
+      + "或切换账号时也会自动同步。</p>"
       + '<div class="action-row" style="justify-content:flex-start">'
       + '<button type="button" class="btn teal" id="parentSyncBtn">'
       + "☁️ 立即同步</button></div></div>"
@@ -6466,9 +6556,7 @@
     });
     $("parentSyncBtn").addEventListener("click", function(){
       ding();
-      loadStarsFromCloud();
-      if(mistakesDirty) pushMistakes(); else loadMistakesFromCloud();
-      if(doneDirty) pushDone(); else loadDoneFromCloud();
+      syncAllData("manual");
       setTimeout(function(){
         if(parentPageOpen) renderParentPage();
       }, 1500);
@@ -9782,7 +9870,7 @@
       state.soundOn ? "声音开着，点一下关掉" : "声音关着，点一下打开";
     paintMicBoxes(); paintVoiceToggle();
     $("sheetDebugBtn").setAttribute("aria-pressed",
-      document.body.classList.contains("debug-on") ? "true" : "false");
+      $("parentDebug").hidden ? "false" : "true");
   }
   function openSheet(){
     sheetOpen = true; paintSheet();
@@ -9820,8 +9908,11 @@
   });
   $("sheetDebugBtn").addEventListener("click", function(){
     ding();
-    document.body.classList.toggle("debug-on");
+    var log = $("parentDebug");
+    log.hidden = !log.hidden; /* log shows inside this sheet only */
+    if(!log.hidden) dbgRender();
     paintSheet();
+    if(!log.hidden) log.scrollIntoView({block:"nearest"});
   });
   /* parent volume check, same as the old home button: chime +
      a sample line at full volume in the current column's voice */
