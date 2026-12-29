@@ -15,7 +15,7 @@
     {id:"g2048", ico:"🔢", title:"数字大合并", sub:"相同数字碰一碰变大"},
     {id:"blocks", ico:"🧱", title:"方块掉落", sub:"摆好方块，消掉一整行"},
     {id:"bubble", ico:"🫧", title:"戳泡泡", sub:"泡泡飘上来，快戳破"},
-    {id:"puzzle", ico:"🧩", title:"拼图", sub:"滑动方块，拼出图画"},
+    {id:"puzzle", ico:"🧩", title:"拼图", sub:"拼一整张完整图片"},
     {id:"color", ico:"🖍️", title:"数字涂色", sub:"按数字涂上颜色"},
     {id:"rhythm", ico:"🎵", title:"跟着节拍点", sub:"音符到圈圈里就点"},
     {id:"maze", ico:"🗺️", title:"走迷宫", sub:"带Sunny找到小星星"},
@@ -1147,66 +1147,55 @@
     return function(){ playing = false; stop(); };
   };
 
+  /* 拼图：拼一整张完整图片 — one whole illustration sliced
+     into tiles (background-position), every piece present, no
+     blank. Tap a piece, then tap another to swap them; the
+     small preview shows the complete picture. Solved, the
+     gaps close so the finished image shows whole. */
   initPuzzleGame = function initPuzzleGame(box){
     var SCENES = [
-      {name:"Sunny的花园",
-       tiles:["🌳","🌻","🦋","🌷","🦉","🐝","🌼","🍄","🌈"], blank:8},
-      {name:"海底世界",
-       tiles:["🌊","🐠","🐚","🐙","🦀","🐢","🪸","🦑","🐳"], blank:0},
-      {name:"太空旅行",
-       tiles:["⭐","🌙","🪐","🚀","👽","🛸","🌍","☄️","🔭"], blank:1},
-      {name:"快乐农场",
-       tiles:["🌻","🐮","🐷","🐔","🏠","🐴","🌽","🥕","🍎"], blank:4}
+      {name:"Sunny的花园", img:"assets/puzzle-owl.jpg"},
+      {name:"海底世界", img:"assets/puzzle-sea.jpg"},
+      {name:"小火车过桥", img:"assets/puzzle-train.jpg"}
     ];
-    var sceneIdx = 0, order, blankAt, moves, solved;
-    function neighbors(i){
-      var r = Math.floor(i / 3), c = i % 3, out = [];
-      if(r > 0) out.push(i - 3);
-      if(r < 2) out.push(i + 3);
-      if(c > 0) out.push(i - 1);
-      if(c < 2) out.push(i + 1);
-      return out;
+    var sceneIdx = 0, n = 3, order, selected, moves, solved;
+    function shuffled(){
+      var a = [], i, j, tmp, fixed;
+      for(i = 0; i < n * n; i++) a.push(i);
+      do{
+        for(i = a.length - 1; i > 0; i--){
+          j = Math.floor(Math.random() * (i + 1));
+          tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+        }
+        fixed = a.filter(function(v, k){ return v === k; }).length;
+      }while(fixed > 1);
+      return a;
     }
     function setup(){
       var scene = SCENES[sceneIdx];
-      order = [0,1,2,3,4,5,6,7,8];
-      blankAt = scene.blank;
-      moves = 0; solved = false;
-      var last = -1, i;
-      for(i = 0; i < 70; i++){
-        var opts = neighbors(blankAt).filter(function(n){
-          return n !== last;
-        });
-        var pick = pickOne(opts);
-        order[blankAt] = order[pick];
-        order[pick] = scene.blank;
-        last = blankAt;
-        blankAt = pick;
-      }
-      if(isSolved()){ /* vanishingly rare: nudge once */
-        var n0 = neighbors(blankAt)[0];
-        order[blankAt] = order[n0];
-        order[n0] = scene.blank;
-        blankAt = n0;
-      }
+      order = shuffled();
+      selected = -1; moves = 0; solved = false;
       box.innerHTML =
         '<p class="game-status" id="puzzleStatus"></p>'
         + '<div class="puzzle-wrap"><div class="puzzle-grid" '
-        + 'id="puzzleGrid" aria-label="拼图"></div>'
-        + '<div class="puzzle-target">拼成这样 👇'
-        + '<div class="puzzle-mini">'
-        + scene.tiles.map(function(t, i){
-            return '<span class="' + (i === scene.blank ? "blank" : "")
-              + '">' + t + "</span>";
-          }).join("")
-        + "</div></div></div>"
+        + 'id="puzzleGrid" style="grid-template-columns:repeat('
+        + n + ',minmax(0,1fr))" aria-label="拼图，拼一整张完整图片">'
+        + '</div>'
+        + '<div class="puzzle-target">拼成这一整张 👇'
+        + '<img class="puzzle-preview" src="' + scene.img
+        + '" alt="完整图片：' + scene.name + '"></div></div>'
         + '<div class="action-row">'
         + '<button type="button" class="btn big" id="puzzleShuffle">'
         + "🔁 重新打乱</button>"
+        + '<button type="button" class="btn big" id="puzzleSize">'
+        + (n === 3 ? "🧩 挑战 4×4" : "🧩 简单 3×3") + "</button>"
         + '<button type="button" class="btn big" id="puzzleNext">'
         + "🖼️ 换一幅图</button></div>";
       $("puzzleShuffle").addEventListener("click", function(){
         ding(); setup();
+      });
+      $("puzzleSize").addEventListener("click", function(){
+        ding(); n = (n === 3 ? 4 : 3); setup();
       });
       $("puzzleNext").addEventListener("click", function(){
         ding();
@@ -1223,39 +1212,48 @@
       var scene = SCENES[sceneIdx];
       var gridEl = $("puzzleGrid");
       if(!gridEl) return;
+      gridEl.classList.toggle("solved", solved);
       gridEl.innerHTML = order.map(function(tileIdx, pos){
-        if(pos === blankAt)
-          return '<button type="button" class="puzzle-tile blank" '
-            + 'data-pos="' + pos + '" aria-label="空格"></button>';
-        return '<button type="button" class="puzzle-tile" data-pos="'
-          + pos + '" aria-label="方块">' + scene.tiles[tileIdx]
-          + "</button>";
+        var col = tileIdx % n, row = Math.floor(tileIdx / n);
+        var px = (n === 1 ? 0 : col / (n - 1) * 100);
+        var py = (n === 1 ? 0 : row / (n - 1) * 100);
+        return '<button type="button" class="puzzle-tile'
+          + (pos === selected ? " sel" : "") + '" data-pos="' + pos
+          + '" aria-label="图片块" style="background-image:url('
+          + scene.img + ');background-size:' + (n * 100) + '% '
+          + (n * 100) + '%;background-position:' + px + '% '
+          + py + '%"></button>';
       }).join("");
       Array.prototype.forEach.call(
         gridEl.querySelectorAll(".puzzle-tile"), function(btn){
           btn.addEventListener("click", function(){
-            slide(parseInt(btn.getAttribute("data-pos"), 10));
+            tap(parseInt(btn.getAttribute("data-pos"), 10));
           });
         });
       var el = $("puzzleStatus");
       if(el) el.textContent = solved
-        ? "🎉 拼好啦！《" + scene.name + "》一共滑了 " + moves + " 步！"
-        : "点空格旁边的方块滑过去，拼出《" + scene.name
-          + "》！已经滑了 " + moves + " 步";
+        ? "🎉 拼好啦！《" + scene.name + "》一整张完整图片！"
+          + "一共换了 " + moves + " 次！"
+        : "点一块，再点另一块，交换位置，拼出《" + scene.name
+          + "》一整张图！已经换了 " + moves + " 次"
+          + (selected >= 0 ? "（已选一块，再点要换的那块）" : "");
     }
-    function slide(pos){
-      if(solved || pos === blankAt) return;
-      if(neighbors(blankAt).indexOf(pos) < 0){ sillySound(); return; }
-      order[blankAt] = order[pos];
-      order[pos] = SCENES[sceneIdx].blank;
-      blankAt = pos;
+    function tap(pos){
+      if(solved) return;
+      if(selected < 0){ selected = pos; ding(); render(); return; }
+      if(selected === pos){ selected = -1; render(); return; }
+      var tmp = order[selected];
+      order[selected] = order[pos];
+      order[pos] = tmp;
+      selected = -1;
       moves++;
       ding();
       if(isSolved()){
         solved = true;
         confetti(90);
         chime();
-        speakZh("拼好啦！你拼出了" + SCENES[sceneIdx].name + "！", 0.95);
+        speakZh("拼好啦！你拼出了" + SCENES[sceneIdx].name
+          + "一整张完整图片！", 0.95);
       }
       render();
     }
