@@ -36,8 +36,89 @@
      re-applied to later episodes. When an episode ends, the
      next video in the same folder (natural sort: 2 before 10)
      auto-plays; a 下一集 button does the same by hand, and the
-     last episode says so instead. */
+     last episode says so instead.
+
+     Login gate: only a registered, approved account may browse
+     or play. Fetch calls (listing, /api/tracks) send the account
+     token as "Authorization: Bearer <token>". The <video>
+     element cannot set headers, so the page first exchanges the
+     account token at POST /api/token for a short-lived,
+     cartoon-only play token and puts only that in the video URL
+     ("?token=<play-token>") — the account token itself never
+     goes in a URL, where Pi/nginx logs or a copied link would
+     capture a reusable account credential.
+     Pi-side check (nginx + pi-cartoon service must enforce this;
+     the frontend gate alone is not security):
+       1. POST /api/token: verify the Authorization account token
+          against the account service (kids-data-proxy token
+          secret / a /verify endpoint); if it is an approved
+          account, return {"token": <HMAC-signed, cartoon-only,
+          ~2h expiry>, "expires_in": 7200}, else 401.
+       2. Directory listing and /api/tracks: require a valid
+          account Authorization header, else 401.
+       3. Video files and /api/play: require a valid, unexpired
+          cartoon play token in the token query parameter (or the
+          account Authorization header), else 401.
+     Never serve files on Origin/Referer alone, and keep play
+     tokens out of access logs where possible. */
   var CARTOON_BASE = "https://cartoon.seancartoon.dpdns.org/";
+  function cartoonToken(){
+    return (typeof auth !== "undefined" && auth && auth.token
+      && !authExpired) ? String(auth.token) : "";
+  }
+  function cartoonAuthHeaders(){
+    var t = cartoonToken();
+    return t ? {"Authorization": "Bearer " + t} : {};
+  }
+  var cartoonPlayToken = "";   /* short-lived, cartoon-only */
+  var cartoonPlayTokenExp = 0;
+  function cartoonWithToken(url){
+    if(!cartoonPlayToken) return url;
+    return url + (url.indexOf("?") > -1 ? "&" : "?")
+      + "token=" + encodeURIComponent(cartoonPlayToken);
+  }
+  function ensureCartoonPlayToken(){
+    if(cartoonPlayToken && Date.now() < cartoonPlayTokenExp - 60000)
+      return Promise.resolve(cartoonPlayToken);
+    return fetch(CARTOON_BASE + "api/token", {method: "POST",
+        cache: "no-store", headers: cartoonAuthHeaders()})
+      .then(function(r){
+        if(r.status === 401 || r.status === 403){
+          paintCartoonLogin(); throw new Error("login required");
+        }
+        if(!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function(data){
+        cartoonPlayToken = String((data && data.token) || "");
+        var ttl = Number(data && (data.expires_in || data.ttl)) || 7200;
+        cartoonPlayTokenExp = Date.now() + ttl * 1000;
+        if(!cartoonPlayToken) throw new Error("no play token");
+        return cartoonPlayToken;
+      });
+  }
+  function paintCartoonLogin(){
+    clearFlow(); cancelSpeech(); relaxCleanup();
+    setPhase("home"); setScene("home"); paintSubjectChrome();
+    setBubble("家里动画 🔒", "登录注册账号后才能看哦！");
+    speakZh("家里动画要登录注册账号后才能看哦！", 0.95);
+    main.innerHTML =
+      '<section class="panel relax-game" aria-label="家里动画需要登录">'
+      + '<div class="q-head"><span class="stage-tag">📺 家里动画</span>'
+      + '<button type="button" class="btn" id="cartoonHomeBtn">'
+      + "⬅ 回动画片</button></div>"
+      + '<p class="cartoon-msg">🔒 家里动画只对注册账号开放。</p>'
+      + '<p class="sub" style="text-align:center">请家长先登录已批准的'
+      + "账号，再回来选动画片。</p>"
+      + '<div class="action-row"><button type="button" '
+      + 'class="btn primary big" id="cartoonLoginBtn">👨‍👩‍👧 去登录</button>'
+      + "</div></section>";
+    $("cartoonHomeBtn").addEventListener("click", function(){
+      ding(); renderRelaxHome();
+    });
+    $("cartoonLoginBtn").addEventListener("click", function(){
+      ding(); renderLogin("家里动画只对注册账号开放，请先登录。");
+    });
+  }
   var cartoonPath = [];    /* decoded folder names, [] = root */
   var cartoonEntries = []; /* entries in the folder on screen */
   var cartoonReq = 0;      /* drops stale listing responses */
@@ -94,6 +175,7 @@
   };
 
   openCartoonBrowser = function openCartoonBrowser(){
+    if(!cartoonToken()){ paintCartoonLogin(); return; }
     if(relaxRemainingSec() <= 0){ lockRelax(); return; }
     clearFlow(); cancelSpeech(); relaxCleanup();
     setPhase("home");
@@ -114,7 +196,13 @@
     $("cartoonHomeBtn").addEventListener("click", function(){
       ding(); renderRelaxHome();
     });
-    loadCartoonFolder();
+    ensureCartoonPlayToken().then(function(){
+      if($("cartoonBox")) loadCartoonFolder();
+    }).catch(function(err){
+      var box = $("cartoonBox");
+      if(box && (!err || err.message !== "login required"))
+        paintCartoonError(box);
+    });
     startRelaxTimer();
   };
 
@@ -149,8 +237,12 @@
       + '<p class="cartoon-msg">⏳ 正在打开动画柜…</p>';
     bindCartoonUp();
     if(!window.fetch){ paintCartoonError(box); return; }
-    fetch(cartoonURL(cartoonPath), {cache: "no-store"})
+    fetch(cartoonURL(cartoonPath),
+        {cache: "no-store", headers: cartoonAuthHeaders()})
       .then(function(r){
+        if(r.status === 401 || r.status === 403){
+          paintCartoonLogin(); throw new Error("login required");
+        }
         if(!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
       })
@@ -254,8 +346,9 @@
     var req = ++cartoonReq;
     cancelSpeech();
     var relPath = cartoonPath.concat([entry.name]).join("/");
-    var directUrl = cartoonURL(cartoonPath)
-      + encodeURIComponent(entry.name);
+    if(!cartoonToken()){ paintCartoonLogin(); return; }
+    var directUrl = cartoonWithToken(cartoonURL(cartoonPath)
+      + encodeURIComponent(entry.name));
     var title = entry.name.replace(/\.(mp4|webm|mkv)$/i, "");
     /* Same-folder episodes in natural order (2 before 10),
        for the 下一集 button and auto-play on ended. */
@@ -428,14 +521,14 @@
         ? "🔊 按上次选的" + cartoonLangName(cartoonAudioPref)
           + "声音播放，稍等一下…"
         : "⏳ 正在切换声音，稍等一下…";
-      v.src = CARTOON_BASE + "api/play?file="
+      v.src = cartoonWithToken(CARTOON_BASE + "api/play?file="
         + encodeURIComponent(relPath)
-        + "&audio=" + encodeURIComponent(idx);
+        + "&audio=" + encodeURIComponent(idx));
       restorePosition(switchAt, wasPaused);
     }
     function loadTracks(){
       if(!window.fetch) return;
-      var opts = {cache: "no-store"};
+      var opts = {cache: "no-store", headers: cartoonAuthHeaders()};
       var timer = null;
       if(window.AbortController){
         var ctl = new AbortController();
