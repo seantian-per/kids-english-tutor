@@ -1915,6 +1915,32 @@
   body.debug-on .parent-debug{display:block;}
   body.in-lesson .parent-debug{display:none;}
   body.in-lesson.debug-on .parent-debug{display:block;}
+  /* strict grading: the home opening is only the star balance,
+     the ☰ secondary-menu entry and the six columns. Sunny's
+     greeting stage, Home, sound, the how-to boxes and the
+     grown-ups text stay off it (Sunny still speaks the greeting;
+     the stage returns on lesson / start / book screens, and
+     parent tools, test sound, mic, backup voice, debug and
+     account switch live only in the ☰ sheet). */
+  body.at-home .stage{display:none;}
+  body.at-home #homeBtn,body.at-home #soundBtn{display:none;}
+  body.at-home .how,body.at-home .grownups{display:none;}
+  body.at-home .topbar{margin-bottom:14px;}
+  body.at-home main{margin-top:0;}
+  /* Star record: one slim row under the column content, detail
+     only when tapped open */
+  .panel.star-panel{padding:0;border-width:2px;border-radius:999px;
+    margin-top:14px;box-shadow:none;background:rgba(255,255,255,.72);}
+  .panel.star-panel.open{border-radius:24px;padding:10px 14px 14px;
+    background:rgba(255,246,216,.94);}
+  .star-panel .group-head{width:100%;gap:8px;margin-bottom:0;
+    padding:9px 18px;min-height:42px;background:none;text-align:left;
+    font:inherit;font-weight:900;font-size:15px;color:#43506e;
+    flex-wrap:nowrap;}
+  .star-panel.open .group-head{padding:2px 4px 10px;}
+  .star-panel .star-line{flex:1 1 auto;min-width:0;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  .star-panel .group-chev{flex:none;font-size:15px;}
   /* ---------- parent sheet （家长区 / 更多） ---------- */
   .sheet-backdrop{position:fixed;inset:0;z-index:80;
     background:rgba(37,48,77,.45);display:flex;align-items:flex-end;
@@ -1980,7 +2006,7 @@
   }
 </style>
 </head>
-<body>
+<body class="at-home">
 <div id="scene" aria-hidden="true"><div class="scene-layer"></div><div class="scene-layer"></div></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
@@ -2077,6 +2103,12 @@
         <span class="si-ico" aria-hidden="true">🔊</span>
         <span class="si-main">测试声音 Test sound
           <span class="si-sub">听不清时点一下，再调高平板媒体音量</span></span>
+        <span class="si-go" aria-hidden="true">›</span></button>
+      <button type="button" class="sheet-item" id="sheetSoundBtn"
+        aria-pressed="true">
+        <span class="si-ico" aria-hidden="true">🔊</span>
+        <span class="si-main">声音开关 Sound
+          <span class="si-sub" id="sheetSoundSub">声音开着</span></span>
         <span class="si-go" aria-hidden="true">›</span></button>
       <button type="button" class="sheet-item" id="sheetLogoutBtn">
         <span class="si-ico" aria-hidden="true">🔁</span>
@@ -3899,6 +3931,9 @@
     /* compact one-screen layout while a lesson (or its finish
        screen) is showing; home/login keep the big Sunny + scroll */
     document.body.classList.toggle("in-lesson", inLesson || phase === "done");
+    /* home grading: balance + ☰ + six columns only (see CSS);
+       Sunny's stage returns on start / lesson / book screens */
+    document.body.classList.toggle("at-home", phase === "home");
     $("parentBtn").style.display = inLesson ? "block" : "none";
     refreshSkipBtn(); /* Skip pill: test account only */
     window.scrollTo({top:0,behavior:"smooth"});
@@ -6761,13 +6796,10 @@
       + ' stars, cumulative ' + total + ', redeemed ' + redeemed
       + ' relax minutes, ' + weekEarned
       + ' earned this week. Tap to ' + (starOpen ? "fold" : "open") + '">'
-      + '<span class="group-ico" aria-hidden="true">⭐</span>'
-      + '<span class="group-titles"><span class="group-name">Star record '
-      + maybeRuby("星星记录") + "</span>"
-      + '<span class="group-sub">For grown-ups · balance never expires '
-      + maybeRuby("余额长期有效，兑换放松时长后减少") + "</span></span>"
-      + '<span class="group-count">⭐ ' + maybeRuby("余额") + " "
-      + balance + " · " + maybeRuby("本周") + " " + weekEarned + "</span>"
+      + '<span class="star-line">⭐ Star record '
+      + maybeRuby("星星记录") + " · " + maybeRuby("余额") + " "
+      + balance + " · " + maybeRuby("本周") + " " + weekEarned
+      + "</span>"
       + '<span class="group-chev" aria-hidden="true">▾</span></button>'
       + '<div class="star-list">'
       + '<div class="star-summary">'
@@ -7145,7 +7177,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261229-2";
+  var CHUNK_VERSION = "20261229-3";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -8964,17 +8996,12 @@
   ];
   var SHAPE_ALIASES = {};
   SHAPES.forEach(function(s){ SHAPE_ALIASES[s.name] = s.alias; });
-  /* slim account strip: greeting + balance only. Parent tools,
-     test sound, mic, install and account switch live in the
-     ☰ 家长区 sheet (see openSheet). */
+  /* no account strip on the home opening any more: the balance
+     is the top-bar pill, the greeting/account detail lives in
+     the ☰ 家长区 sheet (see openSheet), and the six columns
+     come first. Kept as a no-op for the column chunks. */
   function zhUserBarHTML(){
-    return '<div class="user-bar"><span class="who">👋 '
-      + maybeRuby("你好，") + esc(auth.username) + '！</span>'
-      + '<span class="home-stars" aria-label="星星余额和本周获得">'
-      + "⭐ " + maybeRuby("余额")
-      + ' <b id="homeStarBalance">' + starBalance() + "</b>"
-      + " · " + maybeRuby("本周")
-      + ' <b id="homeStarWeek">' + weekStars() + "</b></span></div>";
+    return "";
   }
   function bindZhUserBar(){
     var testSoundBtn = $("testSoundBtn");
@@ -9646,7 +9673,10 @@
   var sheetOpen = false;
   function paintSheet(){
     var loggedIn = !!(auth && !authExpired);
-    $("sheetActions").style.display = loggedIn ? "" : "none";
+    /* test sound + sound toggle stay reachable logged out;
+       parent dashboard + account switch need an account */
+    $("sheetParentBtn").style.display = loggedIn ? "" : "none";
+    $("sheetLogoutBtn").style.display = loggedIn ? "" : "none";
     $("sheetAccount").innerHTML = loggedIn
       ? "👋 <b>" + esc(auth.username) + "</b> · ⭐ 余额 <b>"
         + starBalance() + "</b> · 累计获得 <b>" + totalStars()
@@ -9657,6 +9687,12 @@
       : "登录后这里会显示星星、家长后台和账号设置。";
     $("sheetMic").innerHTML = micBoxHTML("home");
     $("sheetInstall").innerHTML = pwaInstallHTML();
+    $("sheetSoundBtn").setAttribute("aria-pressed",
+      state.soundOn ? "true" : "false");
+    $("sheetSoundBtn").querySelector(".si-ico").textContent =
+      state.soundOn ? "🔊" : "🔇";
+    $("sheetSoundSub").textContent =
+      state.soundOn ? "声音开着，点一下关掉" : "声音关着，点一下打开";
     paintMicBoxes(); paintVoiceToggle();
     $("sheetDebugBtn").setAttribute("aria-pressed",
       document.body.classList.contains("debug-on") ? "true" : "false");
@@ -9688,6 +9724,12 @@
   });
   $("sheetLogoutBtn").addEventListener("click", function(){
     ding(); closeSheet(); logout();
+  });
+  /* sound on/off also lives here now that the home top bar is
+     only the star balance + ☰; same toggle as the lesson bar */
+  $("sheetSoundBtn").addEventListener("click", function(){
+    $("soundBtn").click();
+    paintSheet();
   });
   $("sheetDebugBtn").addEventListener("click", function(){
     ding();
