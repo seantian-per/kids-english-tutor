@@ -26939,17 +26939,26 @@
       + '<div class="focus-sentence">'+phraseHTML(w, phrase)+"</div>"
       + (linking
           ? '<p class="focus-ipa">'+esc(w.ipa)+"</p>" + blendChips(w.blend)
-          : '<p class="focus-ipa" style="font-size:clamp(22px,4.4vw,32px)">'
+          : '<p class="focus-ipa">'
             + esc(dispWord)+" "+esc(w.ipa)+"</p>")
       + "</div></div>"
       + listenBarHTML()
       + '<p class="feedback" id="feedback" aria-live="polite"></p>'
       + '<p class="heard-text" id="heardText"></p>'
-      + '<div class="action-row">'
-      + '<button type="button" class="btn teal big" id="easyAgainBtn">'
-      + "🔊 Again 再听一次</button>"
-      + '<button type="button" class="btn green big" id="easyNextBtn">'
-      + "Next 下一个 ➜</button></div>"
+      /* Again on the left side, Next on the right side (see
+         .side-actions in the stylesheet) so the picture, word
+         and phrase fit one screen */
+      + '<div class="action-row side-actions">'
+      + '<button type="button" class="btn teal big side-btn side-left" '
+      + 'id="easyAgainBtn" aria-label="Again 再听一次">'
+      + '<span class="side-ico" aria-hidden="true">🔊</span>'
+      + '<span class="side-en">Again</span>'
+      + '<span class="side-zh">再听一次</span></button>'
+      + '<button type="button" class="btn green big side-btn side-right" '
+      + 'id="easyNextBtn" aria-label="Next 下一个">'
+      + '<span class="side-ico" aria-hidden="true">➜</span>'
+      + '<span class="side-en">Next</span>'
+      + '<span class="side-zh">下一个</span></button></div>'
       + wordStripHTML(L.words, idx)
       + "</section>";
     var awarded = false, finished = false;
@@ -27171,9 +27180,12 @@
       + listenBarHTML()
       + '<p class="feedback" id="feedback" aria-live="polite"></p>'
       + '<p class="heard-text" id="heardText"></p>'
-      + '<div class="action-row">'
-      + '<button type="button" class="btn green big" id="recapNextBtn">'
-      + "Next 下一个 ➜</button></div>"
+      + '<div class="action-row side-actions">'
+      + '<button type="button" class="btn green big side-btn side-right" '
+      + 'id="recapNextBtn" aria-label="Next 下一个">'
+      + '<span class="side-ico" aria-hidden="true">➜</span>'
+      + '<span class="side-en">Next</span>'
+      + '<span class="side-zh">下一个</span></button></div>'
       + '<div class="word-strip" id="recapChips">'
       + L.words.map(function(w, i){
           return '<span class="word-chip" data-recap="'+i+'">'
@@ -27901,8 +27913,9 @@
     var starLine = "";
     for(var i=0;i<firstTry;i++) starLine += "⭐";
     main.innerHTML =
-      '<section class="panel finish"><span class="trophy" aria-hidden="true">🔁</span>'
-      + "<h2>Review done!</h2>"
+      '<section class="panel finish"><div class="finish-head">'
+      + '<span class="trophy" aria-hidden="true">🔁</span>'
+      + "<h2>Review done!</h2></div>"
       + '<p class="review-big">You read <span class="n">' + firstTry
       + " / " + total + "</span> sentences<br>right first time!</p>"
       + (starLine ? '<div class="star-line" aria-label="' + firstTry
@@ -29566,11 +29579,28 @@
   };
 
 
-  /* Finish: choose what's next by tapping a button (no mic). */
+  /* Finish: recommend the next mode up (Easy -> Normal,
+     Normal -> Hard) on the same lesson, with Next lesson,
+     current-mode again and Home beside it — the child picks
+     by tapping (or saying) a choice; nothing auto-advances. */
   renderFinish = function renderFinish(){
     var L = state.lesson;
     markLessonDone("en:" + L.id); /* green ✓ on the home list */
     setPhase("done");
+    var diff = lessonDiff();
+    var nextDiff = diff === "easy" ? "default"
+      : diff === "default" ? "hard" : null;
+    var modeName = diff === "easy" ? "Easy"
+      : diff === "default" ? "Normal" : "Hard";
+    var recText = diff === "easy"
+      ? "⭐ 推荐 <b>Normal mode</b>（Default 默认）同一课，现在开口说！🦉"
+        + " Or Next lesson / Easy again — you choose! 你自己选 👆"
+      : diff === "default"
+      ? "⭐ 推荐 <b>Hard mode</b>（挑战）同一课，自己流利读整句！🔥"
+        + " Or <b>Next lesson</b> / <b>Normal again</b> — you choose! "
+        + "你自己选 👆"
+      : "⭐ Hard mode done — amazing! 挑战完成！"
+        + " 推荐 <b>Next lesson</b>，继续下一课！➜";
     var starLine = "";
     for(var i=0;i<Math.min(state.lessonStars,10);i++) starLine += "⭐";
     var celeb = praise("finish");
@@ -29588,8 +29618,9 @@
         if(LESSONS[oi].group === "oxford"){ other = LESSONS[oi]; break; }
     }
     main.innerHTML =
-      '<section class="panel finish"><span class="trophy" aria-hidden="true">🏆</span>'
-      + "<h2>" + esc(celeb) + "</h2>"
+      '<section class="panel finish"><div class="finish-head">'
+      + '<span class="trophy" aria-hidden="true">🏆</span>'
+      + "<h2>" + esc(celeb) + "</h2></div>"
       + '<p class="sub">You learned:</p><div class="word-strip" style="margin:0 0 14px">'
       + L.words.map(function(w){
           return '<span class="word-chip done">'+w.pic+" "+esc(dispOf(w))
@@ -29604,62 +29635,101 @@
       + "</b> · Today 今日 <b>"+todayStars()
       + "</b> · Balance 余额 <b>"+starBalance()
       + "</b> · Cumulative 累计获得 <b>"+totalStars()+"</b></p>"
-      + (lessonDiff() === "easy"
+      + (diff === "easy"
           ? '<p class="sub">🌱 Easy listening done — great ears! '
             + "磨耳朵完成！</p>"
           : '<p class="sub">🔁 Sentence review: <b>'+state.reviewFirstTry+" / "
             + L.words.length+"</b> read right first time!</p>")
-      + '<p class="sub">'
-      + "Tap Play again, Next lesson, or Home! 👆"
-      + "</p>"
+      + '<p class="rec-banner">'+recText+"</p>"
       + listenBarHTML()
       + '<p class="feedback" id="feedback" aria-live="polite"></p>'
       + '<p class="heard-text" id="heardText"></p>'
       + '<div class="action-row">'
-      +   '<button type="button" class="btn green big" id="againBtn">🔁 Play again</button>'
-      +   '<button type="button" class="btn purple big" id="otherBtn">'+lessonLabel(other)+": "+other.title+" ➜</button>"
-      +   '<button type="button" class="btn primary big" id="finishHome">🏠 Home</button>'
+      +   (nextDiff
+            ? '<button type="button" class="btn '
+              + (nextDiff === "hard" ? "coral" : "purple")
+              + ' big recommended pulse" id="upgradeBtn">'
+              + (nextDiff === "hard"
+                  ? "🔥 Hard mode 挑战模式"
+                  : "🦉 Normal mode 正常模式")
+              + ' <span class="rec-badge">⭐ 推荐</span></button>'
+            : "")
+      +   '<button type="button" class="btn green big'
+      +     (nextDiff ? "" : " recommended pulse")+'" id="otherBtn">'
+      +     "➜ Next lesson 下一课"
+      +     '<span class="btn-sub">'+lessonLabel(other)+": "
+      +     esc(other.title)+"</span>"
+      +     (nextDiff ? "" : ' <span class="rec-badge">⭐ 推荐</span>')
+      +     "</button>"
+      +   '<button type="button" class="btn teal big" id="againBtn">'
+      +     "🔁 "+modeName+" again 再练一遍</button>"
+      +   '<button type="button" class="btn primary big" id="finishHome">🏠 Home 主页</button>'
       + "</div></section>";
     function choose(action){
-      if(action === "again") startLesson(LESSONS.indexOf(L));
-      else if(action === "next") startLesson(LESSONS.indexOf(other));
-      else renderHome();
+      if(action === "upgrade" && nextDiff){
+        /* same lesson, one mode up (Easy->Normal opens the
+           microphone in startLesson, as a Normal start does) */
+        setDifficulty(nextDiff, false);
+        startLesson(LESSONS.indexOf(L));
+      }else if(action === "again"){
+        setDifficulty(diff, false); /* current mode again */
+        startLesson(LESSONS.indexOf(L));
+      }else if(action === "next"){
+        setDifficulty(diff, false); /* next lesson, same mode */
+        startLesson(LESSONS.indexOf(other));
+      }else renderHome();
     }
+    var choiceSpeak = diff === "easy"
+      ? "Now try Normal mode! Or tap Next lesson, Easy again, or Home. You choose!"
+      : diff === "default"
+      ? "Now try Hard mode! Or tap Next lesson, Normal again, or Home. You choose!"
+      : "Tap Next lesson, Hard again, or Home. You choose!";
     var cfg = {
-      listenText: "Tap a button! 👆",
-      tapText: "Tap a button! 👆",
-      promptSpeak: celeb + " " + dm.name + " level! You earned "
-        + state.lessonStars + " stars! Tap Play again, Next lesson, or Home!",
+      listenText: "Tap a button — you choose! 👆",
+      tapText: "Tap a button — you choose! 👆",
+      promptSpeak: celeb + " " + modeName + " mode done! You earned "
+        + state.lessonStars + " stars! " + choiceSpeak,
       promptRate: INTRO_RATE,
       check: function(alts){
         if(heardWord(alts, "home")) return {ok:true, action:"home"};
-        if(heardWord(alts, "again") || heardWord(alts, "play")) return {ok:true, action:"again"};
-        if(heardWord(alts, "next") || heardWord(alts, "lesson")) return {ok:true, action:"next"};
+        if(nextDiff && (heardWord(alts, "normal")
+            || heardWord(alts, "default") || heardWord(alts, "hard")
+            || heardWord(alts, "challenge")))
+          return {ok:true, action:"upgrade"};
+        if(heardWord(alts, "again") || heardWord(alts, "play")
+            || heardWord(alts, "repeat"))
+          return {ok:true, action:"again"};
+        if(heardWord(alts, "next") || heardWord(alts, "lesson"))
+          return {ok:true, action:"next"};
         return null;
       },
-      wrongFeedback: function(){ return "Tap a button! 💪"; },
-      helpSpeak: function(){ return "Tap Play again, Next lesson, or Home!"; },
+      wrongFeedback: function(){ return "Tap a button — you choose! 💪"; },
+      helpSpeak: function(){ return choiceSpeak; },
       idleSpeak: function(stage){
         if(stage === 1) return "Tap a button when you're ready!";
         if(stage === 2) return "Hellooo! Are you still there? Tap a button!";
-        return "Tap Play again, Next lesson, or Home!";
+        return choiceSpeak;
       },
       onCorrect: function(matched){ choose(matched.action || "home"); }
     };
     function buttonChoose(action){
       if(state.await === cfg) cfg.done = true;
       state.await = null; clearIdle(); stopListening(); cancelSpeech();
+      ding();
       choose(action);
     }
+    if(nextDiff) $("upgradeBtn").addEventListener("click",
+      function(){ buttonChoose("upgrade"); });
     $("againBtn").addEventListener("click", function(){ buttonChoose("again"); });
     $("otherBtn").addEventListener("click", function(){ buttonChoose("next"); });
     $("finishHome").addEventListener("click", function(){ buttonChoose("home"); });
-    if(lessonDiff() === "easy"){
+    if(diff === "easy"){
       /* Easy never opened the microphone: tap to choose */
       clearFlow();
-      setListen("listening", "👆", "Tap Play again, Next lesson, or Home! 👆");
-      speak(celeb + " Easy level! You earned " + state.lessonStars
-        + " stars! Great listening!", INTRO_RATE);
+      setListen("listening", "👆",
+        "⭐ Try Normal mode! Or Next lesson / Easy again — you choose! 👆");
+      speak(celeb + " Easy mode done! You earned " + state.lessonStars
+        + " stars! Great listening! " + choiceSpeak, INTRO_RATE);
     }else{
       beginAwait(cfg);
     }
