@@ -313,6 +313,29 @@
   .login-submit{width:100%;justify-content:center;font-size:23px;padding:14px;}
   .login-submit[disabled]{opacity:.55;cursor:wait;}
   .login-note{font-weight:800;color:#54617f;text-align:center;margin:16px 0 0;line-height:1.55;font-size:15px;}
+  /* admin message: 忘记密码/修改密码/改用户名/其他留言 in one form */
+  .msg-entry{display:block;width:100%;margin-top:14px;background:#fff6d8;
+    border:3px solid var(--ink);border-radius:999px;padding:13px 10px;
+    font:inherit;font-size:18px;font-weight:900;color:var(--ink);
+    box-shadow:0 4px 0 rgba(37,48,77,.55);cursor:pointer;line-height:1.45;}
+  .msg-entry:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(37,48,77,.55);}
+  .msg-types{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .msg-type{background:#eef3fb;border:3px solid var(--ink);border-radius:20px;
+    padding:13px 6px;font:inherit;font-size:18px;font-weight:900;color:#54617f;
+    box-shadow:0 4px 0 rgba(37,48,77,.55);cursor:pointer;line-height:1.4;}
+  .msg-type[aria-pressed="true"]{background:var(--sun);color:var(--ink);
+    box-shadow:0 5px 0 rgba(37,48,77,.9);}
+  .login-field textarea{display:block;width:100%;margin-top:6px;padding:13px 16px;
+    font:inherit;font-size:18px;font-weight:800;color:var(--ink);background:#fff;
+    border:3px solid var(--ink);border-radius:18px;resize:vertical;min-height:96px;}
+  .login-field textarea:focus{outline:4px solid var(--purple);outline-offset:2px;}
+  .msg-warn{background:#fff6d8;border:3px solid var(--ink);border-radius:18px;
+    padding:12px 16px;font-weight:900;color:#43506e;margin-bottom:14px;line-height:1.55;}
+  .msg-back{display:block;width:100%;margin-top:14px;background:#eef3fb;
+    border:3px solid var(--ink);border-radius:999px;padding:13px 10px;
+    font:inherit;font-size:18px;font-weight:900;color:var(--ink);cursor:pointer;}
+  .msg-done{text-align:center;font-weight:900;font-size:19px;line-height:1.7;
+    color:#43506e;padding:10px 4px 4px;}
   .user-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;
     background:rgba(255,255,255,.9);border:3px solid var(--ink);border-radius:999px;
     padding:8px 10px 8px 20px;box-shadow:0 4px 0 rgba(37,48,77,.55);}
@@ -2246,6 +2269,11 @@
         <span class="si-ico" aria-hidden="true">📈</span>
         <span class="si-main">家长后台
           <span class="si-sub">进度、错词、时长和学习报告</span></span>
+        <span class="si-go" aria-hidden="true">›</span></button>
+      <button type="button" class="sheet-item" id="sheetMessageBtn">
+        <span class="si-ico" aria-hidden="true">✉️</span>
+        <span class="si-main">给管理员留言
+          <span class="si-sub">忘记密码、修改密码、改用户名等需求都在这里提交</span></span>
         <span class="si-go" aria-hidden="true">›</span></button>
       <button type="button" class="sheet-item" id="sheetTestSoundBtn">
         <span class="si-ico" aria-hidden="true">🔊</span>
@@ -6652,10 +6680,11 @@
       + "密码提交后，要等老师审核开通才能登录；审核中登录会提示"
       + "「账号还在审核中」。每个孩子一个账号，错词、星星和完成"
       + "记录互不混淆，换设备登录同一账号即可。</p>"
-      + "<p><b>忘记密码：</b>目前没有自助找回（没有绑定邮箱/手机）。"
-      + "请把<b>用户名</b>告诉老师，由老师在后台重置密码；重置后用"
-      + "新密码登录，星星、错词和完成记录都保留，不会丢。"
-      + "登录页下方也有「忘记密码？」提示流程。</p>"
+      + "<p><b>忘记密码 / 修改密码 / 改用户名：</b>目前没有自助"
+      + "找回（没有绑定邮箱/手机）。点右上角「☰ 更多」里的"
+      + "「✉️ 给管理员留言」填写需求提交（登录页下方也有入口），"
+      + "管理员收到后处理；重置/修改后用新密码登录，星星、错词"
+      + "和完成记录都保留，不会丢。留言里不要写密码。</p>"
       + "<p><b>切换账号：</b>点右上角「☰ 更多」里的「切换账号 Log out」，"
       + "退出后重新登录即可；本机缓存按账号分开保存。</p></div>"
       + "</div>"
@@ -6673,6 +6702,220 @@
       setTimeout(function(){
         if(parentPageOpen) renderParentPage();
       }, 1500);
+    });
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- admin message （给管理员留言） ----------
+     One place for 忘记密码 / 修改密码 / 改用户名 / 其他留言.
+     Entries: the login page (logged out, e.g. forgot password)
+     and the level-2 ☰ 更多 sheet (logged in). The user picks
+     the request type themselves — nothing is preselected.
+     Submission posts to the same cloud API as login/accounts:
+       POST /messages  (anonymous allowed; Bearer token sent
+       too when logged in, so the admin can see which account
+       it came from)
+       {type: "forgot-password"|"change-password"|
+              "rename-username"|"other",
+        username, newUsername, contact, message,
+        source: "login"|"menu", loggedInUsername}
+     Success is shown only on a 2xx reply; on failure the
+     filled form stays put for retry — never a fake success.
+     Passwords are never collected here: the admin contacts
+     the parent and resets/changes it in the backend, so
+     stars, mistakes and done records are all kept. */
+  var MSG_TYPES = [
+    {id:"forgot-password", label:"🔑 忘记密码"},
+    {id:"change-password", label:"🔐 修改密码"},
+    {id:"rename-username", label:"✏️ 改用户名"},
+    {id:"other", label:"💬 其他留言"}
+  ];
+  var msgDraft = {type:"", username:"", newUsername:"",
+    contact:"", message:""};
+  var msgSource = "menu";
+  function msgTypeLabel(id){
+    for(var i = 0; i < MSG_TYPES.length; i++)
+      if(MSG_TYPES[i].id === id) return MSG_TYPES[i].label;
+    return id;
+  }
+  function escAttr(v){
+    return esc(String(v == null ? "" : v)).replace(/"/g, "&quot;");
+  }
+  function saveMsgDraft(){
+    var u = $("msgUser"), n = $("msgNewUser"),
+      c = $("msgContact"), m = $("msgText");
+    if(u) msgDraft.username = u.value;
+    if(n) msgDraft.newUsername = n.value;
+    if(c) msgDraft.contact = c.value;
+    if(m) msgDraft.message = m.value;
+  }
+  function openAdminMessage(source, prefillUser){
+    msgSource = source || "menu";
+    if(prefillUser) msgDraft.username = prefillUser;
+    else if(auth && auth.username && !msgDraft.username)
+      msgDraft.username = auth.username;
+    renderAdminMessage("");
+  }
+  function msgBack(){
+    if(msgSource === "login" || !auth || authExpired) renderLogin("");
+    else renderStartPage();
+  }
+  function renderAdminMessage(message, kind){
+    parentPageOpen = false;
+    clearFlow(); cancelSpeech(); releaseMic(); relaxCleanup();
+    paintSubjectChrome(true);
+    state.inWarmup = false; state.inReview = false;
+    setPhase("home");
+    document.body.classList.add("at-greeting");
+    setScene("sunrise");
+    setBubble("给管理员留言 ✉️",
+      "忘记密码、修改密码、改用户名，都在这里填好提交。");
+    var typeBtns = MSG_TYPES.map(function(t){
+      return '<button type="button" class="msg-type" data-msg-type="'
+        + t.id + '" aria-pressed="' + (msgDraft.type === t.id)
+        + '">' + t.label + "</button>";
+    }).join("");
+    var isRename = msgDraft.type === "rename-username";
+    main.innerHTML =
+      '<section class="panel login-panel" aria-label="给管理员留言">'
+      + '<h2 class="login-title">✉️ 给管理员留言</h2>'
+      + '<p class="login-sub">先选需求类型，再填好提交，管理员'
+      + "收到后会处理。</p>"
+      + '<form id="msgForm" novalidate>'
+      + '<div class="msg-types" role="group" aria-label="需求类型">'
+      + typeBtns + "</div>"
+      + '<label class="login-field">用户名'
+      + '<input id="msgUser" type="text" autocomplete="username"'
+      + ' autocapitalize="none" autocorrect="off" spellcheck="false"'
+      + ' maxlength="32" value="' + escAttr(msgDraft.username)
+      + '" placeholder="孩子的账号用户名"></label>'
+      + (isRename
+          ? '<label class="login-field">想改成的新用户名'
+            + '<input id="msgNewUser" type="text"'
+            + ' autocapitalize="none" autocorrect="off"'
+            + ' spellcheck="false" maxlength="32" value="'
+            + escAttr(msgDraft.newUsername)
+            + '" placeholder="2–32 个字符：中文、英文、数字、_ 或 -">'
+            + "</label>"
+          : "")
+      + '<label class="login-field">联系方式'
+      + '<span class="zh">建议填写，管理员处理后靠它联系你</span>'
+      + '<input id="msgContact" type="text" maxlength="64" value="'
+      + escAttr(msgDraft.contact)
+      + '" placeholder="微信 / 电话（选填）"></label>'
+      + '<label class="login-field">留言详情'
+      + '<span class="zh">' + (msgDraft.type === "other"
+          ? "必填" : "选填") + "</span>"
+      + '<textarea id="msgText" maxlength="500" placeholder="'
+      + "补充说明一下情况…\">" + esc(msgDraft.message)
+      + "</textarea></label>"
+      + '<div class="msg-warn">🔒 不要在留言里写旧密码或新密码。'
+      + "管理员收到后会联系你确认，再在后台重置/修改；星星、"
+      + "错词和完成记录都保留，不会丢。</div>"
+      + '<div class="login-error' + (message ? " show" : "")
+      + (kind === "ok" ? " ok" : "")
+      + '" id="msgError" role="alert">' + esc(message || "")
+      + "</div>"
+      + '<button type="submit" class="btn teal login-submit"'
+      + ' id="msgSubmit">提交给管理员 ▶</button>'
+      + "</form>"
+      + '<button type="button" class="msg-back" id="msgBackBtn">'
+      + (msgSource === "login" || !auth || authExpired
+          ? "⬅ 返回登录" : "⬅ 返回首页") + "</button>"
+      + "</section>";
+    Array.prototype.forEach.call(
+      main.querySelectorAll("[data-msg-type]"), function(btn){
+        btn.addEventListener("click", function(){
+          ding(); saveMsgDraft();
+          msgDraft.type = btn.getAttribute("data-msg-type");
+          renderAdminMessage("");
+        });
+      });
+    $("msgBackBtn").addEventListener("click", function(){
+      ding(); saveMsgDraft(); msgBack();
+    });
+    $("msgForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      saveMsgDraft();
+      var errBox = $("msgError"), btn = $("msgSubmit");
+      function fail(msg){
+        errBox.textContent = msg;
+        errBox.classList.add("show");
+        errBox.classList.remove("ok");
+        btn.disabled = false;
+        btn.textContent = "提交给管理员 ▶";
+      }
+      var username = msgDraft.username.trim();
+      var newUsername = msgDraft.newUsername.trim();
+      if(!msgDraft.type){
+        fail("请先选需求类型：忘记密码、修改密码、改用户名或其他留言。");
+        return;
+      }
+      if(!username){
+        fail("请填写孩子的账号用户名，管理员靠它找到账号。");
+        return;
+      }
+      if(msgDraft.type === "rename-username"){
+        var nameLen = Array.from(newUsername).length;
+        if(nameLen < 2 || nameLen > 32
+            || !/^[\p{L}\p{N}_-]+$/u.test(newUsername)){
+          fail("新用户名需 2–32 个字符，可用中文、英文、数字、_ 或 -。");
+          return;
+        }
+        if(newUsername.toLowerCase() === username.toLowerCase()){
+          fail("新用户名和现在的用户名一样，换一个吧。");
+          return;
+        }
+      }
+      if(msgDraft.type === "other" && !msgDraft.message.trim()){
+        fail("请写一下留言内容。");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "提交中… 请稍等…";
+      errBox.classList.remove("show");
+      apiFetch("/messages", {method:"POST", body:{
+          type: msgDraft.type,
+          username: username,
+          newUsername: msgDraft.type === "rename-username"
+            ? newUsername : "",
+          contact: msgDraft.contact.trim(),
+          message: msgDraft.message.trim(),
+          source: msgSource,
+          loggedInUsername: auth ? auth.username : ""
+        }})
+        .then(function(){
+          var doneType = msgDraft.type;
+          msgDraft = {type:"", username:"", newUsername:"",
+            contact:"", message:""};
+          main.innerHTML =
+            '<section class="panel login-panel" aria-label="留言已提交">'
+            + '<h2 class="login-title">✅ 已提交</h2>'
+            + '<div class="msg-done">「' + esc(msgTypeLabel(doneType))
+            + "」需求已发给管理员（账号：" + esc(username)
+            + "）。<br>管理员收到后会处理，处理好会联系你；"
+            + "星星、错词和完成记录都保留。</div>"
+            + '<button type="button" class="msg-back" id="msgDoneBtn">'
+            + (msgSource === "login" || !auth || authExpired
+                ? "⬅ 返回登录" : "⬅ 返回首页") + "</button>"
+            + "</section>";
+          $("msgDoneBtn").addEventListener("click", function(){
+            ding(); msgBack();
+          });
+          window.scrollTo(0, 0);
+        })
+        .catch(function(err){
+          var status = err && err.status;
+          if(status === 404 || status === 405 || status === 501)
+            fail("提交失败：留言接口还没开通，内容已保留，"
+              + "请稍后再试一次。");
+          else if(status)
+            fail("提交失败（服务器返回 " + status
+              + "），内容已保留，请稍后再试一次。");
+          else
+            fail("提交失败：网络连接不上，内容已保留，"
+              + "请检查网络后再试一次。");
+        });
     });
     window.scrollTo(0, 0);
   }
@@ -6727,19 +6970,8 @@
       + '<button type="submit" class="btn teal login-submit" id="loginSubmit">'
       + (isLogin ? "Log in 登录 ▶" : "Apply 申请账号 ▶") + "</button>"
       + "</form>"
-      + (isLogin
-          ? '<button type="button" class="login-forgot" id="loginForgot">'
-            + "忘记密码？Forgot password?</button>"
-            + '<div class="login-help" id="loginHelp" hidden>'
-            + "<b>找回密码提示：</b>"
-            + "<ol><li>先确认用户名没写错（大小写、中文/英文别混）。"
-            + "</li><li>目前没有自助找回（没绑定邮箱/手机），请把"
-            + "<b>用户名</b>告诉老师，由老师在后台重置密码。</li>"
-            + "<li>重置后用新密码登录即可，星星、错词和完成记录"
-            + "都保留，不会丢。</li></ol>"
-            + "如果还没申请账号，点下面「申请账号」，提交后等老师"
-            + "审核开通再登录。</div>"
-          : "")
+      + '<button type="button" class="msg-entry" id="loginMessageBtn">'
+      + "✉️ 忘记密码 / 修改密码 / 改用户名 / 给管理员留言 ›</button>"
       + '<button type="button" class="login-switch" id="loginSwitch">'
       + (isLogin
           ? "🌟 New here? Apply for an account 申请账号"
@@ -6759,10 +6991,10 @@
     $("loginSwitch").addEventListener("click", function(){
       switchLoginMode(isLogin ? "register" : "login");
     });
-    var forgotBtn = $("loginForgot");
-    if(forgotBtn) forgotBtn.addEventListener("click", function(){
-      var help = $("loginHelp");
-      if(help) help.hidden = !help.hidden;
+    $("loginMessageBtn").addEventListener("click", function(){
+      ding();
+      var u = $("loginUser");
+      openAdminMessage("login", u ? u.value.trim() : "");
     });
     $("loginForm").addEventListener("submit", function(ev){
       ev.preventDefault();
@@ -6843,7 +7075,7 @@
           else if(status === 401)
             fail("Wrong password — please check and try again. "
               + "密码不对，请检查后再试一次；忘了密码点下面"
-              + "「忘记密码？」看提示流程。");
+              + "「✉️ 给管理员留言」提交需求。");
           else if(status === 400 && /password/.test(serverMsg))
             fail("Password is a bit short — use at least 4 characters. "
               + "密码太短啦，至少 4 位。");
@@ -10257,6 +10489,9 @@
   });
   $("sheetParentBtn").addEventListener("click", function(){
     ding(); closeSheet(); openParentPage();
+  });
+  $("sheetMessageBtn").addEventListener("click", function(){
+    ding(); closeSheet(); openAdminMessage("menu", "");
   });
   $("sheetLogoutBtn").addEventListener("click", function(){
     ding(); closeSheet(); logout();
