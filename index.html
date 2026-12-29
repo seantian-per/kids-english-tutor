@@ -8029,7 +8029,7 @@
   var tbFlow = {subject:null, edition:null, grade:null};
   /* parallel tracks at the top of each of the four columns,
      side by side with the textbook flow （版本 -> 年级 -> 学期
-     -> 单元）: 英语 教材 / RAZ (+ reserved Grapeseed), 数学
+     -> 单元）: 英语 教材 / RAZ / Grapeseed, 数学
      教材 / 基础教学， 语文 教材 / 绘本， 娱乐 游戏 / 动画片.
      In-memory only, like tbFlow: entering a column starts on
      its first track, returning from a lesson keeps the track
@@ -8231,7 +8231,10 @@
     }
     if(subject === "english"){
       var razCount = (LESSONS || []).filter(function(L){
-        return L.group !== "oxford";
+        return L.group !== "oxford" && L.group.indexOf("gs-") !== 0;
+      }).length;
+      var gsCount = (LESSONS || []).filter(function(L){
+        return L.group.indexOf("gs-") === 0;
       }).length;
       return [
         {id:"book", ico:"📚", name:"教材学习",
@@ -8242,8 +8245,9 @@
          aria:"RAZ分级阅读，Basic Pronunciation和RAZ AA到Z，共"
            + razCount + "节课"},
         {id:"grapeseed", ico:"🍇", name:"Grapeseed教材",
-         sub:"即将上线 · 预留入口", disabled:true,
-         aria:"Grapeseed教材，即将上线"}];
+         sub:"Unit 1–5 · " + gsCount + "节课 · Jennifer语音",
+         aria:"Grapeseed教材，Unit 1到5，共" + gsCount
+           + "节课，Jennifer语音同步播放"}];
     }
     if(subject === "chinese"){
       var bookCount = (typeof visibleBooks === "function")
@@ -8288,14 +8292,18 @@
   }
   /* 英语 RAZ track: Basic Pronunciation + RAZ groups, the same
      collapsible panels that used to sit under the textbook */
-  function englishExtraHTML(doneMap){
+  function englishExtraHTML(doneMap, track){
     var histMap = readHistory();
+    var gs = track === "grapeseed";
     return '<div class="extra-head"><span class="extra-name">'
-      + "🌈 RAZ分级阅读</span>"
-      + '<span class="extra-sub">Basic Pronunciation + RAZ '
-      + "分级阅读，和教材并列，点一组开始</span></div>"
+      + (gs ? "🍇 Grapeseed教材" : "🌈 RAZ分级阅读") + "</span>"
+      + '<span class="extra-sub">'
+      + (gs ? "Unit 1–5 原创同级课程，Jennifer语音同步播放，和教材/RAZ并列，点一组开始"
+            : "Basic Pronunciation + RAZ 分级阅读，和教材并列，点一组开始")
+      + "</span></div>"
       + (GROUPS || []).filter(function(G){
-          return G.id !== "oxford";
+          return gs ? G.id.indexOf("gs-") === 0
+            : G.id !== "oxford" && G.id.indexOf("gs-") !== 0;
         }).map(function(G, gi){
           var inGroup = (LESSONS || []).filter(function(L){
             return L.group === G.id;
@@ -8436,7 +8444,10 @@
     if(subject === "math" && mathTrack === "basic")
       return trackSwitchHTML(subject) + mathBasicsHTML(doneMap);
     if(subject === "english" && englishTrack === "raz")
-      return trackSwitchHTML(subject) + englishExtraHTML(doneMap);
+      return trackSwitchHTML(subject) + englishExtraHTML(doneMap, "raz");
+    if(subject === "english" && englishTrack === "grapeseed")
+      return trackSwitchHTML(subject)
+        + englishExtraHTML(doneMap, "grapeseed");
     if(subject === "chinese" && chineseTrack === "books")
       return trackSwitchHTML(subject) + chineseBooksHTML(doneMap);
     var pickedEd = tbEditionPicked(subject);
@@ -8815,7 +8826,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261229-9";
+  var CHUNK_VERSION = "20261229-10";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -11388,7 +11399,7 @@
       + "兑换后余额相应减少，时长存入放松银行、没用完长期保留。"
       + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（两天共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用）；娱乐页有工作日星星进度条。"
       + "使用时长限制：整个App前台使用时间工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时（test账户不限时）；今日已用时长显示在娱乐页。"
-      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材与RAZ分级阅读并列（Grapeseed教材入口已预留、即将上线），数学教材与基础教学并列，语文教材与绘本阅读并列，娱乐里游戏（15个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有15个，新增找不同（左右两图找3处不同）、Sunny躲猫猫（方向+冷热提示）和接星星（拖动篮子接星星月亮）。"
+      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–5，Jennifer语音）三者并列，数学教材与基础教学并列，语文教材与绘本阅读并列，娱乐里游戏（15个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有15个，新增找不同（左右两图找3处不同）、Sunny躲猫猫（方向+冷热提示）和接星星（拖动篮子接星星月亮）。"
       + "累计获得、已兑换时长与已用秒数都随账号同步到云端，换设备不丢失。"
       + "玩内置游戏、看家里动画时倒计时运行，切到后台暂停，"
       + "时间用完自动暂停并锁定，可再兑换或去学习。「家里动画」来自家里的"
