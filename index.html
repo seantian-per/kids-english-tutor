@@ -1116,7 +1116,13 @@
     padding:14px 10px;min-height:88px;font-family:"Baloo 2",inherit;
     font-size:clamp(28px,7vw,46px);font-weight:800;line-height:1.15;
     box-shadow:0 7px 0 rgba(37,48,77,.9);transition:transform .12s ease;
-    display:grid;place-items:center;overflow-wrap:anywhere;}
+    /* flex row, not grid: 语文 choices are one <ruby> per character
+       (pinyin over the character), and a single-column grid stacked
+       each character on its own line （竖排）. A wrapping row keeps
+       the characters 横排 with the pinyin above each one. */
+    display:flex;flex-wrap:wrap;align-items:center;align-content:center;
+    justify-content:center;text-align:center;overflow-wrap:anywhere;}
+  .q-choice ruby{flex:none;}
   .q-choice:hover:not([disabled]){transform:translateY(-4px);}
   .q-choice:active:not([disabled]){transform:translateY(4px);
     box-shadow:0 2px 0 rgba(37,48,77,.9);}
