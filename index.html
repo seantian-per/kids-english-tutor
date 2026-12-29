@@ -930,8 +930,6 @@
   .subject-btn.games[aria-pressed="true"]{background:#ffc7dd;}
   .subject-btn.cartoons[aria-pressed="true"]{background:#b5f0c8;}
   .subject-btn.books[aria-pressed="true"]{background:#f0eaff;}
-  body.subject-math .voice-toggle,body.subject-chinese .voice-toggle,
-  body.subject-relax .voice-toggle,body.subject-books .voice-toggle{display:none;}
 
   /* math textbook edition switch （沪教版 / 北师大版） */
   .edition-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
@@ -1847,6 +1845,139 @@
   @media (prefers-reduced-motion:reduce){
     .chunk-spinner{animation:none;}
   }
+
+  /* ---------- home hierarchy (Muse-app style) ----------
+     Level 1 (always visible): star pill, Home, sound, ☰ 更多,
+     Sunny's greeting, the six big subject tiles, then the
+     current column's core content (lessons / books / games).
+     Level 2 (☰ 家长区 sheet): parent dashboard, test sound,
+     microphone, install, backup voice, account switch, star
+     detail and diagnostics. Secondary panels on the home
+     (star record, mistake book) shrink to slim rows. */
+  .topbar{flex-wrap:nowrap;gap:8px;}
+  .topbar .pill{min-height:48px;padding:7px 16px;font-size:17px;}
+  .topbar .icon-btn{min-width:48px;min-height:48px;padding:6px 12px;
+    justify-content:center;}
+  #homeBtn span{display:none;} /* icon-only; aria-label carries it */
+  .more-btn{font-size:17px !important;gap:6px;padding:6px 16px !important;}
+  /* greeting row: Sunny stays, but no longer dominates the screen */
+  .topbar{position:relative;z-index:2;}
+  body:not(.in-lesson) .stage{grid-template-columns:148px minmax(0,1fr);
+    align-items:center;gap:4px;margin-top:12px;}
+  body:not(.in-lesson) .sunny{width:148px;}
+  body:not(.in-lesson) .bubble{margin-bottom:16px;padding:14px 20px;
+    border-radius:26px;}
+  body:not(.in-lesson) .bubble::before{left:-19px;bottom:26px;
+    width:30px;height:30px;}
+  body:not(.in-lesson) .bubble h1{font-size:clamp(26px,4.4vw,36px);}
+  body:not(.in-lesson) .bubble p{font-size:clamp(17px,2.8vw,21px);}
+  body:not(.in-lesson) .listen-row{margin-top:10px;}
+  body:not(.in-lesson) .listen-row .btn{min-height:46px;padding:8px 20px;
+    font-size:17px;}
+  /* the six columns are the hero: big, equal, softly tinted */
+  .subject-switch{gap:14px;margin-bottom:14px;}
+  .subject-btn{padding:18px 6px 14px;border-radius:28px;gap:2px;}
+  .subject-btn .s-ico{font-size:46px;}
+  .subject-btn .s-name{font-size:29px;}
+  .subject-btn.english{background:#fff3d6;}
+  .subject-btn.math{background:#dff4ff;}
+  .subject-btn.chinese{background:#ffe7f1;}
+  .subject-btn.books{background:#efe9ff;}
+  .subject-btn.games{background:#ffe0ec;}
+  .subject-btn.cartoons{background:#dcf7e3;}
+  .subject-btn[aria-pressed="true"]{background:#fff;
+    box-shadow:0 6px 0 rgba(37,48,77,.9),0 0 0 6px rgba(255,201,60,.75);}
+  /* slim account strip: greeting + balance only */
+  .user-bar{justify-content:space-between;padding:7px 18px;
+    margin-bottom:12px;box-shadow:0 3px 0 rgba(37,48,77,.4);}
+  .user-bar .who{font-size:20px;}
+  .user-bar .home-stars{background:none;border:none;box-shadow:none;
+    padding:0;font-size:16px;}
+  /* secondary home panels become slim rows until opened */
+  .panel.star-panel,.panel.mistake-panel{padding:13px 18px;
+    border-radius:24px;margin-top:12px;box-shadow:0 4px 0 rgba(37,48,77,.45);}
+  .star-panel .group-ico,.mistake-panel .group-ico{width:48px;height:48px;
+    font-size:26px;border-radius:16px;border-width:3px;
+    box-shadow:0 3px 0 rgba(37,48,77,.55);}
+  .star-panel .group-name,.mistake-panel .group-name{font-size:22px;}
+  .star-panel .group-sub,.mistake-panel .group-sub{font-size:14.5px;
+    color:#54617f;font-weight:800;}
+  .star-panel .group-head,.mistake-panel .group-head{gap:12px;}
+  .badge-legend{font-size:14px;color:#6a7694;margin:8px 4px 0;}
+  .how{gap:10px;margin-top:14px;}
+  .how div{padding:11px;font-size:16px;border-radius:20px;
+    box-shadow:0 3px 0 rgba(37,48,77,.4);}
+  .how .big-ico{font-size:28px;margin-bottom:2px;}
+  .grownups{font-size:13.5px;color:#6a7694;max-width:880px;
+    margin:16px auto 0;line-height:1.6;}
+  /* diagnostics live in the parent sheet, not on the home screen */
+  .parent-debug{display:none;}
+  body.debug-on .parent-debug{display:block;}
+  body.in-lesson .parent-debug{display:none;}
+  body.in-lesson.debug-on .parent-debug{display:block;}
+  /* ---------- parent sheet （家长区 / 更多） ---------- */
+  .sheet-backdrop{position:fixed;inset:0;z-index:80;
+    background:rgba(37,48,77,.45);display:flex;align-items:flex-end;
+    justify-content:center;}
+  .sheet-backdrop[hidden]{display:none;}
+  .sheet{background:#fff;width:min(560px,100%);max-height:88dvh;
+    overflow-y:auto;border:4px solid var(--ink);border-bottom:none;
+    border-radius:30px 30px 0 0;padding:18px 20px
+    calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    box-shadow:0 -12px 40px rgba(37,48,77,.35);}
+  @media (min-width:720px){
+    .sheet-backdrop{align-items:center;padding:24px;}
+    .sheet{border-bottom:4px solid var(--ink);border-radius:30px;
+      padding-bottom:20px;}
+  }
+  .sheet-head{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .sheet-title{font-family:"Baloo 2",inherit;font-size:27px;font-weight:800;
+    flex:1 1 auto;min-width:0;}
+  .sheet-close{width:44px;height:44px;flex:none;border-radius:50%;
+    background:#eef3fb;border:3px solid var(--ink);font-size:18px;
+    font-weight:900;}
+  .sheet-account{font-weight:800;color:#43506e;font-size:15.5px;
+    line-height:1.6;background:#fff6d8;border:3px solid var(--ink);
+    border-radius:20px;padding:12px 16px;margin:8px 0 14px;}
+  .sheet-account:empty{display:none;}
+  .sheet-label{font-weight:900;color:#54617f;font-size:14px;
+    margin:16px 2px 8px;}
+  .sheet-menu{display:flex;flex-direction:column;gap:10px;}
+  .sheet-item{display:flex;align-items:center;gap:14px;width:100%;
+    text-align:left;background:#fff;border:3px solid var(--ink);
+    border-radius:20px;padding:13px 16px;font:inherit;font-weight:900;
+    font-size:18px;box-shadow:0 4px 0 rgba(37,48,77,.55);min-height:58px;}
+  .sheet-item:active{transform:translateY(3px);
+    box-shadow:0 1px 0 rgba(37,48,77,.55);}
+  .sheet-item .si-ico{font-size:26px;flex:none;line-height:1.1;}
+  .sheet-item .si-main{flex:1 1 auto;min-width:0;}
+  .sheet-item .si-sub{display:block;font-size:14px;color:#54617f;
+    font-weight:800;line-height:1.4;}
+  .sheet-item .si-go{color:#9aa7c2;font-size:20px;flex:none;}
+  .sheet .mic-box{margin:0;}
+  .sheet .pwa-install{margin:0;}
+  .sheet .voice-toggle{display:flex;width:100%;justify-content:center;
+    flex-wrap:wrap;}
+  .sheet-note{font-weight:800;color:#54617f;font-size:14px;
+    line-height:1.55;margin:8px 2px 0;}
+  @media (max-width:760px){
+    .subject-switch{gap:10px;}
+    .subject-btn{padding:14px 4px 11px;border-radius:24px;}
+    .subject-btn .s-ico{font-size:38px;}
+    .subject-btn .s-name{font-size:25px;}
+    .subject-btn .s-en{font-size:12px;}
+  }
+  @media (max-width:640px){
+    body:not(.in-lesson) .stage{grid-template-columns:92px minmax(0,1fr);}
+    body:not(.in-lesson) .sunny{width:92px;}
+    body:not(.in-lesson) .bubble{padding:11px 15px;margin-bottom:12px;}
+    body:not(.in-lesson) .bubble::before{left:-15px;bottom:20px;top:auto;
+      transform:rotate(45deg);width:24px;height:24px;}
+    .more-btn{padding:6px 13px !important;}
+    .user-bar{border-radius:999px;padding:7px 16px;}
+    .user-bar .who{flex:none;font-size:18px;}
+    .user-bar .home-stars{flex:none;font-size:15px;}
+  }
 </style>
 </head>
 <body>
@@ -1857,17 +1988,11 @@
   <div class="topbar">
     <span class="pill" id="starPill" aria-label="Star balance 星星余额"><span class="star-ico" aria-hidden="true">⭐</span><span id="starCount">0</span></span>
     <div class="spacer"></div>
-    <div class="voice-toggle" role="group"
-      aria-label="Backup voice accent (only used if the Jennifer cloud voice is unavailable)"
-      title="Sunny normally speaks with the Jennifer cloud voice. These buttons only choose the backup voice used if the cloud voice can't load.">
-      <span class="voice-label" aria-hidden="true">Backup voice</span>
-      <button type="button" id="voiceGB" aria-pressed="true"
-        title="Backup voice: British (only if the cloud voice is unavailable)">🇬🇧 British</button>
-      <button type="button" id="voiceUS" aria-pressed="false"
-        title="Backup voice: American (only if the cloud voice is unavailable)">🇺🇸 American</button>
-    </div>
-    <button class="icon-btn" id="homeBtn" type="button" aria-label="Go home">🏠 <span>Home</span></button>
+    <button class="icon-btn" id="homeBtn" type="button" aria-label="Go home" title="主页 Home">🏠 <span>Home</span></button>
     <button class="icon-btn" id="soundBtn" type="button" aria-label="Turn sound off" aria-pressed="true">🔊</button>
+    <button class="icon-btn more-btn" id="moreBtn" type="button"
+      aria-haspopup="dialog" aria-expanded="false"
+      aria-label="更多：家长区、设置和账号" title="家长区 · 更多">☰ 更多</button>
   </div>
 
   <div class="stage">
@@ -1929,6 +2054,60 @@
   <main id="main"></main>
 
   <div class="parent-debug" id="parentDebug" aria-hidden="true"></div>
+</div>
+
+
+<!-- Level 2: everything secondary lives in this one sheet -->
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <section class="sheet" role="dialog" aria-modal="true"
+    aria-label="家长区和更多设置">
+    <div class="sheet-head">
+      <span class="sheet-title">👨‍👩‍👧 家长区 · 更多</span>
+      <button type="button" class="sheet-close" id="sheetClose"
+        aria-label="关闭">✕</button>
+    </div>
+    <div class="sheet-account" id="sheetAccount"></div>
+    <div class="sheet-menu" id="sheetActions">
+      <button type="button" class="sheet-item" id="sheetParentBtn">
+        <span class="si-ico" aria-hidden="true">📈</span>
+        <span class="si-main">家长后台
+          <span class="si-sub">进度、错词、时长和学习报告</span></span>
+        <span class="si-go" aria-hidden="true">›</span></button>
+      <button type="button" class="sheet-item" id="sheetTestSoundBtn">
+        <span class="si-ico" aria-hidden="true">🔊</span>
+        <span class="si-main">测试声音 Test sound
+          <span class="si-sub">听不清时点一下，再调高平板媒体音量</span></span>
+        <span class="si-go" aria-hidden="true">›</span></button>
+      <button type="button" class="sheet-item" id="sheetLogoutBtn">
+        <span class="si-ico" aria-hidden="true">🔁</span>
+        <span class="si-main">切换账号 Log out
+          <span class="si-sub">换一个孩子账号登录</span></span>
+        <span class="si-go" aria-hidden="true">›</span></button>
+    </div>
+    <p class="sheet-label">🎤 麦克风（练发音时用）</p>
+    <div id="sheetMic"></div>
+    <p class="sheet-label">🗣️ 备用语音 Backup voice</p>
+    <div class="voice-toggle" role="group"
+      aria-label="Backup voice accent (only used if the Jennifer cloud voice is unavailable)"
+      title="Sunny normally speaks with the Jennifer cloud voice. These buttons only choose the backup voice used if the cloud voice can't load.">
+      <button type="button" id="voiceGB" aria-pressed="true"
+        title="Backup voice: British (only if the cloud voice is unavailable)">🇬🇧 British 英式</button>
+      <button type="button" id="voiceUS" aria-pressed="false"
+        title="Backup voice: American (only if the cloud voice is unavailable)">🇺🇸 American 美式</button>
+    </div>
+    <p class="sheet-note">Sunny 平时用 Jennifer 云端语音；这里只选云端语音
+      加载不了时的备用语音。</p>
+    <div id="sheetInstall"></div>
+    <p class="sheet-label">🛠️ 家长调试</p>
+    <div class="sheet-menu">
+      <button type="button" class="sheet-item" id="sheetDebugBtn"
+        aria-pressed="false">
+        <span class="si-ico" aria-hidden="true">🧪</span>
+        <span class="si-main">调试信息
+          <span class="si-sub">麦克风、语音和同步状态（页面底部）</span></span>
+        <span class="si-go" aria-hidden="true">›</span></button>
+    </div>
+  </section>
 </div>
 
 <button type="button" class="parent-btn" id="parentBtn" style="display:none"
@@ -6194,7 +6373,7 @@
       + "请把<b>用户名</b>告诉老师，由老师在后台重置密码；重置后用"
       + "新密码登录，星星、错词和完成记录都保留，不会丢。"
       + "登录页下方也有「忘记密码？」提示流程。</p>"
-      + "<p><b>切换账号：</b>各栏目上方都有「切换账号 Log out」，"
+      + "<p><b>切换账号：</b>点右上角「☰ 更多」里的「切换账号 Log out」，"
       + "退出后重新登录即可；本机缓存按账号分开保存。</p></div>"
       + "</div>"
       + '<div class="action-row">'
@@ -6966,7 +7145,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261229-1";
+  var CHUNK_VERSION = "20261229-2";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -8785,27 +8964,17 @@
   ];
   var SHAPE_ALIASES = {};
   SHAPES.forEach(function(s){ SHAPE_ALIASES[s.name] = s.alias; });
+  /* slim account strip: greeting + balance only. Parent tools,
+     test sound, mic, install and account switch live in the
+     ☰ 家长区 sheet (see openSheet). */
   function zhUserBarHTML(){
     return '<div class="user-bar"><span class="who">👋 '
       + maybeRuby("你好，") + esc(auth.username) + '！</span>'
-      + '<span class="home-stars" aria-label="星星余额、累计获得、已兑换时长和本周获得">'
-      + "⭐ " + maybeRuby("现有余额")
+      + '<span class="home-stars" aria-label="星星余额和本周获得">'
+      + "⭐ " + maybeRuby("余额")
       + ' <b id="homeStarBalance">' + starBalance() + "</b>"
-      + " · " + maybeRuby("累计获得")
-      + ' <b id="homeStarTotal">' + totalStars() + "</b>"
-      + " · " + maybeRuby("已兑换时长")
-      + ' <b id="homeStarRedeemed">' + redeemedMinutes() + "</b> "
-      + maybeRuby("分钟")
-      + " · " + maybeRuby("本周获得")
-      + ' <b id="homeStarWeek">' + weekStars() + "</b></span>"
-      + '<span class="sync-status">' + maybeRuby(syncText()) + "</span>"
-      + '<button type="button" class="test-sound-btn" id="testSoundBtn"'
-      + ' title="家长：点一下测试中文语音音量">🔊 '
-      + maybeRuby("测试声音") + "</button>"
-      + parentBtnHTML()
-      + '<button type="button" class="logout-btn" id="logoutBtn">'
-      + maybeRuby("切换账号") + " Log out</button></div>"
-      + micBoxHTML("home") + pwaInstallHTML();
+      + " · " + maybeRuby("本周")
+      + ' <b id="homeStarWeek">' + weekStars() + "</b></span></div>";
   }
   function bindZhUserBar(){
     var testSoundBtn = $("testSoundBtn");
@@ -9467,6 +9636,88 @@
       openCartoonBrowser();
     });
   }
+
+
+  /* ---------- parent sheet （家长区 / 更多） ----------
+     Level-2 home for everything secondary, Muse-app style:
+     the home screen keeps only the six columns and the current
+     column's core content; parent tools, mic, install, backup
+     voice and account switch live here. */
+  var sheetOpen = false;
+  function paintSheet(){
+    var loggedIn = !!(auth && !authExpired);
+    $("sheetActions").style.display = loggedIn ? "" : "none";
+    $("sheetAccount").innerHTML = loggedIn
+      ? "👋 <b>" + esc(auth.username) + "</b> · ⭐ 余额 <b>"
+        + starBalance() + "</b> · 累计获得 <b>" + totalStars()
+        + "</b> · 已兑换 <b>" + redeemedMinutes() + " 分钟</b>"
+        + " · 本周 <b>" + weekStars() + "</b> · 今日 <b>"
+        + todayStars() + "</b><br>"
+        + esc([syncText(), starSyncText()].filter(Boolean).join(" · "))
+      : "登录后这里会显示星星、家长后台和账号设置。";
+    $("sheetMic").innerHTML = micBoxHTML("home");
+    $("sheetInstall").innerHTML = pwaInstallHTML();
+    paintMicBoxes(); paintVoiceToggle();
+    $("sheetDebugBtn").setAttribute("aria-pressed",
+      document.body.classList.contains("debug-on") ? "true" : "false");
+  }
+  function openSheet(){
+    sheetOpen = true; paintSheet();
+    $("sheetBackdrop").hidden = false;
+    $("moreBtn").setAttribute("aria-expanded", "true");
+    $("sheetClose").focus();
+  }
+  function closeSheet(){
+    sheetOpen = false;
+    $("sheetBackdrop").hidden = true;
+    $("moreBtn").setAttribute("aria-expanded", "false");
+    $("moreBtn").focus();
+  }
+  $("moreBtn").addEventListener("click", function(){
+    ding(); openSheet();
+  });
+  $("sheetClose").addEventListener("click", closeSheet);
+  $("sheetBackdrop").addEventListener("click", function(ev){
+    if(ev.target === this) closeSheet();
+  });
+  document.addEventListener("keydown", function(ev){
+    if(sheetOpen && ev.key === "Escape") closeSheet();
+  });
+  $("sheetParentBtn").addEventListener("click", function(){
+    ding(); closeSheet(); openParentPage();
+  });
+  $("sheetLogoutBtn").addEventListener("click", function(){
+    ding(); closeSheet(); logout();
+  });
+  $("sheetDebugBtn").addEventListener("click", function(){
+    ding();
+    document.body.classList.toggle("debug-on");
+    paintSheet();
+  });
+  /* parent volume check, same as the old home button: chime +
+     a sample line at full volume in the current column's voice */
+  $("sheetTestSoundBtn").addEventListener("click", function(){
+    ensureAudio();
+    if(!state.soundOn){
+      state.soundOn = true;
+      var sb = $("soundBtn");
+      sb.textContent = "🔊";
+      sb.setAttribute("aria-pressed", "true");
+      sb.setAttribute("aria-label", "Turn sound off");
+    }
+    chime();
+    if(state.subject === "english"){
+      ttsRetryAt = 0; /* test button always retries the cloud voice */
+      setTimeout(function(){
+        speak("Hello! I'm Sunny! Can you hear me clearly? "
+          + "Let's learn English together!", INTRO_RATE);
+      }, 480);
+    }else{
+      setTimeout(function(){
+        speakZh("你好！我是Sunny！能听清我说话吗？我们一起学习吧！", 0.95);
+      }, 480);
+    }
+  });
 
   /* ---------- top bar ---------- */
   $("homeBtn").addEventListener("click", function(){ renderHome(); });
