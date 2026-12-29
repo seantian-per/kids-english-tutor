@@ -1006,8 +1006,51 @@
      line never jumps around while it is being read. */
   .read-tok{border-radius:.22em;
     transition:background-color .18s ease;}
-  .read-tok.now{background:#ffe9a8;}
+  .read-tok.now{background:#ffe066;}
   .book-page-text .read-tok{cursor:pointer;}
+  /* sentence-sync reading （绘本）: the sentence being spoken gets
+     a light wash, the exact character from a TTS boundary event
+     gets the strong highlight, finished sentences stay pale */
+  .book-page-text .read-tok.sent{background:#fff3bf;}
+  .book-page-text .read-tok.done{background:#eaffef;}
+  /* teach-slide 小互动 quiz buttons */
+  .teach-quiz{max-width:680px;margin:14px auto 4px;background:#fff6d8;
+    border:4px solid var(--ink);border-radius:24px;padding:14px 16px;
+    box-shadow:0 6px 0 rgba(37,48,77,.55);}
+  .teach-quiz-q{font-family:"Baloo 2",inherit;font-weight:800;
+    font-size:clamp(22px,4.8vw,30px);line-height:1.5;margin:0 0 10px;
+    text-align:center;}
+  .teach-quiz-row{display:flex;flex-wrap:wrap;gap:12px;
+    justify-content:center;}
+  .teach-quiz-btn{background:#fff;border:4px solid var(--ink);
+    border-radius:20px;padding:10px 22px;min-height:64px;
+    font-family:"Baloo 2",inherit;font-size:clamp(24px,5.5vw,34px);
+    font-weight:800;line-height:1.3;box-shadow:0 5px 0 rgba(37,48,77,.9);
+    transition:transform .12s ease;}
+  .teach-quiz-btn:hover:not([disabled]){transform:translateY(-3px);}
+  .teach-quiz-btn:active:not([disabled]){transform:translateY(3px);
+    box-shadow:0 2px 0 rgba(37,48,77,.9);}
+  .teach-quiz-btn.correct{background:#e4ffe9;animation:happyhop .55s ease;}
+  .teach-quiz-btn.wrong{background:#ffe9e9;animation:shake .45s ease;
+    opacity:.65;}
+  /* 数一数 / 听音选图 game grids */
+  .count-grid{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    max-width:760px;margin:0 auto;background:#fff;border:4px solid var(--ink);
+    border-radius:24px;padding:16px;box-shadow:0 6px 0 rgba(37,48,77,.55);}
+  .count-cell{width:72px;height:72px;border:3px solid #dbe4f5;
+    border-radius:18px;background:#f7faff;
+    font-size:44px;display:grid;place-items:center;padding:0;
+    transition:transform .12s ease;}
+  .count-cell:active:not([disabled]){transform:scale(.92);}
+  .count-cell.marked{background:#e4ffe9;border-color:var(--green);
+    box-shadow:0 0 0 4px rgba(255,201,60,.8);}
+  .count-cell.wrong{background:#ffe9e9;animation:shake .45s ease;
+    opacity:.55;}
+  .listen-grid .count-cell{width:110px;height:110px;font-size:72px;}
+  @media (max-width:560px){
+    .count-cell{width:58px;height:58px;font-size:36px;}
+    .listen-grid .count-cell{width:84px;height:84px;font-size:56px;}
+  }
   @media (prefers-reduced-motion:reduce){
     .read-tok{transition:none;}
   }
@@ -3622,8 +3665,9 @@
     readClearTimers();
     readPlan = null;
     Array.prototype.forEach.call(
-      document.querySelectorAll(".read-tok.now"),
-      function(el){ el.classList.remove("now"); });
+      document.querySelectorAll(".read-tok.now,.read-tok.sent"),
+      function(el){ el.classList.remove("now");
+        el.classList.remove("sent"); });
     if(clearDone)
       Array.prototype.forEach.call(
         document.querySelectorAll(".read-tok.done"),
@@ -3785,9 +3829,10 @@
     if(!readPlan) return;
     readClearTimers();
     Array.prototype.forEach.call(
-      document.querySelectorAll(".read-tok.now"),
+      document.querySelectorAll(".read-tok.now,.read-tok.sent"),
       function(el){
         el.classList.remove("now");
+        el.classList.remove("sent");
         el.classList.add("done");
       });
     readPlan = null;
@@ -8298,7 +8343,7 @@
     return '<div class="extra-head"><span class="extra-name">'
       + (gs ? "🍇 Grapeseed教材" : "🌈 RAZ分级阅读") + "</span>"
       + '<span class="extra-sub">'
-      + (gs ? "Unit 1–5 原创同级课程，Jennifer语音同步播放，和教材/RAZ并列，点一组开始"
+      + (gs ? "Unit 1–5 按书中顺序复述，Jennifer语音同步播放，和教材/RAZ并列，点一组开始"
             : "Basic Pronunciation + RAZ 分级阅读，和教材并列，点一组开始")
       + "</span></div>"
       + (GROUPS || []).filter(function(G){
@@ -8826,7 +8871,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261229-10";
+  var CHUNK_VERSION = "20261229-11";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -10372,6 +10417,93 @@
     if(!parts.length) parts.push({lang:"zh", t:text});
     return parts;
   }
+  /* ---------- sentence-sync highlight （绘本逐句跟读） ----------
+     Picture-book pages are read one sentence at a time: the next
+     sentence is only queued when the current one's utterance
+     ends, and the highlight is driven by the voice itself —
+     utterance onstart lights the whole sentence being spoken,
+     TTS boundary events move the strong highlight to the exact
+     character/word, onend marks the sentence done. No timer
+     estimates the pace, so the highlight cannot drift ahead of
+     or behind the voice; on voices that never fire boundary
+     events the sentence wash still tracks the audio exactly. */
+  function splitReadChunks(text){
+    var chunks = [], start = 0, i, ch;
+    function push(end){
+      var t = text.slice(start, end);
+      if(t.trim()) chunks.push({t:t, start:start, end:end});
+      start = end;
+    }
+    for(i = 0; i < text.length; i++){
+      ch = text.charAt(i);
+      if("\u3002\uff01\uff1f!?\u2026\uff1b;\n".indexOf(ch) > -1){
+        /* absorb closing quotes/brackets into the sentence */
+        var j = i + 1;
+        while(j < text.length
+            && "\u201d\u2019\u300d\u300f\uff09)\u300b".indexOf(
+                 text.charAt(j)) > -1) j++;
+        push(j); i = j - 1;
+      }
+    }
+    if(start < text.length) push(text.length);
+    /* very long sentences split at clause commas so the wash
+       still follows the voice closely */
+    var out = [];
+    chunks.forEach(function(c){
+      if(c.t.length <= 36){ out.push(c); return; }
+      var s0 = c.start, k;
+      for(k = c.start; k < c.end; k++){
+        var cc = text.charAt(k);
+        if((cc === "\uff0c" || cc === "\u3001" || cc === "\uff1a")
+            && k - s0 >= 10){
+          out.push({t:text.slice(s0, k + 1), start:s0, end:k + 1});
+          s0 = k + 1;
+        }
+      }
+      if(s0 < c.end)
+        out.push({t:text.slice(s0, c.end), start:s0, end:c.end});
+    });
+    return out.length ? out : [{t:text, start:0, end:text.length}];
+  }
+  /* align displayed tokens with spoken tokens, in order */
+  function readSyncTokens(el, text){
+    var elToks = readWrap(el), spToks = readTokenize(text);
+    var pairs = [], ei = 0;
+    spToks.forEach(function(st){
+      while(ei < elToks.length && elToks[ei].key !== st.key) ei++;
+      if(ei < elToks.length){
+        pairs.push({el:elToks[ei].el, start:st.start, end:st.end});
+        ei++;
+      }
+    });
+    return pairs;
+  }
+  function readSyncPaint(pairs, chunk, boundaryAt){
+    var firstEl = null;
+    pairs.forEach(function(pr){
+      pr.el.classList.remove("now");
+      pr.el.classList.remove("sent");
+      if(pr.start >= chunk.start && pr.start < chunk.end){
+        if(!firstEl) firstEl = pr.el;
+        if(boundaryAt === null || boundaryAt === undefined)
+          pr.el.classList.add("now"); /* whole sentence wash */
+        else if(pr.start <= boundaryAt
+            && boundaryAt < pr.end)
+          pr.el.classList.add("now"); /* exact boundary token */
+        else if(pr.end <= boundaryAt)
+          pr.el.classList.add("done");
+        else pr.el.classList.add("sent");
+      }else if(pr.end <= chunk.start){
+        pr.el.classList.add("done");
+      }
+    });
+    if(firstEl){
+      try{
+        if(firstEl.closest && firstEl.closest("#main"))
+          centerInView(firstEl, {});
+      }catch(e){}
+    }
+  }
   function speakZh(text, rate, onDone, opts){
     text = String(text || "");
     rate = rate || 0.95;
@@ -10429,45 +10561,146 @@
         : zhSpeechText(sg.t).length;
     });
     var started = false, retried = false;
+    /* sentence-sync mode （绘本）: one sentence queued at a time,
+       highlight driven by onstart / boundary / onend only */
+    var syncEl = (opts && opts.readEl) || null;
+    var sentenceSync = !!(syncEl && spokenText === text
+      && ((opts && opts.sentenceSync)
+        || (syncEl.classList
+          && syncEl.classList.contains("book-page-text"))));
+    var syncChunks = sentenceSync ? splitReadChunks(text) : null;
+    var syncPairs = sentenceSync
+      ? readSyncTokens(syncEl, text) : null;
+    if(sentenceSync && !syncPairs.length) sentenceSync = false;
+    var syncIdx = 0, syncPainted = -1;
+    function makeUtterance(sg, chunk, segOffset){
+      var u, spoken;
+      if(sg.lang === "en"){
+        spoken = sg.t.trim();
+        u = new SpeechSynthesisUtterance(spoken);
+        u.lang = accentLang();
+        u.volume = 1.0;
+        u.rate = Math.max(0.85, Math.min(1.0, rate));
+        u.pitch = 1.03;
+        if(voice
+            && (voice.lang || "").replace(/_/g, "-")
+                 .toLowerCase().indexOf("en") === 0)
+          u.voice = voice;
+      }else{
+        spoken = zhSpeechText(sg.t);
+        u = new SpeechSynthesisUtterance(spoken);
+        u.lang = "zh-CN"; /* always, even if no zh voice is installed */
+        u.volume = 1.0;
+        u.rate = rate;
+        u.pitch = 1.05;
+        /* only ever assign a Chinese voice to a Chinese segment */
+        if(zhVoice
+            && (zhVoice.lang || "").replace(/_/g, "-")
+                 .toLowerCase().indexOf("zh") === 0)
+          u.voice = zhVoice;
+      }
+      if(chunk){
+        /* boundary event: the voice itself says where it is —
+           light exactly that character/word, no timer guessing */
+        u.onboundary = function(e){
+          if(finished || seq !== speakSeq || !e
+              || typeof e.charIndex !== "number") return;
+          var at;
+          if(spoken.length === sg.t.length){
+            at = chunk.start + segOffset
+              + Math.min(e.charIndex, Math.max(0, sg.t.length - 1));
+          }else{
+            /* spoken form was rewritten （数字/拼音）: count the
+               spoken tokens before the boundary and light the
+               matching displayed token */
+            var n = readTokenize(
+              spoken.slice(0, e.charIndex)).length;
+            var toks = syncPairs.filter(function(pr){
+              return pr.start >= chunk.start + segOffset
+                && pr.start < chunk.start + segOffset + sg.t.length;
+            });
+            if(!toks.length) return;
+            at = toks[Math.min(n, toks.length - 1)].start;
+          }
+          /* snap punctuation boundaries back to the token just read */
+          var snapped = chunk.start;
+          syncPairs.forEach(function(pr){
+            if(pr.start >= chunk.start && pr.start <= at)
+              snapped = pr.start;
+          });
+          syncPainted = syncIdx;
+          readSyncPaint(syncPairs, chunk, snapped);
+        };
+      }else if(sg.lang !== "en" && segments.length === 1
+          && spoken.length === text.length){
+        /* boundary indices refer to the spoken text; only trust
+           them when it is identical to the displayed text */
+        u.onboundary = function(e){
+          if(e && typeof e.charIndex === "number")
+            readBoundary(text, e.charIndex);
+        };
+      }
+      return u;
+    }
+    function queueChunk(){
+      if(finished || seq !== speakSeq) return;
+      if(syncIdx >= syncChunks.length){ done(); return; }
+      var chunk = syncChunks[syncIdx];
+      var segs = splitMixedSpeech(chunk.t);
+      var offset = 0, advanced = false;
+      function advance(){
+        if(advanced || finished || seq !== speakSeq) return;
+        advanced = true;
+        /* this sentence is done; only now queue the next one,
+           so highlight and voice can never drift apart */
+        readSyncPaint(syncPairs,
+          {start:chunk.end, end:chunk.end}, null);
+        syncIdx++; syncPainted = -1;
+        if(syncIdx >= syncChunks.length) done();
+        else queueChunk();
+      }
+      try{
+        try{ window.speechSynthesis.resume(); }catch(e){}
+        segs.forEach(function(sg, idx){
+          var segOff = offset; offset += sg.t.length;
+          var u = makeUtterance(sg, chunk, segOff);
+          u.onstart = function(){
+            started = true;
+            if(seq === speakSeq && syncPainted !== syncIdx){
+              syncPainted = syncIdx;
+              readSyncPaint(syncPairs, chunk, null);
+            }
+          };
+          if(idx === segs.length - 1){
+            u.onend = advance; u.onerror = advance;
+          }
+          window.speechSynthesis.speak(u);
+        });
+      }catch(e){ advance(); return; }
+      /* a few voices never fire onstart: if the engine reports
+         it is speaking, light the sentence then — driven by
+         engine state, never by an estimated reading pace */
+      var myIdx = syncIdx;
+      setTimeout(function(){
+        if(finished || seq !== speakSeq || syncPainted === myIdx
+            || syncIdx !== myIdx) return;
+        try{
+          if(window.speechSynthesis.speaking){
+            started = true; syncPainted = myIdx;
+            readSyncPaint(syncPairs, chunk, null);
+          }
+        }catch(e){}
+      }, 700);
+    }
     function queueSegments(){
       if(finished || seq !== speakSeq) return;
+      if(sentenceSync){ queueChunk(); return; }
       try{
         /* a cancel() can leave the engine paused on some tablets */
         try{ window.speechSynthesis.resume(); }catch(e){}
         segments.forEach(function(sg, idx){
           var isLast = idx === segments.length - 1;
-          var u;
-          if(sg.lang === "en"){
-            u = new SpeechSynthesisUtterance(sg.t.trim());
-            u.lang = accentLang();
-            u.volume = 1.0;
-            u.rate = Math.max(0.85, Math.min(1.0, rate));
-            u.pitch = 1.03;
-            if(voice
-                && (voice.lang || "").replace(/_/g, "-")
-                     .toLowerCase().indexOf("en") === 0)
-              u.voice = voice;
-          }else{
-            var spoken = zhSpeechText(sg.t);
-            u = new SpeechSynthesisUtterance(spoken);
-            u.lang = "zh-CN"; /* always, even if no zh voice is installed */
-            u.volume = 1.0;
-            u.rate = rate;
-            u.pitch = 1.05;
-            /* only ever assign a Chinese voice to a Chinese segment */
-            if(zhVoice
-                && (zhVoice.lang || "").replace(/_/g, "-")
-                     .toLowerCase().indexOf("zh") === 0)
-              u.voice = zhVoice;
-            /* boundary indices refer to the spoken text; only trust
-               them when it is identical to the displayed text */
-            if(segments.length === 1
-                && spoken.length === text.length)
-              u.onboundary = function(e){
-                if(e && typeof e.charIndex === "number")
-                  readBoundary(text, e.charIndex);
-              };
-          }
+          var u = makeUtterance(sg, null, 0);
           u.onstart = function(){ started = true; };
           if(isLast){ u.onend = done; u.onerror = done; }
           window.speechSynthesis.speak(u);
@@ -11399,7 +11632,7 @@
       + "兑换后余额相应减少，时长存入放松银行、没用完长期保留。"
       + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（两天共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用）；娱乐页有工作日星星进度条。"
       + "使用时长限制：整个App前台使用时间工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时（test账户不限时）；今日已用时长显示在娱乐页。"
-      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–5，Jennifer语音）三者并列，数学教材与基础教学并列，语文教材与绘本阅读并列，娱乐里游戏（15个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有15个，新增找不同（左右两图找3处不同）、Sunny躲猫猫（方向+冷热提示）和接星星（拖动篮子接星星月亮）。"
+      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–5共60节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学新增生活应用题、两步应用题、跳着数数、单数双数、估一估、乘除应用题，讲解页有小互动答题，默认/挑战每课12题），语文教材与绘本阅读并列（绘本逐句播放、高亮跟随声音），娱乐里游戏（17个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有17个，新增数一数大挑战（点数图片选数字）和听音选图（听英语单词点图画）。"
       + "累计获得、已兑换时长与已用秒数都随账号同步到云端，换设备不丢失。"
       + "玩内置游戏、看家里动画时倒计时运行，切到后台暂停，"
       + "时间用完自动暂停并锁定，可再兑换或去学习。「家里动画」来自家里的"
