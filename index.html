@@ -2041,6 +2041,67 @@
     .user-bar .who{flex:none;font-size:18px;}
     .user-bar .home-stars{flex:none;font-size:15px;}
   }
+  /* ---------- fold hierarchy: 项目 -> 年级 -> 学期/单元 ----------
+     Picking a level folds it back to one slim bar (the current
+     choice + ▾) so it stops taking screen space, and opens the
+     next level. Tapping the bar re-expands that level; tapping
+     the bar again, or picking an option, folds it back. The
+     first page is the exception: all six tiles stay big there
+     and no bar shows (body.at-picker / .subject-fold.picker). */
+  .subject-fold{margin-bottom:14px;}
+  .grade-fold{margin-bottom:14px;}
+  .fold-bar{display:flex;align-items:center;gap:12px;width:100%;
+    text-align:left;border:4px solid var(--ink);border-radius:999px;
+    background:rgba(255,255,255,.94);padding:8px 18px 8px 16px;
+    box-shadow:0 5px 0 rgba(37,48,77,.9);font:inherit;cursor:pointer;
+    min-height:60px;transition:transform .12s ease;}
+  .fold-bar:active{transform:translateY(3px);
+    box-shadow:0 2px 0 rgba(37,48,77,.9);}
+  .fold-bar:focus-visible{outline:4px solid rgba(255,201,60,.9);
+    outline-offset:3px;}
+  .fold-bar .fb-ico{font-size:32px;line-height:1.15;flex:none;}
+  .fold-bar .fb-main{display:flex;flex-direction:column;flex:1 1 auto;
+    min-width:0;}
+  .fold-bar .fb-name{font-family:"Baloo 2",inherit;font-size:25px;
+    font-weight:800;line-height:1.45;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  .fold-bar .fb-sub{font-size:14px;font-weight:900;color:#54617f;
+    line-height:1.35;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;}
+  .fold-bar .fb-chev{flex:none;width:38px;height:38px;border-radius:50%;
+    border:3px solid var(--ink);background:#fff;display:flex;
+    align-items:center;justify-content:center;font-size:20px;
+    font-weight:900;line-height:1;transition:transform .25s ease;}
+  .subject-fold.open .subject-bar .fb-chev,
+  .grade-fold.open .grade-bar-head .fb-chev{transform:rotate(180deg);}
+  .subject-bar.english{background:#fff3d6;}
+  .subject-bar.math{background:#dff4ff;}
+  .subject-bar.chinese{background:#ffe7f1;}
+  .subject-bar.books{background:#efe9ff;}
+  .subject-bar.games{background:#ffe0ec;}
+  .subject-bar.cartoons{background:#dcf7e3;}
+  .grade-bar-head{background:#fff6d8;}
+  .subject-fold.picker .subject-bar{display:none;}
+  .subject-fold:not(.open):not(.picker) .subject-switch{display:none;}
+  .subject-fold .subject-switch{margin:12px 0 2px;}
+  .grade-fold:not(.open) .grade-fold-body{display:none;}
+  .grade-fold-body{padding-top:12px;}
+  .subject-fold.open:not(.picker) .subject-switch,
+  .grade-fold.open .grade-fold-body{animation:foldIn .22s ease;}
+  @keyframes foldIn{from{opacity:0;transform:translateY(-6px);}}
+  @media (prefers-reduced-motion:reduce){
+    .subject-fold.open:not(.picker) .subject-switch,
+    .grade-fold.open .grade-fold-body{animation:none;}
+    .fold-bar,.fold-bar .fb-chev{transition:none;}
+  }
+  @media (max-width:640px){
+    .fold-bar{gap:9px;padding:7px 12px 7px 13px;min-height:56px;
+      border-width:3px;}
+    .fold-bar .fb-ico{font-size:27px;}
+    .fold-bar .fb-name{font-size:22px;}
+    .fold-bar .fb-sub{font-size:12.5px;}
+    .fold-bar .fb-chev{width:34px;height:34px;font-size:18px;}
+  }
 </style>
 </head>
 <body class="at-home">
@@ -6993,6 +7054,59 @@
     if(Object.prototype.hasOwnProperty.call(groupOpen, G.id)) return !!groupOpen[G.id];
     return idx === 0; /* first group open by default, the rest folded */
   }
+  /* fold hierarchy （项目 -> 年级 -> 学期/单元）: choosing a level
+     folds it back to one slim bar so it stops taking screen
+     space and opens the next level; tapping the bar (the current
+     项目 / 年级 character) re-expands it. In-memory only: the
+     first page always starts with the six tiles expanded, and
+     picking a 项目 always lands with the 年级 options expanded. */
+  var subjectFoldOpen = false;
+  var gradeFoldOpen = true;
+  function paintFoldBars(root){
+    var scope = root || document;
+    Array.prototype.forEach.call(
+      scope.querySelectorAll(".subject-fold"), function(fold){
+        var open = fold.classList.contains("picker")
+          || subjectFoldOpen;
+        fold.classList.toggle("open", open);
+        var bar = fold.querySelector("[data-subject-toggle]");
+        if(bar) bar.setAttribute("aria-expanded",
+          open ? "true" : "false");
+      });
+    Array.prototype.forEach.call(
+      scope.querySelectorAll(".grade-fold"), function(fold){
+        fold.classList.toggle("open", gradeFoldOpen);
+        var bar = fold.querySelector("[data-grade-toggle]");
+        if(bar) bar.setAttribute("aria-expanded",
+          gradeFoldOpen ? "true" : "false");
+      });
+  }
+  /* picking a 年级 auto-expands the next level: that grade's
+     first semester and its first unit, even if they were folded
+     away on a previous visit */
+  function expandFirstTextbook(subject, grade, root){
+    var semKey = "tb:" + subject
+      + (subject === "math" ? ":" + mathEdition() : "")
+      + ":" + grade + ":0";
+    groupOpen[semKey] = true;
+    groupOpen[semKey + ":0"] = true;
+    try{
+      window.localStorage.setItem("sunny-groups-open",
+        JSON.stringify(groupOpen));
+    }catch(e){}
+    if(!root) return;
+    var sem = root.querySelector(".panel.semester");
+    if(!sem) return;
+    sem.classList.add("open");
+    var semHead = sem.querySelector(".sem-head");
+    if(semHead) semHead.setAttribute("aria-expanded", "true");
+    var unit = sem.querySelector(".unit");
+    if(unit){
+      unit.classList.add("open");
+      var unitHead = unit.querySelector(".unit-head");
+      if(unitHead) unitHead.setAttribute("aria-expanded", "true");
+    }
+  }
   /* textbook listings live in each column chunk:
      TEXTBOOK.english / .math / .mathBSD / .chinese */
   var TEXTBOOK = {};
@@ -7104,7 +7218,28 @@
         + '<span class="e-sub">北京师范大学出版社 · 一至六年级</span>'
         + "</span></button></div>";
     }
-    return editionBar
+    /* folded state: one slim bar with the current 年级; tapping
+       it expands the edition + grade options, picking a grade
+       folds it back and expands the semester/unit below */
+    var headName = subject === "chinese"
+      ? rubyHTML(GRADE_NAMES[grade - 1])
+      : GRADE_NAMES[grade - 1]
+        + (subject === "english" ? " Grade " + grade : "");
+    var headSub = esc(tbBook(subject).book)
+      + " · 点一下换年级" + (subject === "math" ? "和版本" : "");
+    return '<div class="grade-fold'
+      + (gradeFoldOpen ? " open" : "") + '">'
+      + '<button type="button" class="fold-bar grade-bar-head" '
+      + 'data-grade-toggle aria-expanded="' + gradeFoldOpen
+      + '" aria-label="当前年级：' + GRADE_NAMES[grade - 1] + "，"
+      + esc(tbBook(subject).book)
+      + '。点一下展开或收起年级选项">'
+      + '<span class="fb-ico" aria-hidden="true">🎒</span>'
+      + '<span class="fb-main"><span class="fb-name">' + headName
+      + '</span><span class="fb-sub">' + headSub + "</span></span>"
+      + '<span class="fb-chev" aria-hidden="true">▾</span></button>'
+      + '<div class="grade-fold-body">'
+      + editionBar
       + '<div class="grade-bar" role="group" aria-label="选择年级">'
       + btns + "</div>"
       + '<p class="book-line">📚 '
@@ -7117,7 +7252,8 @@
           : GRADE_NAMES[grade - 1])
       + "</p>"
       + '<p class="approx-note">📚 目录顺序近似对齐课本'
-      + "（一年级上册已按课本目录对齐，其余学期可能与课本略有出入）</p>";
+      + "（一年级上册已按课本目录对齐，其余学期可能与课本略有出入）</p>"
+      + "</div></div>";
   }
   function tbRowHTML(subject, id, idx, doneMap, histMap){
     var key = tbDoneKey(subject, id);
@@ -7238,11 +7374,24 @@
     }).join("");
   }
   function bindTextbook(root, subject){
+    /* the 年级 bar: tap to expand the grade options, tap again
+       to fold them back without changing the grade */
+    Array.prototype.forEach.call(
+      root.querySelectorAll("[data-grade-toggle]"), function(btn){
+        btn.addEventListener("click", function(){
+          gradeFoldOpen = !gradeFoldOpen;
+          paintFoldBars(root);
+          ding();
+        });
+      });
     Array.prototype.forEach.call(root.querySelectorAll("[data-edition]"),
       function(btn){
         btn.addEventListener("click", function(){
           var ed = btn.getAttribute("data-edition");
-          if(ed === mathEdition()) return;
+          /* 版本 is part of the 年级 level: picking it keeps the
+             grade options expanded as the next step */
+          gradeFoldOpen = true;
+          if(ed === mathEdition()){ paintFoldBars(root); return; }
           setMathEdition(ed);
           ding();
           renderHome();
@@ -7252,7 +7401,19 @@
       function(btn){
         btn.addEventListener("click", function(){
           var g = parseInt(btn.getAttribute("data-grade"), 10);
-          if(g === selectedGrade(subject)) return;
+          /* picked: fold the grade options back to the slim bar
+             and auto-expand the next level (first semester +
+             first unit of that grade) */
+          gradeFoldOpen = false;
+          if(g === selectedGrade(subject)){
+            expandFirstTextbook(subject, g, root);
+            paintFoldBars(root);
+            ding();
+            var bar = root.querySelector("[data-grade-toggle]");
+            if(bar) bar.focus({preventScroll:true});
+            return;
+          }
+          expandFirstTextbook(subject, g, null);
           setSelectedGrade(subject, g);
           ding();
           renderHome();
@@ -7451,6 +7612,10 @@
      Home button returns to from anywhere. */
   function renderStartPage(){
     parentPageOpen = false;
+    /* first page: six tiles expanded; the fold bars only appear
+       after the child picks a 项目 */
+    subjectFoldOpen = false;
+    gradeFoldOpen = true;
     state.repeatMult = 1; state.repeatCount = 0;
     state.repeatCredit = 0; state.lessonKey = "";
     state.repeatDiff = "default";
@@ -9058,7 +9223,31 @@
     var books = !picking && state.subject === "books";
     var games = !picking && state.subject === "games";
     var cartoons = !picking && state.subject === "cartoons";
-    return '<div class="subject-switch" role="group" '
+    /* once a 项目 is picked the six tiles fold back to this slim
+       bar (current 项目 + ▾); tapping it re-expands the tiles.
+       On the first page the bar hides and the tiles stay big. */
+    var meta = {
+      english:["🔤", "英语", "English"],
+      math:["🧮", "数学", "Math"],
+      chinese:["📖", "语文", "Chinese"],
+      books:["🌈", "绘本", "Books"],
+      games:["🎮", "游戏", "Games"],
+      cartoons:["📺", "动画片", "Cartoons"]
+    }[state.subject] || ["🔤", "英语", "English"];
+    return '<div class="subject-fold'
+      + (picking ? " picker open" : subjectFoldOpen ? " open" : "")
+      + '">'
+      + '<button type="button" class="fold-bar subject-bar '
+      + state.subject + '" data-subject-toggle aria-expanded="'
+      + (picking || subjectFoldOpen)
+      + '" aria-label="当前项目：' + meta[1] + " " + meta[2]
+      + '。点一下展开或收起六个项目">'
+      + '<span class="fb-ico" aria-hidden="true">' + meta[0]
+      + '</span><span class="fb-main"><span class="fb-name">'
+      + rubyHTML(meta[1]) + '</span><span class="fb-sub">'
+      + meta[2] + " · 点一下换项目</span></span>"
+      + '<span class="fb-chev" aria-hidden="true">▾</span></button>'
+      + '<div class="subject-switch" role="group" '
       + 'aria-label="选择科目 Choose a subject">'
       + '<button type="button" class="subject-btn english" data-subject="english"'
       + ' aria-pressed="' + english
@@ -9090,23 +9279,64 @@
       + ' aria-pressed="' + cartoons + '" aria-label="动画片 Cartoons">'
       + '<span class="s-ico" aria-hidden="true">📺</span>'
       + '<span class="s-main"><span class="s-name">' + rubyHTML("动画片") + '</span>'
-      + '<span class="s-en">Cartoons</span></span></button></div>';
+      + '<span class="s-en">Cartoons</span></span></button></div></div>';
   }
   function bindSubjectSwitcher(root){
+    /* the 项目 bar: tap to expand the six tiles, tap again to
+       fold them back without changing the column */
+    Array.prototype.forEach.call(
+      root.querySelectorAll("[data-subject-toggle]"), function(btn){
+        btn.addEventListener("click", function(){
+          subjectFoldOpen = !subjectFoldOpen;
+          paintFoldBars(root);
+          ding();
+        });
+      });
     Array.prototype.forEach.call(root.querySelectorAll("[data-subject]"),
       function(btn){
         btn.addEventListener("click", function(){
           var subject = btn.getAttribute("data-subject");
           ding();
-          /* on the first page every tile enters its column,
-             including the remembered one */
-          if(subject === state.subject
-              && !document.body.classList.contains("at-picker")) return;
+          var picking = document.body.classList
+            .contains("at-picker");
+          /* picked: the six tiles fold back to the slim bar and
+             the next level auto-expands （年级 options for 英语 /
+             数学 / 语文； the column content itself for 绘本 /
+             游戏 / 动画片） */
+          subjectFoldOpen = false;
+          gradeFoldOpen = true;
+          /* re-picking the current column on its own home just
+             folds / expands in place — no reload, no repeated
+             greeting. From the first page, the parent page, a
+             loading / error / relax-lock screen it enters the
+             column properly. */
+          if(subject === state.subject && !picking
+              && !parentPageOpen
+              && !root.querySelector(
+                   ".chunk-loading[role='alert'], .relax-lock")){
+            paintFoldBars(root);
+            var bar = root.querySelector("[data-subject-toggle]");
+            if(bar) bar.focus({preventScroll:true});
+            return;
+          }
           setSubject(subject);
           renderHome();
         });
       });
   }
+  /* choosing the next level down (a lesson, book or game) also
+     folds the 项目 / 年级 bars, so coming back to the column
+     home lands on the content, not on the option tiles */
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    if(t && t.closest && t.closest(
+        "[data-lesson],[data-zh-lesson],[data-book],"
+        + "[data-relax-game],[data-todo-zh],[data-todo-text],"
+        + "#homeCartoonBtn")){
+      subjectFoldOpen = false;
+      gradeFoldOpen = false;
+    }
+  }, true);
 
   /* Chinese praise / gentle encouragement, never the same twice.
      Praise is per subject: math lines （算得真快 / 数学小明星） must
@@ -9457,7 +9687,7 @@
     main.innerHTML =
       subjectSwitcherHTML()
       + zhUserBarHTML()
-      + '<section class="panel finish" aria-label="放松时间用完了">'
+      + '<section class="panel finish relax-lock" aria-label="放松时间用完了">'
       + '<span class="trophy" aria-hidden="true">🔒</span>'
       + "<h2>放松时间用完啦</h2>"
       + '<p class="sub">已兑换时长累计 <b>' + redeemedMinutes()
@@ -9488,6 +9718,8 @@
       function(btn){
         btn.addEventListener("click", function(){
           ding();
+          subjectFoldOpen = false;
+          gradeFoldOpen = true;
           setSubject(btn.getAttribute("data-earn"));
           renderHome();
         });
@@ -9828,6 +10060,8 @@
       function(btn){
         btn.addEventListener("click", function(){
           ding();
+          subjectFoldOpen = false;
+          gradeFoldOpen = true;
           setSubject(btn.getAttribute("data-earn"));
           renderHome();
         });
@@ -10251,6 +10485,7 @@
     get ensureAudio(){return ensureAudio},set ensureAudio(v){ensureAudio=v},
     get ensureMic(){return ensureMic},set ensureMic(v){ensureMic=v},
     get esc(){return esc},set esc(v){esc=v},
+    get expandFirstTextbook(){return expandFirstTextbook},set expandFirstTextbook(v){expandFirstTextbook=v},
     get explainAdd(){return explainAdd},set explainAdd(v){explainAdd=v},
     get explainSub(){return explainSub},set explainSub(v){explainSub=v},
     get fetchTTS(){return fetchTTS},set fetchTTS(v){fetchTTS=v},
@@ -10319,6 +10554,7 @@
     get gentle(){return gentle},set gentle(v){gentle=v},
     get giftStars(){return giftStars},set giftStars(v){giftStars=v},
     get gradeBarHTML(){return gradeBarHTML},set gradeBarHTML(v){gradeBarHTML=v},
+    get gradeFoldOpen(){return gradeFoldOpen},set gradeFoldOpen(v){gradeFoldOpen=v},
     get gradeKeyFor(){return gradeKeyFor},set gradeKeyFor(v){gradeKeyFor=v},
     get grantStars(){return grantStars},set grantStars(v){grantStars=v},
     get graphemeCost(){return graphemeCost},set graphemeCost(v){graphemeCost=v},
@@ -10448,6 +10684,7 @@
     get paintPwaInstall(){return paintPwaInstall},set paintPwaInstall(v){paintPwaInstall=v},
     get paintRecordBtn(){return paintRecordBtn},set paintRecordBtn(v){paintRecordBtn=v},
     get paintRelaxClocks(){return paintRelaxClocks},set paintRelaxClocks(v){paintRelaxClocks=v},
+    get paintFoldBars(){return paintFoldBars},set paintFoldBars(v){paintFoldBars=v},
     get paintStarPill(){return paintStarPill},set paintStarPill(v){paintStarPill=v},
     get paintSubjectChrome(){return paintSubjectChrome},set paintSubjectChrome(v){paintSubjectChrome=v},
     get paintUsageBanner(){return paintUsageBanner},set paintUsageBanner(v){paintUsageBanner=v},
@@ -10691,6 +10928,7 @@
     get stripPinyinTone(){return stripPinyinTone},set stripPinyinTone(v){stripPinyinTone=v},
     get stripPunct(){return stripPunct},set stripPunct(v){stripPunct=v},
     get subjectDifficultyHTML(){return subjectDifficultyHTML},set subjectDifficultyHTML(v){subjectDifficultyHTML=v},
+    get subjectFoldOpen(){return subjectFoldOpen},set subjectFoldOpen(v){subjectFoldOpen=v},
     get subjectKeyFor(){return subjectKeyFor},set subjectKeyFor(v){subjectKeyFor=v},
     get subjectRuby(){return subjectRuby},set subjectRuby(v){subjectRuby=v},
     get subjectSwitcherHTML(){return subjectSwitcherHTML},set subjectSwitcherHTML(v){subjectSwitcherHTML=v},
