@@ -1669,6 +1669,20 @@
   /* long sentence options: smaller type so they stay one line */
   body.in-lesson .panel.zh-q .q-choices:not(.cols-3):not(.cols-4) .q-choice{
     font-size:clamp(21px,min(4.4dvh,7.2vw),34px);}
+  /* landscape （横版）: four options always sit in one row across
+     the panel — long sentence options included, not just the
+     short .cols-4 ones. The type scales with viewport width so
+     a long option （因为下雨了） still fits its quarter-width card
+     on one line instead of wrapping. Portrait keeps 2 x 2. */
+  @media (orientation:landscape) and (min-width:700px){
+    body.in-lesson .panel.zh-q
+      .q-choices:has(> .q-choice:nth-child(4):last-child){
+      grid-template-columns:repeat(4,minmax(0,1fr));max-width:1180px;}
+    body.in-lesson .panel.zh-q
+      .q-choices:not(.cols-4):has(> .q-choice:nth-child(4):last-child)
+      > .q-choice{
+      font-size:clamp(19px,2.4vw,34px);padding:6px 4px;}
+  }
   body.subject-chinese.in-lesson .panel.zh-q .feedback{line-height:1.6;}
   body.in-lesson .panel.zh-q .heard-text{font-size:15px;}
   body.in-lesson .panel.zh-q .q-explain{margin-top:10px;
