@@ -290,10 +290,15 @@
     paintSubjectChrome();
     var cfg = ZH_SUBJECTS[subject];
     var greetName = childName();
-    sayZh("你好！我是 Sunny！", cfg.greetingText,
-      greetName
-        ? cfg.greetingSpeak.replace("你好！", "你好，" + greetName + "！")
-        : cfg.greetingSpeak);
+    if(subject === "chinese" && chineseTrack === "books")
+      sayZh("绘本时间！🌈",
+        "选一本绘本，Sunny读给你听！",
+        "绘本时间！选一本绘本，点读每一页，Sunny读给你听！");
+    else
+      sayZh("你好！我是 Sunny！", cfg.greetingText,
+        greetName
+          ? cfg.greetingSpeak.replace("你好！", "你好，" + greetName + "！")
+          : cfg.greetingSpeak);
     var doneMap = readDone();
     var sections = badgeLegendHTML(subject === "chinese")
       + gradeBarHTML(subject, doneMap)
