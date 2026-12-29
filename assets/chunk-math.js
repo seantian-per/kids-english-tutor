@@ -848,15 +848,40 @@
   /* grade gates the operations: 一年级 only 加减 (buyTotal is
      solved as repeated addition, no 平均分/除法); 乘法 and 除法
      start in 二年级上册, so only grade >= 2 sees × / ÷ here */
-  genWordQ = function genWordQ(R, diff, grade){
+  /* mode: undefined = mixed pool, "life" = everyday-life
+     problems, "twostep" = two-step problems （两步应用题） */
+  genWordQ = function genWordQ(R, diff, grade, mode){
     var name = pickOne(MATH_NAMES);
-    var type = pickOne(diff === "easy"
-      ? ["buyTotal", "haveMore", "left", "compare"]
-      : grade >= 2
-        ? ["buyTotal", "change", "left", "compare", "share",
-           "needMore", "queue", "twoStep"]
-        : ["buyTotal", "change", "haveMore", "left", "compare",
-           "needMore", "queue", "twoStep"]);
+    var pool;
+    if(mode === "life")
+      pool = diff === "easy"
+        ? ["together", "fewer", "busRide", "pagesLeft",
+           "buyTwo", "haveMore", "left"]
+        : ["together", "fewer", "busRide", "pagesLeft", "buyTwo",
+           "lengthDiff", "ageIn", "plantGrow", "timeLeft",
+           "haveMore", "left", "needMore"];
+    else if(mode === "twostep")
+      pool = diff === "easy"
+        ? ["twoStep", "busTwo", "readTwo"]
+        : grade >= 2
+          ? ["twoStep", "busTwo", "buyChangeTwo", "readTwo",
+             "shareLeft", "eachExtra", "queue"]
+          : ["twoStep", "busTwo", "buyChangeTwo", "readTwo",
+             "queue", "eachExtraAdd"];
+    else
+      pool = diff === "easy"
+        ? ["buyTotal", "haveMore", "left", "compare", "together",
+           "fewer", "busRide", "pagesLeft"]
+        : grade >= 2
+          ? ["buyTotal", "change", "left", "compare", "share",
+             "needMore", "queue", "twoStep", "together", "fewer",
+             "busRide", "buyTwo", "groupsOf", "saveWeeks",
+             "rows", "eachExtra", "lengthDiff", "timeLeft"]
+          : ["buyTotal", "change", "haveMore", "left", "compare",
+             "needMore", "queue", "twoStep", "together", "fewer",
+             "busRide", "buyTwo", "lengthDiff", "pagesLeft",
+             "ageIn", "plantGrow"];
+    var type = pickOne(pool);
     var a, b, ans, text, explain, pic;
     if(type === "buyTotal"){
       var item = pickOne([
@@ -921,6 +946,148 @@
         + "人，这一队一共有多少人？";
       explain = ["别忘了把" + name + "自己也算上",
         a + "+" + b + "+1=" + ans, "一共" + ans + "人"];
+    }else if(type === "together"){
+      var thing = pickOne([
+        {n:"小鸟", ico:"🐦", u:"只"}, {n:"金鱼", ico:"🐠", u:"条"},
+        {n:"气球", ico:"🎈", u:"个"}, {n:"积木", ico:"🧱", u:"块"}]);
+      a = ri(2, R - 1); b = ri(1, R - a); ans = a + b; pic = thing.ico;
+      text = "左边有" + a + thing.u + thing.n + "，右边有" + b
+        + thing.u + "，一共有多少" + thing.u + thing.n + "？";
+      explain = ["把左边和右边的合起来，用加法",
+        a + "+" + b + "=" + ans,
+        "一共有" + ans + thing.u + thing.n];
+    }else if(type === "fewer"){
+      a = ri(3, R); b = ri(1, a - 1); ans = a - b; pic = "⭐";
+      text = name + "有" + a + "颗星星贴纸，小红有" + b
+        + "颗，小红比" + name + "少多少颗？";
+      explain = ["求少多少，用减法",
+        a + "-" + b + "=" + ans, "小红比" + name + "少" + ans + "颗"];
+    }else if(type === "busRide"){
+      pic = "🚌";
+      if(Math.random() < 0.5){
+        a = ri(2, R - 1); b = ri(1, R - a); ans = a + b;
+        text = "公交车上原来有" + a + "人，到站又上来了" + b
+          + "人，现在车上有多少人？";
+        explain = ["上来以后变多了，用加法",
+          a + "+" + b + "=" + ans, "现在车上有" + ans + "人"];
+      }else{
+        a = ri(3, R); b = ri(1, a - 1); ans = a - b;
+        text = "公交车上原来有" + a + "人，到站下去了" + b
+          + "人，现在车上还有多少人？";
+        explain = ["下去以后变少了，用减法",
+          a + "-" + b + "=" + ans, "现在车上还有" + ans + "人"];
+      }
+    }else if(type === "pagesLeft"){
+      a = ri(5, R); b = ri(1, a - 1); ans = a - b; pic = "📖";
+      text = "一本绘本有" + a + "页，" + name + "已经看了" + b
+        + "页，还剩多少页没看？";
+      explain = ["还剩的 = 一共的 - 已经看的",
+        a + "-" + b + "=" + ans, "还剩" + ans + "页没看"];
+    }else if(type === "buyTwo"){
+      var goods = pickOne([
+        ["一支铅笔", "一块橡皮", "✏️"], ["一个苹果", "一个橘子", "🍎"],
+        ["一本本子", "一支笔", "📓"], ["一瓶牛奶", "一个面包", "🥛"]]);
+      a = ri(1, R - 1); b = ri(1, R - a); ans = a + b; pic = goods[2];
+      text = name + "买" + goods[0] + "花了" + a + "元，买"
+        + goods[1] + "花了" + b + "元，一共花了多少元？";
+      explain = ["把两样东西的钱合起来，用加法",
+        a + "+" + b + "=" + ans, "一共花了" + ans + "元"];
+    }else if(type === "lengthDiff"){
+      a = ri(4, R); b = ri(1, a - 1); ans = a - b; pic = "🎀";
+      text = "红丝带长" + a + "厘米，蓝丝带长" + b
+        + "厘米，红丝带比蓝丝带长多少厘米？";
+      explain = ["求长多少，用减法",
+        a + "-" + b + "=" + ans, "红丝带比蓝丝带长" + ans + "厘米"];
+    }else if(type === "ageIn"){
+      a = ri(5, 9); b = ri(1, Math.max(1, Math.min(10, R - a))); ans = a + b;
+      pic = "🎂";
+      text = name + "今年" + a + "岁，再过" + b + "年，"
+        + name + "多少岁？";
+      explain = ["再过几年，岁数就加几",
+        a + "+" + b + "=" + ans, "再过" + b + "年，" + name + ans + "岁"];
+    }else if(type === "plantGrow"){
+      a = ri(2, R - 1); b = ri(1, R - a); ans = a + b; pic = "🌱";
+      text = "小苗原来高" + a + "厘米，又长高了" + b
+        + "厘米，现在小苗高多少厘米？";
+      explain = ["长高以后变高了，用加法",
+        a + "+" + b + "=" + ans, "现在小苗高" + ans + "厘米"];
+    }else if(type === "timeLeft"){
+      a = ri(5, R); b = ri(1, a - 1); ans = a - b; pic = "⏰";
+      text = name + "写作业要用" + a + "分钟，已经写了" + b
+        + "分钟，还要写多少分钟？";
+      explain = ["还要写的 = 一共要用的 - 已经写的",
+        a + "-" + b + "=" + ans, "还要写" + ans + "分钟"];
+    }else if(type === "groupsOf" || type === "rows"
+        || type === "saveWeeks"){
+      a = ri(2, 6); b = ri(2, Math.max(2, Math.floor(R / a)));
+      ans = a * b;
+      if(type === "groupsOf"){
+        pic = "🍬";
+        text = "有" + a + "袋糖，每袋" + b + "颗，一共有多少颗糖？";
+        explain = [a + "袋，每袋" + b + "颗，就是" + a + "个" + b,
+          b + "×" + a + "=" + ans, "一共有" + ans + "颗糖"];
+      }else if(type === "rows"){
+        pic = "🪑";
+        text = "教室里有" + a + "排椅子，每排" + b
+          + "把，一共有多少把椅子？";
+        explain = [a + "排，每排" + b + "把，就是" + a + "个" + b,
+          b + "×" + a + "=" + ans, "一共有" + ans + "把椅子"];
+      }else{
+        pic = "🐷";
+        text = name + "每周攒" + b + "元，攒" + a
+          + "周，一共能攒多少元？";
+        explain = [a + "周，每周" + b + "元，就是" + a + "个" + b,
+          b + "×" + a + "=" + ans, "一共能攒" + ans + "元"];
+      }
+    }else if(type === "eachExtra" || type === "eachExtraAdd"){
+      a = ri(2, 5); b = ri(2, Math.max(2, Math.floor((R - 2) / a)));
+      var extra = ri(1, Math.max(1, R - a * b));
+      ans = a * b + extra; pic = "🍎";
+      text = "有" + a + "盘苹果，每盘" + b + "个，盘子外面还有"
+        + extra + "个，一共有多少个苹果？";
+      explain = grade >= 2
+        ? ["先算盘子里的：" + b + "×" + a + "=" + (a * b),
+           "再加上外面的：" + (a * b) + "+" + extra + "=" + ans,
+           "一共有" + ans + "个苹果"]
+        : ["先算盘子里的：" + a + "个" + b + "相加是" + (a * b),
+           "再加上外面的：" + (a * b) + "+" + extra + "=" + ans,
+           "一共有" + ans + "个苹果"];
+    }else if(type === "busTwo"){
+      a = ri(5, R); b = ri(1, a - 2);
+      var c2 = ri(1, Math.max(1, R - (a - b)));
+      ans = a - b + c2; pic = "🚌";
+      text = "公交车上原来有" + a + "人，到站下去了" + b
+        + "人，又上来了" + c2 + "人，现在车上有多少人？";
+      explain = ["先算下去后剩多少：" + a + "-" + b + "=" + (a - b),
+        "再算上来以后：" + (a - b) + "+" + c2 + "=" + ans,
+        "现在车上有" + ans + "人"];
+    }else if(type === "buyChangeTwo"){
+      var pay2 = R >= 50 ? 50 : 20;
+      a = ri(2, Math.floor(pay2 / 2)); b = ri(1, pay2 - a - 1);
+      ans = pay2 - a - b; pic = "💰";
+      text = name + "买一本书花了" + a + "元，买一支笔花了" + b
+        + "元，付了" + pay2 + "元，应找回多少元？";
+      explain = ["先算一共花了多少：" + a + "+" + b + "=" + (a + b),
+        "再算找回多少：" + pay2 + "-" + (a + b) + "=" + ans,
+        "应找回" + ans + "元"];
+    }else if(type === "readTwo"){
+      a = ri(8, R); b = ri(1, a - 3);
+      var c3 = ri(1, a - b - 1); ans = a - b - c3; pic = "📚";
+      text = "一本书有" + a + "页，" + name + "上午看了" + b
+        + "页，下午看了" + c3 + "页，还剩多少页没看？";
+      explain = ["先算上午看完还剩：" + a + "-" + b + "=" + (a - b),
+        "再算下午看完还剩：" + (a - b) + "-" + c3 + "=" + ans,
+        "还剩" + ans + "页没看"];
+    }else if(type === "shareLeft"){
+      a = ri(2, 5);
+      b = ri(2, Math.max(2, Math.floor((R - 2) / a)));
+      var total = a * b + ri(1, Math.max(1, R - a * b));
+      ans = total - a * b; pic = "🍓";
+      text = "有" + total + "颗草莓，分给" + a + "个小朋友，"
+        + "每人分" + b + "颗，还剩多少颗？";
+      explain = ["先算分出去多少：" + b + "×" + a + "=" + (a * b),
+        "再算还剩多少：" + total + "-" + (a * b) + "=" + ans,
+        "还剩" + ans + "颗"];
     }else{ /* twoStep */
       a = ri(3, R); b = ri(1, a - 1);
       var c = ri(1, R - (a - b)); ans = a - b + c; pic = "📚";
@@ -931,6 +1098,113 @@
         "现在有" + ans + "本书"];
     }
     return mq({text:text, value:ans, pic:pic, explain:explain});
+  };
+
+  /* 跳着数数： 2个2个、5个5个、10个10个往后数 */
+  genSkipCountQ = function genSkipCountQ(R, diff){
+    var step = pickOne(diff === "easy" ? [2, 5] : [2, 3, 5, 10]);
+    var start = step * ri(1, 4);
+    var seq = [start, start + step, start + step * 2];
+    var ans = start + step * 3;
+    if(Math.random() < 0.4 && start > step){
+      seq = [start + step * 3, start + step * 2, start + step];
+      ans = start;
+      return mq({text:seq.join("，") + "，□，接着往前数，□里填几？",
+        big:true, value:ans, pic:"🐸",
+        explain:["每次少" + step + "，倒着跳着数",
+          seq[2] + "-" + step + "=" + ans, "□里填" + ans]});
+    }
+    return mq({text:seq.join("，") + "，□，接着数，□里填几？",
+      big:true, value:ans, pic:"🐸",
+      explain:["每次多" + step + "，跳着数",
+        seq[2] + "+" + step + "=" + ans, "□里填" + ans]});
+  };
+
+  /* 单数和双数： 能两个两个配成对的是双数 */
+  genOddEvenQ = function genOddEvenQ(R, diff){
+    var hi = diff === "easy" ? 10 : diff === "hard" ? 50 : 30;
+    var n = ri(2, hi);
+    var type = pickOne(["which", "nextEven", "nextOdd", "pair"]);
+    if(type === "which"){
+      var even = n % 2 === 0;
+      return mq({text:n + "是单数还是双数？", big:true,
+        answer:even ? "双数" : "单数",
+        choices:shuffle(["单数", "双数", "都不是", "看不出来"]),
+        pic:"🧦",
+        explain:["看个位：个位是0、2、4、6、8的是双数",
+          n + "的个位是" + (n % 10),
+          n + "是" + (even ? "双数" : "单数")],
+        speak:n + "是单数还是双数？点一个答案，或者说出来！"});
+    }
+    if(type === "pair"){
+      var pairs = ri(2, Math.floor(hi / 2));
+      var total = pairs * 2;
+      return mq({text:total + "只袜子，2只配成一双，一共能配成多少双？",
+        value:pairs, pic:"🧦",
+        explain:["2只一双，数一数有几个2",
+          total + "里面有" + pairs + "个2",
+          "一共能配成" + pairs + "双"]});
+    }
+    var wantEven = type === "nextEven";
+    var ans = n + 1;
+    if((ans % 2 === 0) !== wantEven) ans++;
+    return mq({text:"比" + n + "大的最小"
+        + (wantEven ? "双数" : "单数") + "是几？",
+      big:true, value:ans, pic:"🔢",
+      explain:["单数双数轮流排队：" + n + "后面是" + (n + 1),
+        "比" + n + "大的最小" + (wantEven ? "双数" : "单数")
+          + "是" + ans]});
+  };
+
+  /* 估一估： 大约是多少，选最接近的 */
+  genEstimateQ = function genEstimateQ(R, diff){
+    var type = pickOne(diff === "easy"
+      ? ["nearTen", "moreLess"]
+      : ["nearTen", "nearTen", "moreLess", "life"]);
+    if(type === "nearTen"){
+      var n = ri(11, diff === "hard" ? 98 : 58);
+      var ten = Math.round(n / 10) * 10;
+      var others = [ten + 10, Math.max(0, ten - 10), ten + 20]
+        .filter(function(v){ return v !== ten; });
+      return mq({text:n + "大约是几十？选最接近的。",
+        big:true, answer:String(ten),
+        choices:shuffle([String(ten)].concat(
+          others.map(String)).slice(0, 4)),
+        pic:"👀",
+        explain:["看个位：" + n + "的个位是" + (n % 10),
+          (n % 10) >= 5 ? "个位满5，往大里估" : "个位不满5，往小里估",
+          n + "大约是" + ten],
+        speak:n + "大约是几十？点一个答案，或者说出来！"});
+    }
+    if(type === "moreLess"){
+      var a = ri(6, R + 10), b = a + ri(3, 9);
+      var askMore = Math.random() < 0.5;
+      return mq({text:"一堆糖大约" + a + "颗，另一堆大约" + b
+          + "颗，哪一堆" + (askMore ? "更多" : "更少") + "？",
+        answer:askMore ? b + "颗那堆" : a + "颗那堆",
+        choices:shuffle([a + "颗那堆", b + "颗那堆",
+          "一样多", "看不出来"]),
+        pic:"🍬",
+        explain:[b + "比" + a + "大",
+          (askMore ? b : a) + "颗那堆" + (askMore ? "更多" : "更少")],
+        speak:"哪一堆" + (askMore ? "更多" : "更少")
+          + "？点一个答案，或者说出来！"});
+    }
+    var life = pickOne([
+      ["一扇门大约有多高？", "2米", ["2厘米", "20米", "2毫米"], "🚪"],
+      ["一支铅笔大约有多长？", "18厘米",
+        ["18米", "1厘米", "180厘米"], "✏️"],
+      ["一个鸡蛋大约有多重？", "50克",
+        ["50千克", "5克", "500千克"], "🥚"],
+      ["一节课大约有多长？", "40分钟",
+        ["40秒", "40小时", "4分钟"], "⏰"],
+      ["一瓶矿泉水大约有多少？", "500毫升",
+        ["500升", "5毫升", "50升"], "💧"]]);
+    return mq({text:life[0], answer:life[1],
+      choices:shuffle([life[1]].concat(life[2])),
+      pic:life[3],
+      explain:["想一想生活里见过的大小", life[0] + life[1]],
+      speak:life[0] + "点一个答案，或者说出来！"});
   };
 
   shapeSVG = function shapeSVG(shape){
@@ -3586,13 +3860,17 @@
   buildMathItems = function buildMathItems(topicGen, exclude, diff, grade){
     grade = grade || 1;
     var R = mathRange(diff);
+    /* more interaction: Default/Hard lessons run 12 questions
+       (8 topic + 4 mixed/traps); Easy stays at 10 */
+    var totalQ = diff === "easy" ? 10 : 12;
+    var topicQ = totalQ - 3 - (diff === "easy" ? 0 : 1);
     var items = [], seen = {}, tries = 0;
     function add(q){
       var key = q.text + "|" + q.answer;
       if(seen[key]) return false;
       seen[key] = 1; items.push(q); return true;
     }
-    while(items.length < 7 && tries < 120){
+    while(items.length < topicQ && tries < 140){
       tries++; add(topicGen(R, diff, grade));
     }
     var mix = [];
@@ -3607,7 +3885,7 @@
       if(!seen[tkey]){ seen[tkey] = 1; mix.push(tq); }
     }
     tries = 0;
-    while(mix.length < 3 && tries < 120){
+    while(mix.length < totalQ - topicQ && tries < 140){
       tries++;
       var q = mathMixQ(R, diff, exclude, grade);
       var key = q.text + "|" + q.answer;
@@ -3616,20 +3894,20 @@
     /* small topic pools (e.g. perimeter within 10) may not reach
        7 unique questions: top up with interspersed practice */
     tries = 0;
-    while(items.length + mix.length < 10 && tries < 200){
+    while(items.length + mix.length < totalQ && tries < 220){
       tries++;
       var extra = mathMixQ(R, diff, exclude, grade);
       var ekey = extra.text + "|" + extra.answer;
       if(!seen[ekey]){ seen[ekey] = 1; mix.push(extra); }
     }
     tries = 0;
-    while(items.length + mix.length < 10 && tries < 50){
+    while(items.length + mix.length < totalQ && tries < 60){
       tries++; mix.push(topicGen(R, diff, grade)); /* last resort: repeats */
     }
     /* first question is always on-topic, the rest are shuffled
        so word problems, shapes and units pop up along the way */
     var rest = shuffle(items.slice(1).concat(mix));
-    return [items[0]].concat(rest).slice(0, 10);
+    return [items[0]].concat(rest).slice(0, totalQ);
   };
 
   /* ---------- grades 3-6 math generators （沪教版三至六年级） ----------
@@ -5158,6 +5436,46 @@
        },
        build:function(diff){
          return buildMathItems(genMulIntroQ, "oral", diff, 2);
+       }},
+      {id:"math-skipcount", title:"跳着数数", ico:"🐸",
+       sub:"2个2个、5个5个数",
+       teach:function(diff){
+         return [
+           teachSlide("🐸", "跳着数更快",
+             "数很多东西的时候，可以跳着数：2、4、6、8，每次多2。5、10、15、20，每次多5。",
+             null, {q:"2、4、6、□，□里填几？",
+               choices:["7", "8", "9"], answer:"8",
+               hint:"每次多2，6后面跳一步是8哦！"}),
+           teachSlide("🖐️", "5个5个数",
+             "一只手有5根手指。数手指可以5个5个数：5、10、15、20。10个10个数就是10、20、30。",
+             null, {q:"5、10、15、□，□里填几？",
+               choices:["16", "20", "25"], answer:"20",
+               hint:"每次多5，15加5是20！"}),
+           teachSlide("⭐", "轮到你啦",
+             "看清每次多几，点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(genSkipCountQ, "oral", diff);
+       }},
+      {id:"math-oddeven", title:"单数和双数", ico:"🧦",
+       sub:"能配成对的是双数",
+       teach:function(diff){
+         return [
+           teachSlide("🧦🧦", "配成对的是双数",
+             "袜子2只配成一双。能两个两个配成对、没有剩下的数，叫双数：2、4、6、8、10。",
+             null, {q:"8是单数还是双数？",
+               choices:["单数", "双数"], answer:"双数",
+               hint:"8能配成4对，没有剩下，是双数！"}),
+           teachSlide("🧦", "剩一个的是单数",
+             "两个两个配对，最后剩一个的数，叫单数：1、3、5、7、9。看个位就能知道：个位是0、2、4、6、8的是双数。",
+             null, {q:"15是单数还是双数？",
+               choices:["单数", "双数"], answer:"单数",
+               hint:"15的个位是5，配对会剩一个，是单数！"}),
+           teachSlide("⭐", "轮到你啦",
+             "看个位，点一个答案，或者说出来！")];
+       },
+       build:function(diff){
+         return buildMathItems(genOddEvenQ, "oral", diff);
        }}
     ]},
     {id:"math-word", title:"应用题", ico:"🛒",
@@ -5207,6 +5525,52 @@
        },
        build:function(diff){
          return buildMathItems(genMoneyQ, "money", diff);
+       }},
+      {id:"math-life-word", title:"生活应用题", ico:"🏠",
+       sub:"坐车、看书、长高、排队…",
+       teach:function(diff){
+         return [
+           teachSlide("🚌", "生活里到处是数学",
+             "坐公交车：上来人变多，用加法；下去人变少，用减法。先想一想：变多了还是变少了？",
+             null, {q:"车上有6人，下去2人，现在有几人？",
+               choices:["4人", "8人", "6人"], answer:"4人",
+               hint:"下去变少了，6-2=4！"}),
+           teachSlide("📖", "还剩多少",
+             "一本书有10页，看了3页，还剩多少页？还剩的 = 一共的 - 已经看的，10-3=7，还剩7页。",
+             null, {q:"绘本有9页，看了4页，还剩几页？",
+               choices:["5页", "13页", "4页"], answer:"5页",
+               hint:"9-4=5，还剩5页！"}),
+           teachSlide("👀", "读题三步",
+             "读应用题分三步：先看有什么，再看数字，最后看问什么。把故事在脑子里演一遍，就知道用加法还是减法啦。"),
+           teachSlide("⭐", "轮到你啦",
+             "慢慢读题，点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(function(R, d, g){
+           return genWordQ(R, d, g, "life");
+         }, "word", diff, 2);
+       }},
+      {id:"math-twostep-word", title:"两步应用题", ico:"🪜",
+       sub:"先算一步，再算一步",
+       teach:function(diff){
+         return [
+           teachSlide("🪜", "一步一步来",
+             "有些应用题要算两步。车上原来有9人，下去3人，又上来2人。先算9-3=6，再算6+2=8，现在车上有8人。",
+             null, {q:"有8本书，借出3本，又买2本，现在有几本？",
+               choices:["7本", "13本", "3本"], answer:"7本",
+               hint:"先算8-3=5，再算5+2=7！"}),
+           teachSlide("💰", "买东西找钱",
+             "买书花6元，买笔花2元，付10元。先算一共花了6+2=8元，再算找回10-8=2元。",
+             null, {q:"买玩具花7元，买贴纸花1元，付10元，找回几元？",
+               choices:["2元", "8元", "3元"], answer:"2元",
+               hint:"先算7+1=8，再算10-8=2！"}),
+           teachSlide("⭐", "轮到你啦",
+             "先想第一步算什么，点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(function(R, d, g){
+           return genWordQ(R, d, g, "twostep");
+         }, "word", diff, 2);
        }}
     ]},
     {id:"math-shape", title:"图形与单位", ico:"📐",
@@ -5333,6 +5697,26 @@
        },
        build:function(diff){
          return buildMathItems(genStatsQ, "shape", diff, 2);
+       }},
+      {id:"math-estimate", title:"估一估", ico:"👀",
+       sub:"大约是多少",
+       teach:function(diff){
+         return [
+           teachSlide("👀", "什么是估一估？",
+             "不用数得准准确确，先猜一个大约的数，就是估一估。38大约是40，42也大约是40。",
+             null, {q:"27大约是几十？",
+               choices:["20", "30", "40"], answer:"30",
+               hint:"27离30更近，大约是30！"}),
+           teachSlide("🚪", "生活里估一估",
+             "一扇门大约2米高，一支铅笔大约18厘米长，一节课大约40分钟。估的时候想一想生活里见过的大小。",
+             null, {q:"一支铅笔大约有多长？",
+               choices:["18厘米", "18米"], answer:"18厘米",
+               hint:"铅笔短短的，用厘米量！"}),
+           teachSlide("⭐", "轮到你啦",
+             "选最接近的，点一个答案，或者说出来！")];
+       },
+       build:function(diff){
+         return buildMathItems(genEstimateQ, "shape", diff);
        }}
     ]},
     {id:"math-g2", title:"二年级", ico:"✖️",
@@ -5400,6 +5784,29 @@
        },
        build:function(diff){
          return buildMathItems(genLength2Q, "g2", diff, 2);
+       }},
+      {id:"math-muldiv-word", title:"乘除应用题", ico:"🍓",
+       sub:"每份一样多，用乘除",
+       teach:function(diff){
+         return [
+           teachSlide("🍓🍓🍓", "每份一样多",
+             "有4盘草莓，每盘3颗，一共有多少颗？每份一样多，求一共多少，用乘法：3×4=12。",
+             null, {q:"3袋糖，每袋5颗，一共有几颗？",
+               choices:["8颗", "15颗", "35颗"], answer:"15颗",
+               hint:"3个5相加，5×3=15！"}),
+           teachSlide("🧺", "平均分用除法",
+             "12颗草莓平均分给3个小朋友，每人几颗？平均分用除法：12÷3=4，每人4颗。",
+             null, {q:"10个苹果平均分给2人，每人几个？",
+               choices:["5个", "8个", "12个"], answer:"5个",
+               hint:"想口诀：二五一十，10÷2=5！"}),
+           teachSlide("⭐", "轮到你啦",
+             "想想是乘法还是除法，点一个答案，或者说出答案！")];
+       },
+       build:function(diff){
+         return buildMathItems(function(R, d, g){
+           return Math.random() < 0.5
+             ? genWordQ(R, d, 2, "life") : genDivWordQ(R, d);
+         }, "word", diff, 2);
        }}
     ]},
     {id:"math-more", title:"课本补全", ico:"📚",
