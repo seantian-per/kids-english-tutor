@@ -30290,8 +30290,9 @@
      gating. Tap Next to move on sooner, tap the picture (or
      Again) to hear it once more. Then the words are
      heard once more in a recap, and the lesson ends with a
-     tap-only chat and listen-and-tap rounds. Stars pay out at
-     1/3 of Default (see awardStars), at least 1 per section. */
+     tap-only chat and listen-and-tap rounds. Stars pay by
+     active learning time at 1/3 of the Default per-minute
+     rate (core tickLearningStars), same as every subject. */
   easyLater = function easyLater(gen, ms, fn){
     if(state.easyTimer) clearTimeout(state.easyTimer);
     state.easyTimer = setTimeout(function(){
@@ -30413,7 +30414,8 @@
       if(state.easyTimer){ clearTimeout(state.easyTimer); state.easyTimer = null; }
       if(!awarded){
         awarded = true;
-        /* the whole item listened to: 3 raw, paid out at 1/3 */
+        /* whole item listened to: progress for the time clock
+           (stars pay by active minutes, Easy x1/3) */
         var earned = awardStars(3);
         if(earned > 0) ding();
       }
@@ -30421,7 +30423,7 @@
       if(idx < L.words.length - 1){
         state.itemIdx++; renderEasyItem(false);
       }else{
-        sectionTopUp(); /* listening section: at least 1 star */
+        sectionTopUp(); /* section done: progress + star floor */
         startEasyRecap();
       }
     }
@@ -30606,7 +30608,7 @@
       cancelSpeech();
       if(state.easyTimer){ clearTimeout(state.easyTimer); state.easyTimer = null; }
       state.unitsDone++; updateProgress();
-      sectionTopUp(); /* words-again section: at least 1 star */
+      sectionTopUp(); /* section done: progress + star floor */
       praiseAdvance({
         star:false, confetti:70,
         title:"Great listening! 🎉",
@@ -30650,13 +30652,12 @@
           + w.word + "!",
         WORD_RATE, function(){
           if(finished || gen !== state.easyGen) return;
-          /* word heard again: 1 raw star of credit */
+          /* word heard again: progress for the time clock */
           if(awardStars(1) > 0) ding();
           sunnyReact();
           speak(phraseSay, MODEL_RATE, function(){
             if(finished || gen !== state.easyGen) return;
-            /* phrase heard again: 1 more raw star of credit, so
-               a full Easy lesson lands at about 1/3 of Default */
+            /* phrase heard again: progress for the time clock */
             if(awardStars(1) > 0) ding();
             easyLater(gen, 420, function(){ playWord(i + 1); });
           });
@@ -30675,7 +30676,7 @@
     renderChat(function(){
       renderEasyChoose(0, function(){
         renderEasyChoose(1, function(){
-          sectionTopUp(); /* tap-and-play section: at least 1 star */
+          sectionTopUp(); /* section done: progress + star floor */
           renderFinish();
         });
       });
@@ -31364,7 +31365,8 @@
      During the praise pause it just moves on immediately. The
      long-press ••• override still advances one small step. */
   skipItem = function skipItem(){
-    noteMiss(); /* skipping breaks the streak (no star either) */
+    noteLearningProgress();
+    noteMiss(); /* skipping breaks the streak */
     if(state.pendingNext){
       var f = state.pendingNext; state.pendingNext = null;
       cancelSpeech(); f(); return;
@@ -32959,9 +32961,8 @@
         var streakBit = noteCorrect(matched);
         if(hard) creditMistake(target, matched);
         praiseAdvance({
-          /* Hard: a fluent sentence read earns the whole item's
-             raw stars (then doubled), so a full Hard lesson
-             lands at about double Default */
+          /* Hard: stars pay by active time at double the
+             Default per-minute rate (difficulty x2) */
           rawStars: hard ? 3 : 1,
           title: msg, text: yesText,
           speak: msg + streakBit + " " + yesText, confetti: 55,
@@ -32992,6 +32993,7 @@
      by tapping (or saying) a choice; nothing auto-advances. */
   renderFinish = function renderFinish(){
     var L = state.lesson;
+    sectionTopUp(); /* finish floor: at least 1 star shown */
     markLessonDone("en:" + L.id); /* green ✓ on the home list */
     setPhase("done");
     var diff = lessonDiff();
@@ -33034,7 +33036,8 @@
             +' <span class="ipa">'+esc(w.ipa)+"</span></span>";
         }).join("") + "</div>"
       + '<div class="star-line" aria-label="'+state.lessonStars+' stars earned">'+starLine+"</div>"
-      + '<p class="sub">You earned <b>'+state.lessonStars+" stars</b> in this lesson!</p>"
+      + '<p class="sub">You earned <b>'+state.lessonStars+" stars</b> in this lesson!"
+      + " ⏰ 学习 <b>" + lessonMinutes() + " 分钟</b></p>"
       + '<p class="sub">'+dm.ico+" Difficulty 难度 <b>"+dm.name+" "+dm.zh
       + "</b> · Stars "+dm.stars+"</p>"
       + repeatFinishHTML()
