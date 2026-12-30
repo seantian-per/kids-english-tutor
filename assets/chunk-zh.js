@@ -210,7 +210,10 @@
     [subject].forEach(function(subject){
       var group = {id:subject + "-traps", title:"易错题专项",
         ico:"🎯", sub:"最容易错的题型", lessons:[]};
-      (subject === "math" ? MATH_GROUPS : CHINESE_GROUPS).push(group);
+      var groups = subject === "math" ? MATH_GROUPS : CHINESE_GROUPS;
+      if(groups.some(function(g){ return g.id === group.id; }))
+        return; /* chunk reloaded: traps already added */
+      groups.push(group);
       for(var grade = 1; grade <= 6; grade++){
         (TEXTBOOK[subject].grades[grade] || [])
           .forEach(function(sem, si){
@@ -266,7 +269,9 @@
 
   /* per-subject configs register from the math /
      chinese chunks: ZH_SUBJECTS.math / .chinese */
-  var ZH_SUBJECTS = {};
+  /* keep configs if this chunk is reloaded after math/chinese
+     already registered theirs (chunk retry path) */
+  if(!ZH_SUBJECTS) ZH_SUBJECTS = {};
 
   zhLessonList = function zhLessonList(subject){
     var out = [];
