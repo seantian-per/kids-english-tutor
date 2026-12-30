@@ -41,36 +41,26 @@
 
      Login gate: only a registered, approved account may browse
      or play. The page exchanges the account token at
-     POST /api/token (Authorization: Bearer <account-token>) for
-     a short-lived, cartoon-only play token, then uses only that
-     play token ("?token=<play-token>") for the directory
-     listing, /api/tracks, video files and /api/play. The
-     account token itself never goes in a URL, where Pi/nginx
-     logs or a copied link would capture a reusable account
-     credential. This fails closed: no play token, no listing
-     and no playback, and requests are never retried without a
-     token.
-     Pi-side enforcement was installed 2026-12-30 (unauthenticated
-     requests now get 401). One Pi-side piece is still missing,
-     checked the same evening: the browser's CORS preflight
-     (OPTIONS /api/token, which by design carries no
-     Authorization header) is itself answered 401 with no CORS
-     headers, so the browser blocks the token exchange before
-     it is sent and the cabinet shows the cannot-connect screen
-     even for a logged-in account. The Pi must let OPTIONS
-     preflight for /api/token through without auth and answer
-     it with Access-Control-Allow-Origin for this site plus
-     Allow-Headers: Authorization. Listing/tracks/video use the
-     play-token query parameter (simple requests, no preflight),
-     so that one preflight is the only browser gate left. */
+     POST /api/token for a short-lived, cartoon-only play token,
+     then uses only that play token ("?token=<play-token>") for
+     the directory listing, /api/tracks, video files and
+     /api/play. The account token itself never goes in a URL,
+     where Pi/nginx logs or a copied link would capture a
+     reusable account credential. This fails closed: no play
+     token, no listing and no playback, and requests are never
+     retried without a token.
+     The exchange is a CORS simple request on purpose: the
+     account token rides in a text/plain body (the Pi reads it
+     from the body when no Authorization header is present),
+     with no custom headers, so the browser sends no OPTIONS
+     preflight — the Pi's auth gate answers preflights 401,
+     which used to block the exchange before it was sent.
+     Listing/tracks/video likewise use only the play-token
+     query parameter, so nothing in this flow preflights. */
   var CARTOON_BASE = "https://cartoon.seancartoon.dpdns.org/";
   function cartoonToken(){
     return (typeof auth !== "undefined" && auth && auth.token
       && !authExpired) ? String(auth.token) : "";
-  }
-  function cartoonAuthHeaders(){
-    var t = cartoonToken();
-    return t ? {"Authorization": "Bearer " + t} : {};
   }
   var cartoonPlayToken = "";   /* short-lived, cartoon-only */
   var cartoonPlayTokenExp = 0;
@@ -109,8 +99,12 @@
       return Promise.resolve(cartoonPlayToken);
     clearCartoonPlayToken();
     var forAccount = cartoonAccountKey();
+    /* Simple request: POST + text/plain body, no Authorization
+       or other custom headers, so no CORS preflight. The Pi
+       takes the account token from the body. */
     var opts = {method: "POST", cache: "no-store",
-      headers: cartoonAuthHeaders()};
+      headers: {"Content-Type": "text/plain"},
+      body: cartoonToken()};
     var timer = null;
     if(window.AbortController){
       var ctl = new AbortController();
