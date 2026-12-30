@@ -93,6 +93,12 @@ python3 -m py_compile /home/pi/pi-server.py
 CONF=$(sudo grep -rl '18080' /etc/nginx/sites-available /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null | grep -v bak 2>/dev/null | head -1)
 if [ -z "$CONF" ]; then echo 'nginx config not found'; exit 1; fi
 cp "$CONF" "$CONF.bak-$(date +%s)"
+python3 - "$CONF" <<'PYEOF'
+import re,sys
+p=sys.argv[1];s=open(p).read()
+s=re.sub(r"\s*if \(\$request_method = OPTIONS\) \{ # __options_ok.*?\n    \}", "", s, flags=re.S)
+open(p,'w').write(s)
+PYEOF
 if ! grep -q '__token_loc' "$CONF"; then
 python3 - "$CONF" <<'PY'
 import sys
@@ -104,12 +110,6 @@ tokenloc='''
     }
 '''
 block="""
-    if ($request_method = OPTIONS) { # __options_ok
-        add_header Access-Control-Allow-Origin https://seantian-per.github.io;
-        add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
-        add_header Access-Control-Allow-Headers "Authorization, Content-Type, Range";
-        return 204;
-    }
     auth_request /__auth;
     location = /__auth {
         internal;
