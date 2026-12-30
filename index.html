@@ -5205,11 +5205,21 @@
         return p.then(function(v){ if(timer) clearTimeout(timer); return v; },
                       function(e){ if(timer) clearTimeout(timer); throw e; });
       }
+      /* NO custom headers here: the ASR proxy's CORS preflight only
+         allows Content-Type (Access-Control-Allow-Headers:
+         Content-Type). A custom header such as X-ASR-Language makes
+         every browser fail the preflight and throw "Failed to
+         fetch" on all devices, while TTS (Content-Type only) keeps
+         working — that was the 2026-12-30 "语音识别暂时不可用"
+         outage. The language travels in the JSON body
+         (language/lang/subject) plus Accept-Language, which is a
+         CORS-safelisted header and needs no preflight allowance.
+         Only add a custom header after the proxy's allow-headers
+         is updated to include it. */
       return settle(fetch(ASR_ENDPOINT, {
         method: "POST",
         headers: {"Content-Type": "application/json",
-          "Accept-Language": asrLang === "zh" ? "zh-CN" : "en-GB",
-          "X-ASR-Language": asrLang},
+          "Accept-Language": asrLang === "zh" ? "zh-CN" : "en-GB"},
         body: body,
         signal: controller ? controller.signal : undefined
       }).then(function(resp){
