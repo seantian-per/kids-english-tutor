@@ -40,36 +40,29 @@
      last episode says so instead.
 
      Login gate: only a registered, approved account may browse
-     or play. Fetch calls (listing, /api/tracks) send the account
-     token as "Authorization: Bearer <token>". The <video>
-     element cannot set headers, so the page first exchanges the
-     account token at POST /api/token for a short-lived,
-     cartoon-only play token and puts only that in the video URL
-     ("?token=<play-token>") — the account token itself never
-     goes in a URL, where Pi/nginx logs or a copied link would
-     capture a reusable account credential.
-     Pi-side check (nginx + pi-cartoon service must enforce this;
-     the frontend gate alone is not security):
-       1. POST /api/token: verify the Authorization account token
-          against the account service (kids-data-proxy token
-          secret / a /verify endpoint); if it is an approved
-          account, return {"token": <HMAC-signed, cartoon-only,
-          ~2h expiry>, "expires_in": 7200}, else 401.
-       2. Directory listing and /api/tracks: require a valid
-          account Authorization header, else 401.
-       3. Video files and /api/play: require a valid, unexpired
-          cartoon play token in the token query parameter (or the
-          account Authorization header), else 401.
-     Never serve files on Origin/Referer alone, and keep play
-     tokens out of access logs where possible.
-     Until the Pi side lands (checked 2026-12-30: POST /api/token
-     is 501 and the Pi CORS allow-headers is only "Range", so a
-     browser blocks every Authorization-bearing fetch), the page
-     degrades instead of locking the child out: a missing token
-     endpoint means direct play, and a listing/tracks fetch that
-     the browser rejects is retried without the header. A real
-     401/403 from the Pi still sends the family to login, so
-     turning enforcement on needs no page change. */
+     or play. The page exchanges the account token at
+     POST /api/token (Authorization: Bearer <account-token>) for
+     a short-lived, cartoon-only play token, then uses only that
+     play token ("?token=<play-token>") for the directory
+     listing, /api/tracks, video files and /api/play. The
+     account token itself never goes in a URL, where Pi/nginx
+     logs or a copied link would capture a reusable account
+     credential. This fails closed: no play token, no listing
+     and no playback, and requests are never retried without a
+     token.
+     Pi-side enforcement was installed 2026-12-30 (unauthenticated
+     requests now get 401). One Pi-side piece is still missing,
+     checked the same evening: the browser's CORS preflight
+     (OPTIONS /api/token, which by design carries no
+     Authorization header) is itself answered 401 with no CORS
+     headers, so the browser blocks the token exchange before
+     it is sent and the cabinet shows the cannot-connect screen
+     even for a logged-in account. The Pi must let OPTIONS
+     preflight for /api/token through without auth and answer
+     it with Access-Control-Allow-Origin for this site plus
+     Allow-Headers: Authorization. Listing/tracks/video use the
+     play-token query parameter (simple requests, no preflight),
+     so that one preflight is the only browser gate left. */
   var CARTOON_BASE = "https://cartoon.seancartoon.dpdns.org/";
   function cartoonToken(){
     return (typeof auth !== "undefined" && auth && auth.token
@@ -81,38 +74,48 @@
   }
   var cartoonPlayToken = "";   /* short-lived, cartoon-only */
   var cartoonPlayTokenExp = 0;
-  var cartoonPlayTokenUnsupported = false;
+  var cartoonPlayTokenFor = ""; /* account the token was minted for */
+  function cartoonAccountKey(){
+    return (typeof auth !== "undefined" && auth && auth.username)
+      ? String(auth.username).toLowerCase() : "";
+  }
+  function cartoonPlayTokenFresh(){
+    return !!cartoonPlayToken
+      && cartoonPlayTokenFor === cartoonAccountKey()
+      && Date.now() < cartoonPlayTokenExp - 60000;
+  }
+  function clearCartoonPlayToken(){
+    cartoonPlayToken = "";
+    cartoonPlayTokenExp = 0;
+    cartoonPlayTokenFor = "";
+  }
   function cartoonWithToken(url){
     if(!cartoonPlayToken) return url;
     return url + (url.indexOf("?") > -1 ? "&" : "?")
       + "token=" + encodeURIComponent(cartoonPlayToken);
   }
-  /* Fetch with the account header; if the browser rejects it
-     (Pi CORS does not allow Authorization yet), retry plain.
-     An HTTP answer is never retried: 401/403 means the Pi is
-     enforcing and the family must log in. */
-  function cartoonFetch(url, opts){
-    opts = opts || {};
-    var withAuth = {cache: "no-store", headers: cartoonAuthHeaders()};
-    if(opts.signal) withAuth.signal = opts.signal;
-    return fetch(url, withAuth).catch(function(err){
-      if(opts.signal && opts.signal.aborted) throw err;
-      var plain = {cache: "no-store"};
-      if(opts.signal) plain.signal = opts.signal;
-      return fetch(url, plain);
-    });
-  }
+  /* Exchange the account token for a play token. Fails closed:
+     a 401/403 sends the family to login, and any other failure
+     (Pi down, timeout, or the browser blocking the exchange)
+     rejects so the caller shows the cannot-connect screen.
+     Nothing is ever fetched or played without a play token. */
   function ensureCartoonPlayToken(){
-    if(cartoonPlayToken && Date.now() < cartoonPlayTokenExp - 60000)
+    if(!cartoonToken()){
+      clearCartoonPlayToken();
+      paintCartoonLogin();
+      return Promise.reject(new Error("login required"));
+    }
+    if(cartoonPlayTokenFresh())
       return Promise.resolve(cartoonPlayToken);
-    if(cartoonPlayTokenUnsupported) return Promise.resolve("");
+    clearCartoonPlayToken();
+    var forAccount = cartoonAccountKey();
     var opts = {method: "POST", cache: "no-store",
       headers: cartoonAuthHeaders()};
     var timer = null;
     if(window.AbortController){
       var ctl = new AbortController();
       opts.signal = ctl.signal;
-      timer = setTimeout(function(){ ctl.abort(); }, 6000);
+      timer = setTimeout(function(){ ctl.abort(); }, 8000);
     }
     return fetch(CARTOON_BASE + "api/token", opts)
       .then(function(r){
@@ -123,20 +126,49 @@
         if(!r.ok) throw new Error("HTTP " + r.status);
         return r.json();
       }).then(function(data){
-        cartoonPlayToken = String((data && data.token) || "");
+        var token = String((data && data.token) || "");
+        if(!token) throw new Error("no play token");
+        if(cartoonAccountKey() !== forAccount)
+          throw new Error("account changed");
         var ttl = Number(data && (data.expires_in || data.ttl)) || 7200;
+        cartoonPlayToken = token;
+        cartoonPlayTokenFor = forAccount;
         cartoonPlayTokenExp = Date.now() + ttl * 1000;
-        if(!cartoonPlayToken) throw new Error("no play token");
         return cartoonPlayToken;
       }).catch(function(err){
         if(timer) clearTimeout(timer);
-        if(err && err.message === "login required") throw err;
-        /* No token endpoint on the Pi yet (501/404), CORS-blocked
-           or timed out: play direct rather than lock the child
-           out, and don't re-ask every time the cabinet opens. */
-        cartoonPlayTokenUnsupported = true;
-        return "";
+        throw err;
       });
+  }
+  /* GET a Pi URL with the play token in the query string (a
+     simple request: no Authorization header, so no CORS
+     preflight). If the Pi rejects the token — a readable
+     401/403, or a browser-level rejection because the Pi's
+     401 carries no CORS headers — mint a fresh token and
+     retry exactly once before giving up. */
+  function cartoonFetch(url, opts, retried){
+    opts = opts || {};
+    var fetched = false;
+    return ensureCartoonPlayToken().then(function(){
+      var req = {cache: "no-store"};
+      if(opts.signal) req.signal = opts.signal;
+      fetched = true;
+      return fetch(cartoonWithToken(url), req);
+    }).then(function(r){
+      if((r.status === 401 || r.status === 403) && !retried){
+        clearCartoonPlayToken();
+        return cartoonFetch(url, opts, true);
+      }
+      return r;
+    }).catch(function(err){
+      if(err && err.message === "login required") throw err;
+      if(opts.signal && opts.signal.aborted) throw err;
+      if(fetched && !retried){
+        clearCartoonPlayToken();
+        return cartoonFetch(url, opts, true);
+      }
+      throw err;
+    });
   }
   function paintCartoonLogin(){
     clearFlow(); cancelSpeech(); relaxCleanup();
@@ -238,13 +270,7 @@
     $("cartoonHomeBtn").addEventListener("click", function(){
       ding(); renderRelaxHome();
     });
-    ensureCartoonPlayToken().then(function(){
-      if($("cartoonBox")) loadCartoonFolder();
-    }).catch(function(err){
-      var box = $("cartoonBox");
-      if(box && (!err || err.message !== "login required"))
-        paintCartoonError(box);
-    });
+    loadCartoonFolder();
     startRelaxTimer();
   };
 
@@ -304,8 +330,9 @@
           });
         paintCartoonList(box);
       })
-      .catch(function(){
+      .catch(function(err){
         if(req !== cartoonReq || !$("cartoonBox")) return;
+        if(err && err.message === "login required") return;
         paintCartoonError(box);
       });
   };
@@ -321,10 +348,8 @@
     bindCartoonUp();
     $("cartoonRetryBtn").addEventListener("click", function(){
       ding();
-      cartoonPlayTokenUnsupported = false;
-      ensureCartoonPlayToken().then(function(){
-        if($("cartoonBox")) loadCartoonFolder();
-      }).catch(function(){ /* login screen already painted */ });
+      clearCartoonPlayToken();
+      loadCartoonFolder();
     });
   };
 
@@ -384,7 +409,23 @@
     return label || ("音轨 " + (i + 1));
   };
 
+  /* Refresh the play token before playback so a long browse or
+     a previous episode cannot leave an expired token in the
+     video URL. No token, no playback. */
   playCartoon = function playCartoon(entry, autoNext){
+    if(relaxRemainingSec() <= 0){ lockRelax(); return; }
+    if(!$("cartoonBox")) return;
+    if(cartoonPlayTokenFresh()){ playCartoonNow(entry, autoNext); return; }
+    ensureCartoonPlayToken().then(function(){
+      if($("cartoonBox")) playCartoonNow(entry, autoNext);
+    }).catch(function(err){
+      var box = $("cartoonBox");
+      if(box && (!err || err.message !== "login required"))
+        paintCartoonError(box);
+    });
+  };
+
+  function playCartoonNow(entry, autoNext){
     if(relaxRemainingSec() <= 0){ lockRelax(); return; }
     var box = $("cartoonBox");
     if(!box) return;
@@ -601,9 +642,13 @@
               || (tracks.length === 1 && /\.mkv$/i.test(entry.name)))
             paintTrackButtons(tracks);
         })
-        .catch(function(){
+        .catch(function(err){
           if(timer) clearTimeout(timer);
-          /* No tracks API on the Pi: keep direct playback. */
+          if(err && err.message === "login required"){
+            stopCartoonVideo();
+            return;
+          }
+          /* Tracks lookup failed: keep direct playback. */
         });
     }
     v.addEventListener("playing", function(){
