@@ -91,12 +91,12 @@ python3 -m py_compile /home/pi/pi-server.py
 CONF=$(sudo grep -rl '18080' /etc/nginx 2>/dev/null | head -1)
 if [ -z "$CONF" ]; then echo 'nginx config not found'; exit 1; fi
 cp "$CONF" "$CONF.bak-$(date +%s)"
-if ! grep -q 'OPTIONS' "$CONF"; then
+if ! grep -q '__options_ok' "$CONF"; then
 python3 - "$CONF" <<'PY'
 import sys
 p=sys.argv[1];s=open(p).read()
 block="""
-    if ($request_method = OPTIONS) {
+    if ($request_method = OPTIONS) { # __options_ok
         add_header Access-Control-Allow-Origin https://seantian-per.github.io;
         add_header Access-Control-Allow-Methods "GET, POST, OPTIONS";
         add_header Access-Control-Allow-Headers "Authorization, Content-Type, Range";
@@ -114,7 +114,7 @@ block="""
 """
 i=s.find('server {')
 j=s.find('{',i)+1
-s=s[:j]+block+s[j:]
+s=s[:j]+(block if '__auth' not in s else block.split('auth_request')[0])+s[j:]
 # allow Authorization in CORS preflight
 s=s.replace("Access-Control-Allow-Headers' 'Range'","Access-Control-Allow-Headers' 'Range, Authorization, Content-Type'")
 s=s.replace('Access-Control-Allow-Headers" "Range"','Access-Control-Allow-Headers" "Range, Authorization, Content-Type"')
