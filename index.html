@@ -4096,9 +4096,18 @@
       return r.json();
     }).then(function(d){
       if(timer) clearTimeout(timer);
-      if(!d || !d.url || !/^https:\/\//.test(d.url))
+      /* The TTS proxy returns a signed http:// OSS URL; the page
+         is https, so the browser would block it as mixed content
+         (and an https-only check here rejected every clip, so
+         the cloud voice silently never played). The signature
+         does not cover the scheme: upgrade aliyuncs.com to
+         https, verified against the live bucket 2026-12-30. */
+      var audioUrl = String((d && d.url) || "")
+        .replace(/^http:\/\/([^/]*\.)?aliyuncs\.com\//i,
+          "https://$1aliyuncs.com/");
+      if(!/^https:\/\//.test(audioUrl))
         throw new Error("TTS returned no audio URL");
-      entry.url = d.url;
+      entry.url = audioUrl;
       return entry;
     }).catch(function(err){
       if(timer) clearTimeout(timer);
@@ -8170,9 +8179,11 @@
               + "above to apply for one! "
               + "还没有这个账号，点上面「申请账号」申请一个吧！");
           else if(status === 401)
-            fail("Wrong password — please check and try again. "
-              + "密码不对，请检查后再试一次；忘了密码点下面"
-              + "「✉️ 给管理员留言」提交需求。");
+            /* the server answers the same 401 for a missing
+               account and a wrong password, so say both */
+            fail("Wrong username or password — please check "
+              + "and try again. 用户名或密码不对，请检查后再试"
+              + "一次；忘了密码点下面「✉️ 给管理员留言」提交需求。");
           else if(status === 400 && /password/.test(serverMsg))
             fail("Password is a bit short — use at least 4 characters. "
               + "密码太短啦，至少 4 位。");
@@ -9310,7 +9321,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261230-4";
+  var CHUNK_VERSION = "20261230-5";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
