@@ -2984,8 +2984,9 @@
     writeHistoryCache(cleanHistory(hist));
     saveDone();
   }
-  /* Quit-before-finish guard: stars are paid per item during a
-     lesson, but the repeat history used to be written only at
+  /* Quit-before-finish guard: stars are paid by active time
+     during a lesson, but the repeat history used to be
+     written only at
      the finish screen — so answering most of a Chinese/English
      lesson, going Home before the last item and starting the
      same lesson again paid full stars every time and the 7-day
@@ -3298,6 +3299,12 @@
      counting finishes at this run's difficulty or higher */
   function beginRepeatRun(key, diff){
     var info = repeatInfo(key, diff);
+    /* a fresh run starts its active-learning clock now; the
+       fractional time-star credit itself carries over */
+    state.lessonActiveSec = 0;
+    state.lastActivityAt = Date.now();
+    state.lastProgressAt = Date.now();
+    state.starsAtLastProgress = 0;
     state.lessonKey = key;
     state.repeatDiff = validDiff(diff) ? diff : "default";
     state.repeatCount = info.count;
@@ -3375,13 +3382,14 @@
     stars:0, soundOn:true, phase:"home", lesson:null,
     subject:"english", lastSayLang:"en",
     difficulty:"default", lessonDifficulty:"default",
-    /* Easy star credit: raw default-equivalent stars accumulate
-       and pay out at 1/3; sectionStarStart backs the
-       at-least-1-star-per-section top-up */
+    /* time-based stars (see the rewards block): fractional
+       star credit carries across lessons so short lessons are
+       not rounded down; sectionStarStart is kept for the
+       finish-screen star floor */
     starCreditRaw:0, starCreditAwarded:0, sectionStarStart:0,
-    /* half-star credit: a second-try correct answer earns half
-       a star; two halves pay out one whole star */
-    halfStarCredit:0,
+    halfStarCredit:0, timeStarCredit:0,
+    lessonActiveSec:0, lastActivityAt:0, lastProgressAt:0,
+    starsAtLastProgress:0,
     /* repeat-lesson diminishing: multiplier locked at lesson
        start, fractional diminished stars accumulate in credit */
     lessonKey:"", repeatDiff:"default",
@@ -4455,13 +4463,83 @@
     return false;
   }
 
-  /* ---------- rewards ----------
-     Stars are awarded in raw default-equivalent units and scaled
-     by difficulty: Default x1 (unchanged), Hard x2, Easy x1/3
-     (raw credit accumulates across the lesson and pays out a
-     whole star every 3 raw, so a finished Easy item — the whole
-     word/phrase/sentence item listened to — earns exactly 1).
-     Whatever is paid out lands in the cumulative by-date record. */
+  /* ---------- rewards: stars by learning time （按时长计星） ----------
+     sean, 2026-12-30: balance the subjects by learning time —
+     equal time, equal stars overall; do NOT fix it with a
+     per-subject multiplier (the same-day Chinese x5 / math x4
+     per-item raise paid a 3-4 minute tap lesson like a long
+     spoken English lesson and inflated one day to 1476 stars;
+     see STAR_FIX_20261230). So stars no longer pay per item
+     (English ~52 a lesson vs math ~12 / Chinese ~10 / book 3
+     was the bias): active learning time pays one uniform rate
+     in every subject — English, math, Chinese and picture
+     books alike — and only the difficulty multiplier scales
+     it, unchanged: Easy x1/3, Default x1, Hard x2.
+       Default 3 stars/min, Easy 1/min, Hard 6/min
+     (10 Default minutes = 30 stars in any subject; a ~5 min
+     math/Chinese lesson lands near 15, a 15-20 min English
+     lesson near 45-60, a ~4 min book near 12 — close to the
+     old per-item economy of ~1 star per ~20-second step,
+     just redistributed by time instead of by item count).
+     Fractional credit carries across lessons, so a short
+     lesson is never rounded down. Anti-idle: a second only
+     counts inside a lesson (not home/start/done/relax), with
+     a child interaction in the last 2 minutes and real
+     progress (an answered item, a teach slide, a heard book
+     page) in the last 3 minutes — Sunny's own idle prompts
+     do not count as activity, so leaving the tablet open in
+     a lesson stops paying; one run credits at most 45
+     minutes. Repeat-lesson diminishing still applies inside
+     grantStars. Whatever is paid lands in the by-date record
+     and is attributed to the current subject's weekly total,
+     so with time balanced the weekly star shares balance too. */
+  var TIME_STARS_PER_MIN = 3; /* Default rate, all subjects */
+  var TIME_STAR_IDLE_MS = 2 * 60 * 1000;
+  var TIME_STAR_PROGRESS_MS = 3 * 60 * 1000;
+  var TIME_STAR_RUN_CAP_SEC = 45 * 60;
+  function noteLearningActivity(){
+    state.lastActivityAt = Date.now();
+  }
+  function noteLearningProgress(){
+    state.lastActivityAt = Date.now();
+    state.lastProgressAt = Date.now();
+  }
+  document.addEventListener("pointerdown", noteLearningActivity,
+    true);
+  document.addEventListener("keydown", noteLearningActivity,
+    true);
+  function lessonMinutes(){
+    return Math.max(1, Math.round(state.lessonActiveSec / 60));
+  }
+  /* one active second of learning, called by the usage timer;
+     returns true when the second counted (the usage timer then
+     adds it to this subject's weekly learning-time total, so
+     the balance panel and the star clock measure the same
+     有效学习时长 — browsing a subject home counts for neither) */
+  function tickLearningStars(){
+    if(!auth || authExpired || document.hidden) return false;
+    if(!state.lessonKey || parentPageOpen) return false;
+    if(["learn","talk","game","chat","fun","zh"]
+        .indexOf(state.phase) < 0) return false;
+    if(!balanceCode(state.subject)) return false; /* relax: none */
+    var now = Date.now();
+    if(now - state.lastActivityAt > TIME_STAR_IDLE_MS) return false;
+    if(now - state.lastProgressAt > TIME_STAR_PROGRESS_MS)
+      return false;
+    /* past the per-run star cap the second still counts as
+       learning time for the balance panel, it just pays none */
+    if(state.lessonActiveSec >= TIME_STAR_RUN_CAP_SEC) return true;
+    state.lessonActiveSec++;
+    var d = lessonDiff();
+    var factor = d === "hard" ? 2 : d === "easy" ? 1 / 3 : 1;
+    state.timeStarCredit += TIME_STARS_PER_MIN / 60 * factor;
+    while(state.timeStarCredit >= 1 - 1e-9){
+      state.timeStarCredit -= 1;
+      grantStars(1);
+    }
+    if(state.timeStarCredit < 0) state.timeStarCredit = 0;
+    return true;
+  }
   function grantStars(n, x, y){
     if(n <= 0) return 0;
     /* repeat practice within 7 days: every star this run pays
@@ -4499,36 +4577,30 @@
       spawnStar(cx + (i - Math.min(n,6)/2) * 34, cy - (i % 2) * 26);
     return n;
   }
+  /* A correct/finished item no longer pays per item — it is a
+     progress marker for the time clock above. Returns the
+     stars the clock paid since the previous item, so praise
+     feedback can still show "+N ⭐" when a star landed. The
+     old raw argument (1 per step, 3 per whole item, 0.5 for a
+     second try) is kept at call sites but no longer priced:
+     retry time is learning time and counts the same. */
   function awardStars(raw, x, y){
-    raw = (raw === undefined || raw === null) ? 1 : raw;
-    if(raw <= 0) return 0;
-    var d = lessonDiff(), n = 0;
-    if(d === "hard"){
-      n = raw * 2;
-    }else if(d === "easy"){
-      state.starCreditRaw += raw;
-      var due = Math.floor(state.starCreditRaw / 3);
-      n = Math.max(0, due - state.starCreditAwarded);
-      state.starCreditAwarded = due;
-    }else if(raw % 1 !== 0){
-      /* fractional raw (half star for a second-try answer):
-         accumulate, pay out whole stars only */
-      state.halfStarCredit += raw;
-      n = Math.floor(state.halfStarCredit);
-      state.halfStarCredit -= n;
-    }else{
-      n = raw;
-    }
-    return grantStars(n, x, y);
+    noteLearningProgress();
+    var earned = Math.max(0,
+      state.lessonStars - state.starsAtLastProgress);
+    state.starsAtLastProgress = state.lessonStars;
+    return earned;
   }
   function addStar(x, y){ return awardStars(1, x, y); }
-  /* Easy only: every finished lesson section pays at least 1 star,
-     even if its raw credit has not reached the next whole star */
+  /* finish floor: a completed lesson/book always shows at
+     least 1 star, even a very short Easy one whose fractional
+     credit has not reached a whole star yet (the fraction
+     still carries to the next lesson) */
   function sectionTopUp(){
-    if(lessonDiff() === "easy"
-        && state.lessonStars <= state.sectionStarStart)
-      grantStars(1);
+    noteLearningProgress();
+    if(state.lessonStars <= 0) grantStars(1);
     state.sectionStarStart = state.lessonStars;
+    state.starsAtLastProgress = state.lessonStars;
   }
   /* Sunny reacts differently each time: hop, spin, wing-flap or
      wiggle-dance (with happy closed eyes and glowing cheeks) on a
@@ -5442,6 +5514,7 @@
   }
   function wrongFlow(cfg, info){
     if(cfg.done || state.await !== cfg) return;
+    noteLearningProgress(); /* actively trying counts as learning */
     cfg.attempts++;
     cfg.idleStage = 0; cfg.nextIdleDelay = 6000;
     /* a judged miss breaks the streak — except in chat / mini-game
@@ -5472,6 +5545,7 @@
   }
   function succeedFlow(cfg, matched){
     if(cfg.done) return;
+    noteLearningProgress();
     cfg.done = true;
     if(state.await === cfg) state.await = null;
     clearIdle(); stopListening(); releaseMic();
@@ -5479,9 +5553,9 @@
   }
   /* praise, then move on by itself — no Next button to tap */
   function praiseAdvance(opts){
-    /* opts.rawStars: default-equivalent stars for this step
-       (a whole item read fluently in Hard, or listened to in
-       Easy, is worth the item's 3); scaled by difficulty */
+    /* stars pay by active learning time, not per step (see
+       tickLearningStars); awardStars here only marks progress
+       and reports stars landed since the previous step */
     var earned = 0;
     if(opts.star !== false){
       earned = awardStars(opts.rawStars === undefined ? 1 : opts.rawStars);
@@ -5987,6 +6061,7 @@
     if(starSyncTimer) clearTimeout(starSyncTimer);
     if(starRetryTimer) clearTimeout(starRetryTimer);
     starsDirty = false; starSyncState = "loading";
+    state.timeStarCredit = 0; /* no fractional stars across accounts */
     starDays = readStarCache();
     applyStarFix20261230();
     paintStarPill();
@@ -6009,6 +6084,7 @@
     if(starSyncTimer) clearTimeout(starSyncTimer);
     if(starRetryTimer) clearTimeout(starRetryTimer);
     starsDirty = false; starDays = {}; starSyncState = "idle";
+    state.timeStarCredit = 0; state.lessonKey = "";
     paintStarPill();
     if(doneSyncTimer) clearTimeout(doneSyncTimer);
     if(doneRetryTimer) clearTimeout(doneRetryTimer);
@@ -6242,31 +6318,29 @@
   }
 
   /* ---------- balanced development （均衡发展， sean 2026-12-30) ----------
-     英语 / 数学 / 语文 should grow together: each subject's
-     share of this week's stars stays within 25%~40%, and each
-     subject gets at least 1 hour of learning time per week
-     (Monday..Sunday, Asia/Shanghai). Weekly star totals and
-     learning seconds per subject ride in the cloud star record
-     under Monday-keyed cumulative keys, so the server's per-key
-     max-merge keeps them correct across devices with no API
-     change (same trick as redemption / app-used seconds):
+     英语 / 数学 / 语文 should grow together BY LEARNING TIME:
+     each subject's share of this week's learning time stays
+     within 25%~40%, and each subject gets at least 1 hour per
+     week (Monday..Sunday, Asia/Shanghai). Stars pay by active
+     learning time at one uniform rate in every subject (see
+     tickLearningStars: Default 3/min, Easy x1/3, Hard x2 —
+     difficulty multiplier only, no per-subject multiplier),
+     so balanced time makes the weekly star totals balance
+     too. Weekly star totals and learning seconds per subject
+     ride in the cloud star record under Monday-keyed
+     cumulative keys, so the server's per-key max-merge keeps
+     them correct across devices with no API change (same
+     trick as redemption / app-used seconds):
        __bs_<en|math|zh>_<monday>__  stars earned that week
        __bt_<en|math|zh>_<monday>__  learning seconds that week
      Stars are attributed in grantStars by the current column
      （绘本 counts as 语文， it lives in that column); learning
-     seconds tick in the usage timer while a learning column is
-     open (not the picker, not 娱乐， not the parent page).
-     Star rates are the restored pre-2026-12-30 ones (see the
-     correction note above earnedStars): English ~52 per
-     Default lesson, Chinese ~10 (10 items x1), math ~12
-     (12 questions x1), a picture book 3, and difficulty
-     scales all of them the same way (Easy x1/3, Default x1,
-     Hard x2). Because English pays more stars per lesson,
-     the share prompt mainly guards the 1-hour-per-subject
-     time goal. When a
-     subject falls behind, Sunny says so on the first page, on
-     lesson-finish screens and in the star record, and names
-     the subject to do next — the child still picks. */
+     seconds are the same active lesson seconds that earn
+     stars (tickLearningStars), not subject-home browsing.
+     When a subject's time falls behind, Sunny says so on the
+     first page, on lesson-finish screens and in the star
+     record, and names the subject to do next — the child
+     still picks. */
   var BALANCE_SUBJECTS = [
     {id:"english", code:"en", ico:"🔤", name:"英语", en:"English"},
     {id:"math", code:"math", ico:"🧮", name:"数学", en:"Math"},
@@ -6300,28 +6374,35 @@
     rows.forEach(function(r){ total += r.stars; totalSec += r.sec; });
     rows.forEach(function(r){
       r.share = total ? Math.round(r.stars / total * 100) : 0;
-      r.low = total >= BALANCE_MIN_TOTAL
-        && r.share < BALANCE_MIN_SHARE;
-      r.high = total >= BALANCE_MIN_TOTAL
-        && r.share > BALANCE_MAX_SHARE;
+      r.timeShare = totalSec
+        ? Math.round(r.sec / totalSec * 100) : 0;
+      r.mins = Math.floor(r.sec / 60);
+      /* low/high judge the TIME share: time is what we balance,
+         stars follow it at the uniform per-minute rate */
+      r.low = totalSec >= 30 * 60
+        && r.timeShare < BALANCE_MIN_SHARE;
+      r.high = totalSec >= 30 * 60
+        && r.timeShare > BALANCE_MAX_SHARE;
       r.timeDone = r.sec >= BALANCE_WEEK_GOAL_SEC;
       r.timeLeftMin = Math.max(0,
         Math.ceil((BALANCE_WEEK_GOAL_SEC - r.sec) / 60));
     });
-    var byShare = rows.slice().sort(function(a, b){
-      return a.share - b.share || a.sec - b.sec;
+    var byTime = rows.slice().sort(function(a, b){
+      return a.sec - b.sec || a.stars - b.stars;
     });
     var rec = null, recText = "";
-    if(total >= BALANCE_MIN_TOTAL
-        && byShare[0].share < BALANCE_MIN_SHARE){
-      rec = byShare[0];
+    if(totalSec >= 30 * 60
+        && byTime[0].timeShare < BALANCE_MIN_SHARE){
+      rec = byTime[0];
       var high = rows.filter(function(r){ return r.high; })[0];
       recText = "⚖️ " + (high
-          ? high.name + "星星已经占 " + high.share + "% 啦，"
+          ? high.name + "本周已经学了 " + high.mins + " 分钟（占 "
+            + high.timeShare + "%），"
           : "")
-        + rec.name + "偏少（本周占 " + rec.share
-        + "%，目标 25%~40%），下一节做" + rec.name + "吧！";
-    }else if(total >= BALANCE_MIN_TOTAL || totalSec >= 30 * 60){
+        + rec.name + "学得偏少（" + rec.mins + " 分钟，占 "
+        + rec.timeShare + "%，目标 25%~40%），下一节做"
+        + rec.name + "吧！三科时间均衡，星星就均衡啦！";
+    }else if(totalSec >= 30 * 60 || total >= BALANCE_MIN_TOTAL){
       var needTime = rows.filter(function(r){
         return !r.timeDone;
       }).sort(function(a, b){ return a.sec - b.sec; })[0];
@@ -6329,20 +6410,20 @@
         rec = needTime;
         recText = "⏰ " + rec.name + "本周还差 " + rec.timeLeftMin
           + " 分钟到 1 小时，做一节" + rec.name + "正好！";
-      }else if(total >= BALANCE_MIN_TOTAL){
-        recText = "🎉 三科很均衡：星星占比都在 25%~40%，"
+      }else if(totalSec >= 30 * 60){
+        recText = "🎉 三科很均衡：学习时间占比都在 25%~40%，"
           + "每科也都学满 1 小时啦，太棒了！";
       }
     }
     if(!recText)
       recText = "本周目标：英语、数学、语文每科至少学 1 小时，"
-        + "星星占比保持 25%~40%。";
+        + "三科时间接近（各占 25%~40%）；星星按学习时长发，"
+        + "时间均衡，星星就均衡。";
     return {rows:rows, total:total, totalSec:totalSec,
       rec:rec, recText:recText};
   }
   function balanceRowsHTML(info){
     return info.rows.map(function(r){
-      var mins = Math.floor(r.sec / 60);
       return '<div class="balance-row">'
         + '<span class="balance-name">' + r.ico + " "
         + maybeRuby(r.name) + "</span>"
@@ -6350,12 +6431,14 @@
         + '<span class="balance-zone"></span>'
         + '<span class="balance-fill'
         + (r.low ? " low" : r.high ? " high" : "")
-        + '" style="width:' + Math.min(100, r.share) + '%"></span>'
+        + '" style="width:' + Math.min(100, r.timeShare)
+        + '%"></span>'
         + "</span>"
-        + '<span class="balance-meta">⭐ <b>' + r.stars + "</b>（"
-        + r.share + "%）· ⏰ <b>" + mins + "</b> / 60 分钟"
+        + '<span class="balance-meta">⏰ <b>' + r.mins
+        + "</b> 分钟（" + r.timeShare + "%）/ 60 分钟"
         + (r.timeDone ? " ✓" : "，还差 " + r.timeLeftMin + " 分钟")
-        + (r.low ? " · 偏少" : r.high ? " · 偏多" : "")
+        + " · ⭐ <b>" + r.stars + "</b>（" + r.share + "%）"
+        + (r.low ? " · 时间偏少" : r.high ? " · 时间偏多" : "")
         + "</span></div>";
     }).join("");
   }
@@ -6363,7 +6446,8 @@
     var info = balanceInfo();
     return '<div class="balance-box" aria-label="本周均衡发展：'
       + '英语数学语文星星占比和学习时长">'
-      + '<p class="balance-title">⚖️ ' + maybeRuby("本周均衡发展")
+      + '<p class="balance-title">⚖️ '
+      + maybeRuby("本周均衡发展（按学习时长）")
       + "</p>"
       + balanceRowsHTML(info)
       + '<p class="balance-rec">' + maybeRuby(info.recText) + "</p>"
@@ -6394,7 +6478,7 @@
      silent while the week is still too small to judge */
   function balanceFinishHTML(){
     var info = balanceInfo();
-    if(!info.rec && info.total < BALANCE_MIN_TOTAL) return "";
+    if(!info.rec && info.totalSec < 30 * 60) return "";
     return '<p class="sub"><span class="balance-note">'
       + maybeRuby(info.recText) + "</span></p>";
   }
@@ -7656,14 +7740,17 @@
       + '<div class="parent-card"><h3>⚖️ 均衡发展（本周）</h3>'
       + balanceRowsHTML(balanceInfo())
       + "<p>" + esc(balanceInfo().recText) + "</p>"
-      + "<p>规则：英语、数学、语文每科本周星星占比保持 "
-      + "25%~40%，每科至少学 1 小时；偏少时 Sunny 会在首页和"
-      + "每节课结束时提醒孩子做哪一科。奖励已均衡：默认难度"
-      + "每节课星星（默认难度）：英语约52、数学约12、语文约10、"
-      + "绘本3，简单 ×1/3、挑战 ×2；同一节课7天内重复练习"
-      + "星星递减（数学也一样）。连续学习 1 小时会"
-      + "提示休息（55 分钟先预告），休息或娱乐 5 分钟后重新"
-      + "计时。</p></div>"
+      + "<p>规则：按学习时长均衡——英语、数学、语文每科本周"
+      + "学习时间各占 25%~40%、每科至少学 1 小时；哪科时间"
+      + "偏少，Sunny 会在首页和每节课结束时提醒孩子做哪一科。"
+      + "星星按有效学习时长发，三科同一费率（绘本算语文）："
+      + "默认 3 颗/分钟（学 10 分钟 = 30 颗，哪科都一样），"
+      + "简单 ×1/3（1/分钟）、挑战 ×2（6/分钟），"
+      + "难度倍数不变、不设学科倍数；挂机不计（2 分钟没互动、"
+      + "或 3 分钟没答题进度就暂停计星），同一节课7天内重复"
+      + "练习星星递减（数学也一样）。时间均衡，总体星星自然"
+      + "均衡。连续学习 1 小时会提示休息（55 分钟先预告），"
+      + "休息或娱乐 5 分钟后重新计时。</p></div>"
       + '<div class="parent-card"><h3>🎯 掌握与薄弱分析</h3>'
       + "<p>完成次数（累计）：英语 " + subjFin.en + " · 数学 "
       + subjFin.math + " · 语文 " + subjFin.chinese + " · 绘本 "
@@ -9436,7 +9523,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261230-8";
+  var CHUNK_VERSION = "20261230-9";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -9593,8 +9680,9 @@
     paintSubjectChrome();
     paintStarPill();
     var name = childName();
-    /* balanced development: if a subject is behind this week
-       (star share under 25%, or under 1 hour), Sunny names it
+    /* balanced development: if a subject's learning time is
+       behind this week (time share under 25%, or under 1 hour),
+       Sunny names it
        right in the greeting and in the panel under the tiles —
        a recommendation only, the child still picks the column */
     var bal = balanceInfo();
@@ -11769,12 +11857,16 @@
   function startUsageTimer(){
     if(usageTimer) return;
     usageTimer = setInterval(function(){
-      if(!auth || authExpired || isTestAccount()
-          || document.hidden) return;
+      if(!auth || authExpired || document.hidden) return;
       if(appLimitReached()){
         if(!usageLocked) renderUsageLock();
         return;
       }
+      /* stars by active learning time (test account included,
+         so its lesson star counts still show; its displayed
+         balance stays the hard-coded 10000) */
+      var starSecondCounted = tickLearningStars();
+      if(isTestAccount()) return;
       if(usageLocked){
         /* a new day started while the lock screen was up */
         usageLocked = false;
@@ -11795,8 +11887,12 @@
       var learning = !!bcode && !parentPageOpen
         && !document.body.classList.contains("at-picker");
       if(learning){
-        var tk = balanceKey("t", bcode);
-        starDays[tk] = (starDays[tk] || 0) + 1;
+        /* weekly subject time = active lesson seconds only,
+           the same seconds that earn stars (see above) */
+        if(starSecondCounted){
+          var tk = balanceKey("t", bcode);
+          starDays[tk] = (starDays[tk] || 0) + 1;
+        }
         contLearnSec++; contRestSec = 0;
         if(contLearnSec === 55 * 60 && !restWarned){
           restWarned = true;
@@ -12920,6 +13016,7 @@
     get lastZhPraise(){return lastZhPraise},set lastZhPraise(v){lastZhPraise=v},
     get lessonDiff(){return lessonDiff},set lessonDiff(v){lessonDiff=v},
     get lessonDone(){return lessonDone},set lessonDone(v){lessonDone=v},
+    get lessonMinutes(){return lessonMinutes},set lessonMinutes(v){lessonMinutes=v},
     get lessonLabel(){return lessonLabel},set lessonLabel(v){lessonLabel=v},
     get listenBarHTML(){return listenBarHTML},set listenBarHTML(v){listenBarHTML=v},
     get listening(){return listening},set listening(v){listening=v},
@@ -12974,6 +13071,7 @@
     get nextZhItem(){return nextZhItem},set nextZhItem(v){nextZhItem=v},
     get norm(){return norm},set norm(v){norm=v},
     get noteCorrect(){return noteCorrect},set noteCorrect(v){noteCorrect=v},
+    get noteLearningProgress(){return noteLearningProgress},set noteLearningProgress(v){noteLearningProgress=v},
     get noteMiss(){return noteMiss},set noteMiss(v){noteMiss=v},
     get numChoices(){return numChoices},set numChoices(v){numChoices=v},
     get onAudioChunk(){return onAudioChunk},set onAudioChunk(v){onAudioChunk=v},
