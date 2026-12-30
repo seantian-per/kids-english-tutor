@@ -293,6 +293,244 @@
       .replace(/□/g, '<span class="q-blank">□</span>');
   };
 
+  /* ---------- lesson volume: ~50 stars / ~20 minutes ----------
+     sean, 2026-12-31: 数学语文默认一节接近英语（约50星，
+     上下浮动5），时长接近英语的18–24分钟。每题星星和难度
+     倍数都不动，只增加题量：简单36题（×1/3≈12星），
+     默认50题（≈50星），挑战50题（×2≈100星）。题目先用
+     本课生成器反复生成去重，不够再用同年级易错题补，
+     还不够就把前面的题换个选项顺序再练一遍（间隔复习），
+     保证每节课都达到题量。其中4题换成连线题。 */
+  var ZH_ITEM_TARGET = {easy:36, default:50, hard:50};
+  var ZH_MATCH_COUNT = 4;
+  gradeOfLesson = function gradeOfLesson(lesson){
+    var id = (lesson && lesson.id) || "";
+    var m = /-g(\d)/.exec(id);
+    if(m) return parseInt(m[1], 10);
+    var sub = (lesson && lesson.sub) || "";
+    var names = ["一", "二", "三", "四", "五", "六"];
+    for(var i = 0; i < names.length; i++)
+      if(sub.indexOf(names[i] + "年级") > -1) return i + 1;
+    return 2;
+  };
+  zhItemKey = function zhItemKey(item){
+    return [item.kind || "choice", item.text || "",
+      item.bigText || "", item.subText || "", item.pic || "",
+      item.answer || "", item.model || ""].join("|");
+  };
+  expandZhItems = function expandZhItems(subject, L, diff){
+    var target = ZH_ITEM_TARGET[diff] || 50;
+    var grade = gradeOfLesson(L);
+    var items = [], seen = {};
+    function add(list){
+      var added = 0;
+      (list || []).forEach(function(item){
+        if(!item || items.length >= target) return;
+        var k = zhItemKey(item);
+        if(seen[k]) return;
+        seen[k] = 1;
+        items.push(item);
+        added++;
+      });
+      return added;
+    }
+    add(L.build(diff));
+    var guard = 0;
+    while(items.length < target && guard++ < 14){
+      if(!add(L.build(diff))) break;
+    }
+    guard = 0;
+    while(items.length < target && guard++ < 8){
+      var traps = subject === "math"
+        ? (typeof buildMathTrapItems === "function"
+            ? buildMathTrapItems(grade, diff, 12) : [])
+        : (typeof buildZhTrapItems === "function"
+            ? buildZhTrapItems(grade, diff, 12) : []);
+      if(!add(traps)) break;
+    }
+    /* spaced review: repeat earlier choice items with the
+       options reshuffled, never the same question twice in
+       a row, until the lesson reaches its volume */
+    if(items.length && items.length < target){
+      var pool = items.filter(function(item){
+        return item.choices && item.answer !== undefined;
+      });
+      var src = pool.length ? pool : items;
+      var order = shuffle(src.slice());
+      var oi = 0;
+      guard = 0;
+      while(items.length < target && guard++ < target * 3){
+        var base = order[oi % order.length]; oi++;
+        if(zhItemKey(base) === zhItemKey(items[items.length - 1])
+            && order.length > 1) continue;
+        var copy = {};
+        Object.keys(base).forEach(function(k){ copy[k] = base[k]; });
+        if(copy.choices) copy.choices = shuffle(copy.choices.slice());
+        items.push(copy);
+      }
+    }
+    /* weave in 连线题： replace evenly spaced choice items so
+       the star count stays exactly the target */
+    var matchMakers = [];
+    for(var mi = 0; mi < ZH_MATCH_COUNT; mi++){
+      var maker = subject === "math"
+        ? buildMathMatchItem(diff, grade)
+        : buildChineseMatchItem(diff, grade);
+      if(maker) matchMakers.push(maker);
+    }
+    if(matchMakers.length && items.length > matchMakers.length + 4){
+      var step = Math.floor(items.length / (matchMakers.length + 1));
+      matchMakers.forEach(function(mk, i){
+        var pos = Math.min(items.length - 1, step * (i + 1));
+        var tries = 0;
+        while(pos < items.length - 1
+            && items[pos].kind !== "choice"
+            && items[pos].kind !== undefined
+            && tries++ < items.length) pos++;
+        if(items[pos].kind === "choice"
+            || items[pos].kind === undefined)
+          items[pos] = mk;
+      });
+    }
+    return items;
+  };
+
+  /* ---------- 连线题 generators (math / chinese) ----------
+     Every board passes validateMatchPairs: lefts all differ,
+     rights all differ, so exactly one line per card is right. */
+  buildMathMatchItem = function buildMathMatchItem(diff, grade){
+    var pairs = [], guard = 0;
+    while(pairs.length < 4 && guard++ < 200){
+      var a, b, expr, ans;
+      var mul = diff === "hard" && grade >= 2
+        && Math.random() < 0.4;
+      if(mul){
+        a = ri(2, 9); b = ri(2, 9);
+        expr = a + " × " + b; ans = a * b;
+      }else if(Math.random() < 0.5){
+        var cap = diff === "easy" ? 10 : diff === "hard" ? 50 : 20;
+        a = ri(1, cap - 1); b = ri(1, cap - a);
+        expr = a + " + " + b; ans = a + b;
+      }else{
+        var cap2 = diff === "easy" ? 10 : diff === "hard" ? 50 : 20;
+        a = ri(2, cap2); b = ri(1, a - 1);
+        expr = a + " − " + b; ans = a - b;
+      }
+      var dup = pairs.some(function(p){
+        return p[0] === expr || p[1] === String(ans);
+      });
+      if(!dup) pairs.push([expr, String(ans)]);
+    }
+    pairs = validateMatchPairs(pairs);
+    if(!pairs) return null;
+    return {kind:"match",
+      text:"连线题：把算式和它的得数连起来！",
+      speak:"连线题！先算一算，再点一个算式，点它的得数，把它们连起来！",
+      pairs:pairs,
+      hint:"先算出得数，再点算式、点得数",
+      explain:pairs.map(function(p){
+        return p[0] + " = " + p[1];
+      })};
+  };
+  var ZH_ANTONYMS = [["大","小"],["上","下"],["左","右"],["前","后"],
+    ["里","外"],["多","少"],["长","短"],["高","矮"],["胖","瘦"],
+    ["冷","热"],["快","慢"],["新","旧"],["开","关"],["笑","哭"],
+    ["来","去"],["出","入"],["买","卖"],["问","答"],["黑","白"],
+    ["远","近"],["深","浅"],["厚","薄"],["宽","窄"],["轻","重"],
+    ["甜","苦"],["香","臭"],["忙","闲"],["干","湿"],["硬","软"],
+    ["粗","细"],["升","降"],["胜","败"],["强","弱"],["美","丑"],
+    ["真","假"],["动","静"],["进","退"],["聚","散"],["悲","喜"]];
+  buildChineseMatchItem = function buildChineseMatchItem(diff, grade){
+    var pairs = null, text, speak, hint;
+    if(diff === "hard" || grade >= 3
+        || typeof CHAR_LESSONS === "undefined"){
+      var used = {}, picked = [];
+      shuffle(ZH_ANTONYMS.slice()).forEach(function(p){
+        if(picked.length >= 4) return;
+        if(used[p[0]] || used[p[1]]) return;
+        used[p[0]] = 1; used[p[1]] = 1;
+        picked.push(p.slice());
+      });
+      pairs = validateMatchPairs(picked);
+      text = "连线题：把词语和它的反义词连起来！";
+      speak = "连线题！点一个词语，再点它的反义词，把它们连起来！";
+      hint = "想一想意思相反的词";
+    }else{
+      var pool = [];
+      CHAR_LESSONS.forEach(function(lesson){
+        (lesson.chars || []).forEach(function(ch){
+          pool.push([ch.c, ch.py]);
+        });
+      });
+      pairs = validateMatchPairs(shuffle(pool).slice(0, 24));
+      if(pairs) pairs = pairs.slice(0, 4);
+      text = "连线题：把生字和它的拼音连起来！";
+      speak = "连线题！点一个生字，再点它的拼音，把它们连起来！";
+      hint = "读一读生字，想想它的拼音";
+    }
+    if(!pairs) return null;
+    return {kind:"match", text:text, speak:speak, pairs:pairs,
+      hint:hint,
+      explain:pairs.map(function(p){
+        return p[0] + " —— " + p[1];
+      })};
+  };
+  renderZhMatchItem = function renderZhMatchItem(item){
+    var s = zhSession;
+    setBubble("第" + (s.idx + 1) + "题 · 连线题", "点一点，连一连！👆");
+    var render = function(t){
+      return s.subject === "chinese" ? rubyHTML(t) : esc(t);
+    };
+    main.innerHTML =
+      '<section class="panel zh-q" aria-label="连线题">'
+      + zhHeadHTML("第 " + (s.idx + 1) + " / " + s.items.length + " 题")
+      + dotsHTML(s.items.length, s.idx)
+      + '<p class="q-text">' + zhTextHTML(item.text) + "</p>"
+      + matchBoardHTML(item.pairs, {
+          aria:item.text, renderLeft:render, renderRight:render})
+      + listenBarHTML()
+      + '<p class="feedback" id="feedback" aria-live="polite"></p>'
+      + '<p class="heard-text" id="heardText"></p></section>';
+    var wrongSpoken = false;
+    bindMatchBoard(main, item.pairs, function(mistakes){
+      if(s.answered || s.stage !== "item") return;
+      s.answered = true;
+      stopZhAwait();
+      if(!mistakes) state.streak++;
+      else state.streak = 0;
+      zhPraiseAdvance(pickZhPraise(),
+        "连线全对：" + (item.explain || []).join("，") + "！",
+        mistakes ? 0.5 : 1);
+    }, function(mistakes){
+      state.streak = 0;
+      sunnyReact("gentle");
+      var gentle = pickZhGentle();
+      setFeedback(gentle + "！" + (item.hint || "再想一想")
+        + "，再试一次！", "try");
+      if(!wrongSpoken){
+        wrongSpoken = true;
+        speakZh(gentle + "！" + (item.hint || "再想一想")
+          + "，再试一次！");
+      }
+    });
+    beginAwait({
+      lang:"zh", fun:true, voiceCheck:false,
+      listenText:"点一点，连一连！👆",
+      tapText:"点一点，连一连！👆",
+      promptSpeak:item.speak,
+      promptRate:0.92,
+      check:function(){ return null; },
+      idleFeedback:function(){
+        return "Sunny 在等你哦！点一个，再点它连的那个！👀";
+      },
+      idleSpeak:function(stage){
+        if(stage === 1) return "想一想，点一个，再点它应该连的那个哦！";
+        return item.speak;
+      },
+      onCorrect:function(){}
+    });
+  };
+
   renderZhHome = function renderZhHome(subject){
     if(!auth || authExpired){
       renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
@@ -310,6 +548,14 @@
       sayZh("基础教学时间！🌱",
         "没学过也没关系，从🌱零基础起步开始，一步一步来！",
         "基础教学时间！没学过也没关系，先点开零基础起步，从第一课开始，一步一步来！");
+    else if(subjectTrack(subject) === "trace")
+      sayZh("笔顺描红时间！✍️",
+        subject === "chinese" ? "选一个生字，先看笔顺，再跟着描红！"
+          : subject === "math" ? "选一个数字，先看笔顺，再跟着描红！"
+          : "选一个字母，先看笔顺，再跟着描红！",
+        "笔顺描红时间！选一个"
+          + (subject === "chinese" ? "生字" : "数字")
+          + "，先看Sunny一笔一笔写，再跟着描红！");
     else if(subject === "chinese" && chineseTrack === "books")
       sayZh("绘本时间！🌈",
         "选一本绘本，Sunny读给你听！",
@@ -432,7 +678,7 @@
       state.lessonStars = 0; state.streak = 0;
       beginRepeatRun(subject + ":" + L.id, state.lessonDifficulty);
       var diff = state.lessonDifficulty;
-      var items = L.build(diff);
+      var items = expandZhItems(subject, L, diff);
       var slides = L.teach(diff);
       /* uniqueness validation at generation, for every
          choice question in the lesson and every teach-slide
@@ -641,6 +887,7 @@
     setPhase("zh");
     if(item.kind === "read") renderZhReadItem(item);
     else if(item.kind === "speak") renderZhSpeakItem(item);
+    else if(item.kind === "match") renderZhMatchItem(item);
     else renderZhChoiceItem(item);
   };
 
@@ -655,9 +902,9 @@
     var s = zhSession;
     if(raw === undefined || raw === null) raw = 1;
     /* Per-item stars at each course's own rate: 1 raw star
-       per item — a full Default lesson pays ~10 stars in
-       Chinese (10 items) and ~12 in math (12 questions),
-       Hard double, Easy a third, all scaled in awardStars.
+       per item, Hard double, Easy a third, all scaled in
+       awardStars. Lesson volume (expandZhItems) makes a
+       Default lesson ~50 items ≈ 50 stars, close to English.
        A second-try answer pays half (raw 0.5). Lesson time
        is only counted into the weekly balance statistics. */
     var half = raw < 1;
