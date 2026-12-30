@@ -632,14 +632,18 @@
   zhPraiseAdvance = function zhPraiseAdvance(praiseLine, confirmText, raw){
     var s = zhSession;
     if(raw === undefined || raw === null) raw = 1;
-    /* balanced rewards （均衡发展）: a full Default lesson pays
-       about 50 stars in every subject — English ~52, math
-       12 questions x4 raw = 48, Chinese ~10 items x5 raw = 50 —
-       and difficulty scales all three alike in awardStars
-       (Easy x1/3, Default x1, Hard x2). A second-try answer
-       still pays half (raw 0.5 before this scaling). */
+    /* Restored rates (2026-12-30 evening): 1 raw star per item
+       — a full Default lesson pays ~10 stars in Chinese
+       (10 items) and ~12 in math (12 questions), Hard double,
+       Easy a third, all scaled in awardStars. The same-day
+       "balanced rewards" multiplier (Chinese x5, math x4 per
+       item, ~50/~100 stars per Default/Hard lesson) let a
+       3-4 minute tap-to-answer lesson pay as much as a long
+       spoken English lesson and inflated one day to 1476
+       stars; it was reverted and the excess corrected (see
+       STAR_FIX_20261230 in the core). A second-try answer
+       still pays half (raw 0.5). */
     var half = raw < 1;
-    raw = raw * (s && s.subject === "chinese" ? 5 : 4);
     var earned = awardStars(raw);
     ding();
     confetti(45 + Math.min(60, state.streak * 10));
