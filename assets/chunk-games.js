@@ -89,6 +89,10 @@
         var c = answer + pickOne([-3,-2,-1,1,2,3]);
         if(c >= 1 && choices.indexOf(c) < 0) choices.push(c);
       }
+      /* exactly one correct number, validated like every
+         other choice question */
+      choices = validateChoices(answer, choices)
+        .map(function(c){ return parseInt(c, 10); });
       box.innerHTML =
         '<p class="game-status" id="countStatus"></p>'
         + '<div class="count-grid">'
