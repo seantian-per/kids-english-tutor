@@ -774,8 +774,9 @@
     if(!book){ renderBooksHome(); return; }
     clearFlow(); cancelSpeech(); relaxCleanup();
     state.lessonStars = 0; state.streak = 0;
-    /* books have no difficulty choice: time stars pay the
-       Default rate (never inherit a previous lesson's Hard) */
+    /* books have no difficulty choice: the flat 3 stars at
+       the finish are never scaled by a previous lesson's
+       difficulty (and the done badge records Default) */
     state.lessonDifficulty = "default";
     beginRepeatRun("books:" + book.id, "default");
     bookSession = {book:book, page:0, heard:{}, auto:false,
@@ -969,7 +970,6 @@
         return;
       s.reading = false;
       s.heard[pageIdx] = true;
-      noteLearningProgress(); /* heard page: time-star progress */
       updateProgress();
       if(s.auto){
         if(pageIdx < book.pages.length - 1){
@@ -1008,15 +1008,13 @@
     /* finished: the intro unfolds again for the celebration */
     document.body.classList.remove("book-reading");
     cancelSpeech();
-    /* Stars already paid by active reading time at the same
-       Default rate as every subject (core tickLearningStars,
-       3/min; sean 2026-12-30 — no per-book flat rate, no
-       subject multiplier), with the same 7-day repeat
-       diminishing inside grantStars; counts as 语文. The
-       floor only guarantees a finished book shows 1+ stars. */
+    /* A finished picture book pays a flat 3 stars, with the
+       same 7-day repeat diminishing as lessons applied inside
+       grantStars, so re-reading one short book cannot farm
+       stars; counts as 语文. Reading time is only counted
+       into the weekly balance statistics, never into stars. */
     markLessonDone("books:" + book.id);
-    sectionTopUp();
-    var earned = state.lessonStars;
+    var earned = grantStars(3);
     confetti(140);
     setTimeout(function(){ confetti(70); }, 650);
     setBubble("读完啦！🎉", book.title + "读完了，已标记已读！");
