@@ -88,7 +88,7 @@ class H(BaseHTTPRequestHandler):
 ThreadingHTTPServer(('127.0.0.1',18081),H).serve_forever()
 PY
 python3 -m py_compile /home/pi/pi-server.py
-CONF=$(grep -rl '18080' /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null | head -1)
+CONF=$(sudo grep -rl '18080' /etc/nginx 2>/dev/null | head -1)
 if [ -z "$CONF" ]; then echo 'nginx config not found'; exit 1; fi
 cp "$CONF" "$CONF.bak-$(date +%s)"
 if ! grep -q '__auth' "$CONF"; then
