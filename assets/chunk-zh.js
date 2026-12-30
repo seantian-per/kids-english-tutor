@@ -592,6 +592,7 @@
 
   advanceTeach = function advanceTeach(){
     var s = zhSession; if(!s) return;
+    noteLearningProgress(); /* teach slide done: time-star progress */
     stopZhAwait();
     s.slideIdx++;
     if(s.slideIdx >= s.slides.length) renderZhItem();
@@ -600,6 +601,7 @@
 
   skipTeach = function skipTeach(){
     var s = zhSession; if(!s) return;
+    noteLearningProgress();
     stopZhAwait();
     s.slideIdx = s.slides.length;
     renderZhItem();
@@ -632,17 +634,14 @@
   zhPraiseAdvance = function zhPraiseAdvance(praiseLine, confirmText, raw){
     var s = zhSession;
     if(raw === undefined || raw === null) raw = 1;
-    /* Restored rates (2026-12-30 evening): 1 raw star per item
-       — a full Default lesson pays ~10 stars in Chinese
-       (10 items) and ~12 in math (12 questions), Hard double,
-       Easy a third, all scaled in awardStars. The same-day
-       "balanced rewards" multiplier (Chinese x5, math x4 per
-       item, ~50/~100 stars per Default/Hard lesson) let a
-       3-4 minute tap-to-answer lesson pay as much as a long
-       spoken English lesson and inflated one day to 1476
-       stars; it was reverted and the excess corrected (see
-       STAR_FIX_20261230 in the core). A second-try answer
-       still pays half (raw 0.5). */
+    /* Stars pay by active learning time at one uniform rate
+       in every subject (core tickLearningStars: Default
+       3/min, Easy x1/3, Hard x2 — difficulty multiplier
+       only, no per-subject multiplier; sean 2026-12-30).
+       awardStars here only marks progress and returns stars
+       the clock paid since the previous item. A second-try
+       answer (raw 0.5) is not halved any more: the retry
+       time is learning time and counts the same. */
     var half = raw < 1;
     var earned = awardStars(raw);
     ding();
@@ -651,7 +650,7 @@
     setListen("done", "⭐", praiseLine);
     setFeedback("⭐ " + praiseLine
       + (half
-          ? "  第二次答对，星星减半"
+          ? "  第二次答对啦"
             + (earned > 0 ? "，+" + earned + " ⭐" : "")
           : (earned > 0 ? "  +" + earned + " ⭐" : ""))
       + (state.streak >= 2 ? "  🔥×" + state.streak : ""), "good");
@@ -942,6 +941,7 @@
 
   skipZhItem = function skipZhItem(){
     if(!zhSession) return;
+    noteLearningProgress();
     state.streak = 0;
     stopZhAwait();
     nextZhItem();
@@ -1217,7 +1217,7 @@
     markLessonDone(s.subject + ":" + s.lesson.id);
     state.unitsDone = s.items.length;
     setPhase("done");
-    sectionTopUp(); /* Easy: a finished lesson pays at least 1 star */
+    sectionTopUp(); /* finish floor: at least 1 star shown */
     var dm = diffMeta(lessonDiff());
     var ratio = s.items.length ? s.correct / s.items.length : 0;
     var celeb = ratio >= 0.9
@@ -1248,7 +1248,10 @@
       + " <b>" + s.correct + " / " + s.items.length
       + "</b> · " + subjectRuby(s.subject, "得到")
       + " <b>" + state.lessonStars + " "
-      + subjectRuby(s.subject, "颗星星") + "</b></p>"
+      + subjectRuby(s.subject, "颗星星") + "</b> · ⏰ "
+      + subjectRuby(s.subject, "学习") + " <b>"
+      + lessonMinutes() + " "
+      + subjectRuby(s.subject, "分钟") + "</b></p>"
       + '<p class="sub">' + dm.ico + " "
       + subjectRuby(s.subject, "难度") + " <b>"
       + subjectRuby(s.subject, dm.zh) + " "
