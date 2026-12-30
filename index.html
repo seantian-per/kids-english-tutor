@@ -1481,21 +1481,37 @@
   .relax-subhead .rs-count{font-family:"Nunito",inherit;font-size:15px;
     font-weight:900;color:#54617f;background:#fff;border:3px solid var(--ink);
     border-radius:999px;padding:2px 12px;}
-  .relax-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:14px;}
-  .relax-card{border:4px solid var(--ink);border-radius:26px;padding:18px 12px;
+  /* games are grouped 6 to a group: 3 across x 2 rows on wide
+     screens, 2 across x 3 rows on phones; every card in a group
+     is the same height so the rows line up */
+  .game-group{margin-top:24px;}
+  .game-group:first-of-type{margin-top:6px;}
+  .game-group-head{display:flex;align-items:center;gap:10px;
+    flex-wrap:wrap;margin:0 0 12px;font-family:"Baloo 2",inherit;
+    font-size:clamp(22px,4vw,28px);font-weight:800;line-height:1.2;}
+  .game-group-head .rs-count{font-family:"Nunito",inherit;font-size:15px;
+    font-weight:900;color:#54617f;background:#fff;border:3px solid var(--ink);
+    border-radius:999px;padding:2px 12px;}
+  .game-group-head .rs-hint{font-family:"Nunito",inherit;font-size:15px;
+    font-weight:800;color:#54617f;}
+  .relax-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;align-items:stretch;}
+  .relax-card{border:4px solid var(--ink);border-radius:26px;padding:16px 12px;
     background:#fff;box-shadow:0 7px 0 rgba(37,48,77,.9);text-align:center;
     display:flex;flex-direction:column;align-items:center;gap:4px;
-    transition:transform .12s ease;min-width:0;}
+    transition:transform .12s ease;min-width:0;width:100%;height:100%;}
   .relax-card:hover:not([disabled]){transform:translateY(-4px);}
   .relax-card:active:not([disabled]){transform:translateY(4px);
     box-shadow:0 2px 0 rgba(37,48,77,.9);}
   .relax-card[disabled]{opacity:.55;cursor:not-allowed;}
-  .relax-card .r-ico{font-size:52px;line-height:1.15;}
-  .relax-card .r-title{font-family:"Baloo 2",inherit;font-size:26px;
-    font-weight:800;line-height:1.15;}
+  .relax-card .r-ico{font-size:52px;line-height:1.15;height:60px;
+    display:grid;place-items:center;}
+  .relax-card .r-title{font-family:"Baloo 2",inherit;
+    font-size:clamp(21px,3.4vw,26px);font-weight:800;line-height:1.2;
+    white-space:nowrap;}
   .relax-card .r-sub{font-weight:800;color:#54617f;font-size:15px;
-    line-height:1.35;}
+    line-height:1.35;min-height:2.7em;display:flex;align-items:center;
+    justify-content:center;}
   .cartoon-row{text-decoration:none;color:inherit;}
   .cartoon-row.locked{opacity:.55;}
   .cartoon-desc{display:block;font-family:"Nunito",inherit;font-size:15px;
@@ -1669,6 +1685,107 @@
   #fishCanvas{display:block;width:min(760px,96vw);height:auto;margin:0 auto;
     border:4px solid var(--ink);border-radius:24px;box-shadow:var(--shadow);
     background:#b8ecff;touch-action:none;}
+  /* new games: pattern / letter / shape / rocket / clock /
+     piano / stickers, and the two-player board games */
+  .game-rules{text-align:center;font-weight:800;color:#54617f;
+    font-size:16px;line-height:1.6;max-width:680px;margin:14px auto 0;}
+  .pattern-row{display:flex;flex-wrap:wrap;gap:10px;
+    justify-content:center;max-width:760px;margin:0 auto;
+    background:#fff;border:4px solid var(--ink);border-radius:24px;
+    padding:16px;box-shadow:0 6px 0 rgba(37,48,77,.55);}
+  .pattern-cell{min-width:72px;height:72px;padding:0 8px;
+    border:3px solid #dbe4f5;border-radius:18px;background:#f7faff;
+    font-size:40px;display:grid;place-items:center;line-height:1.1;}
+  .pattern-cell.q{border-style:dashed;border-color:var(--ink);
+    background:#fff6d8;font-family:"Baloo 2",inherit;font-weight:800;}
+  .letter-pair{display:flex;flex-direction:column;line-height:1.05;
+    font-family:"Baloo 2",inherit;font-weight:800;}
+  .letter-pair small{font-size:.55em;color:#54617f;}
+  .shape-svg{width:76px;height:76px;display:block;}
+  .rocket-track{position:relative;height:64px;max-width:680px;
+    margin:6px auto 2px;background:linear-gradient(90deg,#d0ebff,#e5dbff);
+    border:4px solid var(--ink);border-radius:999px;}
+  .rocket-home{position:absolute;left:10px;top:50%;
+    transform:translateY(-50%);font-size:34px;}
+  .rocket-moon{position:absolute;right:10px;top:50%;
+    transform:translateY(-50%);font-size:34px;}
+  .rocket-ship{position:absolute;top:50%;font-size:40px;
+    transform:translate(-50%,-50%) rotate(45deg);
+    transition:left .5s ease;}
+  .clock-wrap{display:flex;justify-content:center;}
+  .clock-svg{width:min(300px,80vw);height:auto;display:block;}
+  .clock-num{font-family:"Baloo 2",inherit;font-size:26px;
+    font-weight:800;fill:#25304d;text-anchor:middle;}
+  .piano-keys{display:flex;gap:6px;max-width:780px;margin:0 auto;}
+  .piano-key{flex:1 1 0;min-width:0;height:190px;border:4px solid var(--ink);
+    border-radius:0 0 20px 20px;box-shadow:0 6px 0 rgba(37,48,77,.9);
+    display:flex;flex-direction:column;align-items:center;
+    justify-content:flex-end;gap:2px;padding:10px 2px;
+    transition:transform .1s ease;}
+  .piano-key.on{transform:translateY(6px);
+    box-shadow:0 1px 0 rgba(37,48,77,.9);}
+  .piano-zh{font-family:"Baloo 2",inherit;font-size:clamp(18px,4vw,26px);
+    font-weight:800;line-height:1.1;}
+  .piano-name{font-weight:900;color:#54617f;font-size:14px;}
+  .sticker-palette{display:flex;flex-wrap:wrap;gap:8px;
+    justify-content:center;margin:0 auto 12px;max-width:680px;}
+  .sticker-pick{width:58px;height:58px;font-size:34px;padding:0;
+    background:#fff;border:3px solid var(--ink);border-radius:18px;
+    box-shadow:0 4px 0 rgba(37,48,77,.9);display:grid;place-items:center;}
+  .sticker-pick.on{background:#fff6d8;
+    box-shadow:0 4px 0 rgba(37,48,77,.9),0 0 0 5px rgba(255,201,60,.8);
+    transform:scale(1.1);}
+  .sticker-stage{position:relative;height:min(52dvh,420px);
+    min-height:300px;max-width:760px;margin:0 auto;overflow:hidden;
+    border:4px solid var(--ink);border-radius:26px;box-shadow:var(--shadow);
+    cursor:pointer;touch-action:manipulation;}
+  .sticker-stage.scene-grass{background:linear-gradient(180deg,#b8ecff 55%,#8fe388 55%);}
+  .sticker-stage.scene-sea{background:linear-gradient(180deg,#ffe3c2 45%,#4dabf7 45%);}
+  .sticker-stage.scene-night{background:linear-gradient(180deg,#25304d,#4a3f78);}
+  .sticker-item{position:absolute;font-size:54px;line-height:1;
+    pointer-events:none;}
+  .board-canvas{display:block;width:min(560px,94vw);height:auto;
+    margin:0 auto;border:4px solid var(--ink);border-radius:24px;
+    box-shadow:var(--shadow);background:#f3d9a4;touch-action:manipulation;}
+  .board-canvas.xq-canvas{width:min(520px,94vw);}
+  .ttt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;max-width:380px;margin:0 auto;}
+  .ttt-cell{aspect-ratio:1;background:#fff;border:4px solid var(--ink);
+    border-radius:24px;box-shadow:0 6px 0 rgba(37,48,77,.9);
+    font-size:clamp(44px,12vw,68px);display:grid;place-items:center;
+    padding:0;line-height:1;}
+  .ttt-cell:active{transform:scale(.95);}
+  .ttt-cell.win{background:#e4ffe9;animation:happyhop .55s ease;}
+  .reversi-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
+    gap:5px;max-width:520px;margin:0 auto;padding:10px;
+    background:#1e7a46;border:4px solid var(--ink);border-radius:24px;
+    box-shadow:0 6px 0 rgba(37,48,77,.9);}
+  .reversi-cell{aspect-ratio:1;background:#2e9e5b;border:0;
+    border-radius:10px;padding:0;display:grid;place-items:center;}
+  .reversi-stone{width:82%;height:82%;border-radius:50%;display:block;
+    border:3px solid #25304d;}
+  .reversi-stone.black{background:#25304d;}
+  .reversi-stone.white{background:#fff;}
+  .reversi-hint{width:26%;height:26%;border-radius:50%;display:block;
+    background:rgba(255,246,216,.9);border:2px dashed #25304d;}
+  .flight-track{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:8px;max-width:680px;margin:0 auto;}
+  .flight-cell{position:relative;aspect-ratio:1;background:#fff;
+    border:3px solid var(--ink);border-radius:18px;
+    display:grid;place-items:center;padding:2px;min-width:0;}
+  .flight-cell.finish{background:#fff6d8;}
+  .flight-num{position:absolute;top:3px;left:7px;font-size:13px;
+    font-weight:900;color:#54617f;}
+  .flight-icon{font-size:clamp(20px,5vw,30px);line-height:1;}
+  .flight-tokens{font-size:clamp(16px,4.4vw,24px);line-height:1.1;
+    min-height:1.1em;}
+  @media (max-width:640px){
+    .piano-key{height:150px;}
+    .pattern-cell{min-width:56px;height:56px;font-size:32px;}
+    .sticker-pick{width:50px;height:50px;font-size:29px;}
+    .sticker-item{font-size:44px;}
+    .shape-svg{width:60px;height:60px;}
+  }
   @media (max-width:720px){
     .relax-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
     .relax-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
@@ -2879,7 +2996,7 @@
 
   /* column chunk bindings: declared here, filled in when the
      column chunk loads (see SunnyScope below) */
-  var ACTIONS, BLEND_SYLLABLES, BOOKS, BSD_MATH, CARTOON_BASE, CHALLENGE_PLAY_ROUNDS, CHAR_LESSONS, CHATS, CHAT_ANY_REPLIES, CHINESE_GROUPS, CLASSIFY_SETS, CLOCK_HALF, CLOCK_HOUR, COUNT_WORDS, ECHO_PATTERNS, EN_NUM_WORDS, GEN36, GRAPHEME_SOUNDS, GROUPS, HARD_STOP, KNOWN_WORDS, LESSONS, MATH36, MATH_GROUPS, MATH_NAMES, MATH_TRAPS, MINI_KINDS, OX36, OX_G1A, PHONEME_SAY, PHON_MULTI, PHON_SINGLE, PHRASE_ADJ, PHRASE_DET, PHRASE_END_BAD, PHRASE_KEY_STOP, PHRASE_START_BAD, PINYIN_FINALS, PINYIN_INITIALS, PINYIN_SIMILAR, PINYIN_WHOLE, POEMS, POS_ANIMALS, RELAX_CARTOONS, RELAX_GAMES, RHYMES, SILENT_COST, TALK_LESSONS, TEXTBOOK, TEXT_LESSONS, TONE_MARKS, TONE_NAMES, TONE_SETS, TONE_VOWELS, WORD_ALIASES, ZH36_POEMS, ZH36_TALK, ZH36_TEXT, ZH_RETRY_HINTS, ZH_SUBJECTS, ZH_TRAPS, ZH_WORD, addTrapLessons, advanceAfterPlay, advanceChallenge, advanceTeach, advanceZhExplain, alignOne, alignPhonemes, answerZhChoice, beginZhChoiceAwait, beginZhNextListen, bindCartoonUp, bindSubjectDifficulty, bindZhMistakeSection, blendChips, bookById, bookCardHTML, bookIsRead, bookSession, visibleBooks, breakdownHTML, buildBlendItems, buildCharItems, buildFunPlan, buildMath36Items, buildMathItems, buildMathTrapItems, buildPinyinItems, buildPoemItems, buildStepsHTML, buildTalkItems, buildTextItems, buildToneItems, buildZhTrapItems, capWord, cartoonAudioPref, cartoonCrumb, cartoonEntries, cartoonLangKey, cartoonLangName, cartoonPath, cartoonPathBarHTML, cartoonReq, cartoonTrackLabel, cartoonURL, challengeTotal, charTeachSlides, checkZhVoice, d36, dec2, decFmt, dispOf, distinctNums, easyLater, emojiRows, explainAdd, explainSub, finishBook, fmtSize, fracChoices, fracQ, fracStr, funPanelHTML, funStep, funWordPool, gcd36, gen20SenseQ, genAddQ, genAngleQ, genBigNumQ, genChainQ, genClassifyQ, genClockQ, genCompareQ, genDivQ, genDivWordQ, genEquationQ, genEstimateQ, genFourEqQ, genHundredQ, genHundredSenseQ, genKoujueQ, genLength2Q, genMakeTenQ, genMathTrapQ, genMissingQ, genMixedOralQ, genMoneyQ, genOddEvenQ, genMulIntroQ, genNumberSenseQ, genOrderQ, genPatternQ, genPerimAreaQ, genPositionQ, genRemainderQ, genReview1Q, genReview2Q, genShapeCountQ, genShapeQ, genSkipCountQ, genSolidQ, genSortQ, genSplitQ, genStatsQ, genSub20Q, genSubQ, genSymmetryQ, genTimeQ, genTimesQ, genUnitQ, genViewQ, genWeightQ, genWord20Q, genWordQ, genZeroQ, genZhTrapQ, graphemeCost, hardCfg, hardCheck, hardContentWords, hardPanelHTML, hardSentenceHTML, init2048Game, initBlocksGame, initBubbleGame, initCatchGame, initColorGame, initCountGame, initDrawGame, initFishGame, initHideGame, initListenPickGame, initMazeGame, initMemoryGame, initPuzzleGame, initRhythmGame, initSnakeGame, initSpotGame, initWhackGame, isPhraseDisp, isPrime36, itemCfg, keysOf, koujue, lastActionIdx, lastChatIdx, loadCartoonFolder, mathMixQ, mathRange, mathTrapPool, missedKeys, mq, mqC, mqN, name0, negMq, nextZhItem, numChoices, openBook, openCartoonBrowser, openParentPage, openRelaxGame, paintCartoonError, paintCartoonList, parseEnNumbers, parseSpokenFraction, parseSpokenNumber, parseZhNumeral, phonCache, phonChipsHTML, phonemeSayText, phonemeTokens, phonemesFor, phraseHTML, phraseKeys, phraseOf, pickFunWord, pickMiniGameKind, pinyinChoices, playCartoon, poemFillItem, poemReciteItem, poemTeachSlides, poolQ, pyLesson, pySubset, r2, readBookPage, readZhMistakes, recordZhMistake, rectSVG, renderAction, renderBookPage, renderBooksHome, renderChat, renderChineseHome, renderChoose, renderCount, renderEasyChoose, renderEasyItem, renderEasyRecap, renderEcho, renderEnglishHome, renderFinish, renderGame, renderHardItem, renderHardReview, renderHome, renderItem, renderLessonStart, renderMathHome, renderMiniGame, renderReview, renderReviewSummary, renderRhyme, renderTalk, renderTeach, renderTeachSlide, renderZhChoiceItem, renderZhFinish, renderZhHome, renderZhItem, renderZhReadItem, renderZhSpeakItem, renderZhStart, reviewCfg, reviewStepsHTML, runChallengeStep, runFunSeq, shapeSVG, showBreakdown, showModelOffer, skipCurrent, skipItem, skipTeach, skipZhItem, slowSentence, speakify, startEasyChallenge, startEasyRecap, startGame, startLesson, startReview, startZhLesson, stopBookReading, stopCartoonVideo, stopZhAwait, stripPunct, subjectDifficultyHTML, symbolItem, talkTeachSlides, teachSlide, textTeachSlides, tokNorm, toneVariants, trapChoices, trapMq, wireModelButton, wordStripHTML, zhGradeOf, zhHeadHTML, zhLessonById, zhLessonList, zhMistakeKey, zhMistakeOpen, zhMistakeSectionHTML, zhNum, zhPraiseAdvance, zhSession, zhSkip, zhTextHTML, zhTrapBand;
+  var ACTIONS, BLEND_SYLLABLES, BOOKS, BSD_MATH, CARTOON_BASE, CHALLENGE_PLAY_ROUNDS, CHAR_LESSONS, CHATS, CHAT_ANY_REPLIES, CHINESE_GROUPS, CLASSIFY_SETS, CLOCK_HALF, CLOCK_HOUR, COUNT_WORDS, ECHO_PATTERNS, EN_NUM_WORDS, GEN36, GRAPHEME_SOUNDS, GROUPS, HARD_STOP, KNOWN_WORDS, LESSONS, MATH36, MATH_GROUPS, MATH_NAMES, MATH_TRAPS, MINI_KINDS, OX36, OX_G1A, PHONEME_SAY, PHON_MULTI, PHON_SINGLE, PHRASE_ADJ, PHRASE_DET, PHRASE_END_BAD, PHRASE_KEY_STOP, PHRASE_START_BAD, PINYIN_FINALS, PINYIN_INITIALS, PINYIN_SIMILAR, PINYIN_WHOLE, POEMS, POS_ANIMALS, RELAX_CARTOONS, RELAX_GAMES, RHYMES, SILENT_COST, TALK_LESSONS, TEXTBOOK, TEXT_LESSONS, TONE_MARKS, TONE_NAMES, TONE_SETS, TONE_VOWELS, WORD_ALIASES, ZH36_POEMS, ZH36_TALK, ZH36_TEXT, ZH_RETRY_HINTS, ZH_SUBJECTS, ZH_TRAPS, ZH_WORD, addTrapLessons, advanceAfterPlay, advanceChallenge, advanceTeach, advanceZhExplain, alignOne, alignPhonemes, answerZhChoice, beginZhChoiceAwait, beginZhNextListen, bindCartoonUp, bindSubjectDifficulty, bindZhMistakeSection, blendChips, bookById, bookCardHTML, bookIsRead, bookSession, visibleBooks, breakdownHTML, buildBlendItems, buildCharItems, buildFunPlan, buildMath36Items, buildMathItems, buildMathTrapItems, buildPinyinItems, buildPoemItems, buildStepsHTML, buildTalkItems, buildTextItems, buildToneItems, buildZhTrapItems, capWord, cartoonAudioPref, cartoonCrumb, cartoonEntries, cartoonLangKey, cartoonLangName, cartoonPath, cartoonPathBarHTML, cartoonReq, cartoonTrackLabel, cartoonURL, challengeTotal, charTeachSlides, checkZhVoice, d36, dec2, decFmt, dispOf, distinctNums, easyLater, emojiRows, explainAdd, explainSub, finishBook, fmtSize, fracChoices, fracQ, fracStr, funPanelHTML, funStep, funWordPool, gcd36, gen20SenseQ, genAddQ, genAngleQ, genBigNumQ, genChainQ, genClassifyQ, genClockQ, genCompareQ, genDivQ, genDivWordQ, genEquationQ, genEstimateQ, genFourEqQ, genHundredQ, genHundredSenseQ, genKoujueQ, genLength2Q, genMakeTenQ, genMathTrapQ, genMissingQ, genMixedOralQ, genMoneyQ, genOddEvenQ, genMulIntroQ, genNumberSenseQ, genOrderQ, genPatternQ, genPerimAreaQ, genPositionQ, genRemainderQ, genReview1Q, genReview2Q, genShapeCountQ, genShapeQ, genSkipCountQ, genSolidQ, genSortQ, genSplitQ, genStatsQ, genSub20Q, genSubQ, genSymmetryQ, genTimeQ, genTimesQ, genUnitQ, genViewQ, genWeightQ, genWord20Q, genWordQ, genZeroQ, genZhTrapQ, graphemeCost, hardCfg, hardCheck, hardContentWords, hardPanelHTML, hardSentenceHTML, init2048Game, initBlocksGame, initBubbleGame, initCatchGame, initClockGame, initColorGame, initCountGame, initDrawGame, initFishGame, initFlightGame, initGoGame, initGomokuGame, initHideGame, initLetterGame, initListenPickGame, initMathRaceGame, initMazeGame, initMemoryGame, initPatternGame, initPianoGame, initPuzzleGame, initReversiGame, initRhythmGame, initShapeGame, initSnakeGame, initSpotGame, initStickerGame, initTicTacToeGame, initWhackGame, initXiangqiGame, isPhraseDisp, isPrime36, itemCfg, keysOf, koujue, lastActionIdx, lastChatIdx, loadCartoonFolder, mathMixQ, mathRange, mathTrapPool, missedKeys, mq, mqC, mqN, name0, negMq, nextZhItem, numChoices, openBook, openCartoonBrowser, openParentPage, openRelaxGame, paintCartoonError, paintCartoonList, parseEnNumbers, parseSpokenFraction, parseSpokenNumber, parseZhNumeral, phonCache, phonChipsHTML, phonemeSayText, phonemeTokens, phonemesFor, phraseHTML, phraseKeys, phraseOf, pickFunWord, pickMiniGameKind, pinyinChoices, playCartoon, poemFillItem, poemReciteItem, poemTeachSlides, poolQ, pyLesson, pySubset, r2, readBookPage, readZhMistakes, recordZhMistake, rectSVG, renderAction, renderBookPage, renderBooksHome, renderChat, renderChineseHome, renderChoose, renderCount, renderEasyChoose, renderEasyItem, renderEasyRecap, renderEcho, renderEnglishHome, renderFinish, renderGame, renderHardItem, renderHardReview, renderHome, renderItem, renderLessonStart, renderMathHome, renderMiniGame, renderReview, renderReviewSummary, renderRhyme, renderTalk, renderTeach, renderTeachSlide, renderZhChoiceItem, renderZhFinish, renderZhHome, renderZhItem, renderZhReadItem, renderZhSpeakItem, renderZhStart, reviewCfg, reviewStepsHTML, runChallengeStep, runFunSeq, shapeSVG, showBreakdown, showModelOffer, skipCurrent, skipItem, skipTeach, skipZhItem, slowSentence, speakify, startEasyChallenge, startEasyRecap, startGame, startLesson, startReview, startZhLesson, stopBookReading, stopCartoonVideo, stopZhAwait, stripPunct, subjectDifficultyHTML, symbolItem, talkTeachSlides, teachSlide, textTeachSlides, tokNorm, toneVariants, trapChoices, trapMq, wireModelButton, wordStripHTML, zhGradeOf, zhHeadHTML, zhLessonById, zhLessonList, zhMistakeKey, zhMistakeOpen, zhMistakeSectionHTML, zhNum, zhPraiseAdvance, zhSession, zhSkip, zhTextHTML, zhTrapBand;
 
 
   /* praise pools live with the rewards code further down */
@@ -9996,7 +10113,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-3";
+  var CHUNK_VERSION = "20261231-4";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -13320,7 +13437,15 @@
             + "颗，选好分钟数，兑换放松时间吧！"
           : "放松时间还没解锁哦。先去学习赚星星，星星长期有效，十颗星星就能兑换一分钟放松时间！");
     paintStarPill();
-    var gameCards = (RELAX_GAMES || []).map(function(g){
+    /* games sit in tidy groups of six (see chunk-games.js):
+       a group head with its count, then the equal-height cards */
+    var GAME_GROUPS = [
+      {cat:"brain", ico:"🧠", name:"动脑想一想", hint:"慢慢想，不着急"},
+      {cat:"fast", ico:"⚡", name:"手快眼快", hint:"眼睛和手都要快"},
+      {cat:"learn", ico:"🔤", name:"边玩边学", hint:"玩着玩着就学会啦"},
+      {cat:"make", ico:"🌈", name:"轻松玩一玩", hint:"画一画，弹一弹"},
+      {cat:"board", ico:"♟️", name:"棋牌对战", hint:"两个人轮流下"}];
+    function gameCardHTML(g){
       return '<button type="button" class="relax-card" data-relax-game="'
         + g.id + '"' + (left > 0 ? "" : " disabled")
         + ' aria-label="' + g.title + (left > 0 ? "" : "，已锁定") + '">'
@@ -13328,7 +13453,32 @@
         + (left > 0 ? g.ico : "🔒") + "</span>"
         + '<span class="r-title">' + g.title + "</span>"
         + '<span class="r-sub">' + g.sub + "</span></button>";
+    }
+    var allGames = RELAX_GAMES || [];
+    var groupedIds = {};
+    var gameCards = GAME_GROUPS.map(function(group){
+      var inGroup = allGames.filter(function(g){
+        return g.cat === group.cat;
+      });
+      if(!inGroup.length) return "";
+      inGroup.forEach(function(g){ groupedIds[g.id] = true; });
+      return '<div class="game-group">'
+        + '<h3 class="game-group-head">' + group.ico + " "
+        + group.name
+        + '<span class="rs-count">' + inGroup.length + " 个</span>"
+        + '<span class="rs-hint">' + group.hint + "</span></h3>"
+        + '<div class="relax-grid">'
+        + inGroup.map(gameCardHTML).join("") + "</div></div>";
     }).join("");
+    var leftoverGames = allGames.filter(function(g){
+      return !groupedIds[g.id];
+    });
+    if(leftoverGames.length)
+      gameCards += '<div class="game-group">'
+        + '<h3 class="game-group-head">🎮 更多游戏'
+        + '<span class="rs-count">' + leftoverGames.length
+        + ' 个</span></h3><div class="relax-grid">'
+        + leftoverGames.map(gameCardHTML).join("") + "</div></div>";
     var cartoonRows = (RELAX_CARTOONS || []).map(function(c){
       var inner = '<span class="row-ico" aria-hidden="true">'
         + (left > 0 ? c.ico : "🔒") + "</span>"
@@ -13415,7 +13565,7 @@
           + '<span class="group-sub">' + (RELAX_GAMES || []).length
           + ' 个小游戏，在页面里直接玩'
           + (unlimited ? "，不限时" : "，倒计时会走") + "</span></span></div>"
-          + '<div class="relax-grid">' + gameCards + "</div></section>"
+          + gameCards + "</div></section>"
         : '<section class="panel zh-group tone2" aria-label="动画片">'
           + '<div class="group-head"><span class="group-ico" aria-hidden="true">📺</span>'
           + '<span class="group-titles"><span class="group-name">动画片</span>'
@@ -13436,7 +13586,7 @@
       + "兑换后余额相应减少，时长存入放松银行、没用完长期保留。"
       + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（两天共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用）；娱乐页有工作日星星进度条。"
       + "使用时长限制：整个App前台使用时间工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时（test账户不限时）；今日已用时长显示在娱乐页。"
-      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–25共300节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学先有🌱零基础起步6节：数一数、认识0、分与合、认识符号、认识10、看图说故事，再接数与运算、应用题、图形与单位、二年级，每课都从小白先修讲起、讲解页有小互动答题，起步课练习只练本课内容不跳题），语文教材、基础教学与绘本阅读并列（语文基础教学17节：🌱零基础起步认识汉字与拼音、单韵母、声母、声调、拼读，识字起步天地人到小动物，词语和句子起步量词反义词标点，每课从零详细讲解带小互动）（绘本逐句播放、高亮跟随声音），娱乐里游戏（17个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有17个，新增数一数大挑战（点数图片选数字）和听音选图（听英语单词点图画）。"
+      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–25共300节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学先有🌱零基础起步6节：数一数、认识0、分与合、认识符号、认识10、看图说故事，再接数与运算、应用题、图形与单位、二年级，每课都从小白先修讲起、讲解页有小互动答题，起步课练习只练本课内容不跳题），语文教材、基础教学与绘本阅读并列（语文基础教学17节：🌱零基础起步认识汉字与拼音、单韵母、声母、声调、拼读，识字起步天地人到小动物，词语和句子起步量词反义词标点，每课从零详细讲解带小互动）（绘本逐句播放、高亮跟随声音），娱乐里游戏（30个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有30个，分五组每组6个排版：动脑想一想、手快眼快、边玩边学、轻松玩一玩、棋牌对战；新增找规律、字母找一找、形状配对、口算小火箭、时钟小达人、小钢琴、贴纸乐园，以及双人对战的五子棋、黑白棋、中国象棋、围棋（9路）、井字棋、飞行棋（同一台设备两个人轮流下，棋类带悔棋）。"
       + "累计获得、已兑换时长与已用秒数都随账号同步到云端，换设备不丢失。"
       + "玩内置游戏、看家里动画时倒计时运行，切到后台暂停，"
       + "时间用完自动暂停并锁定，可再兑换或去学习。「家里动画」来自家里的"
@@ -14001,19 +14151,32 @@
     get initBlocksGame(){return initBlocksGame},set initBlocksGame(v){initBlocksGame=v},
     get initBubbleGame(){return initBubbleGame},set initBubbleGame(v){initBubbleGame=v},
     get initCatchGame(){return initCatchGame},set initCatchGame(v){initCatchGame=v},
+    get initClockGame(){return initClockGame},set initClockGame(v){initClockGame=v},
     get initColorGame(){return initColorGame},set initColorGame(v){initColorGame=v},
     get initCountGame(){return initCountGame},set initCountGame(v){initCountGame=v},
     get initDrawGame(){return initDrawGame},set initDrawGame(v){initDrawGame=v},
     get initFishGame(){return initFishGame},set initFishGame(v){initFishGame=v},
+    get initFlightGame(){return initFlightGame},set initFlightGame(v){initFlightGame=v},
+    get initGoGame(){return initGoGame},set initGoGame(v){initGoGame=v},
+    get initGomokuGame(){return initGomokuGame},set initGomokuGame(v){initGomokuGame=v},
     get initHideGame(){return initHideGame},set initHideGame(v){initHideGame=v},
+    get initLetterGame(){return initLetterGame},set initLetterGame(v){initLetterGame=v},
     get initListenPickGame(){return initListenPickGame},set initListenPickGame(v){initListenPickGame=v},
+    get initMathRaceGame(){return initMathRaceGame},set initMathRaceGame(v){initMathRaceGame=v},
     get initMazeGame(){return initMazeGame},set initMazeGame(v){initMazeGame=v},
     get initMemoryGame(){return initMemoryGame},set initMemoryGame(v){initMemoryGame=v},
+    get initPatternGame(){return initPatternGame},set initPatternGame(v){initPatternGame=v},
+    get initPianoGame(){return initPianoGame},set initPianoGame(v){initPianoGame=v},
     get initPuzzleGame(){return initPuzzleGame},set initPuzzleGame(v){initPuzzleGame=v},
+    get initReversiGame(){return initReversiGame},set initReversiGame(v){initReversiGame=v},
     get initRhythmGame(){return initRhythmGame},set initRhythmGame(v){initRhythmGame=v},
+    get initShapeGame(){return initShapeGame},set initShapeGame(v){initShapeGame=v},
     get initSnakeGame(){return initSnakeGame},set initSnakeGame(v){initSnakeGame=v},
     get initSpotGame(){return initSpotGame},set initSpotGame(v){initSpotGame=v},
+    get initStickerGame(){return initStickerGame},set initStickerGame(v){initStickerGame=v},
+    get initTicTacToeGame(){return initTicTacToeGame},set initTicTacToeGame(v){initTicTacToeGame=v},
     get initWhackGame(){return initWhackGame},set initWhackGame(v){initWhackGame=v},
+    get initXiangqiGame(){return initXiangqiGame},set initXiangqiGame(v){initXiangqiGame=v},
     get isEnglishSpeechToken(){return isEnglishSpeechToken},set isEnglishSpeechToken(v){isEnglishSpeechToken=v},
     get isGroupOpen(){return isGroupOpen},set isGroupOpen(v){isGroupOpen=v},
     get isIosSafari(){return isIosSafari},set isIosSafari(v){isIosSafari=v},
