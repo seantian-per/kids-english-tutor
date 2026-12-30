@@ -58,6 +58,20 @@
      Listing/tracks/video likewise use only the play-token
      query parameter, so nothing in this flow preflights. */
   var CARTOON_BASE = "https://cartoon.seancartoon.dpdns.org/";
+  /* Warm DNS/TLS to the Pi tunnel before the child picks an
+     episode, so the first video byte is not also paying the
+     connection setup. Two hints: plain for the <video> media
+     fetch, crossorigin for the CORS listing/tracks fetches. */
+  function cartoonPreconnect(){
+    [false, true].forEach(function(cors){
+      var id = cors ? "cartoonPreconnectCors" : "cartoonPreconnect";
+      if(document.getElementById(id)) return;
+      var l = document.createElement("link");
+      l.id = id; l.rel = "preconnect"; l.href = CARTOON_BASE;
+      if(cors) l.crossOrigin = "anonymous";
+      document.head.appendChild(l);
+    });
+  }
   function cartoonToken(){
     return (typeof auth !== "undefined" && auth && auth.token
       && !authExpired) ? String(auth.token) : "";
@@ -243,6 +257,7 @@
   };
 
   openCartoonBrowser = function openCartoonBrowser(){
+    cartoonPreconnect();
     if(!cartoonToken()){ paintCartoonLogin(); return; }
     if(relaxRemainingSec() <= 0){ lockRelax(); return; }
     clearFlow(); cancelSpeech(); relaxCleanup();
@@ -474,9 +489,14 @@
                   + siblings.length + " 集）" : "")
             + "</span>")
       + "</div>"
+      /* no src yet: startPlayback below picks direct vs the
+         Pi stream once (see deferStart), so the browser never
+         downloads the file twice. preload="auto": this is the
+         episode the child just chose, buffer it properly. */
       + '<video class="cartoon-video" id="cartoonVideo" controls '
-      + 'playsinline preload="metadata" src="' + directUrl
-      + '"></video>'
+      + 'playsinline preload="auto"></video>'
+      + '<p class="cartoon-msg" id="cartoonBufferMsg" '
+      + 'aria-live="polite">⏳ 正在缓冲…</p>'
       + '<p class="cartoon-msg" id="cartoonVideoMsg" hidden></p>';
     $("cartoonListBtn").addEventListener("click", function(){
       ding(); stopCartoonVideo(); loadCartoonFolder();
@@ -514,6 +534,153 @@
       if(v.readyState >= 1) seek();
       else v.addEventListener("loadedmetadata", seek, {once: true});
     }
+    /* ---- fast, honest startup ----
+       Buffering used to be a silent black box (22s with no
+       picture and no explanation), and two paths downloaded
+       the episode twice: a remembered audio language always
+       restarted playback through the Pi stream even when the
+       direct file already played that (first/default) track,
+       and an .mkv started direct — a container many browsers
+       cannot play — then stalled. Now: a buffering line with
+       elapsed seconds + buffered %, exactly one start (direct
+       or stream, decided after a short tracks lookup when a
+       language preference or an .mkv makes it matter), and a
+       watchdog that falls back to the other path if nothing
+       has played in 18 seconds. */
+    var started = false, everPlayed = false, buffering = true;
+    var bufferSince = Date.now(), watchdogTried = false;
+    var msgUntilPlay = false, nextPreloaded = false;
+    var bufMsg = $("cartoonBufferMsg");
+    function trackIndex(t, i){
+      return (t.index != null ? t.index
+        : (t.id != null ? t.id : i));
+    }
+    function prefPick(tracks){
+      if(!cartoonAudioPref) return -1;
+      if(cartoonAudioPref.charAt(0) === "#"){
+        var nth = parseInt(cartoonAudioPref.slice(1), 10);
+        return (nth >= 0 && nth < tracks.length) ? nth : -1;
+      }
+      var pick = -1;
+      tracks.forEach(function(t, i){
+        if(pick < 0 && cartoonLangKey(t) === cartoonAudioPref)
+          pick = i;
+      });
+      return pick;
+    }
+    function streamUrl(idx){
+      return cartoonWithToken(CARTOON_BASE + "api/play?file="
+        + encodeURIComponent(relPath)
+        + "&audio=" + encodeURIComponent(idx));
+    }
+    function paintBuffering(){
+      if(!bufMsg) return;
+      if(!buffering){ bufMsg.hidden = true; return; }
+      var secs = Math.max(0,
+        Math.round((Date.now() - bufferSince) / 1000));
+      var pct = "";
+      try{
+        if(v.duration && isFinite(v.duration)
+            && v.buffered.length){
+          var end = v.buffered.end(v.buffered.length - 1);
+          pct = "（已缓冲 " + Math.min(100,
+            Math.round(end / v.duration * 100)) + "%）";
+        }
+      }catch(e){}
+      bufMsg.hidden = false;
+      bufMsg.textContent = "⏳ 正在缓冲…" + pct
+        + (secs >= 3 ? "已经等了 " + secs + " 秒，马上就好" : "");
+    }
+    var bufferTimer = setInterval(function(){
+      if($("cartoonVideo") !== v){
+        clearInterval(bufferTimer); return;
+      }
+      paintBuffering();
+    }, 1000);
+    function setBuffering(on){
+      buffering = on;
+      if(on) bufferSince = Date.now();
+      paintBuffering();
+    }
+    function markTrack(pos){
+      Array.prototype.forEach.call(
+        box.querySelectorAll("[data-audio]"), function(b, i){
+          var on = i === pos;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+    }
+    function startPlayback(url, audioIdx){
+      if(started) return;
+      started = true;
+      activeAudio = audioIdx;
+      setBuffering(true);
+      v.src = url;
+      var p = v.play();
+      if(p && p.catch) p.catch(function(){ /* tap play */ });
+    }
+    /* First start, once the tracks are known: stream only
+       when it changes something — an .mkv container, or a
+       remembered language that is not the first (default)
+       track the direct file already plays. */
+    function decideStart(tracks){
+      var pick = prefPick(tracks);
+      if(tracks.length
+          && (/\.mkv$/i.test(entry.name) || pick > 0)){
+        var pos = pick >= 0 ? pick : 0;
+        var idx = trackIndex(tracks[pos], pos);
+        switching = true; /* stream error -> direct fallback */
+        startPlayback(streamUrl(idx), idx);
+        markTrack(pos);
+        if(pick > 0 && cartoonLangName(cartoonAudioPref)){
+          msg.hidden = false;
+          msgUntilPlay = true;
+          msg.textContent = "🔊 按上次选的"
+            + cartoonLangName(cartoonAudioPref)
+            + "声音播放，稍等一下…";
+        }
+        return;
+      }
+      startPlayback(directUrl, null);
+      if(pick === 0) markTrack(0);
+    }
+    /* Tracks arrived after playback already started direct
+       (the short lookup timed out): switch only if the
+       remembered language is a different track — never
+       restart for the track already playing. */
+    function maybeAutoSwitch(tracks){
+      if(activeAudio !== null || !cartoonAudioPref) return;
+      var pick = prefPick(tracks);
+      if(pick > 0){
+        var btns = box.querySelectorAll("[data-audio]");
+        switchTrack(trackIndex(tracks[pick], pick),
+          btns[pick] || null, true);
+      }else if(pick === 0){
+        markTrack(0);
+      }else if(cartoonLangName(cartoonAudioPref)
+          && tracks.length >= 2){
+        msg.hidden = false;
+        msg.textContent = "🔊 这一集没有"
+          + cartoonLangName(cartoonAudioPref)
+          + "声音，先播默认声音，可以在上面换。";
+      }
+    }
+    /* While this episode plays, warm the next one's metadata
+       (connection + moov) so 下一集 starts faster. */
+    function preloadNextOnce(){
+      if(nextPreloaded || !nextEntry) return;
+      nextPreloaded = true;
+      try{
+        var pre = document.createElement("video");
+        pre.preload = "metadata";
+        pre.muted = true;
+        pre.style.display = "none";
+        pre.setAttribute("aria-hidden", "true");
+        pre.src = cartoonWithToken(cartoonURL(cartoonPath)
+          + encodeURIComponent(nextEntry.name));
+        box.appendChild(pre);
+      }catch(e){}
+    }
     function paintTrackButtons(tracks){
       var row = $("cartoonTracks");
       if(!row) return;
@@ -540,34 +707,11 @@
             switchTrack(btn.getAttribute("data-audio"), btn, false);
           });
         });
-      /* Keep the language picked on an earlier episode: switch
-         to this file's matching track without being asked. */
-      if(cartoonAudioPref && activeAudio === null){
-        var pick = -1;
-        if(cartoonAudioPref.charAt(0) === "#"){
-          var nth = parseInt(cartoonAudioPref.slice(1), 10);
-          if(nth >= 0 && nth < tracks.length) pick = nth;
-        }else{
-          tracks.forEach(function(t, i){
-            if(pick < 0 && cartoonLangKey(t) === cartoonAudioPref)
-              pick = i;
-          });
-        }
-        if(pick >= 0){
-          var btns = row.querySelectorAll("[data-audio]");
-          if(btns[pick])
-            switchTrack(btns[pick].getAttribute("data-audio"),
-              btns[pick], true);
-        }else if(cartoonLangName(cartoonAudioPref)
-            && tracks.length >= 2){
-          msg.hidden = false;
-          msg.textContent = "🔊 这一集没有"
-            + cartoonLangName(cartoonAudioPref)
-            + "声音，先播默认声音，可以在上面换。";
-        }
-      }
+      /* The remembered-language decision lives in
+         decideStart / maybeAutoSwitch, not here: painting
+         buttons must never restart a stream by itself. */
     }
-    function switchTrack(idx, btn, auto){
+    function switchTrack(idx, btn, auto, noteText){
       if(String(idx) === String(activeAudio)) return;
       if(!auto){
         ding();
@@ -597,17 +741,21 @@
           b.setAttribute("aria-pressed", on ? "true" : "false");
         });
       msg.hidden = false;
-      msg.textContent = auto && cartoonLangName(cartoonAudioPref)
-        ? "🔊 按上次选的" + cartoonLangName(cartoonAudioPref)
-          + "声音播放，稍等一下…"
-        : "⏳ 正在切换声音，稍等一下…";
-      v.src = cartoonWithToken(CARTOON_BASE + "api/play?file="
-        + encodeURIComponent(relPath)
-        + "&audio=" + encodeURIComponent(idx));
+      msgUntilPlay = true;
+      msg.textContent = noteText
+        || (auto && cartoonLangName(cartoonAudioPref)
+          ? "🔊 按上次选的" + cartoonLangName(cartoonAudioPref)
+            + "声音播放，稍等一下…"
+          : "⏳ 正在切换声音，稍等一下…");
+      setBuffering(true);
+      v.src = streamUrl(idx);
       restorePosition(switchAt, wasPaused);
     }
     function loadTracks(){
-      if(!window.fetch) return;
+      if(!window.fetch){
+        if(!started) startPlayback(directUrl, null);
+        return;
+      }
       var opts = {};
       var timer = null;
       if(window.AbortController){
@@ -635,6 +783,23 @@
           if(tracks.length >= 2
               || (tracks.length === 1 && /\.mkv$/i.test(entry.name)))
             paintTrackButtons(tracks);
+          if(!started){
+            decideStart(tracks);
+          }else if(!everPlayed && activeAudio === null
+              && tracks.length
+              && /\.mkv$/i.test(entry.name)){
+            /* direct .mkv has not produced a picture: the
+               container is the problem, go through the Pi
+               stream instead of waiting it out */
+            var pick = prefPick(tracks);
+            var pos = pick >= 0 ? pick : 0;
+            var btns = box.querySelectorAll("[data-audio]");
+            switchTrack(trackIndex(tracks[pos], pos),
+              btns[pos] || null, true,
+              "⏳ 换个方式加载这一集，稍等一下…");
+          }else{
+            maybeAutoSwitch(tracks);
+          }
         })
         .catch(function(err){
           if(timer) clearTimeout(timer);
@@ -642,11 +807,24 @@
             stopCartoonVideo();
             return;
           }
-          /* Tracks lookup failed: keep direct playback. */
+          /* Tracks lookup failed: direct playback it is. */
+          if(!started) startPlayback(directUrl, null);
         });
     }
     v.addEventListener("playing", function(){
-      if(switching){ switching = false; msg.hidden = true; }
+      everPlayed = true;
+      setBuffering(false);
+      if(switching || msgUntilPlay){
+        switching = false; msgUntilPlay = false;
+        msg.hidden = true;
+      }
+      preloadNextOnce();
+    });
+    v.addEventListener("waiting", function(){
+      if(!v.paused && !v.ended) setBuffering(true);
+    });
+    v.addEventListener("stalled", function(){
+      if(!v.paused && !v.ended) setBuffering(true);
     });
     v.addEventListener("error", function(){
       if(activeAudio !== null && switching){
@@ -659,16 +837,20 @@
             b.setAttribute("aria-pressed", "false");
           });
         msg.hidden = false;
+        msgUntilPlay = true;
         msg.textContent = "😢 这个声音播不了，已切回默认声音。";
+        setBuffering(true);
         v.src = directUrl;
         restorePosition(switchAt, false);
         return;
       }
+      setBuffering(false);
       msg.hidden = false;
       msg.textContent = "😢 这一集在这个设备上播不了"
         + "（可能是格式不支持），返回列表换一集试试吧。";
     });
     v.addEventListener("ended", function(){
+      setBuffering(false);
       if($("cartoonVideo") !== v) return; /* already left player */
       if(nextEntry){ goNextEpisode(); return; }
       /* Last episode in this folder: say so, don't loop. */
@@ -682,9 +864,46 @@
       if(msg.scrollIntoView)
         msg.scrollIntoView({block: "nearest"});
     });
-    var p = v.play();
-    if(p && p.catch) p.catch(function(){ /* tap play to start */ });
+    /* Start exactly once. Plain direct files start now; when
+       a remembered language or an .mkv container makes the
+       direct-vs-stream choice matter, give the tracks lookup
+       up to 3 seconds to decide first — starting direct and
+       then restarting through the stream was the slow path.
+       If the lookup is slower than that, start direct and
+       maybeAutoSwitch handles the language when it lands. */
+    cartoonPreconnect();
+    paintBuffering();
+    if(cartoonAudioPref || /\.mkv$/i.test(entry.name)){
+      setTimeout(function(){
+        if($("cartoonVideo") === v && !started)
+          startPlayback(directUrl, null);
+      }, 3000);
+    }else{
+      startPlayback(directUrl, null);
+    }
     loadTracks();
+    /* Watchdog: nothing has played after 18s on the direct
+       file — try the Pi stream once instead of spinning
+       forever; after 40s say so plainly either way. */
+    setTimeout(function(){
+      if($("cartoonVideo") !== v || everPlayed) return;
+      if(activeAudio === null && currentTracks.length
+          && !watchdogTried){
+        watchdogTried = true;
+        var pick = prefPick(currentTracks);
+        var pos = pick >= 0 ? pick : 0;
+        var btns = box.querySelectorAll("[data-audio]");
+        switchTrack(trackIndex(currentTracks[pos], pos),
+          btns[pos] || null, true,
+          "⏳ 直接加载太慢，换个方式试试…");
+      }
+    }, 18000);
+    setTimeout(function(){
+      if($("cartoonVideo") !== v || everPlayed) return;
+      msg.hidden = false;
+      msg.textContent = "😢 加载得有点慢，可能是家里的网络忙。"
+        + "可以再等一会儿，或返回列表换一集。";
+    }, 40000);
     window.scrollTo(0, 0);
   };
 
