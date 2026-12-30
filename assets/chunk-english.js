@@ -33038,6 +33038,7 @@
       + '<p class="sub">'+dm.ico+" Difficulty 难度 <b>"+dm.name+" "+dm.zh
       + "</b> · Stars "+dm.stars+"</p>"
       + repeatFinishHTML()
+      + balanceFinishHTML()
       + '<p class="sub">⭐ This lesson 本节 <b>'+state.lessonStars
       + "</b> · Today 今日 <b>"+todayStars()
       + "</b> · Balance 余额 <b>"+starBalance()
