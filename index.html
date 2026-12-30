@@ -8141,7 +8141,7 @@
   /* parallel tracks at the top of each of the four columns,
      side by side with the textbook flow （版本 -> 年级 -> 学期
      -> 单元）: 英语 教材 / RAZ / Grapeseed, 数学
-     教材 / 基础教学， 语文 教材 / 绘本， 娱乐 游戏 / 动画片.
+     教材 / 基础教学， 语文 教材 / 基础教学 / 绘本， 娱乐 游戏 / 动画片.
      In-memory only, like tbFlow: entering a column starts on
      its first track, returning from a lesson keeps the track
      the child picked. */
@@ -8315,15 +8315,24 @@
      at the top of the column. 英语 reserves a third, disabled
      Grapeseed entry so that textbook can join as a parallel
      track later without restructuring. The math basic groups
-     are the original topic groups （数与运算 / 应用题 / 图形与
-     单位 / 二年级） from before the textbooks arrived; their
-     lessons never left MATH_GROUPS, they were only reachable
-     through textbook units. */
-  var MATH_BASIC_GROUPS = ["math-oral", "math-word",
+     are the 🌱零基础起步 bridging group plus the original
+     topic groups （数与运算 / 应用题 / 图形与单位 / 二年级）
+     from before the textbooks arrived; their lessons never
+     left MATH_GROUPS, they were only reachable through
+     textbook units. 语文基础教学 mirrors it: 🌱零基础起步 /
+     识字起步 / 词语和句子起步 in CHINESE_GROUPS. */
+  var MATH_BASIC_GROUPS = ["math-start", "math-oral", "math-word",
     "math-shape", "math-g2"];
   function mathBasicGroups(){
     return (MATH_GROUPS || []).filter(function(G){
       return MATH_BASIC_GROUPS.indexOf(G.id) >= 0;
+    });
+  }
+  var CHINESE_BASIC_GROUPS = ["zh-start", "zh-basic-chars",
+    "zh-basic-words"];
+  function chineseBasicGroups(){
+    return (CHINESE_GROUPS || []).filter(function(G){
+      return CHINESE_BASIC_GROUPS.indexOf(G.id) >= 0;
     });
   }
   function trackOptions(subject){
@@ -8336,8 +8345,8 @@
          sub:"沪教版 / 北师大版 · 一至六年级",
          aria:"教材学习，沪教版和北师大版，一至六年级"},
         {id:"basic", ico:"🧱", name:"基础教学",
-         sub:"从零打基础 · " + basicCount + "节课",
-         aria:"基础教学，数与运算、应用题、图形与单位、二年级，共"
+         sub:"零基础起步 · 从零打基础 · " + basicCount + "节课",
+         aria:"基础教学，零基础起步、数与运算、应用题、图形与单位、二年级，共"
            + basicCount + "节课"}];
     }
     if(subject === "english"){
@@ -8363,10 +8372,17 @@
     if(subject === "chinese"){
       var bookCount = (typeof visibleBooks === "function")
         ? visibleBooks().length : (BOOKS || []).length;
+      var zhBasicCount = chineseBasicGroups().reduce(function(n, G){
+        return n + G.lessons.length;
+      }, 0);
       return [
         {id:"book", ico:"📚", name:"教材学习",
          sub:"人教版（统编）· 一至六年级",
          aria:"教材学习，人教版统编语文，一至六年级"},
+        {id:"basic", ico:"🧱", name:"基础教学",
+         sub:"零基础起步 · 从零打基础 · " + zhBasicCount + "节课",
+         aria:"基础教学，零基础起步、识字起步、词语和句子起步，共"
+           + zhBasicCount + "节课"},
         {id:"books", ico:"📖", name:"绘本阅读",
          sub:bookCount + "本绘本 · 点读跟读",
          aria:"绘本阅读，共" + bookCount + "本绘本，点读跟读"}];
@@ -8511,8 +8527,8 @@
     var histMap = readHistory();
     return '<div class="extra-head"><span class="extra-name">'
       + "🧱 基础教学</span>"
-      + '<span class="extra-sub">从零开始打基础，和教材并列，'
-      + "点一组开始</span></div>"
+      + '<span class="extra-sub">从零开始打基础，和教材并列。'
+      + "没学过先学🌱零基础起步，再按顺序往下学，点一组开始</span></div>"
       + mathBasicGroups().map(function(G, gi){
           var open = isGroupOpen(G, gi);
           var doneInGroup = 0;
@@ -8543,6 +8559,43 @@
             + '<div class="lesson-rows">' + rows + "</div></section>";
         }).join("");
   }
+  function chineseBasicsHTML(doneMap){
+    var histMap = readHistory();
+    return '<div class="extra-head"><span class="extra-name">'
+      + rubyHTML("🧱 基础教学") + "</span>"
+      + '<span class="extra-sub">'
+      + rubyHTML("从零开始打基础，和教材、绘本并列。没学过先学🌱零基础起步，再按顺序往下学，点一组开始")
+      + "</span></div>"
+      + chineseBasicGroups().map(function(G, gi){
+          var open = isGroupOpen(G, gi);
+          var doneInGroup = 0;
+          var rows = G.lessons.map(function(L, li){
+            if(lessonDone(tbDoneKey("chinese", L.id), doneMap, histMap))
+              doneInGroup++;
+            return tbRowHTML("chinese", L.id, li, doneMap, histMap);
+          }).join("");
+          return '<section class="panel group group-' + G.id
+            + (open ? " open" : "") + '" aria-label="'
+            + esc(G.title) + '">'
+            + '<button type="button" class="group-head" data-group="'
+            + G.id + '" aria-expanded="' + (open ? "true" : "false")
+            + '" aria-label="' + esc(G.title) + "，"
+            + G.lessons.length + "节课"
+            + (doneInGroup ? "，已完成" + doneInGroup + "节" : "")
+            + "。点一下" + (open ? "收起" : "展开") + '">'
+            + '<span class="group-ico" aria-hidden="true">' + G.ico
+            + "</span>"
+            + '<span class="group-titles"><span class="group-name">'
+            + rubyHTML(G.title) + '</span><span class="group-sub">'
+            + rubyHTML(G.sub) + "</span></span>"
+            + '<span class="group-count">'
+            + doneCountHTML(doneInGroup, G.lessons.length, " 节课")
+            + "</span>"
+            + '<span class="group-chev" aria-hidden="true">▾</span>'
+            + "</button>"
+            + '<div class="lesson-rows">' + rows + "</div></section>";
+        }).join("");
+  }
   /* 版本 -> 年级 levels (the name predates the 版本 level;
      chunks call this, then textbookHTML for 学期 -> 单元）.
      Stage 1: 版本 options expanded, nothing below. Stage 2:
@@ -8559,6 +8612,8 @@
     if(subject === "english" && englishTrack === "grapeseed")
       return trackSwitchHTML(subject)
         + englishExtraHTML(doneMap, "grapeseed");
+    if(subject === "chinese" && chineseTrack === "basic")
+      return trackSwitchHTML(subject) + chineseBasicsHTML(doneMap);
     if(subject === "chinese" && chineseTrack === "books")
       return trackSwitchHTML(subject) + chineseBooksHTML(doneMap);
     var pickedEd = tbEditionPicked(subject);
@@ -8809,7 +8864,8 @@
           });
         });
     }
-    if(subject === "math" || subject === "english"){
+    if(subject === "math" || subject === "english"
+        || subject === "chinese"){
       /* parallel-track group folds （基础教学 / RAZ groups) */
       Array.prototype.forEach.call(
         root.querySelectorAll("[data-group]"), function(btn){
@@ -8937,7 +8993,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261230-1";
+  var CHUNK_VERSION = "20261230-2";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -11714,7 +11770,7 @@
       + "兑换后余额相应减少，时长存入放松银行、没用完长期保留。"
       + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（两天共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用）；娱乐页有工作日星星进度条。"
       + "使用时长限制：整个App前台使用时间工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时（test账户不限时）；今日已用时长显示在娱乐页。"
-      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–25共300节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学新增生活应用题、两步应用题、跳着数数、单数双数、估一估、乘除应用题，讲解页有小互动答题，默认/挑战每课12题），语文教材与绘本阅读并列（绘本逐句播放、高亮跟随声音），娱乐里游戏（17个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有17个，新增数一数大挑战（点数图片选数字）和听音选图（听英语单词点图画）。"
+      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–25共300节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学先有🌱零基础起步6节：数一数、认识0、分与合、认识符号、认识10、看图说故事，再接数与运算、应用题、图形与单位、二年级，每课都从小白先修讲起、讲解页有小互动答题，起步课练习只练本课内容不跳题），语文教材、基础教学与绘本阅读并列（语文基础教学17节：🌱零基础起步认识汉字与拼音、单韵母、声母、声调、拼读，识字起步天地人到小动物，词语和句子起步量词反义词标点，每课从零详细讲解带小互动）（绘本逐句播放、高亮跟随声音），娱乐里游戏（17个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有17个，新增数一数大挑战（点数图片选数字）和听音选图（听英语单词点图画）。"
       + "累计获得、已兑换时长与已用秒数都随账号同步到云端，换设备不丢失。"
       + "玩内置游戏、看家里动画时倒计时运行，切到后台暂停，"
       + "时间用完自动暂停并锁定，可再兑换或去学习。「家里动画」来自家里的"
