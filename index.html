@@ -4552,8 +4552,18 @@
      while the child is inside a lesson (see tickLessonTime);
      used only for the finish-screen display and the weekly
      balance statistics, never for stars */
+  /* THE one minutes rounding for every study-time display
+     (finish screen and the balance panel alike): nearest
+     minute, and any study at all shows at least 1 — the two
+     used to disagree (finish rounded, panel floored), so a
+     45-second lesson said 学习 1 分钟 on the finish screen
+     and 0 分钟 in the panel. 0 seconds stays 0. */
+  function studyMins(sec){
+    sec = Math.max(0, sec || 0);
+    return sec > 0 ? Math.max(1, Math.round(sec / 60)) : 0;
+  }
   function lessonMinutes(){
-    return Math.max(1, Math.round(state.lessonSec / 60));
+    return Math.max(1, studyMins(state.lessonSec));
   }
   /* one second of actual course time, called by the usage
      timer; returns true when the second was inside a lesson
@@ -4775,6 +4785,141 @@
     for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
     return a;
   }
+  /* ---------- choice-question uniqueness validation ----------
+     EVERY multiple-choice question is validated when it is
+     generated: exactly one correct answer among the choices.
+     A question with two right options (11 and 7 both 单数，
+     1/2 and 2/4, the answer listed twice) marks a right
+     child wrong, so this is a hard rule, not polish.
+     validateChoices(answer, choices, isCorrect?) returns a
+     cleaned choice list:
+       - duplicate choices (exact, or equal in value:
+         1/2 = 2/4 = 0.5 = 50%, 5厘米 = 5cm) keep one copy;
+       - any other choice that is also correct is removed —
+         by value equivalence with the answer, and by the
+         optional isCorrect(choice) predicate for semantic
+         questions （单数/双数， 最大/最小…) whose generators
+         pass their own correctness test;
+       - the answer itself is guaranteed present, once;
+       - numeric questions are padded back to their original
+         option count with near misses that are themselves
+         validated (never equal to the answer, never
+         satisfying isCorrect).
+     Generators should still construct unambiguous options
+     (see genNumberSenseQ oddeven); this is the safety net
+     that catches every path — math mq(), Chinese static
+     pools, teach-slide quizzes — at generation time. */
+  function choiceNorm(c){
+    return String(c).trim().toLowerCase()
+      .replace(/\s+/g, "")
+      .replace(/．/g, ".").replace(/／/g, "/")
+      .replace(/％/g, "%").replace(/＋/g, "+")
+      .replace(/－/g, "-");
+  }
+  function choiceValue(c){
+    var m = choiceNorm(c).match(
+      /^([+-]?\d+(?:\.\d+)?)(?:\/(\d+(?:\.\d+)?))?(%)?(.*)$/);
+    if(!m) return null;
+    var v = parseFloat(m[1]);
+    if(m[2]) v = v / parseFloat(m[2]);
+    if(m[3]) v = v / 100;
+    var unit = (m[4] || "")
+      .replace(/^(cm|厘米)$/, "厘米")
+      .replace(/^(mm|毫米)$/, "毫米")
+      .replace(/^(m|米)$/, "米")
+      .replace(/^(km|千米|公里)$/, "千米")
+      .replace(/^(kg|千克|公斤)$/, "千克")
+      .replace(/^(g|克)$/, "克");
+    return {v:v, unit:unit};
+  }
+  function choicesEquivalent(a, b){
+    if(choiceNorm(a) === choiceNorm(b)) return true;
+    var va = choiceValue(a), vb = choiceValue(b);
+    return !!(va && vb && va.unit === vb.unit
+      && Math.abs(va.v - vb.v) < 1e-9);
+  }
+  function validateChoices(answer, choices, isCorrect){
+    answer = String(answer);
+    var out = [], removed = [];
+    (choices || []).forEach(function(c){
+      c = String(c);
+      var isAns = choicesEquivalent(c, answer);
+      if(isAns && out.some(function(x){
+          return choicesEquivalent(x, answer); })){
+        removed.push(c); return;
+      }
+      if(!isAns && isCorrect && isCorrect(c)){
+        removed.push(c); return;
+      }
+      if(out.some(function(x){
+          return choicesEquivalent(x, c); })){
+        removed.push(c); return;
+      }
+      out.push(isAns ? answer : c);
+    });
+    if(!out.some(function(x){
+        return choicesEquivalent(x, answer); })){
+      /* replace a wrong option rather than growing the
+         question to five choices */
+      if(out.length >= 4) out[out.length - 1] = answer;
+      else out.push(answer);
+      removed.push("(answer was missing)");
+    }
+    /* pad numeric questions back to their option count */
+    var target = Math.min(4,
+      Math.max(out.length, (choices || []).length));
+    var av = choiceValue(answer);
+    if(av && out.length < target){
+      var fm = choiceNorm(answer).match(/^([+-]?\d+)\/(\d+)$/);
+      var offsets = [1,-1,2,-2,3,-3,10,-10,4,-4,5,-5,20,-20];
+      for(var i = 0; i < offsets.length
+          && out.length < target; i++){
+        var cand;
+        if(fm){
+          var nn = parseInt(fm[1], 10) + offsets[i];
+          if(nn <= 0) continue;
+          /* a proper-fraction answer keeps proper-fraction
+             distractors (never 2/2 next to 1/2) */
+          if(parseInt(fm[1], 10) < parseInt(fm[2], 10)
+              && nn >= parseInt(fm[2], 10)) continue;
+          cand = nn + "/" + fm[2];
+        }else if(/%$/.test(choiceNorm(answer))){
+          cand = String(Math.round(
+            (av.v * 100 + offsets[i]) * 100) / 100) + "%";
+        }else{
+          var nv = Math.round((av.v + offsets[i]) * 100) / 100;
+          if(av.v >= 0 && nv < 0) continue;
+          cand = String(nv) + av.unit;
+        }
+        if(choicesEquivalent(cand, answer)) continue;
+        if(isCorrect && isCorrect(cand)) continue;
+        if(out.some(function(x){
+            return choicesEquivalent(x, cand); })) continue;
+        out.push(cand);
+      }
+      /* fraction answers near the top (1/2) run out of
+         numerator neighbours: vary the denominator instead */
+      if(fm && out.length < target){
+        var fn = parseInt(fm[1], 10), fd = parseInt(fm[2], 10);
+        [fd + 1, fd + 2, fd - 1, fd + 3].forEach(function(dd){
+          if(out.length >= target || dd <= fn) return;
+          var cand = fn + "/" + dd;
+          if(choicesEquivalent(cand, answer)) return;
+          if(isCorrect && isCorrect(cand)) return;
+          if(out.some(function(x){
+              return choicesEquivalent(x, cand); })) return;
+          out.push(cand);
+        });
+      }
+    }
+    if(removed.length){
+      dbgLog("choice validation: answer=" + answer
+        + " removed=[" + removed.join(", ") + "]"
+        + " choices=[" + out.join(", ") + "]");
+      return shuffle(out);
+    }
+    return out;
+  }
   function updateProgress(){
     var wrap = $("progressWrap");
     if(state.phase==="home" || state.phase==="start"){
@@ -4824,8 +4969,16 @@
           + m.ico+" "+m.name+" "+maybeRuby(m.zh)+" · "+m.stars+"</span>");
   }
   function setPhase(phase){
+    var wasInLesson = ["learn","talk","game","chat","fun","zh"]
+      .indexOf(state.phase) > -1;
     state.phase = phase; updateProgress();
     var inLesson = ["learn","talk","game","chat","fun","zh"].indexOf(phase) > -1;
+    /* leaving a lesson: flush this run's balance seconds to
+       the cache/cloud now, instead of waiting for the usage
+       timer's next 30-second save — closing the page right
+       after finishing must not lose the last seconds */
+    if(wasInLesson && !inLesson && auth && !isTestAccount())
+      saveStars();
     /* compact one-screen layout while a lesson, its start page
        （选完课程后的介绍页： intro folded small, difficulty +
        Start centred on the first screen) or its finish screen
@@ -6345,16 +6498,21 @@
       r.share = total ? Math.round(r.stars / total * 100) : 0;
       r.timeShare = totalSec
         ? Math.round(r.sec / totalSec * 100) : 0;
-      r.mins = Math.floor(r.sec / 60);
+      /* same rounding as the finish screen (studyMins), so
+         the panel never contradicts it; capped at 59 until
+         the hour is really reached, and 还差 counts from the
+         displayed minutes so the row adds up to 60 */
+      r.mins = studyMins(r.sec);
+      r.timeDone = r.sec >= BALANCE_WEEK_GOAL_SEC;
+      if(!r.timeDone && r.mins > 59) r.mins = 59;
+      r.timeLeftMin = r.timeDone ? 0
+        : Math.max(1, 60 - r.mins);
       /* low/high judge the TIME share only: course time is
          what we balance; stars are never adjusted */
       r.low = totalSec >= 30 * 60
         && r.timeShare < BALANCE_MIN_SHARE;
       r.high = totalSec >= 30 * 60
         && r.timeShare > BALANCE_MAX_SHARE;
-      r.timeDone = r.sec >= BALANCE_WEEK_GOAL_SEC;
-      r.timeLeftMin = Math.max(0,
-        Math.ceil((BALANCE_WEEK_GOAL_SEC - r.sec) / 60));
     });
     var byTime = rows.slice().sort(function(a, b){
       return a.sec - b.sec || a.stars - b.stars;
@@ -9490,7 +9648,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261230-10";
+  var CHUNK_VERSION = "20261231-1";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -13345,6 +13503,7 @@
     get usageTimer(){return usageTimer},set usageTimer(v){usageTimer=v},
     get usageWarned5(){return usageWarned5},set usageWarned5(v){usageWarned5=v},
     get validDiff(){return validDiff},set validDiff(v){validDiff=v},
+    get validateChoices(){return validateChoices},set validateChoices(v){validateChoices=v},
     get visibleBooks(){return visibleBooks},set visibleBooks(v){visibleBooks=v},
     get voice(){return voice},set voice(v){voice=v},
     get voiceScore(){return voiceScore},set voiceScore(v){voiceScore=v},
