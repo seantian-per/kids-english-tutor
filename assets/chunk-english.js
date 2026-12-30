@@ -29315,9 +29315,15 @@
     state.inWarmup = false; state.inReview = false; state.inRecap = false;
     setPhase("home");
     setScene("home");
-    say("Hi! I'm Sunny!", "Let's play and learn English together! Pick a lesson!",
-        (childName() ? "Hi, " + childName() + "! " : "Hi! ")
-        + "I'm Sunny! Let's play and learn English together! Pick a lesson!");
+    if(englishTrack === "trace")
+      say("Letter tracing time! ✍️",
+        "Pick a letter! Watch Sunny write it, then trace it!",
+        "Letter tracing time! Pick a letter, watch Sunny "
+        + "write it stroke by stroke, then trace it yourself!");
+    else
+      say("Hi! I'm Sunny!", "Let's play and learn English together! Pick a lesson!",
+          (childName() ? "Hi, " + childName() + "! " : "Hi! ")
+          + "I'm Sunny! Let's play and learn English together! Pick a lesson!");
     var doneMap = readDone();
     var histMap = readHistory();
     paintStarPill();
@@ -30674,7 +30680,7 @@
       .slice(0, Math.min(2, idx.length));
     renderChat(function(){
       renderEasyChoose(0, function(){
-        renderEasyChoose(1, function(){
+        renderEasyMatch(function(){
           sectionTopUp(); /* tap-and-play section: at least 1 star */
           renderFinish();
         });
@@ -30787,6 +30793,121 @@
       });
   };
 
+
+  /* (f) Match game 连线题： tap a word, tap its picture.
+     Words and pictures must all differ (validateMatchPairs),
+     so exactly one line per card is right. Tap-only: no
+     microphone needed to finish a matching board. */
+  matchPairsFor = function matchPairsFor(pool){
+    var pairs = validateMatchPairs(shuffle(pool.slice())
+      .map(function(w){ return [dispOf(w), w.pic]; }));
+    return pairs ? pairs.slice(0, 4) : null;
+  };
+  renderMatchGame = function renderMatchGame(next, step, opts){
+    var pool = funWordPool(opts.upto);
+    var pairs = pool.length >= 4 ? matchPairsFor(pool) : null;
+    if(!pairs){ renderEcho(next, step, opts); return; }
+    var st = funStep(next, step);
+    setBubble("Mini-game! 🔗", "Match the words and pictures! 👆");
+    main.innerHTML = funPanelHTML("🔗 Match them up!", "🎮 Mini-game",
+      opts.dots,
+      '<div class="fun-say">Tap a word, tap its picture!</div>'
+      + matchBoardHTML(pairs, {aria:"Match the words and pictures",
+          leftLabel:"Word ", rightLabel:"Picture "}));
+    var wrongSpoken = false;
+    bindMatchBoard(main, pairs, function(mistakes){
+      if(st.isFinished()) return;
+      if(state.await) state.await.done = true;
+      var msg = praise("big");
+      st.finish({
+        rawStars:mistakes ? 0.5 : 1,
+        title:msg, text:"All matched! 🔗🎉",
+        speak:msg + " All matched! Great job!",
+        confetti:60
+      });
+    }, function(){
+      setFeedback(gentle() + " Look at the picture again! 👀", "try");
+      if(!wrongSpoken){
+        wrongSpoken = true;
+        speak(gentle() + " Try again! Tap a word, tap its picture!",
+          MODEL_RATE);
+      }
+    });
+    beginAwait({
+      fun:true, voiceCheck:false, maxIdleRounds:2,
+      listenText:"Tap a word, tap its picture! 👆",
+      tapText:"Tap a word, tap its picture! 👆",
+      promptSpeak:"Mini-game! Match them up! Tap a word, "
+        + "then tap its picture!",
+      promptRate:WORD_RATE,
+      check:function(){ return null; },
+      idleFeedback:function(){
+        return "Sunny is waiting! Tap a word, tap its picture! 👀";
+      },
+      idleSpeak:function(stage){
+        return stage === 1
+          ? "Match them up! Tap a word, tap its picture!"
+          : "Hellooo! Tap a word, then tap its picture!";
+      },
+      onIdleGiveUp:function(){
+        st.giveUp("That's okay! Let's keep going!");
+      },
+      onCorrect:function(){}
+    });
+  };
+
+  /* Easy tap-and-play second round: 连线题 word <-> picture,
+     listening + tap only, never the microphone */
+  renderEasyMatch = function renderEasyMatch(next){
+    var L = state.lesson;
+    var pool = funWordPool(null);
+    var pairs = pool.length >= 4 ? matchPairsFor(pool) : null;
+    if(!pairs){ renderEasyChoose(1, next); return; }
+    clearFlow();
+    var gen = state.easyGen;
+    state.funNext = next;
+    state.funStep = 2;
+    setPhase("fun");
+    setBubble("🔗 Match them up!",
+      "Tap a word, tap its picture! 👆");
+    main.innerHTML =
+      '<section class="panel easy '+(L.kind||"")+'"><h2>'
+      + "🔗 Easy · Match them up! "
+      + '<span class="stage-tag">2 / 2</span>' + diffTagHTML() + "</h2>"
+      + dotsHTML(3, 2)
+      + '<div class="focus-sentence" style="text-align:center">'
+      + "Tap a word, tap its picture! 👆</div>"
+      + matchBoardHTML(pairs, {aria:"Match the words and pictures",
+          leftLabel:"Word ", rightLabel:"Picture "})
+      + listenBarHTML()
+      + '<p class="feedback" id="feedback" aria-live="polite"></p>'
+      + '<p class="heard-text" id="heardText"></p></section>';
+    setListen("listening", "👆", "Tap a word, tap its picture! 👆");
+    var finished = false;
+    function finish(opts){
+      if(finished) return;
+      finished = true;
+      state.funNext = null;
+      if(state.easyTimer){ clearTimeout(state.easyTimer); state.easyTimer = null; }
+      state.unitsDone++; updateProgress();
+      opts.next = next;
+      praiseAdvance(opts);
+    }
+    speak("Match them up! Tap a word, tap its picture!", MODEL_RATE);
+    easyLater(gen, 60000, function(){
+      finish({star:false, title:"Let's keep going! 🌈",
+        text:"On we go!", speak:"That's okay! Let's keep going!",
+        confetti:25});
+    });
+    bindMatchBoard(main, pairs, function(mistakes){
+      var msg = praise("big");
+      finish({rawStars:mistakes ? 0.5 : 1, title:msg,
+        text:"All matched! 🔗🎉",
+        speak:msg + " All matched! Great job!", confetti:60});
+    }, function(){
+      setFeedback("Look at the picture again! 👀", "try");
+    });
+  };
 
   renderItem = function renderItem(first){
     if(lessonDiff() === "easy"){ renderEasyItem(first); return; }
@@ -31831,7 +31952,7 @@
       {upto:state.itemIdx});
   };
 
-  var MINI_KINDS = ["choose","echo","action","count","rhyme"];
+  var MINI_KINDS = ["choose","echo","action","count","rhyme","match"];
   pickMiniGameKind = function pickMiniGameKind(){
     var fresh = MINI_KINDS.filter(function(k){
       return state.funKindsUsed.indexOf(k) < 0;
@@ -31913,6 +32034,7 @@
     else if(kind === "action") renderAction(next, step, opts);
     else if(kind === "count") renderCount(next, step, opts);
     else if(kind === "rhyme") renderRhyme(next, step, opts);
+    else if(kind === "match") renderMatchGame(next, step, opts);
     else renderEcho(next, step, opts);
   };
 
