@@ -774,6 +774,9 @@
     if(!book){ renderBooksHome(); return; }
     clearFlow(); cancelSpeech(); relaxCleanup();
     state.lessonStars = 0; state.streak = 0;
+    /* books have no difficulty choice: time stars pay the
+       Default rate (never inherit a previous lesson's Hard) */
+    state.lessonDifficulty = "default";
     beginRepeatRun("books:" + book.id, "default");
     bookSession = {book:book, page:0, heard:{}, auto:false,
       reading:false, finished:false};
@@ -966,6 +969,7 @@
         return;
       s.reading = false;
       s.heard[pageIdx] = true;
+      noteLearningProgress(); /* heard page: time-star progress */
       updateProgress();
       if(s.auto){
         if(pageIdx < book.pages.length - 1){
@@ -1004,14 +1008,15 @@
     /* finished: the intro unfolds again for the celebration */
     document.body.classList.remove("book-reading");
     cancelSpeech();
-    /* Restored rate (2026-12-30 evening): a finished picture
-       book pays 3 stars, with the same 7-day repeat
-       diminishing as lessons applied inside grantStars, so
-       re-reading one short book cannot farm stars; counts as
-       语文. (The same-day raise to 15 was reverted with the
-       Chinese/math multiplier — see STAR_FIX_20261230.) */
+    /* Stars already paid by active reading time at the same
+       Default rate as every subject (core tickLearningStars,
+       3/min; sean 2026-12-30 — no per-book flat rate, no
+       subject multiplier), with the same 7-day repeat
+       diminishing inside grantStars; counts as 语文. The
+       floor only guarantees a finished book shows 1+ stars. */
     markLessonDone("books:" + book.id);
-    var earned = grantStars(3);
+    sectionTopUp();
+    var earned = state.lessonStars;
     confetti(140);
     setTimeout(function(){ confetti(70); }, 650);
     setBubble("读完啦！🎉", book.title + "读完了，已标记已读！");
@@ -1035,7 +1040,9 @@
             + '颗星星">' + "⭐".repeat(Math.min(earned, 10))
             + "</div>"
           : "")
-      + '<p class="sub">' + rubyHTML("今日") + " <b>"
+      + '<p class="sub">⏰ ' + rubyHTML("阅读") + " <b>"
+      + lessonMinutes() + " " + rubyHTML("分钟") + "</b> · "
+      + rubyHTML("今日") + " <b>"
       + todayStars() + "</b> · " + rubyHTML("余额") + " <b>"
       + starBalance() + "</b> · " + rubyHTML("累计获得")
       + " <b>" + totalStars() + "</b></p>"
