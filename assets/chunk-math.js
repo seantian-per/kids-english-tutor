@@ -406,6 +406,25 @@
     return shuffle(out).map(String);
   };
 
+  /* choices for a 数位上的数字 question: four distinct
+     single digits 0-9 with exactly one correct — never a
+     two-digit option (15) sitting next to a digit answer */
+  var digitChoices = function digitChoices(answer){
+    var set = {}, out = [answer];
+    set[answer] = 1;
+    shuffle([1, -1, 2, -2, 3, -3, 4, -4, 5]).forEach(function(off){
+      if(out.length >= 4) return;
+      var v = answer + off;
+      if(v >= 0 && v <= 9 && !set[v]){ set[v] = 1; out.push(v); }
+    });
+    var d = 0;
+    while(out.length < 4){
+      if(!set[d]){ set[d] = 1; out.push(d); }
+      d++;
+    }
+    return shuffle(out).map(String);
+  };
+
   fracChoices = function fracChoices(n, d){
     var cand = [[n + 1, d], [n - 1, d], [n, d + 1], [n, d - 1],
       [d - n, d], [n + 2, d], [n, d + 2], [n - 1, d + 1], [n + 1, d + 1]];
@@ -1573,44 +1592,61 @@
         return n <= R;
       }));
       ans = a / 10;
-      text = a + "里面有几个十？";
-      hint = "10、20、30……十个十个地数";
-      explain = ["十个十个地数到" + a + "，数了" + ans + "次",
-        a + "里面有" + ans + "个十"];
-      return mq({text:text, value:ans, explain:explain, hint:hint});
+      text = a + "的十位上的数字是几？";
+      hint = "右边的数位是个位，左边的数位是十位";
+      explain = [a + "的十位上写的是" + ans,
+        a + "的十位上的数字是" + ans];
+      return mq({text:text, value:ans, choices:digitChoices(ans),
+        explain:explain, hint:hint,
+        isCorrect:function(c){ return parseInt(c, 10) === ans; }});
     }
     if(type === "digitPlace"){
       a = ri(21, R);
       var tens = Math.floor(a / 10), ones = a % 10;
-      if(Math.random() < 0.5){
+      /* tens === ones (33, 44…): "“3”在什么位上" would have
+         two right answers, so always ask the digit instead */
+      if(Math.random() < 0.5 || tens === ones){
         var askTens = Math.random() < 0.5;
         ans = askTens ? tens : ones;
-        text = a + "的" + (askTens ? "十位" : "个位") + "上是几？";
+        text = a + "的" + (askTens ? "十位" : "个位")
+          + "上的数字是几？";
         hint = "右边的数位是个位，左边的数位是十位";
-        explain = [a + "的十位是" + tens + "，个位是" + ones,
-          a + "的" + (askTens ? "十位" : "个位") + "上是" + ans];
-        return mq({text:text, value:ans, explain:explain,
-          hint:hint});
+        explain = [a + "的十位上的数字是" + tens
+            + "，个位上的数字是" + ones,
+          a + "的" + (askTens ? "十位" : "个位")
+            + "上的数字是" + ans];
+        return mq({text:text, value:ans,
+          choices:digitChoices(ans), explain:explain, hint:hint,
+          isCorrect:function(c){
+            return parseInt(c, 10) === ans; }});
       }
       text = a + "中的“" + tens + "”在什么位上？";
-      hint = "想一想：" + a + "里面的" + tens + "表示几个十";
-      explain = [a + "由" + tens + "个十和" + ones + "个一组成",
+      hint = "右边的数位是个位，左边的数位是十位";
+      explain = [a + "的十位上的数字是" + tens
+          + "，个位上的数字是" + ones,
         "“" + tens + "”在十位上"];
       return mq({text:text, answer:"十位",
         choices:shuffle(["十位", "个位", "百位", "千位"]),
-        explain:explain, hint:hint});
+        explain:explain, hint:hint,
+        isCorrect:function(c){ return c === "十位"; }});
     }
-    /* place: how many tens / ones in a two-digit number */
+    /* place: the digit in the tens / ones place. Asking
+       "里面有几个一" is ambiguous (15 is 1个十和5个一, but
+       also 15个一 in all), so ask for the digit in the
+       place — exactly one right answer */
     a = ri(11, R);
     var askOnes = diff === "default" || Math.random() < 0.5;
     ans = askOnes ? a % 10 : Math.floor(a / 10);
-    text = a + "里面有几个" + (askOnes ? "一" : "十") + "？";
-    hint = a + "可以分成" + (Math.floor(a / 10) * 10) + "和"
-      + (a % 10);
-    explain = [a + "由" + Math.floor(a / 10) + "个十和" + (a % 10)
-        + "个一组成",
-      a + "里面有" + ans + "个" + (askOnes ? "一" : "十")];
-    return mq({text:text, value:ans, explain:explain, hint:hint});
+    text = a + "的" + (askOnes ? "个位" : "十位")
+      + "上的数字是几？";
+    hint = "右边的数位是个位，左边的数位是十位";
+    explain = [a + "的十位上的数字是" + Math.floor(a / 10)
+        + "，个位上的数字是" + (a % 10),
+      a + "的" + (askOnes ? "个位" : "十位")
+        + "上的数字是" + ans];
+    return mq({text:text, value:ans, choices:digitChoices(ans),
+      explain:explain, hint:hint,
+      isCorrect:function(c){ return parseInt(c, 10) === ans; }});
   };
 
   /* 比大小： biggest / smallest, > < =, ordering */
@@ -2635,15 +2671,21 @@
       : ["tens", "ones", "compose", "neighbor", "order"]);
     var tens = ri(2, 9), ones = ri(0, 9), n = tens * 10 + ones;
     if(type === "tens")
-      return mq({text:n + "里面有几个十？", big:true, value:tens,
-        explain:[n + "的十位上是" + tens,
-          "十位上是几，就有几个十",
-          n + "里面有" + tens + "个十"]});
+      return mq({text:n + "的十位上的数字是几？", big:true,
+        value:tens, choices:digitChoices(tens),
+        hint:"右边的数位是个位，左边的数位是十位",
+        explain:[n + "的十位上写的是" + tens,
+          n + "的十位上的数字是" + tens],
+        isCorrect:function(c){
+          return parseInt(c, 10) === tens; }});
     if(type === "ones")
-      return mq({text:n + "里面有几个一？", big:true, value:ones,
-        explain:[n + "的个位上是" + ones,
-          "个位上是几，就有几个一",
-          n + "里面有" + ones + "个一"]});
+      return mq({text:n + "的个位上的数字是几？", big:true,
+        value:ones, choices:digitChoices(ones),
+        hint:"右边的数位是个位，左边的数位是十位",
+        explain:[n + "的个位上写的是" + ones,
+          n + "的个位上的数字是" + ones],
+        isCorrect:function(c){
+          return parseInt(c, 10) === ones; }});
     if(type === "compose"){
       if(ones === 0) ones = ri(1, 9), n = tens * 10 + ones;
       return mq({text:tens + "个十和" + ones + "个一合起来是多少？",
@@ -2672,9 +2714,12 @@
         explain:["比两位数，先看十位",
           big + "比较大"]});
     }
-    return mq({text:n + "的十位上是几？", big:true, value:tens,
+    return mq({text:n + "的十位上的数字是几？", big:true,
+      value:tens, choices:digitChoices(tens),
+      hint:"右边的数位是个位，左边的数位是十位",
       explain:["十位在个位的左边",
-        n + "的十位上是" + tens]});
+        n + "的十位上的数字是" + tens],
+      isCorrect:function(c){ return parseInt(c, 10) === tens; }});
   };
 
   genShapeCountQ = function genShapeCountQ(R, diff){
@@ -2927,13 +2972,17 @@
     var th = ri(1, 9), hu = ri(0, 9), te = ri(0, 9), on = ri(0, 9);
     var n = th * 1000 + hu * 100 + te * 10 + on;
     if(type === "thousands")
-      return mq({text:n + "的千位上是几？", big:true, value:th,
+      return mq({text:n + "的千位上的数字是几？", big:true,
+        value:th, choices:digitChoices(th),
         explain:["从右边数：个位、十位、百位、千位",
-          n + "的千位上是" + th]});
+          n + "的千位上的数字是" + th],
+        isCorrect:function(c){ return parseInt(c, 10) === th; }});
     if(type === "hundreds")
-      return mq({text:n + "的百位上是几？", big:true, value:hu,
+      return mq({text:n + "的百位上的数字是几？", big:true,
+        value:hu, choices:digitChoices(hu),
         explain:["从右边数：个位、十位、百位",
-          n + "的百位上是" + hu]});
+          n + "的百位上的数字是" + hu],
+        isCorrect:function(c){ return parseInt(c, 10) === hu; }});
     if(type === "compose"){
       if(hu === 0) hu = ri(1, 9);
       if(te === 0) te = ri(1, 9);
@@ -2968,8 +3017,11 @@
           "比" + n + (dir > 0 ? "大1" : "小1") + "的是"
           + (n + dir)]});
     }
-    return mq({text:n + "的个位上是几？", big:true, value:on,
-      explain:["最右边一位是个位", n + "的个位上是" + on]});
+    return mq({text:n + "的个位上的数字是几？", big:true,
+      value:on, choices:digitChoices(on),
+      explain:["最右边一位是个位",
+        n + "的个位上的数字是" + on],
+      isCorrect:function(c){ return parseInt(c, 10) === on; }});
   };
 
   genWeightQ = function genWeightQ(R, diff){
@@ -5475,15 +5527,16 @@
              hint:"往后数一个：9、10！"}),
          teachSlide("🧮", "10个一捆成1个十",
            "把10根小棒捆成一捆，就是1个十。10个一合起来是1个十，1个十拆开是10个一。以后数很多东西，先捆成十，数起来更快。",
-           null, {q:"10个一合起来是几个十？",
-             choices:["1个十", "10个十", "0个十"], answer:"1个十",
-             hint:"10根捆成一捆，就是1个十！"}),
+           null, {q:"10的十位上的数字是几？",
+             choices:["1", "0", "2"], answer:"1",
+             hint:"10左边的1在十位上，十位上的数字是1！"}),
          teachSlide("✏️", "10怎么写",
            "10由两个数字组成：左边写1，右边写0。左边的1表示1个十，右边的0表示个位上一个也没有。11就是1个十和1个一，15就是1个十和5个一。",
-           null, {q:"15里面有几个十和几个一？",
-             choices:["1个十和5个一", "5个十和1个一", "15个一"],
-             answer:"1个十和5个一",
-             hint:"左边的1是1个十，右边的5是5个一！"}),
+           null, {q:"15的十位上的数字是几，个位上的数字是几？",
+             choices:["十位是1，个位是5", "十位是5，个位是1",
+               "十位是1，个位是1"],
+             answer:"十位是1，个位是5",
+             hint:"左边的1在十位上，右边的5在个位上！"}),
          teachSlide("🤝", "10的好朋友",
            "哪些数合起来正好是10？1和9、2和8、3和7、4和6、5和5。它们是10的好朋友，记住它们，以后算加法特别快。",
            null, {q:"7和几合起来是10？",
@@ -6722,19 +6775,36 @@
         explain:["从小到大排：" + sorted.join("、"),
           "中间的数是" + sorted[1]]});
     }
-    var ones = n - 10;
+    /* ones is the ones digit: for 20 it is 0, not 10 */
+    var tensDigit = Math.floor(n / 10), ones = n % 10;
     if(type === "tensOnes"){
       var askTens = Math.random() < 0.5;
-      return mq({text:n + "里面有" + (askTens ? "几个十" : "几个一")
-          + "？", big:true, value:askTens ? 1 : ones,
+      var digitAns = askTens ? tensDigit : ones;
+      return mq({text:n + "的" + (askTens ? "十位" : "个位")
+          + "上的数字是几？", big:true, value:digitAns,
+        choices:digitChoices(digitAns),
         hint:"左边的数位是十位，右边的数位是个位",
-        explain:[n + "的十位上是1，个位上是" + ones,
-          n + "里面有1个十和" + ones + "个一"]});
+        explain:[n + "的十位上的数字是" + tensDigit
+            + "，个位上的数字是" + ones,
+          n + "的" + (askTens ? "十位" : "个位")
+            + "上的数字是" + digitAns],
+        isCorrect:function(c){
+          return parseInt(c, 10) === digitAns; }});
     }
-    return mq({text:"1个十和" + ones + "个一合起来是多少？",
+    if(ones === 0)
+      return mq({text:tensDigit + "个十合起来是多少？",
+        big:true, value:n,
+        hint:"1个十是10，" + tensDigit + "个十就是"
+          + (tensDigit * 10),
+        explain:[tensDigit + "个十是" + (tensDigit * 10),
+          "合起来是" + n]});
+    return mq({text:tensDigit + "个十和" + ones
+        + "个一合起来是多少？",
       big:true, value:n,
-      hint:"1个十是10，再加上几个一",
-      explain:["1个十是10", "10+" + ones + "=" + n]});
+      hint:tensDigit + "个十是" + (tensDigit * 10)
+        + "，再加上" + ones + "个一",
+      explain:[tensDigit + "个十是" + (tensDigit * 10),
+        (tensDigit * 10) + "+" + ones + "=" + n]});
   };
 
   genWord20Q = function genWord20Q(R, diff){
