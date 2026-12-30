@@ -2975,6 +2975,43 @@
         ? v : {};
     }catch(e){ return {}; }
   }
+  /* one timestamped history entry for a lesson run, pushed to
+     the cloud with the done record (debounced) */
+  function recordRepeatHistory(key, diff){
+    var hist = readHistory();
+    var hkey = repeatKey(key, diff);
+    (hist[hkey] = hist[hkey] || []).push(Date.now());
+    writeHistoryCache(cleanHistory(hist));
+    saveDone();
+  }
+  /* Quit-before-finish guard: stars are paid per item during a
+     lesson, but the repeat history used to be written only at
+     the finish screen — so answering most of a Chinese/English
+     lesson, going Home before the last item and starting the
+     same lesson again paid full stars every time and the 7-day
+     diminishing never engaged. Once a run has paid out roughly
+     half a lesson's stars it counts as a run for diminishing
+     purposes and records its history then; finishing afterwards
+     does not add a second entry (see markLessonDone). A run
+     interrupted early (few stars earned) records nothing, so a
+     genuine restart still pays full. Picture books pay only at
+     the finish, so they need no guard. */
+  function maybeRecordRepeatProgress(){
+    if(!state.lessonKey || state.repeatRecorded) return;
+    if(state.lessonKey.indexOf("books:") === 0) return;
+    var en = state.lessonKey.indexOf("en:") === 0;
+    var need = en
+      ? (state.repeatDiff === "easy" ? 6
+        : state.repeatDiff === "hard" ? 40 : 20)
+      : (state.repeatDiff === "easy" ? 2
+        : state.repeatDiff === "hard" ? 10 : 5);
+    if(state.lessonStars < need) return;
+    state.repeatRecorded = true;
+    recordRepeatHistory(state.lessonKey, state.repeatDiff);
+    dbgLog("repeat history recorded mid-lesson for "
+      + state.lessonKey + " (" + state.lessonStars
+      + " stars earned this run)");
+  }
   function markLessonDone(key){
     if(!key) return;
     try{
@@ -2990,16 +3027,19 @@
       window.localStorage.setItem(doneKeyFor(currentUser()),
         JSON.stringify(done));
       /* every finish is timestamped in the history, not just the
-         first: repeats within 7 days pay diminished stars (math
-         exempt — see repeatInfo — but its finishes are still
-         recorded here for the completion history / green ✓). The
+         first: repeats within 7 days pay diminished stars in
+         every subject, math included (see repeatInfo). The
          history key carries this run's difficulty, so each
-         difficulty diminishes separately (see repeatKey) */
-      var hist = readHistory();
-      var hkey = repeatKey(key, lessonDiff());
-      (hist[hkey] = hist[hkey] || []).push(Date.now());
-      writeHistoryCache(cleanHistory(hist));
-      saveDone(); /* debounced cloud push; caches already saved */
+         difficulty diminishes separately (see repeatKey). A run
+         that already recorded its history part-way through
+         (maybeRecordRepeatProgress, the quit-before-finish
+         guard) does not record a second entry here. */
+      if(state.lessonKey === key && state.repeatRecorded){
+        saveDone(); /* debounced cloud push; caches already saved */
+        return;
+      }
+      recordRepeatHistory(key, lessonDiff());
+      if(state.lessonKey === key) state.repeatRecorded = true;
     }catch(e){}
   }
   function doneBadgeHTML(){
@@ -3112,14 +3152,13 @@
      following Easy run the 2nd (x1/2), and Hard done makes
      Default/Easy repeats too. Entries written before this
      split have no suffix and count as Default only.
-     Math lessons ("math:<id>") are exempt: their questions are
-     generated fresh every run, so they always pay full stars
-     however often they are repeated and whichever way the
-     difficulty moves, and no repeat notice is shown for them.
-     Their finishes are still recorded (completion history /
-     green ✓); only the diminishing is skipped. English and
-     Chinese keep the 7-day diminishing with the upward-reset
-     rule above.
+     Math lessons diminish the same way (2026-12-30: math used
+     to be exempt because its questions are generated fresh,
+     but a short tap-to-answer lesson repeated at Hard paid
+     full double stars every few minutes — Amelia earned 656
+     math stars in about 26 minutes that day — so the exemption
+     was removed and math now follows the same 7-day rule,
+     upward-reset included, with the same start-screen notice).
      The multiplier is fixed at lesson start from the completion
      history before this run, stacks with the difficulty scaling,
      and is applied to every star paid out during the run (see
@@ -3176,14 +3215,9 @@
      finished (or not finished within the window) pays full,
      stepping down still counts the higher finishes as repeats.
      Legacy entries without a difficulty suffix (written before
-     the per-difficulty split) count as Default finishes.
-     Math is exempt (fresh questions every run): always full
-     stars, so the start-screen notice, the locked-in run
-     multiplier and the finish summary all see count 0 / x1. */
+     the per-difficulty split) count as Default finishes. */
   var DIFF_ORDER = ["easy", "default", "hard"];
   function repeatInfo(key, diff){
-    if(key && String(key).indexOf("math:") === 0)
-      return {count: 0, mult: 1};
     var now = Date.now();
     var hist = readHistory();
     var seen = {}, list = [];
@@ -3269,6 +3303,7 @@
     state.repeatCount = info.count;
     state.repeatMult = info.mult;
     state.repeatCredit = 0;
+    state.repeatRecorded = false;
     if(info.count > 0)
       dbgLog("repeat practice " + repeatKey(key, diff) + ": finish #"
         + (info.count + 1) + " in 7 days, stars x" + info.mult);
@@ -3351,6 +3386,7 @@
        start, fractional diminished stars accumulate in credit */
     lessonKey:"", repeatDiff:"default",
     repeatCount:0, repeatMult:1, repeatCredit:0,
+    repeatRecorded:false,
     inRecap:false, recapIdx:0, easyGen:0, easyTimer:null,
     easyChooseTargets:[],
     accent: (savedAccent === "US" ? "US" : "GB"),
@@ -4451,6 +4487,7 @@
       var bk = balanceKey("s", bcode);
       starDays[bk] = (starDays[bk] || 0) + n;
     }
+    maybeRecordRepeatProgress();
     saveStars();
     paintStarPill();
     var pill = $("starPill");
@@ -5951,6 +5988,7 @@
     if(starRetryTimer) clearTimeout(starRetryTimer);
     starsDirty = false; starSyncState = "loading";
     starDays = readStarCache();
+    applyStarFix20261230();
     paintStarPill();
     if(doneSyncTimer) clearTimeout(doneSyncTimer);
     if(doneRetryTimer) clearTimeout(doneRetryTimer);
@@ -6066,6 +6104,7 @@
             || STAR_SPECIAL_KEYS.indexOf(k) > -1
             || /^__(wknd_gift_used|app_used)_\d{4}-\d{2}-\d{2}__$/
                  .test(k)
+            || /^__fix_[a-z]+_\d{8}__$/.test(k)
             || !!bm)
             && isFinite(n) && n > 0)
           days[k] = n;
@@ -6097,10 +6136,76 @@
       window.localStorage.setItem(starCacheKey(), JSON.stringify(starDays));
     }catch(e){}
   }
+  /* ---------- one-time star correction (2026-12-30) ----------
+     On 2026-12-30 a "balanced rewards" change multiplied
+     Chinese stars x5 per item, math x4 and picture books
+     3 -> 15, so a 10-12 question tap-to-answer lesson paid
+     ~50 stars at Default and ~100 at Hard in about 3-4
+     minutes (English pays ~52 for a much longer spoken
+     lesson). Amelia earned 1476 stars that day (Chinese 820,
+     math 656, ~80 minutes in the app) and Felicia 604
+     (math 348, Chinese 230, English 26); Eric, still on the
+     previous build, earned a normal 179. The rates were
+     restored the same evening (see zhPraiseAdvance and
+     finishBook), and the excess over the restored rates is
+     corrected here: Chinese excess = 4/5 of that day's
+     Chinese stars, math excess = 3/4 of that day's math
+     stars, from the cloud record read on 2026-12-30 evening
+     (Amelia 820/656 -> fix 656+492=1148, today 1476 -> 328;
+     Felicia 230/348 -> fix 184+261=445, today 604 -> 159).
+     The cloud record merges by per-key max, so the inflated
+     day total itself can never be lowered; instead the fix
+     rides in the same record as __fix_*__ keys (max-merge
+     safe, kept by the server like the other __*__ keys) and
+     every reader subtracts it: dayStars for the 2026-12-30
+     total, balanceInfo for that week's subject shares.
+     Relax minutes already redeemed with the inflated stars
+     are not clawed back; both balances stay positive after
+     the correction. Remove this block once the raw cloud
+     totals no longer matter. */
+  var STAR_FIX_20261230 = {
+    amelia: {total:1148, zh:656, math:492},
+    felicia: {total:445, zh:184, math:261}
+  };
+  function starFixTotal(){
+    return starDays["__fix_total_20261230__"] || 0;
+  }
+  /* stars shown for one date: the stored total minus the
+     one-time correction on 2026-12-30 */
+  function dayStars(key){
+    var n = starDays[key] || 0;
+    if(key === "2026-12-30") n -= starFixTotal();
+    return Math.max(0, n);
+  }
+  /* write this account's correction keys into the record (once;
+     max-merge carries them to the cloud and other devices) */
+  function applyStarFix20261230(){
+    if(!auth || !auth.username) return;
+    var fix = STAR_FIX_20261230[
+      String(auth.username).trim().toLowerCase()];
+    if(!fix) return;
+    var keys = {
+      "__fix_total_20261230__": fix.total,
+      "__fix_zh_20261228__": fix.zh,
+      "__fix_math_20261228__": fix.math
+    };
+    var changed = false;
+    Object.keys(keys).forEach(function(k){
+      if((starDays[k] || 0) < keys[k]){
+        starDays[k] = keys[k]; changed = true;
+      }
+    });
+    if(changed){
+      writeStarCache();
+      saveStars();
+      dbgLog("star correction 2026-12-30 applied for "
+        + auth.username + ": -" + fix.total + " stars");
+    }
+  }
   /* stars earned by learning, summed over the date keys only */
   function earnedStars(){
     return Object.keys(starDays).reduce(function(sum, k){
-      return /^\d{4}-\d{2}-\d{2}$/.test(k) ? sum + starDays[k] : sum;
+      return /^\d{4}-\d{2}-\d{2}$/.test(k) ? sum + dayStars(k) : sum;
     }, 0);
   }
   function giftStars(){ return starDays[STAR_GIFT_KEY] || 0; }
@@ -6117,7 +6222,7 @@
     return Math.max(0,
       totalStars() - redeemedMinutes() * STARS_PER_RELAX_MIN);
   }
-  function todayStars(){ return starDays[todayKey()] || 0; }
+  function todayStars(){ return dayStars(todayKey()); }
   /* 本周获得： learning stars earned Monday..Sunday of this week
      (Asia/Shanghai calendar; the one-time gift is not counted) */
   function weekStars(){
@@ -6131,7 +6236,7 @@
       var d = new Date(monday + i * 86400000);
       var key = d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1)
         + "-" + pad(d.getUTCDate());
-      sum += starDays[key] || 0;
+      sum += dayStars(key);
     }
     return sum;
   }
@@ -6151,11 +6256,14 @@
      （绘本 counts as 语文， it lives in that column); learning
      seconds tick in the usage timer while a learning column is
      open (not the picker, not 娱乐， not the parent page).
-     Rewards are balanced too: a full Default lesson pays about
-     50 stars in every subject (English ~52; math 12 questions
-     x4 raw, Chinese ~10 items x5 raw — see zhPraiseAdvance;
-     a picture book pays 15), and difficulty scales all three
-     the same way (Easy x1/3, Default x1, Hard x2). When a
+     Star rates are the restored pre-2026-12-30 ones (see the
+     correction note above earnedStars): English ~52 per
+     Default lesson, Chinese ~10 (10 items x1), math ~12
+     (12 questions x1), a picture book 3, and difficulty
+     scales all of them the same way (Easy x1/3, Default x1,
+     Hard x2). Because English pays more stars per lesson,
+     the share prompt mainly guards the 1-hour-per-subject
+     time goal. When a
      subject falls behind, Sunny says so on the first page, on
      lesson-finish screens and in the star record, and names
      the subject to do next — the child still picks. */
@@ -6181,7 +6289,11 @@
     var rows = BALANCE_SUBJECTS.map(function(s){
       return {id:s.id, code:s.code, ico:s.ico, name:s.name,
         en:s.en,
-        stars: starDays[balanceKey("s", s.code)] || 0,
+        stars: Math.max(0,
+          (starDays[balanceKey("s", s.code)] || 0)
+          - (dateKeyOf(mondayBaseOfToday()) === "2026-12-28"
+            ? (starDays["__fix_" + s.code + "_20261228__"] || 0)
+            : 0)),
         sec: starDays[balanceKey("t", s.code)] || 0};
     });
     var total = 0, totalSec = 0;
@@ -6326,7 +6438,7 @@
   function weekdayStars(){
     var monday = mondayBaseOfToday(), sum = 0;
     for(var i = 0; i < 5; i++)
-      sum += starDays[dateKeyOf(monday + i * 86400000)] || 0;
+      sum += dayStars(dateKeyOf(monday + i * 86400000));
     return sum;
   }
   function weekendGiftUsedSec(){
@@ -6543,6 +6655,7 @@
         var cloud = cleanDays(data && data.days);
         var merged = mergeDays(cloud, starDays);
         starDays = merged;
+        applyStarFix20261230();
         var ahead =
           JSON.stringify(merged) !== JSON.stringify(cloud);
         writeStarCache();
@@ -6586,6 +6699,7 @@
       });
   }
   starDays = auth ? readStarCache() : {};
+  applyStarFix20261230();
   paintStarPill();
 
   /* ---------- completed lessons cloud sync （完成记录） ----------
@@ -7426,7 +7540,7 @@
       var d = new Date(base - i * 86400000);
       var key = d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1)
         + "-" + pad2(d.getUTCDate());
-      var n = starDays[key] || 0;
+      var n = dayStars(key);
       trend.push({key:key, n:n, dow:d.getUTCDay(), today:i === 0});
       if(n > trendMax) trendMax = n;
       if(i < 7 && n > 0) activeDays7++;
@@ -7434,7 +7548,7 @@
     var monday = mondayBaseOfToday();
     var lastWeek = 0;
     for(var w = 0; w < 7; w++)
-      lastWeek += starDays[dateKeyOf(monday - (7 - w) * 86400000)] || 0;
+      lastWeek += dayStars(dateKeyOf(monday - (7 - w) * 86400000));
     var weekNames = ["日","一","二","三","四","五","六"];
     var trendHTML = '<div class="trend-bars">' + trend.map(function(t){
       var h = Math.max(4, Math.round(t.n / trendMax * 62));
@@ -7545,8 +7659,9 @@
       + "<p>规则：英语、数学、语文每科本周星星占比保持 "
       + "25%~40%，每科至少学 1 小时；偏少时 Sunny 会在首页和"
       + "每节课结束时提醒孩子做哪一科。奖励已均衡：默认难度"
-      + "每节课约 50 星（英语约52、数学48、语文50、绘本15），"
-      + "简单 ×1/3、挑战 ×2，三科一致。连续学习 1 小时会"
+      + "每节课星星（默认难度）：英语约52、数学约12、语文约10、"
+      + "绘本3，简单 ×1/3、挑战 ×2；同一节课7天内重复练习"
+      + "星星递减（数学也一样）。连续学习 1 小时会"
       + "提示休息（55 分钟先预告），休息或娱乐 5 分钟后重新"
       + "计时。</p></div>"
       + '<div class="parent-card"><h3>🎯 掌握与薄弱分析</h3>'
@@ -8366,7 +8481,7 @@
       var d = new Date(base - i * 86400000);
       var key = d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1)
         + "-" + pad(d.getUTCDate());
-      var n = starDays[key] || 0;
+      var n = dayStars(key);
       rows += '<div class="star-row' + (i === 0 ? " today" : "")
         + (n ? "" : " zero") + '">'
         + '<span class="s-date">' + key
@@ -9321,7 +9436,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261230-7";
+  var CHUNK_VERSION = "20261230-8";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -9427,7 +9542,7 @@
     parentPageOpen = false;
     state.repeatMult = 1; state.repeatCount = 0;
     state.repeatCredit = 0; state.lessonKey = "";
-    state.repeatDiff = "default";
+    state.repeatDiff = "default"; state.repeatRecorded = false;
     if(!auth || authExpired){
       renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
       return;
@@ -9464,7 +9579,7 @@
     resetTbFlow(null);
     state.repeatMult = 1; state.repeatCount = 0;
     state.repeatCredit = 0; state.lessonKey = "";
-    state.repeatDiff = "default";
+    state.repeatDiff = "default"; state.repeatRecorded = false;
     if(!auth || authExpired){
       renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
       return;
