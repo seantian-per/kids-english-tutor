@@ -1190,6 +1190,9 @@
       : ["nearTen", "nearTen", "moreLess", "life"]);
     if(type === "nearTen"){
       var n = ri(11, diff === "hard" ? 98 : 58);
+      /* ones digit 5 is equally near both tens (15 is as close
+         to 10 as to 20): never ask it as "选最接近的" */
+      if(n % 10 === 5) n++;
       var ten = Math.round(n / 10) * 10;
       var others = [ten + 10, Math.max(0, ten - 10), ten + 20]
         .filter(function(v){ return v !== ten; });
@@ -4791,10 +4794,10 @@
       var b = ri(2, 12), q = ri(2, 12), a = b * q;
       if(Math.random() < 0.5)
         return mqC(a + "是" + b + "的什么？", "倍数",
-          ["因数", "质数", "合数"],
+          ["因数", "余数", "商"],
           [a + "÷" + b + "=" + q, a + "是" + b + "的倍数"]);
       return mqC(b + "是" + a + "的什么？", "因数",
-        ["倍数", "质数", "合数"],
+        ["倍数", "余数", "商"],
         [a + "÷" + b + "=" + q, b + "是" + a + "的因数"]);
     },
     decNature:function(diff){
@@ -4841,10 +4844,13 @@
         var eq = pickOne([2, 3]);
         var ans2 = eq === 3 ? "等边三角形" : "等腰三角形";
         return mqC(eq === 3 ? "三条边都相等的三角形叫什么？"
-            : "有两条边相等的三角形叫什么？", ans2,
-          ["等边三角形", "等腰三角形", "直角三角形", "钝角三角形"]
-            .filter(function(x){ return x !== ans2; }).slice(0, 3),
-          [eq === 3 ? "三条边都相等是等边三角形" : "两条边相等是等腰三角形"], "🔺");
+            : "只有两条边相等、第三条边不一样长的三角形叫什么？",
+          ans2,
+          eq === 3
+            ? ["锐角三角形", "直角三角形", "钝角三角形"]
+            : ["等边三角形", "锐角三角形", "直角三角形"],
+          [eq === 3 ? "三条边都相等是等边三角形"
+            : "只有两条边相等是等腰三角形"], "🔺");
       }
       return poolQ([
         ["直角三角形中，两个锐角的和是多少度？", "90度", ["180度", "60度", "45度"], ["内角和180度减去直角90度，两个锐角和是90度"], "🔺"],
