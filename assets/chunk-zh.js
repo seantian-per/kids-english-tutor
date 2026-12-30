@@ -632,17 +632,24 @@
   zhPraiseAdvance = function zhPraiseAdvance(praiseLine, confirmText, raw){
     var s = zhSession;
     if(raw === undefined || raw === null) raw = 1;
+    /* balanced rewards （均衡发展）: a full Default lesson pays
+       about 50 stars in every subject — English ~52, math
+       12 questions x4 raw = 48, Chinese ~10 items x5 raw = 50 —
+       and difficulty scales all three alike in awardStars
+       (Easy x1/3, Default x1, Hard x2). A second-try answer
+       still pays half (raw 0.5 before this scaling). */
+    var half = raw < 1;
+    raw = raw * (s && s.subject === "chinese" ? 5 : 4);
     var earned = awardStars(raw);
     ding();
     confetti(45 + Math.min(60, state.streak * 10));
     starBurst(4 + Math.min(10, state.streak * 2));
     setListen("done", "⭐", praiseLine);
     setFeedback("⭐ " + praiseLine
-      + (raw < 1
-          ? (earned > 0 ? "  半颗星攒满啦，+1 ⭐"
-                        : "  半颗星攒起来啦⭐")
-          : (earned > 0 && lessonDiff() !== "default"
-              ? "  +" + earned + " ⭐" : ""))
+      + (half
+          ? "  第二次答对，星星减半"
+            + (earned > 0 ? "，+" + earned + " ⭐" : "")
+          : (earned > 0 ? "  +" + earned + " ⭐" : ""))
       + (state.streak >= 2 ? "  🔥×" + state.streak : ""), "good");
     setBubble(praiseLine + " 🎉", confirmText || "太棒了！");
     state.pendingNext = function(){
@@ -1244,6 +1251,7 @@
       + dm.name + "</b> · " + subjectRuby(s.subject, "星星")
       + " " + dm.stars + "</p>"
       + repeatFinishHTML()
+      + balanceFinishHTML()
       + '<p class="sub">⭐ ' + subjectRuby(s.subject, "本节")
       + " <b>" + state.lessonStars
       + "</b> · " + subjectRuby(s.subject, "今日")
