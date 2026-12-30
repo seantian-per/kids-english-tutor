@@ -13,14 +13,19 @@
   subjectDifficultyHTML = function subjectDifficultyHTML(lessonKey){
     var cfg = ZH_SUBJECTS[state.subject] || ZH_SUBJECTS.math;
     var st = lessonKey ? diffDoneState(lessonKey) : {};
+    var locked = easyLockedFor(lessonKey);
+    var eff = effectiveDifficulty(lessonKey);
     return '<div class="diff-grid" role="group" '
       + (lessonKey ? 'data-lesson-key="' + esc(lessonKey) + '" ' : "")
       + 'aria-label="选择难度">'
       + DIFFICULTIES.map(function(d){
+          var off = locked && d.id === "easy";
           return '<button type="button" class="diff-card ' + d.id
             + '" data-diff="' + d.id + '" aria-pressed="'
-            + (state.difficulty === d.id ? "true" : "false")
-            + '" aria-label="' + d.zh + "难度，" + cfg.diffDesc[d.id]
+            + (eff === d.id ? "true" : "false") + '"'
+            + (off ? " disabled" : "")
+            + ' aria-label="' + d.zh + "难度，" + cfg.diffDesc[d.id]
+            + (off ? "。已关闭：五年级啦，低年级课程不用简单模式" : "")
             + " 星星 " + d.stars.replace("⭐ ", "")
             + (lessonKey
                 ? (st[d.id] ? "，已完成" : "，未完成") : "") + '">'
@@ -33,6 +38,10 @@
             + "</span></span>"
             + '<span class="d-stars" aria-hidden="true">' + d.stars
             + "</span>"
+            + (off
+                ? '<span class="d-lock">🔒 ' + maybeRuby("五年级啦，低年级不用简单")
+                  + "</span>"
+                : "")
             + (lessonKey
                 ? '<span class="d-done' + (st[d.id] ? "" : " todo")
                   + '" data-diff-done="' + d.id
@@ -54,6 +63,7 @@
     Array.prototype.forEach.call(root.querySelectorAll("[data-diff]"),
       function(btn){
         btn.addEventListener("click", function(){
+          if(btn.disabled) return;
           var id = btn.getAttribute("data-diff");
           setDifficulty(id, false);
           ding();
@@ -295,7 +305,12 @@
     paintSubjectChrome();
     var cfg = ZH_SUBJECTS[subject];
     var greetName = childName();
-    if(subject === "chinese" && chineseTrack === "books")
+    if((subject === "math" && mathTrack === "basic")
+        || (subject === "chinese" && chineseTrack === "basic"))
+      sayZh("基础教学时间！🌱",
+        "没学过也没关系，从🌱零基础起步开始，一步一步来！",
+        "基础教学时间！没学过也没关系，先点开零基础起步，从第一课开始，一步一步来！");
+    else if(subject === "chinese" && chineseTrack === "books")
       sayZh("绘本时间！🌈",
         "选一本绘本，Sunny读给你听！",
         "绘本时间！选一本绘本，点读每一页，Sunny读给你听！");
@@ -367,13 +382,18 @@
       + "</span>"
       + '<span class="word-chip">⭐ ' + subjectRuby(subject, "答对得星星")
       + "</span></div>"
-      + repeatNoticeHTML(subject + ":" + id, state.difficulty)
+      + repeatNoticeHTML(subject + ":" + id,
+          effectiveDifficulty(subject + ":" + id))
       + "<h2>🎚️ " + subjectRuby(subject, "难度") + "</h2>"
-      + '<p class="sub">' + subjectRuby(subject, "简单")
-      + " ⭐×1/3 · " + subjectRuby(subject, "默认")
+      + '<p class="sub">'
+      + (easyLockedFor(subject + ":" + id)
+          ? "🔒 " + subjectRuby(subject, "五年级啦，低年级课程简单模式已关闭")
+            + " · "
+          : subjectRuby(subject, "简单") + " ⭐×1/3 · ")
+      + subjectRuby(subject, "默认")
       + " ⭐×1 · " + subjectRuby(subject, "挑战") + " ⭐×2</p>"
       + subjectDifficultyHTML(subject + ":" + id)
-      + micBoxHTML("start")
+      + micBoxHTML("start", subject + ":" + id)
       + '<div class="action-row">'
       + '<button type="button" class="btn green big" id="zhStartBtn">'
       + "▶ " + subjectRuby(subject, "开始") + "</button>"
@@ -399,12 +419,14 @@
     state.starting = true;
     ensureAudio();
     /* lock the difficulty in before any microphone decision, so
-       Easy is recognised as no-mic from the very first step */
-    state.lessonDifficulty = state.difficulty;
+       Easy is recognised as no-mic from the very first step;
+       Amelia's locked lower-grade lessons fall back to Default */
+    var effDiff = effectiveDifficulty(subject + ":" + id);
+    state.lessonDifficulty = effDiff;
     var begin = function(){
       state.starting = false;
       clearFlow(); cancelSpeech(); relaxCleanup();
-      state.lessonDifficulty = state.difficulty;
+      state.lessonDifficulty = effDiff;
       state.starCreditRaw = 0; state.starCreditAwarded = 0;
       state.sectionStarStart = 0;
       state.lessonStars = 0; state.streak = 0;
@@ -424,7 +446,7 @@
       setScene("school", L);
       renderTeachSlide();
     };
-    if(state.difficulty === "easy"){
+    if(effDiff === "easy"){
       /* Easy: listening + tap only — never ask for the
          microphone, no pronunciation/answer checking */
       releaseMic();
