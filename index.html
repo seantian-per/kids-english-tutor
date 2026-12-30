@@ -2267,6 +2267,27 @@
   @media (prefers-reduced-motion:reduce){
     .chunk-spinner{animation:none;}
   }
+  /* layout guards (2026-12-31 verification): long choices,
+     finish buttons, balance rows and mistake rows wrap
+     inside the panel instead of pushing it sideways */
+  .q-choice,.teach-quiz-btn,.match-btn{overflow-wrap:anywhere;
+    min-width:0;}
+  .action-row .btn{flex:1 1 150px;max-width:100%;}
+  .mistake-row{flex-wrap:wrap;}
+  .mistake-row .m-main{flex:1 1 200px;min-width:0;
+    overflow-wrap:anywhere;}
+  .m-done-badge{display:inline-block;background:#eaffef;
+    border:3px solid var(--green);color:#147a3d;
+    border-radius:999px;padding:1px 12px;font-weight:900;
+    font-size:15px;line-height:1.5;}
+  .balance-meta{min-width:0;overflow-wrap:anywhere;}
+  @media (max-width:640px){
+    .balance-row{gap:6px 10px;}
+    .balance-name{flex-basis:72px;}
+    .balance-bar{flex-basis:100px;min-width:90px;}
+    .balance-meta{flex-basis:100%;}
+    .action-row .btn{flex-basis:132px;}
+  }
 
   /* ---------- home hierarchy (Muse-app style) ----------
      Level 1 (always visible): star pill, Home, sound, ☰ 更多,
@@ -2996,7 +3017,7 @@
 
   /* column chunk bindings: declared here, filled in when the
      column chunk loads (see SunnyScope below) */
-  var ACTIONS, BLEND_SYLLABLES, BOOKS, BSD_MATH, CARTOON_BASE, CHALLENGE_PLAY_ROUNDS, CHAR_LESSONS, CHATS, CHAT_ANY_REPLIES, CHINESE_GROUPS, CLASSIFY_SETS, CLOCK_HALF, CLOCK_HOUR, COUNT_WORDS, ECHO_PATTERNS, EN_NUM_WORDS, GEN36, GRAPHEME_SOUNDS, GROUPS, HARD_STOP, KNOWN_WORDS, LESSONS, MATH36, MATH_GROUPS, MATH_NAMES, MATH_TRAPS, MINI_KINDS, OX36, OX_G1A, PHONEME_SAY, PHON_MULTI, PHON_SINGLE, PHRASE_ADJ, PHRASE_DET, PHRASE_END_BAD, PHRASE_KEY_STOP, PHRASE_START_BAD, PINYIN_FINALS, PINYIN_INITIALS, PINYIN_SIMILAR, PINYIN_WHOLE, POEMS, POS_ANIMALS, RELAX_CARTOONS, RELAX_GAMES, RHYMES, SILENT_COST, TALK_LESSONS, TEXTBOOK, TEXT_LESSONS, TONE_MARKS, TONE_NAMES, TONE_SETS, TONE_VOWELS, WORD_ALIASES, ZH36_POEMS, ZH36_TALK, ZH36_TEXT, ZH_RETRY_HINTS, ZH_SUBJECTS, ZH_TRAPS, ZH_WORD, addTrapLessons, advanceAfterPlay, advanceChallenge, advanceTeach, advanceZhExplain, alignOne, alignPhonemes, answerZhChoice, beginZhChoiceAwait, beginZhNextListen, bindCartoonUp, bindSubjectDifficulty, bindZhMistakeSection, blendChips, bookById, bookCardHTML, bookIsRead, bookSession, visibleBooks, breakdownHTML, buildBlendItems, buildCharItems, buildFunPlan, buildMath36Items, buildMathItems, buildMathTrapItems, buildPinyinItems, buildPoemItems, buildStepsHTML, buildTalkItems, buildTextItems, buildToneItems, buildZhTrapItems, capWord, cartoonAudioPref, cartoonCrumb, cartoonEntries, cartoonLangKey, cartoonLangName, cartoonPath, cartoonPathBarHTML, cartoonReq, cartoonTrackLabel, cartoonURL, challengeTotal, charTeachSlides, checkZhVoice, d36, dec2, decFmt, dispOf, distinctNums, easyLater, emojiRows, explainAdd, explainSub, finishBook, fmtSize, fracChoices, fracQ, fracStr, funPanelHTML, funStep, funWordPool, gcd36, gen20SenseQ, genAddQ, genAngleQ, genBigNumQ, genChainQ, genClassifyQ, genClockQ, genCompareQ, genDivQ, genDivWordQ, genEquationQ, genEstimateQ, genFourEqQ, genHundredQ, genHundredSenseQ, genKoujueQ, genLength2Q, genMakeTenQ, genMathTrapQ, genMissingQ, genMixedOralQ, genMoneyQ, genOddEvenQ, genMulIntroQ, genNumberSenseQ, genOrderQ, genPatternQ, genPerimAreaQ, genPositionQ, genRemainderQ, genReview1Q, genReview2Q, genShapeCountQ, genShapeQ, genSkipCountQ, genSolidQ, genSortQ, genSplitQ, genStatsQ, genSub20Q, genSubQ, genSymmetryQ, genTimeQ, genTimesQ, genUnitQ, genViewQ, genWeightQ, genWord20Q, genWordQ, genZeroQ, genZhTrapQ, graphemeCost, hardCfg, hardCheck, hardContentWords, hardPanelHTML, hardSentenceHTML, init2048Game, initBlocksGame, initBubbleGame, initCatchGame, initClockGame, initColorGame, initCountGame, initDrawGame, initFishGame, initFlightGame, initGoGame, initGomokuGame, initHideGame, initLetterGame, initListenPickGame, initMathRaceGame, initMazeGame, initMemoryGame, initPatternGame, initPianoGame, initPuzzleGame, initReversiGame, initRhythmGame, initShapeGame, initSnakeGame, initSpotGame, initStickerGame, initTicTacToeGame, initWhackGame, initXiangqiGame, isPhraseDisp, isPrime36, itemCfg, keysOf, koujue, lastActionIdx, lastChatIdx, loadCartoonFolder, mathMixQ, mathRange, mathTrapPool, missedKeys, mq, mqC, mqN, name0, negMq, nextZhItem, numChoices, openBook, openCartoonBrowser, openParentPage, openRelaxGame, paintCartoonError, paintCartoonList, parseEnNumbers, parseSpokenFraction, parseSpokenNumber, parseZhNumeral, phonCache, phonChipsHTML, phonemeSayText, phonemeTokens, phonemesFor, phraseHTML, phraseKeys, phraseOf, pickFunWord, pickMiniGameKind, pinyinChoices, playCartoon, poemFillItem, poemReciteItem, poemTeachSlides, poolQ, pyLesson, pySubset, r2, readBookPage, readZhMistakes, recordZhMistake, rectSVG, renderAction, renderBookPage, renderBooksHome, renderChat, renderChineseHome, renderChoose, renderCount, renderEasyChoose, renderEasyItem, renderEasyRecap, renderEcho, renderEnglishHome, renderFinish, renderGame, renderHardItem, renderHardReview, renderHome, renderItem, renderLessonStart, renderMathHome, renderMiniGame, renderReview, renderReviewSummary, renderRhyme, renderTalk, renderTeach, renderTeachSlide, renderZhChoiceItem, renderZhFinish, renderZhHome, renderZhItem, renderZhReadItem, renderZhSpeakItem, renderZhStart, reviewCfg, reviewStepsHTML, runChallengeStep, runFunSeq, shapeSVG, showBreakdown, showModelOffer, skipCurrent, skipItem, skipTeach, skipZhItem, slowSentence, speakify, startEasyChallenge, startEasyRecap, startGame, startLesson, startReview, startZhLesson, stopBookReading, stopCartoonVideo, stopZhAwait, stripPunct, subjectDifficultyHTML, symbolItem, talkTeachSlides, teachSlide, textTeachSlides, tokNorm, toneVariants, trapChoices, trapMq, wireModelButton, wordStripHTML, zhGradeOf, zhHeadHTML, zhLessonById, zhLessonList, zhMistakeKey, zhMistakeOpen, zhMistakeSectionHTML, zhNum, zhPraiseAdvance, zhSession, zhSkip, zhTextHTML, zhTrapBand;
+  var ACTIONS, BLEND_SYLLABLES, BOOKS, BSD_MATH, CARTOON_BASE, CHALLENGE_PLAY_ROUNDS, CHAR_LESSONS, CHATS, CHAT_ANY_REPLIES, CHINESE_GROUPS, CLASSIFY_SETS, CLOCK_HALF, CLOCK_HOUR, COUNT_WORDS, ECHO_PATTERNS, EN_NUM_WORDS, GEN36, GRAPHEME_SOUNDS, GROUPS, HARD_STOP, KNOWN_WORDS, LESSONS, MATH36, MATH_GROUPS, MATH_NAMES, MATH_TRAPS, MINI_KINDS, OX36, OX_G1A, PHONEME_SAY, PHON_MULTI, PHON_SINGLE, PHRASE_ADJ, PHRASE_DET, PHRASE_END_BAD, PHRASE_KEY_STOP, PHRASE_START_BAD, PINYIN_FINALS, PINYIN_INITIALS, PINYIN_SIMILAR, PINYIN_WHOLE, POEMS, POS_ANIMALS, RELAX_CARTOONS, RELAX_GAMES, RHYMES, SILENT_COST, TALK_LESSONS, TEXTBOOK, TEXT_LESSONS, TONE_MARKS, TONE_NAMES, TONE_SETS, TONE_VOWELS, WORD_ALIASES, ZH36_POEMS, ZH36_TALK, ZH36_TEXT, ZH_RETRY_HINTS, ZH_SUBJECTS, ZH_TRAPS, ZH_WORD, addTrapLessons, advanceAfterPlay, advanceChallenge, advanceTeach, advanceZhExplain, alignOne, alignPhonemes, answerZhChoice, beginZhChoiceAwait, beginZhNextListen, bindCartoonUp, bindSubjectDifficulty, bindZhMistakeSection, blendChips, bookById, bookCardHTML, bookIsRead, bookSession, visibleBooks, breakdownHTML, buildBlendItems, buildCharItems, buildFunPlan, buildMath36Items, buildMathItems, buildMathTrapItems, buildPinyinItems, buildPoemItems, buildStepsHTML, buildTalkItems, buildTextItems, buildToneItems, buildZhTrapItems, capWord, cartoonAudioPref, cartoonCrumb, cartoonEntries, cartoonLangKey, cartoonLangName, cartoonPath, cartoonPathBarHTML, cartoonReq, cartoonTrackLabel, cartoonURL, challengeTotal, charTeachSlides, checkZhVoice, d36, dec2, decFmt, dispOf, distinctNums, easyLater, emojiRows, explainAdd, explainSub, finishBook, fmtSize, fracChoices, fracQ, fracStr, funPanelHTML, funStep, funWordPool, gcd36, gen20SenseQ, genAddQ, genAngleQ, genBigNumQ, genChainQ, genClassifyQ, genClockQ, genCompareQ, genDivQ, genDivWordQ, genEquationQ, genEstimateQ, genFourEqQ, genHundredQ, genHundredSenseQ, genKoujueQ, genLength2Q, genMakeTenQ, genMathTrapQ, genMissingQ, genMixedOralQ, genMoneyQ, genOddEvenQ, genMulIntroQ, genNumberSenseQ, genOrderQ, genPatternQ, genPerimAreaQ, genPositionQ, genRemainderQ, genReview1Q, genReview2Q, genShapeCountQ, genShapeQ, genSkipCountQ, genSolidQ, genSortQ, genSplitQ, genStatsQ, genSub20Q, genSubQ, genSymmetryQ, genTimeQ, genTimesQ, genUnitQ, genViewQ, genWeightQ, genWord20Q, genWordQ, genZeroQ, genZhTrapQ, graphemeCost, hardCfg, hardCheck, hardContentWords, hardPanelHTML, hardSentenceHTML, init2048Game, initBlocksGame, initBubbleGame, initCatchGame, initClockGame, initColorGame, initCountGame, initDrawGame, initFishGame, initFlightGame, initGoGame, initGomokuGame, initHideGame, initLetterGame, initListenPickGame, initMathRaceGame, initMazeGame, initMemoryGame, initPatternGame, initPianoGame, initPuzzleGame, initReversiGame, initRhythmGame, initShapeGame, initSnakeGame, initSpotGame, initStickerGame, initTicTacToeGame, initWhackGame, initXiangqiGame, isPhraseDisp, isPrime36, itemCfg, keysOf, koujue, lastActionIdx, lastChatIdx, loadCartoonFolder, mathMixQ, mathRange, mathTrapPool, missedKeys, mq, mqC, mqN, name0, negMq, nextZhItem, numChoices, openBook, openCartoonBrowser, openParentPage, openRelaxGame, paintCartoonError, paintCartoonList, parseEnNumbers, parseSpokenFraction, parseSpokenNumber, parseZhNumeral, phonCache, phonChipsHTML, phonemeSayText, phonemeTokens, phonemesFor, phraseHTML, phraseKeys, phraseOf, pickFunWord, pickMiniGameKind, pinyinChoices, playCartoon, poemFillItem, poemReciteItem, poemTeachSlides, poolQ, pyLesson, pySubset, r2, readBookPage, readZhMistakes, recordZhMistake, rectSVG, renderAction, renderBookPage, renderBooksHome, renderChat, renderChineseHome, renderChoose, renderCount, renderEasyChoose, renderEasyItem, renderEasyRecap, renderEcho, renderEnglishHome, renderFinish, renderGame, renderHardItem, renderHardReview, renderHome, renderItem, renderLessonStart, renderMathHome, renderMiniGame, renderReview, renderReviewSummary, renderRhyme, renderTalk, renderTeach, renderTeachSlide, renderZhChoiceItem, renderZhFinish, renderZhHome, renderZhItem, renderZhReadItem, renderZhSpeakItem, renderZhStart, reviewCfg, reviewStepsHTML, runChallengeStep, runFunSeq, shapeSVG, showBreakdown, showModelOffer, skipCurrent, skipItem, skipTeach, skipZhItem, slowSentence, speakify, startEasyChallenge, startEasyRecap, startGame, startLesson, startReview, startZhLesson, stopBookReading, stopCartoonVideo, stopZhAwait, stripPunct, subjectDifficultyHTML, symbolItem, talkTeachSlides, teachSlide, textTeachSlides, tokNorm, toneVariants, trapChoices, trapMq, wireModelButton, wordStripHTML, zhGradeOf, zhHeadHTML, zhLessonById, zhLessonList, zhMistakeKey, zhMistakeOpen, zhMistakeSectionHTML, zhNum, zhPraiseAdvance, zhSession, zhSkip, zhTextHTML, zhTrapBand, buildChineseMatchItem, buildMathMatchItem, expandZhItems, gradeOfLesson, renderZhMatchItem, zhItemKey, matchPairsFor, renderEasyMatch, renderMatchGame, creditZhMistake;
 
 
   /* praise pools live with the rewards code further down */
@@ -3249,26 +3270,21 @@
   }
   /* Quit-before-finish guard: stars are paid per item during
      a lesson, but the repeat history used to be written only at
-     the finish screen — so answering most of a Chinese/English
-     lesson, going Home before the last item and starting the
-     same lesson again paid full stars every time and the 7-day
-     diminishing never engaged. Once a run has paid out roughly
-     half a lesson's stars it counts as a run for diminishing
-     purposes and records its history then; finishing afterwards
-     does not add a second entry (see markLessonDone). A run
-     interrupted early (few stars earned) records nothing, so a
-     genuine restart still pays full. Picture books pay only at
-     the finish, so they need no guard. */
+     the finish screen — so answering part of a lesson, going
+     Home and starting the same lesson again paid full stars
+     every time (do a few, quit, re-enter, repeat) and the
+     7-day diminishing never engaged. Now the FIRST star a run
+     pays out records the run for diminishing purposes, so
+     quitting mid-lesson and re-entering pays the diminished
+     rate, never full stars again; finishing afterwards does
+     not add a second entry (see markLessonDone). A run that
+     earned no stars (only listened to the teach slides)
+     records nothing. Picture books pay only at the finish,
+     so they need no guard. */
   function maybeRecordRepeatProgress(){
     if(!state.lessonKey || state.repeatRecorded) return;
     if(state.lessonKey.indexOf("books:") === 0) return;
-    var en = state.lessonKey.indexOf("en:") === 0;
-    var need = en
-      ? (state.repeatDiff === "easy" ? 6
-        : state.repeatDiff === "hard" ? 40 : 20)
-      : (state.repeatDiff === "easy" ? 2
-        : state.repeatDiff === "hard" ? 10 : 5);
-    if(state.lessonStars < need) return;
+    if(state.lessonStars < 1) return;
     state.repeatRecorded = true;
     recordRepeatHistory(state.lessonKey, state.repeatDiff);
     dbgLog("repeat history recorded mid-lesson for "
@@ -4806,8 +4822,16 @@
      even if its raw credit has not reached the next whole star */
   function sectionTopUp(){
     if(lessonDiff() === "easy"
-        && state.lessonStars <= state.sectionStarStart)
+        && state.lessonStars <= state.sectionStarStart){
+      /* the top-up star is an advance on the Easy credit:
+         mark it awarded so the raw credit does not pay the
+         same star again when it reaches the next whole 3
+         (that double-paid and broke the x1/3 rate) */
+      state.starCreditAwarded =
+        Math.max(state.starCreditAwarded,
+          Math.floor(state.starCreditRaw / 3)) + 1;
       grantStars(1);
+    }
     state.sectionStarStart = state.lessonStars;
   }
   /* actual duration of the current course run, in whole
@@ -4826,20 +4850,20 @@
     return sec > 0 ? Math.max(1, Math.round(sec / 60)) : 0;
   }
   function lessonMinutes(){
-    return Math.max(1, studyMins(state.lessonSec));
+    return studyMins(state.lessonSec);
   }
   /* one second of actual course time, called by the usage
      timer; returns true when the second was inside a lesson
      (the timer then adds it to that subject's weekly total).
      Deliberately simple — inside a lesson counts, outside
      does not; stars are not involved at all. */
-  function tickLessonTime(){
+  function tickLessonTime(deltaSec){
     if(!auth || authExpired || document.hidden) return false;
     if(!state.lessonKey || parentPageOpen) return false;
     if(["learn","talk","game","chat","fun","zh"]
         .indexOf(state.phase) < 0) return false;
     if(!balanceCode(state.subject)) return false; /* relax: none */
-    state.lessonSec++;
+    state.lessonSec += deltaSec || 1;
     return true;
   }
   /* Sunny reacts differently each time: hop, spin, wing-flap or
@@ -10113,7 +10137,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-4";
+  var CHUNK_VERSION = "20261231-5";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -10133,28 +10157,83 @@
   function chunksReady(names){
     return names.every(function(n){ return chunkState[n] === "done"; });
   }
+  /* a chunk only counts as loaded when its entry points really
+     registered: a script that throws while running still fires
+     onload, and a stale cached chunk can load without the new
+     names — both used to leave 数学/语文 stuck on the loading
+     screen forever. Verify, retry once cache-busted, then
+     show the retry panel. */
+  function chunkRegistered(name){
+    try{
+      if(name === "zh")
+        return typeof renderZhHome === "function"
+          && !!ZH_SUBJECTS && typeof expandZhItems === "function";
+      if(name === "math")
+        return !!(ZH_SUBJECTS && ZH_SUBJECTS.math)
+          && typeof renderMathHome === "function";
+      if(name === "chinese")
+        return !!(ZH_SUBJECTS && ZH_SUBJECTS.chinese)
+          && typeof renderChineseHome === "function";
+      if(name === "english")
+        return typeof renderEnglishHome === "function";
+      if(name === "books")
+        return typeof renderBooksHome === "function" && !!BOOKS;
+      if(name === "games") return !!RELAX_GAMES;
+      if(name === "cartoons")
+        return typeof openCartoonBrowser === "function";
+    }catch(e){ return false; }
+    return true;
+  }
   function loadChunk(name, ok, err){
-    if(chunkState[name] === "done"){ ok(); return; }
+    if(chunkState[name] === "done"
+        && chunkRegistered(name)){ ok(); return; }
+    if(chunkState[name] === "done") chunkState[name] = null;
     (chunkWaiters[name] = chunkWaiters[name] || []).push({ok:ok, err:err});
     if(chunkState[name] === "loading") return;
     chunkState[name] = "loading";
     var deps = (CHUNK_DEFS[name].deps || []).slice();
+    var attempt = 0;
+    function fail(){
+      chunkState[name] = null;
+      var waiters = chunkWaiters[name] || [];
+      chunkWaiters[name] = [];
+      waiters.forEach(function(w){ if(w.err) w.err(name); });
+    }
     function loadSelf(){
+      attempt++;
       var s = document.createElement("script");
-      s.src = CHUNK_DEFS[name].file + "?v=" + CHUNK_VERSION;
+      s.src = CHUNK_DEFS[name].file + "?v=" + CHUNK_VERSION
+        + (attempt > 1 ? "&r=" + Date.now() : "");
       s.async = true;
+      var settled = false;
+      var timer = setTimeout(function(){
+        if(settled) return;
+        settled = true;
+        if(s.parentNode) s.parentNode.removeChild(s);
+        if(attempt < 2) loadSelf(); else fail();
+      }, 20000);
       s.onload = function(){
+        if(settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if(!chunkRegistered(name)){
+          dbgLog("chunk " + name
+            + " loaded but did not register (attempt "
+            + attempt + ")");
+          if(attempt < 2){ loadSelf(); return; }
+          fail(); return;
+        }
         chunkState[name] = "done";
         var waiters = chunkWaiters[name] || [];
         chunkWaiters[name] = [];
         waiters.forEach(function(w){ w.ok(); });
       };
       s.onerror = function(){
-        chunkState[name] = null;
+        if(settled) return;
+        settled = true;
+        clearTimeout(timer);
         if(s.parentNode) s.parentNode.removeChild(s);
-        var waiters = chunkWaiters[name] || [];
-        chunkWaiters[name] = [];
-        waiters.forEach(function(w){ if(w.err) w.err(name); });
+        if(attempt < 2) loadSelf(); else fail();
       };
       document.head.appendChild(s);
     }
@@ -10210,10 +10289,18 @@
   }
   var homeRenderSeq = 0;
   function renderSubjectHome(subject){
-    if(subject === "math"){ renderMathHome(); return; }
-    if(subject === "chinese"){ renderChineseHome(); return; }
-    if(subject === "relax"){ renderRelaxHome(); return; }
-    renderEnglishHome();
+    var fn = subject === "math" ? renderMathHome
+      : subject === "chinese" ? renderChineseHome
+      : subject === "relax" ? renderRelaxHome
+      : renderEnglishHome;
+    if(typeof fn !== "function"){
+      var need = SUBJECT_CHUNKS[subject] || SUBJECT_CHUNKS.english;
+      need.forEach(function(n){ chunkState[n] = null; });
+      renderChunkError(CHUNK_DEFS[need[0]].label,
+        function(){ renderHome(); });
+      return;
+    }
+    fn();
   }
   /* ---------- 笔顺描红 stroke-order tracing (Easy only) ----------
      sean, 2026-12-31: 语文生字笔顺、英语字母笔顺、数学数字笔顺，
@@ -10450,8 +10537,11 @@
       state.lessonStars = 0;
       state.starCreditRaw = 0;
       state.starCreditAwarded = 0;
-      state.lessonSec = 0;
-      state.repeatStarMult = 1;
+      state.sectionStarStart = 0;
+      /* tracing follows the same repeat diminishing as a
+         lesson (and never inherits the previous lesson's
+         multiplier): re-tracing after a reload cannot farm */
+      beginRepeatRun(key, "easy");
     }
     state.lessonKey = key;
     state.funStep = 0;
@@ -12990,9 +13080,19 @@
       logout();
     });
   }
+  var usageLastTickAt = 0, usageSaveAt = 0;
   function startUsageTimer(){
     if(usageTimer) return;
     usageTimer = setInterval(function(){
+      var nowTick = Date.now();
+      /* count real elapsed seconds, not timer ticks: a busy
+         tablet or a throttled interval used to under-count
+         lesson time (and app time) second by second */
+      var deltaSec = usageLastTickAt
+        ? Math.round((nowTick - usageLastTickAt) / 1000) : 1;
+      usageLastTickAt = nowTick;
+      if(deltaSec < 1) deltaSec = 1;
+      if(deltaSec > 10) deltaSec = 10; /* sleep/hidden gap */
       if(!auth || authExpired || document.hidden) return;
       if(appLimitReached()){
         if(!usageLocked) renderUsageLock();
@@ -13005,7 +13105,7 @@
          parent page); no idle judgement. The test account's
          run still times itself for the finish display, but
          its seconds stay out of the weekly statistics. */
-      var lessonSecond = tickLessonTime();
+      var lessonSecond = tickLessonTime(deltaSec);
       if(isTestAccount()) return;
       if(usageLocked){
         /* a new day started while the lock screen was up */
@@ -13031,10 +13131,10 @@
            (see tickLessonTime above), not home browsing */
         if(lessonSecond){
           var tk = balanceKey("t", bcode);
-          starDays[tk] = (starDays[tk] || 0) + 1;
+          starDays[tk] = (starDays[tk] || 0) + deltaSec;
         }
-        contLearnSec++; contRestSec = 0;
-        if(contLearnSec === 55 * 60 && !restWarned){
+        contLearnSec += deltaSec; contRestSec = 0;
+        if(contLearnSec >= 55 * 60 && !restWarned){
           restWarned = true;
           paintRestBanner("🌳 已经连续学习55分钟啦，"
             + "再学5分钟就休息一下，看看远处吧！");
@@ -13043,19 +13143,22 @@
         }
         if(contLearnSec >= restPromptAt) showRestCard();
       }else{
-        contRestSec++;
+        contRestSec += deltaSec;
         if(contRestSec >= 5 * 60){
           contLearnSec = 0; restPromptAt = 60 * 60;
           restWarned = false;
         }
       }
       var key = "__app_used_" + todayKey() + "__";
-      starDays[key] = (starDays[key] || 0) + 1;
-      if(starDays[key] % 10 === 0) writeStarCache();
-      if(starDays[key] % 30 === 0) saveStars();
+      starDays[key] = (starDays[key] || 0) + deltaSec;
+      if(nowTick - usageSaveAt >= 10000){
+        usageSaveAt = nowTick;
+        writeStarCache(); /* lesson seconds survive a close */
+        if(starDays[key] % 30 < deltaSec) saveStars();
+      }
       var left = appLimitSecToday() - starDays[key];
       if(left <= 30 * 60) paintUsageBanner();
-      if(left === 5 * 60 && !usageWarned5){
+      if(left <= 5 * 60 && left > 0 && !usageWarned5){
         usageWarned5 = true;
         speakZh("今天的使用时间还有5分钟哦，"
           + "做完这一题就准备休息吧！", 0.92);
@@ -14598,6 +14701,16 @@
     get zhTrapBand(){return zhTrapBand},set zhTrapBand(v){zhTrapBand=v},
     get zhUserBarHTML(){return zhUserBarHTML},set zhUserBarHTML(v){zhUserBarHTML=v},
     get zhVoice(){return zhVoice},set zhVoice(v){zhVoice=v},
+    get buildChineseMatchItem(){return buildChineseMatchItem},set buildChineseMatchItem(v){buildChineseMatchItem=v},
+    get buildMathMatchItem(){return buildMathMatchItem},set buildMathMatchItem(v){buildMathMatchItem=v},
+    get expandZhItems(){return expandZhItems},set expandZhItems(v){expandZhItems=v},
+    get gradeOfLesson(){return gradeOfLesson},set gradeOfLesson(v){gradeOfLesson=v},
+    get renderZhMatchItem(){return renderZhMatchItem},set renderZhMatchItem(v){renderZhMatchItem=v},
+    get zhItemKey(){return zhItemKey},set zhItemKey(v){zhItemKey=v},
+    get matchPairsFor(){return matchPairsFor},set matchPairsFor(v){matchPairsFor=v},
+    get renderEasyMatch(){return renderEasyMatch},set renderEasyMatch(v){renderEasyMatch=v},
+    get renderMatchGame(){return renderMatchGame},set renderMatchGame(v){renderMatchGame=v},
+    get creditZhMistake(){return creditZhMistake},set creditZhMistake(v){creditZhMistake=v},
   };
   Object.setPrototypeOf(SunnyScope, null);
   window.SunnyScope = SunnyScope;
