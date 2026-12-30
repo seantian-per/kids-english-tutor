@@ -94,10 +94,15 @@ CONF=$(sudo grep -rl '18080' /etc/nginx/sites-available /etc/nginx/sites-enabled
 if [ -z "$CONF" ]; then echo 'nginx config not found'; exit 1; fi
 cp "$CONF" "$CONF.bak-$(date +%s)"
 python3 - "$CONF" <<'PYEOF'
-import re,sys
-p=sys.argv[1];s=open(p).read()
-s=re.sub(r"\s*if \(\$request_method = OPTIONS\) \{ # __options_ok.*?\n    \}", "", s, flags=re.S)
-open(p,'w').write(s)
+import sys
+p=sys.argv[1];lines=open(p).readlines();out=[];skip=False
+for l in lines:
+    if '__options_ok' in l: skip=True;continue
+    if skip:
+        if l.strip()=='}': skip=False
+        continue
+    out.append(l)
+open(p,'w').writelines(out)
 PYEOF
 if ! grep -q '__token_loc' "$CONF"; then
 python3 - "$CONF" <<'PY'
