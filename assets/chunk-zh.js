@@ -433,9 +433,31 @@
       beginRepeatRun(subject + ":" + L.id, state.lessonDifficulty);
       var diff = state.lessonDifficulty;
       var items = L.build(diff);
+      var slides = L.teach(diff);
+      /* uniqueness validation at generation, for every
+         choice question in the lesson and every teach-slide
+         quiz, whatever builder produced it (math mq already
+         validates; Chinese static pools land here): exactly
+         one correct answer among the choices, always. */
+      items.forEach(function(item){
+        if(item && item.choices
+            && item.answer !== undefined
+            && item.answer !== null)
+          item.choices = validateChoices(item.answer,
+            item.choices, item.isCorrect || null);
+        if(item) delete item.isCorrect;
+      });
+      slides.forEach(function(slide){
+        if(slide && slide.quiz && slide.quiz.choices
+            && slide.quiz.answer !== undefined)
+          slide.quiz.choices = validateChoices(
+            slide.quiz.answer, slide.quiz.choices,
+            slide.quiz.isCorrect || null);
+        if(slide && slide.quiz) delete slide.quiz.isCorrect;
+      });
       zhSession = {
         subject:subject, lesson:L,
-        slides:L.teach(diff), slideIdx:0,
+        slides:slides, slideIdx:0,
         items:items, idx:0, correct:0,
         answered:false, stage:"teach"
       };
