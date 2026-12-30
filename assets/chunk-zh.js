@@ -704,7 +704,7 @@
       zhSession = {
         subject:subject, lesson:L,
         slides:slides, slideIdx:0,
-        items:items, idx:0, correct:0,
+        items:items, idx:0, correct:0, fixed:0,
         answered:false, stage:"teach"
       };
       state.unitsDone = 0;
@@ -908,6 +908,13 @@
        A second-try answer pays half (raw 0.5). Lesson time
        is only counted into the weekly balance statistics. */
     var half = raw < 1;
+    /* answering a question that is in the mistake book
+       correctly marks that mistake 已订正 (recorded, with the
+       date) instead of leaving it looking unfinished forever */
+    if(s && s.items[s.idx]
+        && typeof creditZhMistake === "function"
+        && creditZhMistake(s.subject, s.items[s.idx]))
+      s.fixed = (s.fixed || 0) + 1;
     var earned = awardStars(raw);
     ding();
     confetti(45 + Math.min(60, state.streak * 10));
@@ -1521,6 +1528,13 @@
       + subjectRuby(s.subject, dm.zh) + " "
       + dm.name + "</b> · " + subjectRuby(s.subject, "星星")
       + " " + dm.stars + "</p>"
+      + (s.fixed
+          ? '<p class="sub"><span class="m-done-badge">✓ '
+            + subjectRuby(s.subject, "错题已订正")
+            + " " + s.fixed + " "
+            + subjectRuby(s.subject, "道，已记录到错题本")
+            + "</span></p>"
+          : "")
       + repeatFinishHTML()
       + balanceFinishHTML()
       + '<p class="sub">⭐ ' + subjectRuby(s.subject, "本节")
@@ -1657,6 +1671,8 @@
       found.count = (found.count || 1) + 1;
       found.yours = String(yours);
       found.date = todayKey();
+      found.done = false; /* missed again: needs correcting again */
+      delete found.doneDate;
       found.lesson = lesson.title;
       if(item.trap) found.why = item.trap;
       list = [found].concat(list.filter(function(m){
@@ -1665,7 +1681,7 @@
     }else{
       list.unshift({q:item.text, a:item.answer, yours:String(yours),
         why:item.trap || "", lesson:lesson.title, ico:lesson.ico,
-        date:todayKey(), count:1});
+        date:todayKey(), count:1, done:false});
     }
     list = list.slice(0, 60);
     try{
@@ -1676,10 +1692,36 @@
       + " (book now " + list.length + ")");
   };
 
+  /* a mistake-book question answered correctly later is
+     recorded as 已订正 with its date (the row stays for
+     parents, badged done); returns true only the first time */
+  creditZhMistake = function creditZhMistake(subject, item){
+    if(!auth || !item || item.answer === undefined
+        || item.answer === null || !item.text) return false;
+    var list = readZhMistakes(subject), hit = null;
+    list.forEach(function(m){
+      if(m.q === item.text
+          && String(m.a) === String(item.answer)) hit = m;
+    });
+    if(!hit || hit.done) return false;
+    hit.done = true;
+    hit.doneDate = todayKey();
+    try{
+      window.localStorage.setItem(zhMistakeKey(subject),
+        JSON.stringify(list));
+    }catch(e){}
+    dbgLog(subject + " mistake corrected and recorded: "
+      + item.text);
+    return true;
+  };
+
   zhMistakeSectionHTML = function zhMistakeSectionHTML(subject){
     var name = subject === "math" ? "数学" : "语文";
     var open = zhMistakeOpen[subject];
     var list = readZhMistakes(subject);
+    var doneCount = list.filter(function(m){
+      return !!m.done;
+    }).length;
     var rows = list.map(function(m){
       return '<div class="mistake-row">'
         + '<span class="m-pic" aria-hidden="true">'
@@ -1696,7 +1738,13 @@
             : "")
         + '<span class="m-meta" style="display:block">'
         + esc(m.lesson || "") + (m.date ? " · " + m.date : "")
-        + "</span></span>"
+        + "</span>"
+        + (m.done
+            ? '<span class="m-done-badge">✓ 已订正'
+              + (m.doneDate ? " · " + m.doneDate : "")
+              + "</span>"
+            : "")
+        + "</span>"
         + '<span class="m-count">错 ×' + (m.count || 1)
         + "</span></div>";
     }).join("");
@@ -1711,7 +1759,9 @@
       + '<span class="group-titles"><span class="group-name">'
       + name + '错题本</span><span class="group-sub">'
       + "给家长看 · 答错的题目和易错点都在这里</span></span>"
-      + '<span class="group-count">' + list.length + " 道错题</span>"
+      + '<span class="group-count">' + list.length + " 道错题"
+        + (doneCount ? " · ✓已订正 " + doneCount : "")
+        + "</span>"
       + '<span class="group-chev" aria-hidden="true">▾</span></button>'
       + '<div class="mistake-list">'
       + (list.length ? rows
