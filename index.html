@@ -3313,6 +3313,14 @@
          that already recorded its history part-way through
          (maybeRecordRepeatProgress, the quit-before-finish
          guard) does not record a second entry here. */
+      if(state.lessonKey === key){
+        /* finishing closes the paid epoch: the next run is a
+           fresh repeat under the 7-day diminishing, not a
+           capped resume. epochClosed also stops a finish-screen
+           top-up star from reopening the epoch. */
+        state.epochClosed = true;
+        writePaidEpoch(key, state.repeatDiff, 0, 1);
+      }
       if(state.lessonKey === key && state.repeatRecorded){
         saveDone(); /* debounced cloud push; caches already saved */
         return;
@@ -3529,6 +3537,15 @@
      difficulty will pay reduced stars; names the difficulty
      (stepping up to a fresh difficulty pays full again) */
   function repeatNoticeInnerHTML(key, diff){
+    var epoch = readPaidEpoch(key, diff);
+    if(epoch)
+      return '<p class="sub"><span class="repeat-note">⏸️ '
+        + maybeRuby("上次做到一半")
+        + maybeRuby("：已经得到") + epoch.paid
+        + maybeRuby("颗星星，前面重做不重复给星，"
+            + "接着往后做才有新星星")
+        + " · Resuming: first " + epoch.paid
+        + " stars already earned, no double stars</span></p>";
     var info = repeatInfo(key, diff);
     if(info.count < 1) return "";
     var dm = diffMeta(diff);
@@ -3573,19 +3590,92 @@
       + "）· Repeat practice (" + dm.name + ") — stars "
       + repeatLabel(state.repeatMult) + "</span></p>";
   }
+  /* ---------- paid-progress cap: quitting cannot farm ----------
+     Stars pay out per item during a lesson, so doing half a
+     lesson, going Home and starting it again used to pay the
+     first half again (diminished, but still farmable: 10
+     stars, quit, 5 more for the same 10 items, quit, ...).
+     Now each lesson+difficulty has an open "epoch" recording
+     how many stars it has already paid out since the last
+     finish. A resumed run re-earns nothing until its would-be
+     earnings pass what the epoch already paid — redoing the
+     first 10 items pays 0, item 11 onwards pays normally, at
+     the epoch's original multiplier, so quit+resume totals
+     exactly what one uninterrupted run pays. Finishing
+     closes the epoch (paid resets to 0) and the next run
+     follows the usual 7-day diminishing. The epoch rides the
+     synced history record as "<key>@<diff>#paid<N>#<denom>"
+     keys (latest timestamp wins), so it follows the account
+     across devices through the existing /done union merge
+     with no backend change. Picture books (paid only at the
+     finish) and tracing (first-time-per-glyph) are exempt. */
+  function paidEpochExempt(key){
+    return !key || key.indexOf("books:") === 0
+      || /:trace$/.test(key);
+  }
+  function readPaidEpoch(key, diff){
+    if(paidEpochExempt(key)) return null;
+    var base = repeatKey(key, diff);
+    var hist = readHistory(), best = null;
+    Object.keys(hist).forEach(function(k){
+      if(k.indexOf(base + "#paid") !== 0) return;
+      var m = /#paid(\d+)#(\d+)$/.exec(k);
+      if(!m) return;
+      var ts = 0;
+      (hist[k] || []).forEach(function(t){
+        if(t > ts) ts = t;
+      });
+      var paid = parseInt(m[1], 10);
+      if(!best || ts > best.ts
+          || (ts === best.ts && paid > best.paid))
+        best = {paid:paid, denom:Math.max(1, parseInt(m[2], 10)),
+                ts:ts};
+    });
+    if(!best || best.paid <= 0) return null;
+    if(Date.now() - best.ts > REPEAT_WINDOW_MS) return null;
+    return best;
+  }
+  function writePaidEpoch(key, diff, paid, denom){
+    if(paidEpochExempt(key)) return;
+    var base = repeatKey(key, diff);
+    var hist = readHistory();
+    Object.keys(hist).forEach(function(k){
+      if(k.indexOf(base + "#paid") === 0) delete hist[k];
+    });
+    hist[base + "#paid" + Math.max(0, Math.round(paid))
+      + "#" + Math.max(1, Math.round(denom))] = [Date.now()];
+    writeHistoryCache(cleanHistory(hist));
+    saveDone(); /* debounced /done push, union-merged */
+  }
   /* lock in this run's multiplier from the history before it,
-     counting finishes at this run's difficulty or higher */
+     counting finishes at this run's difficulty or higher.
+     Resuming an unfinished epoch keeps the epoch's original
+     multiplier and caps payout at the already-paid progress
+     (see readPaidEpoch); its history entry was recorded when
+     the epoch's first star paid out, so it is not recorded
+     again. */
   function beginRepeatRun(key, diff){
     var info = repeatInfo(key, diff);
+    var epoch = readPaidEpoch(key, diff);
     /* a fresh run starts its actual-duration clock at zero;
        the seconds only feed the balance statistics */
     state.lessonSec = 0;
     state.lessonKey = key;
     state.repeatDiff = validDiff(diff) ? diff : "default";
-    state.repeatCount = info.count;
-    state.repeatMult = info.mult;
+    state.repeatCount = epoch
+      ? Math.round(Math.log(epoch.denom) / Math.LN2)
+      : info.count;
+    state.repeatMult = epoch ? 1 / epoch.denom : info.mult;
     state.repeatCredit = 0;
-    state.repeatRecorded = false;
+    state.repeatRecorded = !!epoch;
+    state.paidBase = epoch ? epoch.paid : 0;
+    state.runEarned = 0;
+    state.runPaid = 0;
+    state.epochClosed = false;
+    if(epoch)
+      dbgLog("resuming paid epoch " + repeatKey(key, diff)
+        + ": " + epoch.paid + " stars already paid, redoing "
+        + "that progress earns nothing");
     if(info.count > 0)
       dbgLog("repeat practice " + repeatKey(key, diff) + ": finish #"
         + (info.count + 1) + " in 7 days, stars x" + info.mult);
@@ -3672,6 +3762,10 @@
     lessonKey:"", repeatDiff:"default",
     repeatCount:0, repeatMult:1, repeatCredit:0,
     repeatRecorded:false,
+    /* paid-progress cap (quit-and-re-enter guard): stars
+       already paid for this lesson+difficulty in the open
+       epoch, this run's would-be earnings and actual payout */
+    paidBase:0, runEarned:0, runPaid:0, epochClosed:false,
     inRecap:false, recapIdx:0, easyGen:0, easyTimer:null,
     easyChooseTargets:[],
     accent: (savedAccent === "US" ? "US" : "GB"),
@@ -4771,6 +4865,20 @@
       state.repeatCredit -= n;
       if(n <= 0) return 0;
     }
+    /* paid-progress cap: a resumed run earns nothing until
+       its would-be earnings pass what this lesson+difficulty
+       already paid out in the open epoch (quit at 10 stars,
+       re-enter: the same first items pay 0, only progress
+       beyond 10 pays). See readPaidEpoch. */
+    var capped = !paidEpochExempt(state.lessonKey);
+    if(capped){
+      state.runEarned = (state.runEarned || 0) + n;
+      var allowed = state.runEarned - (state.paidBase || 0)
+        - (state.runPaid || 0);
+      if(allowed <= 0) return 0;
+      if(n > allowed) n = allowed;
+      state.runPaid = (state.runPaid || 0) + n;
+    }
     state.lessonStars += n;
     /* stars accumulate for good: today's count (Asia/Shanghai date)
        goes up and is saved to the account's cloud record */
@@ -4784,6 +4892,10 @@
       starDays[bk] = (starDays[bk] || 0) + n;
     }
     maybeRecordRepeatProgress();
+    if(capped && !state.epochClosed)
+      writePaidEpoch(state.lessonKey, state.repeatDiff,
+        (state.paidBase || 0) + (state.runPaid || 0),
+        Math.round(1 / (state.repeatMult || 1)));
     saveStars();
     paintStarPill();
     var pill = $("starPill");
@@ -10137,7 +10249,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-5";
+  var CHUNK_VERSION = "20261231-6";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -10155,7 +10267,9 @@
   var chunkState = {};   /* name -> "loading" | "done" */
   var chunkWaiters = {}; /* name -> [{ok, err}] */
   function chunksReady(names){
-    return names.every(function(n){ return chunkState[n] === "done"; });
+    return names.every(function(n){
+      return chunkState[n] === "done" && chunkRegistered(n);
+    });
   }
   /* a chunk only counts as loaded when its entry points really
      registered: a script that throws while running still fires
@@ -10167,7 +10281,8 @@
     try{
       if(name === "zh")
         return typeof renderZhHome === "function"
-          && !!ZH_SUBJECTS && typeof expandZhItems === "function";
+          && !!ZH_SUBJECTS
+          && typeof startZhLesson === "function";
       if(name === "math")
         return !!(ZH_SUBJECTS && ZH_SUBJECTS.math)
           && typeof renderMathHome === "function";
@@ -10194,6 +10309,46 @@
     var deps = (CHUNK_DEFS[name].deps || []).slice();
     var attempt = 0;
     function fail(){
+      /* last resort, once per page load: a stale service
+         worker / Cache Storage entry can keep serving an old
+         or broken chunk no matter how the URL is cache-busted
+         (ignoreSearch matching), which left 数学/语文 on the
+         加载失败 panel forever. Drop the SW + caches and try
+         the network once more before giving up. */
+      if(!window.__sunnyChunkPurged
+          && (("serviceWorker" in navigator
+                && navigator.serviceWorker.getRegistrations)
+              || window.caches)){
+        window.__sunnyChunkPurged = true;
+        dbgLog("chunk " + name + " failed; purging SW/caches");
+        var jobs = [];
+        try{
+          if("serviceWorker" in navigator
+              && navigator.serviceWorker.getRegistrations)
+            jobs.push(navigator.serviceWorker.getRegistrations()
+              .then(function(regs){
+                return Promise.all(regs.map(function(r){
+                  return r.unregister();
+                }));
+              }));
+        }catch(e){}
+        try{
+          if(window.caches && caches.keys)
+            jobs.push(caches.keys().then(function(keys){
+              return Promise.all(keys.map(function(k){
+                return caches.delete(k);
+              }));
+            }));
+        }catch(e){}
+        Promise.all(jobs).then(function(){
+          attempt = 1; /* next loadSelf is the cache-busted one */
+          loadSelf();
+        }, function(){ failNow(); });
+        return;
+      }
+      failNow();
+    }
+    function failNow(){
       chunkState[name] = null;
       var waiters = chunkWaiters[name] || [];
       chunkWaiters[name] = [];
@@ -10300,7 +10455,18 @@
         function(){ renderHome(); });
       return;
     }
-    fn();
+    /* a throw while painting the column home (e.g. a name the
+       chunk expects but the core did not bridge) must not
+       leave the child on the loading screen forever: show
+       the retry panel instead */
+    try{ fn(); }
+    catch(e){
+      dbgLog("renderSubjectHome " + subject + " threw: "
+        + (e && e.message));
+      var need2 = SUBJECT_CHUNKS[subject] || SUBJECT_CHUNKS.english;
+      renderChunkError(CHUNK_DEFS[need2[0]].label,
+        function(){ renderHome(); });
+    }
   }
   /* ---------- 笔顺描红 stroke-order tracing (Easy only) ----------
      sean, 2026-12-31: 语文生字笔顺、英语字母笔顺、数学数字笔顺，
@@ -10856,6 +11022,8 @@
     state.repeatMult = 1; state.repeatCount = 0;
     state.repeatCredit = 0; state.lessonKey = "";
     state.repeatDiff = "default"; state.repeatRecorded = false;
+    state.paidBase = 0; state.runEarned = 0; state.runPaid = 0;
+    state.epochClosed = false;
     if(!auth || authExpired){
       renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
       return;
@@ -10893,6 +11061,8 @@
     state.repeatMult = 1; state.repeatCount = 0;
     state.repeatCredit = 0; state.lessonKey = "";
     state.repeatDiff = "default"; state.repeatRecorded = false;
+    state.paidBase = 0; state.runEarned = 0; state.runPaid = 0;
+    state.epochClosed = false;
     if(!auth || authExpired){
       renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
       return;
@@ -14620,6 +14790,7 @@
     get stripPinyinTone(){return stripPinyinTone},set stripPinyinTone(v){stripPinyinTone=v},
     get stripPunct(){return stripPunct},set stripPunct(v){stripPunct=v},
     get subjectDifficultyHTML(){return subjectDifficultyHTML},set subjectDifficultyHTML(v){subjectDifficultyHTML=v},
+    get subjectTrack(){return subjectTrack},set subjectTrack(v){subjectTrack=v},
     get subjectFoldOpen(){return subjectFoldOpen},set subjectFoldOpen(v){subjectFoldOpen=v},
     get subjectKeyFor(){return subjectKeyFor},set subjectKeyFor(v){subjectKeyFor=v},
     get subjectRuby(){return subjectRuby},set subjectRuby(v){subjectRuby=v},
