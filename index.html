@@ -1146,6 +1146,49 @@
     border-radius:999px;padding:7px 20px;font-weight:900;font-size:17px;
     box-shadow:0 5px 0 rgba(37,48,77,.7);pointer-events:none;
     max-width:92vw;text-align:center;line-height:1.5;}
+  /* balanced development （均衡发展）: weekly star share 25%~40%
+     per subject + 1 hour per subject per week */
+  .balance-box{background:rgba(255,255,255,.94);border:3px solid var(--ink);
+    border-radius:24px;padding:14px 16px;margin:0 0 14px;text-align:left;
+    box-shadow:0 5px 0 rgba(37,48,77,.55);}
+  .star-list .balance-box{grid-column:1/-1;margin:0;}
+  .balance-title{font-family:"Baloo 2",inherit;font-size:23px;font-weight:800;
+    margin:0 0 8px;line-height:1.4;}
+  .balance-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin:8px 0;font-weight:900;font-size:16px;line-height:1.5;}
+  .balance-name{flex:0 0 86px;}
+  .balance-bar{position:relative;flex:1 1 140px;height:20px;min-width:110px;
+    background:#eef3fb;border:3px solid var(--ink);border-radius:999px;
+    overflow:hidden;}
+  .balance-zone{position:absolute;top:0;bottom:0;left:25%;width:15%;
+    background:rgba(61,190,110,.35);}
+  .balance-fill{position:absolute;top:0;bottom:0;left:0;border-radius:999px;
+    background:var(--sun);}
+  .balance-fill.low{background:var(--coral);}
+  .balance-fill.high{background:var(--purple);}
+  .balance-meta{flex:1 1 210px;color:#43506e;}
+  .balance-meta b{color:var(--ink);}
+  .balance-rec{font-weight:900;font-size:17px;line-height:1.6;margin:10px 0 0;}
+  .balance-go{margin-top:10px;}
+  .balance-note{display:inline-block;background:#eaffef;border:3px solid var(--ink);
+    border-radius:999px;padding:5px 16px;font-weight:900;line-height:1.6;}
+  /* continuous-learning rest prompt （连续学习1小时休息提示） */
+  #restBanner{position:fixed;top:128px;left:50%;transform:translateX(-50%);
+    z-index:61;background:#eaffef;border:3px solid var(--ink);
+    border-radius:999px;padding:7px 20px;font-weight:900;font-size:17px;
+    box-shadow:0 5px 0 rgba(37,48,77,.7);pointer-events:none;
+    max-width:92vw;text-align:center;line-height:1.5;}
+  #restCard{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(14px + max(env(safe-area-inset-bottom, 0px),
+      var(--bottom-padding, 0px)));
+    z-index:70;width:min(560px,94vw);background:#fff;border:4px solid var(--ink);
+    border-radius:28px;padding:18px 20px;text-align:center;
+    box-shadow:0 8px 0 rgba(37,48,77,.8);}
+  #restCard h2{font-family:"Baloo 2",inherit;font-size:30px;margin:0 0 6px;
+    line-height:1.4;}
+  #restCard p{font-weight:900;font-size:18px;line-height:1.65;margin:0 0 14px;
+    color:#43506e;}
+  #restCard .action-row{margin:0;}
   .panel.zh-group.tone0{background:rgba(226,251,255,.94);}
   .panel.zh-group.tone1{background:rgba(255,233,243,.94);}
   .panel.zh-group.tone2{background:rgba(234,255,239,.94);}
@@ -4392,6 +4435,13 @@
        goes up and is saved to the account's cloud record */
     var today = todayKey();
     starDays[today] = (starDays[today] || 0) + n;
+    /* balanced development: attribute the payout to this week's
+       subject total （英语/数学/语文 share, see balanceInfo) */
+    var bcode = balanceCode(state.subject);
+    if(bcode){
+      var bk = balanceKey("s", bcode);
+      starDays[bk] = (starDays[bk] || 0) + n;
+    }
     saveStars();
     paintStarPill();
     var pill = $("starPill");
@@ -5982,13 +6032,22 @@
   }
   function cleanDays(obj){
     var days = {};
+    /* balance keys are weekly (keyed by Monday); keep about five
+       weeks so the cloud record stays small — older weeks are
+       dropped here, and the server's max-merge copy is pruned
+       again on every merge, so they never come back */
+    var balanceCutoff = dateKeyOf(mondayBaseOfToday() - 28 * 86400000);
     if(obj && typeof obj === "object" && !Array.isArray(obj)){
       Object.keys(obj).forEach(function(k){
         var n = Math.floor(Number(obj[k]));
+        var bm = /^__b[st]_(?:en|math|zh)_(\d{4}-\d{2}-\d{2})__$/
+          .exec(k);
+        if(bm && bm[1] < balanceCutoff) return;
         if((/^\d{4}-\d{2}-\d{2}$/.test(k)
             || STAR_SPECIAL_KEYS.indexOf(k) > -1
             || /^__(wknd_gift_used|app_used)_\d{4}-\d{2}-\d{2}__$/
-                 .test(k))
+                 .test(k)
+            || !!bm)
             && isFinite(n) && n > 0)
           days[k] = n;
       });
@@ -6056,6 +6115,157 @@
       sum += starDays[key] || 0;
     }
     return sum;
+  }
+
+  /* ---------- balanced development （均衡发展， sean 2026-12-30) ----------
+     英语 / 数学 / 语文 should grow together: each subject's
+     share of this week's stars stays within 25%~40%, and each
+     subject gets at least 1 hour of learning time per week
+     (Monday..Sunday, Asia/Shanghai). Weekly star totals and
+     learning seconds per subject ride in the cloud star record
+     under Monday-keyed cumulative keys, so the server's per-key
+     max-merge keeps them correct across devices with no API
+     change (same trick as redemption / app-used seconds):
+       __bs_<en|math|zh>_<monday>__  stars earned that week
+       __bt_<en|math|zh>_<monday>__  learning seconds that week
+     Stars are attributed in grantStars by the current column
+     （绘本 counts as 语文， it lives in that column); learning
+     seconds tick in the usage timer while a learning column is
+     open (not the picker, not 娱乐， not the parent page).
+     Rewards are balanced too: a full Default lesson pays about
+     50 stars in every subject (English ~52; math 12 questions
+     x4 raw, Chinese ~10 items x5 raw — see zhPraiseAdvance;
+     a picture book pays 15), and difficulty scales all three
+     the same way (Easy x1/3, Default x1, Hard x2). When a
+     subject falls behind, Sunny says so on the first page, on
+     lesson-finish screens and in the star record, and names
+     the subject to do next — the child still picks. */
+  var BALANCE_SUBJECTS = [
+    {id:"english", code:"en", ico:"🔤", name:"英语", en:"English"},
+    {id:"math", code:"math", ico:"🧮", name:"数学", en:"Math"},
+    {id:"chinese", code:"zh", ico:"📖", name:"语文", en:"Chinese"}
+  ];
+  var BALANCE_MIN_SHARE = 25, BALANCE_MAX_SHARE = 40;
+  var BALANCE_WEEK_GOAL_SEC = 60 * 60;
+  var BALANCE_MIN_TOTAL = 30; /* below this, shares are noise */
+  function balanceCode(subject){
+    for(var i = 0; i < BALANCE_SUBJECTS.length; i++)
+      if(BALANCE_SUBJECTS[i].id === subject)
+        return BALANCE_SUBJECTS[i].code;
+    return null;
+  }
+  function balanceKey(kind, code){
+    return "__b" + kind + "_" + code + "_"
+      + dateKeyOf(mondayBaseOfToday()) + "__";
+  }
+  function balanceInfo(){
+    var rows = BALANCE_SUBJECTS.map(function(s){
+      return {id:s.id, code:s.code, ico:s.ico, name:s.name,
+        en:s.en,
+        stars: starDays[balanceKey("s", s.code)] || 0,
+        sec: starDays[balanceKey("t", s.code)] || 0};
+    });
+    var total = 0, totalSec = 0;
+    rows.forEach(function(r){ total += r.stars; totalSec += r.sec; });
+    rows.forEach(function(r){
+      r.share = total ? Math.round(r.stars / total * 100) : 0;
+      r.low = total >= BALANCE_MIN_TOTAL
+        && r.share < BALANCE_MIN_SHARE;
+      r.high = total >= BALANCE_MIN_TOTAL
+        && r.share > BALANCE_MAX_SHARE;
+      r.timeDone = r.sec >= BALANCE_WEEK_GOAL_SEC;
+      r.timeLeftMin = Math.max(0,
+        Math.ceil((BALANCE_WEEK_GOAL_SEC - r.sec) / 60));
+    });
+    var byShare = rows.slice().sort(function(a, b){
+      return a.share - b.share || a.sec - b.sec;
+    });
+    var rec = null, recText = "";
+    if(total >= BALANCE_MIN_TOTAL
+        && byShare[0].share < BALANCE_MIN_SHARE){
+      rec = byShare[0];
+      var high = rows.filter(function(r){ return r.high; })[0];
+      recText = "⚖️ " + (high
+          ? high.name + "星星已经占 " + high.share + "% 啦，"
+          : "")
+        + rec.name + "偏少（本周占 " + rec.share
+        + "%，目标 25%~40%），下一节做" + rec.name + "吧！";
+    }else if(total >= BALANCE_MIN_TOTAL || totalSec >= 30 * 60){
+      var needTime = rows.filter(function(r){
+        return !r.timeDone;
+      }).sort(function(a, b){ return a.sec - b.sec; })[0];
+      if(needTime){
+        rec = needTime;
+        recText = "⏰ " + rec.name + "本周还差 " + rec.timeLeftMin
+          + " 分钟到 1 小时，做一节" + rec.name + "正好！";
+      }else if(total >= BALANCE_MIN_TOTAL){
+        recText = "🎉 三科很均衡：星星占比都在 25%~40%，"
+          + "每科也都学满 1 小时啦，太棒了！";
+      }
+    }
+    if(!recText)
+      recText = "本周目标：英语、数学、语文每科至少学 1 小时，"
+        + "星星占比保持 25%~40%。";
+    return {rows:rows, total:total, totalSec:totalSec,
+      rec:rec, recText:recText};
+  }
+  function balanceRowsHTML(info){
+    return info.rows.map(function(r){
+      var mins = Math.floor(r.sec / 60);
+      return '<div class="balance-row">'
+        + '<span class="balance-name">' + r.ico + " "
+        + maybeRuby(r.name) + "</span>"
+        + '<span class="balance-bar" aria-hidden="true">'
+        + '<span class="balance-zone"></span>'
+        + '<span class="balance-fill'
+        + (r.low ? " low" : r.high ? " high" : "")
+        + '" style="width:' + Math.min(100, r.share) + '%"></span>'
+        + "</span>"
+        + '<span class="balance-meta">⭐ <b>' + r.stars + "</b>（"
+        + r.share + "%）· ⏰ <b>" + mins + "</b> / 60 分钟"
+        + (r.timeDone ? " ✓" : "，还差 " + r.timeLeftMin + " 分钟")
+        + (r.low ? " · 偏少" : r.high ? " · 偏多" : "")
+        + "</span></div>";
+    }).join("");
+  }
+  function balancePanelHTML(){
+    var info = balanceInfo();
+    return '<div class="balance-box" aria-label="本周均衡发展：'
+      + '英语数学语文星星占比和学习时长">'
+      + '<p class="balance-title">⚖️ ' + maybeRuby("本周均衡发展")
+      + "</p>"
+      + balanceRowsHTML(info)
+      + '<p class="balance-rec">' + maybeRuby(info.recText) + "</p>"
+      + (info.rec
+          ? '<button type="button" class="btn green balance-go" '
+            + 'data-balance-go="' + info.rec.id + '">'
+            + info.rec.ico + " " + maybeRuby("去学" + info.rec.name)
+            + " ➜</button>"
+          : "")
+      + "</div>";
+  }
+  function bindBalancePanel(root){
+    Array.prototype.forEach.call(
+      (root || main).querySelectorAll("[data-balance-go]"),
+      function(btn){
+        btn.addEventListener("click", function(){
+          var subject = btn.getAttribute("data-balance-go");
+          ding();
+          subjectFoldOpen = false;
+          resetTbFlow(subject);
+          setSubject(subject);
+          renderHome();
+        });
+      });
+  }
+  /* one-line reminder for lesson-finish screens: names the
+     subject that is behind, or celebrates a balanced week;
+     silent while the week is still too small to judge */
+  function balanceFinishHTML(){
+    var info = balanceInfo();
+    if(!info.rec && info.total < BALANCE_MIN_TOTAL) return "";
+    return '<p class="sub"><span class="balance-note">'
+      + maybeRuby(info.recText) + "</span></p>";
   }
 
   /* ---------- weekend gift + daily usage limit ----------
@@ -7310,6 +7520,16 @@
       + (isWeekendToday() ? "休息日" : "工作日")
       + "），到时锁定提示休息，次日重新计时"
       + (isTestAccount() ? "（test 账户不限时）" : "") + "。</p></div>"
+      + '<div class="parent-card"><h3>⚖️ 均衡发展（本周）</h3>'
+      + balanceRowsHTML(balanceInfo())
+      + "<p>" + esc(balanceInfo().recText) + "</p>"
+      + "<p>规则：英语、数学、语文每科本周星星占比保持 "
+      + "25%~40%，每科至少学 1 小时；偏少时 Sunny 会在首页和"
+      + "每节课结束时提醒孩子做哪一科。奖励已均衡：默认难度"
+      + "每节课约 50 星（英语约52、数学48、语文50、绘本15），"
+      + "简单 ×1/3、挑战 ×2，三科一致。连续学习 1 小时会"
+      + "提示休息（55 分钟先预告），休息或娱乐 5 分钟后重新"
+      + "计时。</p></div>"
       + '<div class="parent-card"><h3>🎯 掌握与薄弱分析</h3>'
       + "<p>完成次数（累计）：英语 " + subjFin.en + " · 数学 "
       + subjFin.math + " · 语文 " + subjFin.chinese + " · 绘本 "
@@ -8163,6 +8383,7 @@
       + '</span><span class="ss-label">' + maybeRuby("本周获得")
       + " This week</span></div>"
       + "</div>"
+      + balancePanelHTML()
       + rows
       + '<div class="star-foot"><p class="star-note">'
       + maybeRuby("现有余额") + " <b>" + balance + " ⭐</b> · "
@@ -8193,6 +8414,7 @@
       if(wrap){ wrap.innerHTML = starSectionHTML(); bindStarSection(); }
       ding();
     });
+    bindBalancePanel($("starWrap") || main);
   }
 
   /* ---------- home: collapsible groups, compact lesson rows ---------- */
@@ -9078,7 +9300,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261230-3";
+  var CHUNK_VERSION = "20261230-4";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -9235,13 +9457,20 @@
     paintSubjectChrome();
     paintStarPill();
     var name = childName();
+    /* balanced development: if a subject is behind this week
+       (star share under 25%, or under 1 hour), Sunny names it
+       right in the greeting and in the panel under the tiles —
+       a recommendation only, the child still picks the column */
+    var bal = balanceInfo();
     setBubble((name ? "Hi, " + name + "! " : "Hi! ")
         + "I'm Sunny! 你好呀！",
-      "今天想玩哪个项目？点一个你喜欢的吧！ Pick one you like!");
+      bal.rec ? bal.recText
+        : "今天想玩哪个项目？点一个你喜欢的吧！ Pick one you like!");
     speakZh("你好呀！我是 Sunny！今天想玩哪个项目？"
       + "点一个你喜欢的吧！", 0.95);
-    main.innerHTML = subjectSwitcherHTML();
+    main.innerHTML = subjectSwitcherHTML() + balancePanelHTML();
     bindSubjectSwitcher(main);
+    bindBalancePanel(main);
   }
   /* parent page reads every column's progress, so it loads the
      learning columns first (cached afterwards like any column) */
@@ -11281,6 +11510,71 @@
      lock screen shows until the next day (switching account is
      still possible). The test account is unlimited. */
   var usageTimer = null, usageWarned5 = false, usageLocked = false;
+  /* continuous-learning rest prompt （连续学习1小时提示休息）:
+     foreground seconds in a learning column （英语/数学/语文，
+     incl. its home and start screens; the picker, 娱乐 and the
+     parent page count as rest). 55 minutes gets a heads-up
+     banner, 60 minutes a rest card with 休息一下 / 再学15分钟.
+     Five minutes of rest (or the tab hidden / device asleep
+     for over five minutes) resets the continuous count. It is
+     a prompt, not a lock — the daily cap above still locks.
+     The test account is exempt, like the daily cap. */
+  var contLearnSec = 0, contRestSec = 0, restPromptAt = 60 * 60;
+  var restWarned = false, lastUsageTick = 0, restBannerTimer = null;
+  function hideRestCard(){
+    var el = document.getElementById("restCard");
+    if(el) el.remove();
+  }
+  function paintRestBanner(text){
+    var el = document.getElementById("restBanner");
+    if(!el){
+      el = document.createElement("div");
+      el.id = "restBanner";
+      el.setAttribute("role", "status");
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    if(restBannerTimer) clearTimeout(restBannerTimer);
+    restBannerTimer = setTimeout(function(){
+      var b = document.getElementById("restBanner");
+      if(b) b.remove();
+    }, 20000);
+  }
+  function showRestCard(){
+    if(document.getElementById("restCard")) return;
+    var mins = Math.floor(contLearnSec / 60);
+    var el = document.createElement("div");
+    el.id = "restCard";
+    el.setAttribute("role", "alertdialog");
+    el.setAttribute("aria-label", "休息提示：连续学习" + mins
+      + "分钟了");
+    el.innerHTML = "<h2>🌳 休息一下啦！</h2>"
+      + "<p>已经连续学习 <b>" + mins + " 分钟</b>了，眼睛要休息啦！"
+      + "站起来活动活动、看看远处，休息好了再回来学，"
+      + "星星都保存好啦。</p>"
+      + '<div class="action-row">'
+      + '<button type="button" class="btn green big" '
+      + 'id="restNowBtn">🌳 休息一下</button>'
+      + '<button type="button" class="btn big" '
+      + 'id="restLaterBtn">再学15分钟</button></div>';
+    document.body.appendChild(el);
+    var b = document.getElementById("restBanner");
+    if(b) b.remove();
+    speakZh("休息一下啦！已经连续学习" + mins
+      + "分钟了，眼睛要休息啦。站起来活动活动，看看远处吧！", 0.92);
+    $("restNowBtn").addEventListener("click", function(){
+      ding();
+      hideRestCard();
+      contLearnSec = 0; contRestSec = 0;
+      restPromptAt = 60 * 60; restWarned = false;
+      renderStartPage();
+    });
+    $("restLaterBtn").addEventListener("click", function(){
+      ding();
+      hideRestCard();
+      restPromptAt = contLearnSec + 15 * 60;
+    });
+  }
   function paintUsageBanner(){
     var el = document.getElementById("usageBanner");
     var show = !!auth && !authExpired && !isTestAccount()
@@ -11350,6 +11644,38 @@
         usageLocked = false;
         renderStartPage();
         return;
+      }
+      /* balanced development + continuous-learning rest: tick
+         this subject's weekly learning seconds and the
+         continuous count (see the rest-prompt block above) */
+      var nowMs = Date.now();
+      if(lastUsageTick && nowMs - lastUsageTick > 5 * 60 * 1000){
+        contLearnSec = 0; contRestSec = 0;
+        restPromptAt = 60 * 60; restWarned = false;
+        hideRestCard();
+      }
+      lastUsageTick = nowMs;
+      var bcode = balanceCode(state.subject);
+      var learning = !!bcode && !parentPageOpen
+        && !document.body.classList.contains("at-picker");
+      if(learning){
+        var tk = balanceKey("t", bcode);
+        starDays[tk] = (starDays[tk] || 0) + 1;
+        contLearnSec++; contRestSec = 0;
+        if(contLearnSec === 55 * 60 && !restWarned){
+          restWarned = true;
+          paintRestBanner("🌳 已经连续学习55分钟啦，"
+            + "再学5分钟就休息一下，看看远处吧！");
+          speakZh("已经连续学习五十五分钟啦，"
+            + "再学五分钟就休息一下，看看远处吧！", 0.92);
+        }
+        if(contLearnSec >= restPromptAt) showRestCard();
+      }else{
+        contRestSec++;
+        if(contRestSec >= 5 * 60){
+          contLearnSec = 0; restPromptAt = 60 * 60;
+          restWarned = false;
+        }
       }
       var key = "__app_used_" + todayKey() + "__";
       starDays[key] = (starDays[key] || 0) + 1;
@@ -12396,6 +12722,8 @@
     get gradeBarHTML(){return gradeBarHTML},set gradeBarHTML(v){gradeBarHTML=v},
     get gradeFoldOpen(){return gradeFoldOpen},set gradeFoldOpen(v){gradeFoldOpen=v},
     get gradeKeyFor(){return gradeKeyFor},set gradeKeyFor(v){gradeKeyFor=v},
+    get balanceFinishHTML(){return balanceFinishHTML},set balanceFinishHTML(v){balanceFinishHTML=v},
+    get balanceInfo(){return balanceInfo},set balanceInfo(v){balanceInfo=v},
     get grantStars(){return grantStars},set grantStars(v){grantStars=v},
     get graphemeCost(){return graphemeCost},set graphemeCost(v){graphemeCost=v},
     get groupOf(){return groupOf},set groupOf(v){groupOf=v},
