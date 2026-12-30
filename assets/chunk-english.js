@@ -29421,9 +29421,14 @@
     state.inWarmup = false; state.inReview = false; state.inRecap = false;
     setPhase("start");
     setScene(detectSceneTheme(L), L);
+    var locked = easyLockedFor("en:" + L.id);
     setBubble(lessonLabel(L)+": "+L.title+"!",
-      "Choose Easy, Default or Hard — then tap Start! 🎚️");
-    speak("Pick a level! Easy, Default, or Hard! Then tap Start!",
+      locked
+        ? "Grade 5 now — no Easy on lower-grade lessons! Choose Default or Hard, then tap Start! 🎚️ 五年级啦，低年级不用简单模式！"
+        : "Choose Easy, Default or Hard — then tap Start! 🎚️");
+    speak(locked
+        ? "Grade five now! No Easy on lower-grade lessons. Pick Default, or Hard! Then tap Start!"
+        : "Pick a level! Easy, Default, or Hard! Then tap Start!",
       INTRO_RATE);
     main.innerHTML =
       '<section class="panel"><div class="start-head">'
@@ -29437,12 +29442,16 @@
           return '<span class="word-chip">'+w.pic+" "+esc(dispOf(w))
             +' <span class="ipa">'+esc(w.ipa)+"</span></span>";
         }).join("") + "</div>"
-      + repeatNoticeHTML("en:" + L.id, state.difficulty)
+      + repeatNoticeHTML("en:" + L.id,
+          effectiveDifficulty("en:" + L.id))
       + "<h2>🎚️ Difficulty 难度</h2>"
-      + '<p class="sub">Easy 简单 ⭐×1/3 · Default 默认 ⭐×1 · '
-      + "Hard 挑战 ⭐×2</p>"
+      + '<p class="sub">'
+      + (locked
+          ? "🔒 Grade 5 now — Easy off on lower-grade lessons 五年级啦，低年级简单模式已关闭 · "
+          : "Easy 简单 ⭐×1/3 · ")
+      + 'Default 默认 ⭐×1 · Hard 挑战 ⭐×2</p>'
       + difficultyHTML("en:" + L.id)
-      + micBoxHTML("start")
+      + micBoxHTML("start", "en:" + L.id)
       + '<div class="action-row">'
       + '<button type="button" class="btn green big" id="startBtn">'
       + "▶ Start 开始</button>"
@@ -29464,8 +29473,10 @@
     state.starting = true;
     ensureAudio();
     /* lock the difficulty in before any microphone decision, so
-       Easy is recognised as no-mic from the very first step */
-    state.lessonDifficulty = state.difficulty;
+       Easy is recognised as no-mic from the very first step;
+       Amelia's locked lower-grade lessons fall back to Default */
+    var effDiff = effectiveDifficulty("en:" + LESSONS[idx].id);
+    state.lessonDifficulty = effDiff;
     var begin = function(){
       state.starting = false;
       clearFlow(); cancelSpeech();
@@ -29473,7 +29484,7 @@
       beginRepeatRun("en:" + state.lesson.id,
         state.lessonDifficulty);
       /* lock the chosen difficulty in for this lesson */
-      state.lessonDifficulty = state.difficulty;
+      state.lessonDifficulty = effDiff;
       state.starCreditRaw = 0; state.starCreditAwarded = 0;
       state.sectionStarStart = 0;
       state.inRecap = false; state.recapIdx = 0;
@@ -29524,7 +29535,7 @@
       if(state.lessonDifficulty === "easy") renderEasyItem(true);
       else renderItem(true);
     };
-    if(state.difficulty === "easy"){
+    if(effDiff === "easy"){
       /* listening only: never ask for the microphone */
       releaseMic();
       begin();
