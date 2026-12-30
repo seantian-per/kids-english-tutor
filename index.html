@@ -888,6 +888,12 @@
     0 0 0 6px rgba(255,201,60,.65);}
   .diff-card[aria-pressed="true"] .d-check{display:grid;}
   .diff-card.easy[aria-pressed="true"]{background:#eaffef;}
+  .diff-card:disabled{opacity:.55;filter:grayscale(.7);cursor:not-allowed;
+    box-shadow:0 3px 0 rgba(37,48,77,.55);}
+  .diff-card:disabled:hover{transform:none;}
+  .diff-card .d-lock{align-self:flex-start;margin-top:6px;background:#e6ebf5;
+    border:3px solid #9aa7c2;border-radius:999px;padding:3px 14px;
+    font-weight:900;font-size:15px;line-height:1.5;color:#43506e;}
   .diff-card.default[aria-pressed="true"]{background:#fff6d8;}
   .diff-card.hard[aria-pressed="true"]{background:#ffe9e9;}
   .step.diff-chip{background:#fff;border-color:var(--ink);color:var(--ink);
@@ -2753,6 +2759,69 @@
     return canSkip() ? "tap Skip ⏭ to move on"
       : "press and hold ••• to move on";
   }
+  /* Amelia is in grade 5 now (sean, 2026-12-30): Easy is switched
+     off for her on lower-grade lessons, so she cannot farm stars
+     in listening-only mode on work below her level. Locked for
+     Amelia only: textbook grades 1-4 (English / math both
+     editions / Chinese, incl. the per-semester trap lessons),
+     the math / Chinese foundation tracks, Basic Pronunciation,
+     RAZ AA-W and Grapeseed Units 1-16. Grade 5-6 textbook
+     lessons, RAZ X-Z and Grapeseed Units 17-25 keep Easy, and
+     every other account is untouched. Her remembered Easy
+     preference is kept: on a locked lesson the effective
+     difficulty falls back to Default instead. */
+  function easyLockedFor(lessonKey){
+    var user = currentUser();
+    if(!user || String(user).trim().toLowerCase() !== "amelia")
+      return false;
+    if(!lessonKey) return false;
+    var cut = String(lessonKey).indexOf(":");
+    if(cut < 0) return false;
+    var subject = String(lessonKey).slice(0, cut);
+    var id = String(lessonKey).slice(cut + 1);
+    var books = subject === "en" ? ["english"]
+      : subject === "math" ? ["math", "mathBSD"]
+      : subject === "chinese" ? ["chinese"] : [];
+    var grade = null;
+    books.forEach(function(name){
+      var book = (typeof TEXTBOOK !== "undefined" && TEXTBOOK)
+        ? TEXTBOOK[name] : null;
+      if(!book || !book.grades) return;
+      Object.keys(book.grades).forEach(function(g){
+        (book.grades[g] || []).forEach(function(sem){
+          (sem.units || []).forEach(function(unit){
+            if((unit.lessons || []).indexOf(id) > -1)
+              grade = Math.max(grade || 0, parseInt(g, 10) || 0);
+          });
+        });
+      });
+    });
+    if(!grade){
+      var m = /(?:^|-)g([1-6])[ab](?:-|$)/.exec(id);
+      if(m) grade = parseInt(m[1], 10);
+    }
+    if(grade) return grade < 5;
+    if(subject === "en"){
+      var L = null;
+      (LESSONS || []).forEach(function(x){ if(x.id === id) L = x; });
+      var group = L ? String(L.group || "") : "";
+      if(group === "basic") return true;
+      if(group.indexOf("raz-") === 0){
+        var level = group.slice(4);
+        return level === "aa" || level <= "w";
+      }
+      if(group.indexOf("gs-") === 0)
+        return (parseInt(group.slice(3), 10) || 0) <= 16;
+      return true; /* unmapped English lesson: no Easy for Amelia */
+    }
+    /* math / Chinese lessons outside the textbook listings are
+       the foundation tracks and other lower-grade groups */
+    return true;
+  }
+  function effectiveDifficulty(lessonKey){
+    return (state.difficulty === "easy" && easyLockedFor(lessonKey))
+      ? "default" : state.difficulty;
+  }
   function refreshSkipBtn(){
     var inLesson = ["learn","talk","game","chat","fun","zh"]
       .indexOf(state.phase) > -1;
@@ -2783,21 +2852,28 @@
     paintMicBoxes(); /* mic box shows for Default/Hard, hides in Easy */
     Array.prototype.forEach.call(document.querySelectorAll("[data-diff]"),
       function(btn){
+        var grid = btn.closest ? btn.closest(".diff-grid") : null;
+        var key = grid ? grid.getAttribute("data-lesson-key") : null;
         btn.setAttribute("aria-pressed",
-          btn.getAttribute("data-diff") === state.difficulty
+          btn.getAttribute("data-diff") === effectiveDifficulty(key)
             ? "true" : "false");
       });
   }
   function difficultyHTML(lessonKey){
     var st = lessonKey ? diffDoneState(lessonKey) : {};
+    var locked = easyLockedFor(lessonKey);
+    var eff = effectiveDifficulty(lessonKey);
     return '<div class="diff-grid" role="group" '
       + (lessonKey ? 'data-lesson-key="' + esc(lessonKey) + '" ' : "")
       + 'aria-label="Choose difficulty 选择难度">'
       + DIFFICULTIES.map(function(d){
+          var off = locked && d.id === "easy";
           return '<button type="button" class="diff-card '+d.id+'" data-diff="'
             + d.id+'" aria-pressed="'
-            + (state.difficulty === d.id ? "true" : "false")
-            + '" aria-label="'+d.name+" "+d.zh+" — "+d.desc
+            + (eff === d.id ? "true" : "false") + '"'
+            + (off ? " disabled" : "")
+            + ' aria-label="'+d.name+" "+d.zh+" — "+d.desc
+            + (off ? " Locked: grade 5 now, no Easy on lower-grade lessons. 已关闭：五年级啦，低年级课程不用简单模式。" : "")
             + ' Stars '+d.stars.replace("⭐ ","")
             + (lessonKey
                 ? (st[d.id] ? ", completed 已完成"
@@ -2809,6 +2885,9 @@
             + '<span class="d-zh">'+d.zh+"</span></span>"
             + '<span class="d-desc">'+d.desc+"</span></span>"
             + '<span class="d-stars" aria-hidden="true">'+d.stars+"</span>"
+            + (off
+                ? '<span class="d-lock">🔒 Grade 5 now — no Easy here 五年级啦，低年级不用简单</span>'
+                : "")
             + (lessonKey
                 ? '<span class="d-done' + (st[d.id] ? "" : " todo")
                   + '" data-diff-done="' + d.id
@@ -2827,6 +2906,7 @@
     Array.prototype.forEach.call(root.querySelectorAll("[data-diff]"),
       function(btn){
         btn.addEventListener("click", function(){
+          if(btn.disabled) return;
           setDifficulty(btn.getAttribute("data-diff"), true);
         });
       });
@@ -3119,7 +3199,7 @@
         btn.addEventListener("click", function(){
           var n = $("repeatNotice");
           if(n) n.innerHTML =
-            repeatNoticeInnerHTML(key, state.difficulty);
+            repeatNoticeInnerHTML(key, effectiveDifficulty(key));
         });
       });
   }
@@ -4776,8 +4856,9 @@
       return "🎤 重新开启麦克风";
     return "🎤 开启麦克风";
   }
-  function micBoxHTML(where){
-    var hide = where === "start" && state.difficulty === "easy";
+  function micBoxHTML(where, lessonKey){
+    var hide = where === "start"
+      && effectiveDifficulty(lessonKey) === "easy";
     return '<div class="mic-box mic-' + where + '" data-mic-box="' + where
       + '" data-state="' + micUiStatus + '"' + (hide ? " hidden" : "") + ">"
       + '<button type="button" class="mic-btn" data-mic-btn'
@@ -4800,8 +4881,11 @@
     var busy = micUiStatus === "requesting" || micUiStatus === "pending";
     Array.prototype.forEach.call(
       document.querySelectorAll("[data-mic-box]"), function(box){
-        if(box.getAttribute("data-mic-box") === "start")
-          box.hidden = state.difficulty === "easy";
+        if(box.getAttribute("data-mic-box") === "start"){
+          var grid = document.querySelector(".diff-grid");
+          box.hidden = effectiveDifficulty(grid
+            ? grid.getAttribute("data-lesson-key") : null) === "easy";
+        }
         box.setAttribute("data-state", micUiStatus);
         var btn = box.querySelector("[data-mic-btn]");
         if(btn){ btn.innerHTML = maybeRuby(micBtnLabel());
@@ -4821,7 +4905,8 @@
   /* direct tap -> getUserMedia, nothing (no TTS, no timer, no
      service-worker wait) in between */
   function requestMicFromTap(source){
-    if(source === "lesson-start" && state.difficulty === "easy")
+    if(source === "lesson-start" && state.difficulty === "easy"
+        && !document.querySelector(".diff-card.easy:disabled"))
       return Promise.resolve(false); /* Easy: never open the mic */
     cancelSpeech(); /* intro TTS must not talk over the prompt */
     dbgLog("mic button tapped (" + source + ", standalone="
@@ -8993,7 +9078,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261230-2";
+  var CHUNK_VERSION = "20261230-3";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -12212,6 +12297,8 @@
     get diffMeta(){return diffMeta},set diffMeta(v){diffMeta=v},
     get diffTagHTML(){return diffTagHTML},set diffTagHTML(v){diffTagHTML=v},
     get difficultyHTML(){return difficultyHTML},set difficultyHTML(v){difficultyHTML=v},
+    get easyLockedFor(){return easyLockedFor},set easyLockedFor(v){easyLockedFor=v},
+    get effectiveDifficulty(){return effectiveDifficulty},set effectiveDifficulty(v){effectiveDifficulty=v},
     get ding(){return ding},set ding(v){ding=v},
     get dispOf(){return dispOf},set dispOf(v){dispOf=v},
     get distinctNums(){return distinctNums},set distinctNums(v){distinctNums=v},
