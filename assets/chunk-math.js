@@ -439,6 +439,14 @@
     if(o.answer === undefined)
       o.answer = o.frac ? fracStr(o.frac.n, o.frac.d) : String(o.value);
     o.answer = String(o.answer);
+    /* uniqueness validation at generation: exactly one
+       correct choice (see validateChoices in the core).
+       Semantic generators pass o.isCorrect(choice) so a
+       second option that also satisfies the question —
+       another 单数， another 最大 — is removed and replaced. */
+    o.choices = validateChoices(o.answer, o.choices,
+      o.isCorrect || null);
+    delete o.isCorrect;
     if(!o.speak) o.speak = speakify(o.text);
     return o;
   };
@@ -1519,13 +1527,21 @@
     }
     if(type === "oddeven"){
       var wantOdd = Math.random() < 0.5;
-      var nums = distinctNums(4, 2, R);
-      var good = nums.filter(function(n){
-        return wantOdd ? n % 2 === 1 : n % 2 === 0;
-      });
-      if(!good.length || good.length === 4)
+      /* exactly ONE choice may fit: 1 of the asked parity +
+         3 of the other. Picking 4 random numbers used to
+         allow two 单数 (e.g. 11 and 7) with only one marked
+         correct — an ambiguous question. */
+      var pool = [], other = [], pn;
+      for(pn = 2; pn <= R; pn++)
+        (pn % 2 === 1) === wantOdd ? pool.push(pn) : other.push(pn);
+      if(!pool.length || other.length < 3)
         return genNumberSenseQ(R, diff);
-      ans = good[0];
+      ans = pickOne(pool);
+      var nums = [ans];
+      while(nums.length < 4){
+        var cand = pickOne(other);
+        if(nums.indexOf(cand) < 0) nums.push(cand);
+      }
       text = "下面哪个是" + (wantOdd ? "单数" : "双数") + "？";
       hint = wantOdd ? "单数是1、3、5、7、9结尾的数"
                      : "双数是0、2、4、6、8结尾的数";
@@ -1534,7 +1550,10 @@
         + (wantOdd ? "单数" : "双数")];
       return mq({text:text, value:ans,
         choices:shuffle(nums.map(String)), explain:explain,
-        hint:hint});
+        hint:hint,
+        isCorrect:function(c){
+          return (parseInt(c, 10) % 2 === 1) === wantOdd;
+        }});
     }
     if(type === "compose"){
       var t = ri(1, Math.floor((R - 1) / 10));
@@ -1623,6 +1642,10 @@
       return mq({
         text:"下面哪个数最" + (wantMax ? "大" : "小") + "？",
         value:ans, choices:shuffle(nums.map(String)),
+        isCorrect:function(c){
+          var n = parseFloat(c);
+          return wantMax ? n >= ans : n <= ans;
+        },
         hint:"先比十位，十位一样再比个位",
         explain:["把四个数排一排：" + nums.slice()
             .sort(function(x, y){ return x - y; }).join("、"),
@@ -4956,8 +4979,11 @@
       }
       var v = ri(11, 99);
       var ansO = v % 2 === 0 ? "偶数" : "奇数";
+      /* distractors must not also be true of v: 质数/合数
+         overlap 奇数/偶数 (11 is both 奇数 and 质数), so
+         use kinds an integer in 11..99 can never be */
       return mqC(v + "是奇数还是偶数？", ansO,
-        ["奇数", "偶数", "质数", "合数"].filter(function(x){ return x !== ansO; }),
+        ["奇数", "偶数", "小数", "分数"].filter(function(x){ return x !== ansO; }),
         ["是2的倍数的是偶数，不是2的倍数的是奇数", v + "是" + ansO]);
     },
     fairGame:function(diff){
@@ -5080,15 +5106,16 @@
       var rate = pickOne([40, 50, 60, 75, 80, 90, 95]);
       var part = total * rate / 100;
       if(!Number.isInteger(part)) return GEN36.percentApp(diff);
-      var q = mq({text:"全班" + total + "人，及格" + part
+      /* answer passed in up front (not patched after mq):
+         mq validates uniqueness against the real answer */
+      return mq({text:"全班" + total + "人，及格" + part
           + "人，及格率是多少？", value:rate,
+        answer:rate + "%",
         choices:shuffle([rate + "%", (100 - rate) + "%",
           (rate - 10) + "%", (rate + 5) + "%"]
           .filter(function(v, i, arr){ return arr.indexOf(v) === i; })
           .concat([(rate - 20) + "%"]).slice(0, 4)),
         explain:[part + "÷" + total + "=" + rate + "%"], pic:"📊"});
-      q.answer = rate + "%";
-      return q;
     },
     discount:function(diff){
       if(Math.random() < 0.5){
