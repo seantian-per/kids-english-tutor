@@ -30694,8 +30694,15 @@
     setPhase("fun");
     setBubble("👂 Listen and tap!",
       "Sunny says a word — tap its picture! 👆");
+    /* exactly one correct card: no other option may share
+       the target's word or picture */
     var others = shuffle(L.words.map(function(w, i){ return i; })
-      .filter(function(i){ return i !== targetIdx; })).slice(0, 2);
+      .filter(function(i){
+        return i !== targetIdx
+          && L.words[i].word.toLowerCase()
+            !== target.word.toLowerCase()
+          && L.words[i].pic !== target.pic;
+      })).slice(0, 2);
     var options = shuffle([targetIdx].concat(others));
     var cards = options.map(function(i){
       var w = L.words[i];
@@ -31915,8 +31922,11 @@
   renderChoose = function renderChoose(next, step, opts){
     var pool = funWordPool(opts.upto);
     var target = pickFunWord(pool);
+    /* exactly one correct card: same word or same picture
+       as the target would also be right */
     var others = target ? shuffle(pool.filter(function(w){
-      return w !== target && w.pic !== target.pic;
+      return w !== target && w.pic !== target.pic
+        && w.word.toLowerCase() !== target.word.toLowerCase();
     })).slice(0,2) : [];
     if(!target || others.length < 2){
       renderEcho(next, step, opts); return;
@@ -32591,6 +32601,30 @@
      with 2 mini-game rounds woven between the Play rounds. */
   renderTalk = function renderTalk(){
     var L = state.lesson, t = L.talk[state.talkIdx];
+    /* uniqueness validation at generation: no duplicate
+       option cards, and when the question has a set answer
+       exactly one option may carry it */
+    (function(){
+      var seen = {}, opts = [], correctSeen = false;
+      t.options.forEach(function(o){
+        var key = String(o.text).trim().toLowerCase();
+        if(seen[key]) return;
+        var isCorrect = !!(t.answer
+          && o.keys.indexOf(t.answer) > -1);
+        if(isCorrect && correctSeen) return;
+        if(isCorrect) correctSeen = true;
+        seen[key] = 1;
+        opts.push(o);
+      });
+      if(opts.length !== t.options.length){
+        dbgLog("talk choice validation: " + t.q + " options "
+          + t.options.length + " -> " + opts.length);
+        t = Object.assign({}, t, {options:opts});
+      }
+      if(t.answer && !correctSeen)
+        dbgLog("talk choice validation: no correct option for "
+          + t.q);
+    })();
     var correctOpt = null;
     if(t.answer){
       for(var ci=0;ci<t.options.length;ci++){
