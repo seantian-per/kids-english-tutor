@@ -1004,8 +1004,17 @@
     /* finished: the intro unfolds again for the celebration */
     document.body.classList.remove("book-reading");
     cancelSpeech();
+    /* balanced rewards （均衡发展）: a finished picture book
+       pays 15 stars (was 3, far under a ~50-star lesson), with
+       the same 7-day repeat diminishing as lessons so re-reading
+       one short book cannot farm stars; counts as 语文 */
+    var repeat = repeatInfo("books:" + book.id, "default");
     markLessonDone("books:" + book.id);
-    var earned = grantStars(3);
+    var savedMult = state.repeatMult;
+    state.repeatMult = 1;
+    var earned = grantStars(Math.max(1,
+      Math.round(15 * repeat.mult)));
+    state.repeatMult = savedMult;
     confetti(140);
     setTimeout(function(){ confetti(70); }, 650);
     setBubble("读完啦！🎉", book.title + "读完了，已标记已读！");
@@ -1033,6 +1042,7 @@
       + todayStars() + "</b> · " + rubyHTML("余额") + " <b>"
       + starBalance() + "</b> · " + rubyHTML("累计获得")
       + " <b>" + totalStars() + "</b></p>"
+      + balanceFinishHTML()
       + '<div class="action-row">'
       + '<button type="button" class="btn green big" id="bookAgainBtn">'
       + "🔁 " + rubyHTML("再读一次") + "</button>"
