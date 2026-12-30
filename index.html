@@ -447,7 +447,7 @@
   .panel.wide .focus-pic{font-size:clamp(84px,20vw,132px);}
   .panel.wide .talk-pic{font-size:84px;}
   .panel.wide .option-card .pic{font-size:54px;}
-  .dots{display:flex;gap:8px;justify-content:center;margin:14px 0 4px;}
+  .dots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px;}
   .dots span{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--ink);}
   .dots span.on{background:var(--sun);}
   .dots span.done{background:var(--green);}
@@ -1059,6 +1059,152 @@
   }
   @media (prefers-reduced-motion:reduce){
     .read-tok{transition:none;}
+  }
+
+  /* ---------- 连线题 matching board (math / chinese / english) ---------- */
+  .match-board{position:relative;display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:18px clamp(56px,14vw,150px);max-width:720px;
+    margin:16px auto 6px;padding:6px 2px;}
+  .match-lines{position:absolute;inset:0;width:100%;height:100%;
+    pointer-events:none;overflow:visible;}
+  .match-lines line{stroke-width:6;stroke-linecap:round;}
+  .match-col{display:flex;flex-direction:column;gap:12px;min-width:0;}
+  .match-btn{background:#fff;border:4px solid var(--ink);
+    border-radius:22px;padding:10px 8px;min-height:72px;
+    font-family:"Baloo 2",inherit;font-size:clamp(26px,6vw,40px);
+    font-weight:800;line-height:1.2;box-shadow:0 6px 0 rgba(37,48,77,.9);
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+    text-align:center;overflow-wrap:anywhere;position:relative;z-index:1;
+    transition:transform .12s ease;}
+  .match-btn:hover:not([disabled]){transform:translateY(-3px);}
+  .match-btn.picked{background:#fff3bf;
+    box-shadow:0 6px 0 rgba(37,48,77,.9),0 0 0 6px rgba(255,201,60,.75);}
+  .match-btn.matched{cursor:default;animation:happyhop .5s ease;}
+  .match-btn.wrong{background:#ffe9e9;animation:shake .45s ease;}
+  .match-btn.match-c0{background:#e4ffe9;}
+  .match-btn.match-c1{background:#e2fbff;}
+  .match-btn.match-c2{background:#ffe9f3;}
+  .match-btn.match-c3{background:#fff3d6;}
+  .match-btn.match-c4{background:#efe9ff;}
+  .match-btn.match-c5{background:#ffe8d6;}
+  body.in-lesson .match-btn{min-height:clamp(56px,11dvh,84px);
+    font-size:clamp(24px,5.6dvh,38px);}
+  @media (max-width:560px){
+    .match-board{gap:12px 44px;}
+    .match-btn{min-height:64px;border-radius:18px;}
+  }
+
+  /* ---------- 笔顺描红 stroke-order tracing (Easy only) ---------- */
+  .edition-btn.trace[aria-pressed="true"]{background:#e4ffe9;}
+  .track-switch.four{grid-template-columns:repeat(4,minmax(0,1fr));}
+  @media (max-width:900px){
+    .track-switch.four{grid-template-columns:repeat(2,minmax(0,1fr));}
+  }
+  @media (max-width:640px){
+    .track-switch.four{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .track-switch.four .e-name{font-size:21px;}
+    .track-switch.four .e-sub{font-size:13px;}
+    .track-switch.four .e-ico{font-size:26px;}
+    .edition-btn{gap:8px;padding:10px 12px;}
+  }
+  .trace-gate{text-align:center;padding:8px 6px 4px;}
+  .trace-gate .trace-gate-ico{font-size:72px;line-height:1.15;}
+  .trace-gate p{font-size:clamp(20px,4.6vw,27px);font-weight:800;
+    line-height:1.55;margin:10px auto;max-width:620px;}
+  .trace-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));
+    gap:12px;max-width:820px;margin:14px auto 6px;}
+  .trace-cell{position:relative;background:#fff;border:4px solid var(--ink);
+    border-radius:22px;min-height:84px;padding:8px 4px;
+    font-family:"Baloo 2",inherit;font-size:44px;font-weight:800;
+    line-height:1.15;box-shadow:0 6px 0 rgba(37,48,77,.9);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    transition:transform .12s ease;}
+  .trace-cell:hover{transform:translateY(-3px);}
+  .trace-cell:active{transform:translateY(3px);
+    box-shadow:0 2px 0 rgba(37,48,77,.9);}
+  .trace-cell .trace-cell-sub{font-size:15px;font-weight:900;color:#54617f;
+    line-height:1.3;}
+  .trace-cell .trace-done{position:absolute;top:-12px;right:-8px;
+    background:var(--green);border:3px solid var(--ink);border-radius:999px;
+    width:34px;height:34px;display:grid;place-items:center;
+    font-size:19px;line-height:1;}
+  .trace-wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;
+    align-items:flex-start;margin:10px auto 4px;max-width:860px;}
+  .trace-board{position:relative;width:min(420px,88vw);aspect-ratio:1;
+    background:#fff;border:5px solid var(--ink);border-radius:28px;
+    box-shadow:0 8px 0 rgba(37,48,77,.9);overflow:hidden;flex:none;}
+  .trace-board svg.trace-svg{position:absolute;inset:0;width:100%;
+    height:100%;}
+  .trace-board canvas{position:absolute;inset:0;width:100%;height:100%;
+    touch-action:none;cursor:crosshair;}
+  .trace-gridline{stroke:#f3b8c6;stroke-width:.7;stroke-dasharray:3 3;}
+  .trace-frame{fill:none;stroke:#f3b8c6;stroke-width:1.1;}
+  .trace-ruled{stroke:#a8d8ff;stroke-width:.8;}
+  .trace-ruled.base{stroke:#ff8fab;stroke-width:1.1;}
+  .trace-guide{fill:none;stroke:rgba(37,48,77,.14);stroke-width:8.5;
+    stroke-linecap:round;stroke-linejoin:round;}
+  .trace-done-stroke{fill:none;stroke:var(--ink);stroke-width:7;
+    stroke-linecap:round;stroke-linejoin:round;}
+  .trace-current{fill:none;stroke:var(--coral);stroke-width:7;
+    stroke-linecap:round;stroke-linejoin:round;
+    stroke-dasharray:2.5 4.5;opacity:.85;}
+  .trace-anim{fill:none;stroke:var(--purple);stroke-width:7.5;
+    stroke-linecap:round;stroke-linejoin:round;}
+  .trace-start-dot{fill:var(--green);stroke:var(--ink);stroke-width:1.4;}
+  .trace-start-num{font-size:9px;font-weight:900;fill:#10331b;
+    text-anchor:middle;dominant-baseline:central;
+    font-family:"Nunito",inherit;}
+  .trace-side{flex:1 1 260px;min-width:min(320px,88vw);max-width:420px;
+    text-align:center;}
+  .trace-glyph-name{font-family:"Baloo 2",inherit;font-weight:800;
+    font-size:clamp(30px,6vw,42px);line-height:1.3;margin:2px 0 4px;}
+  .trace-glyph-sub{font-size:20px;font-weight:900;color:#54617f;
+    line-height:1.5;margin:0 0 10px;}
+  .trace-strokes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+    margin:8px 0 12px;}
+  .trace-stroke-chip{background:#fff;border:3px solid var(--ink);
+    border-radius:999px;padding:6px 14px;font-size:19px;font-weight:900;
+    line-height:1.35;}
+  .trace-stroke-chip.now{background:#ffe9e9;
+    box-shadow:0 0 0 4px rgba(255,107,107,.45);}
+  .trace-stroke-chip.done{background:#e4ffe9;color:#1d6b3a;}
+  body.subject-chinese .trace-stroke-chip,
+  body.subject-chinese .trace-glyph-sub{line-height:1.8;}
+  .tb-unit-title{font-family:"Baloo 2",inherit;font-weight:800;
+    font-size:clamp(22px,4.4vw,30px);margin:18px 0 2px;text-align:center;}
+  .choice-grid{display:grid;gap:12px;margin:10px 0;}
+  .choice-btn{background:#fff;border:4px solid var(--ink);
+    border-radius:22px;padding:12px 10px;min-height:64px;
+    font-family:"Baloo 2",inherit;font-size:clamp(19px,4vw,24px);
+    font-weight:800;line-height:1.35;
+    box-shadow:0 6px 0 rgba(37,48,77,.9);
+    transition:transform .12s ease;}
+  .choice-btn:hover{transform:translateY(-3px);}
+  .choice-btn:active{transform:translateY(3px);
+    box-shadow:0 2px 0 rgba(37,48,77,.9);}
+  .row-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;
+    margin:14px 0 4px;}
+  .big-btn{background:var(--green);color:#10331b;
+    border:4px solid var(--ink);border-radius:999px;
+    padding:14px 30px;min-height:68px;
+    font-family:"Baloo 2",inherit;font-size:clamp(21px,4.6vw,27px);
+    font-weight:800;line-height:1.35;
+    box-shadow:0 7px 0 rgba(37,48,77,.9);
+    transition:transform .12s ease;}
+  .big-btn:hover{transform:translateY(-3px);}
+  .big-btn:active{transform:translateY(4px);
+    box-shadow:0 2px 0 rgba(37,48,77,.9);}
+  .ghost-btn{background:#fff;border:4px solid var(--ink);
+    border-radius:999px;padding:12px 24px;min-height:64px;
+    font-family:"Baloo 2",inherit;font-size:clamp(19px,4vw,24px);
+    font-weight:800;line-height:1.35;
+    box-shadow:0 6px 0 rgba(37,48,77,.9);
+    transition:transform .12s ease;}
+  .ghost-btn:hover:not([disabled]){transform:translateY(-3px);}
+  .ghost-btn[disabled]{opacity:.45;pointer-events:none;}
+  @media (prefers-reduced-motion:reduce){
+    .match-btn.matched{animation:none;}
   }
 
   /* picture books （绘本） */
@@ -4920,6 +5066,174 @@
     }
     return out;
   }
+  /* ---------- 连线题 matching questions ----------
+     A matching board is only fair when every left card has
+     exactly one right card and vice versa: lefts must all
+     differ and rights must all differ (two 算式 with the same
+     得数, two 生字 with the same 拼音, would make two lines
+     right). validateMatchPairs enforces that at generation,
+     like validateChoices does for multiple choice, and
+     returns null when fewer than 3 clean pairs survive. */
+  function validateMatchPairs(pairs){
+    var leftSeen = {}, rightSeen = {}, out = [];
+    (pairs || []).forEach(function(p){
+      if(!p || p[0] === undefined || p[1] === undefined) return;
+      var l = String(p[0]), r = String(p[1]);
+      var lk = choiceNorm(l), rk = choiceNorm(r);
+      if(leftSeen[lk] || rightSeen[rk]){
+        dbgLog("match validation: dropped ambiguous pair "
+          + l + " <-> " + r);
+        return;
+      }
+      leftSeen[lk] = 1; rightSeen[rk] = 1;
+      out.push([l, r]);
+    });
+    return out.length >= 3 ? out : null;
+  }
+  var MATCH_COLORS = ["#2fae5f", "#1d9db8", "#e5639a",
+    "#e8a13a", "#7c5cff", "#e56a3a"];
+  /* pairs: [[left, right], ...] already validated. opts may
+     carry renderLeft/renderRight (HTML for a card) and
+     leftLabel/rightLabel (plain text for aria). The right
+     column is shuffled; the pair index rides in data attrs. */
+  function matchBoardHTML(pairs, opts){
+    opts = opts || {};
+    var renderLeft = opts.renderLeft || function(s){ return esc(s); };
+    var renderRight = opts.renderRight || function(s){ return esc(s); };
+    var rightOrder = shuffle(pairs.map(function(p, i){ return i; }));
+    /* never deal the board already solved */
+    if(pairs.length > 2
+        && rightOrder.every(function(v, i){ return v === i; }))
+      rightOrder.push(rightOrder.shift());
+    return '<div class="match-board" role="group" aria-label="'
+      + esc(opts.aria || "连线题") + '">'
+      + '<svg class="match-lines" aria-hidden="true"></svg>'
+      + '<div class="match-col match-left">'
+      + pairs.map(function(p, i){
+          return '<button type="button" class="match-btn" '
+            + 'data-match-left="' + i + '" aria-pressed="false" '
+            + 'aria-label="' + esc((opts.leftLabel || "") + p[0])
+            + '">' + renderLeft(p[0]) + "</button>";
+        }).join("")
+      + '</div><div class="match-col match-right">'
+      + rightOrder.map(function(i){
+          return '<button type="button" class="match-btn" '
+            + 'data-match-right="' + i + '" aria-pressed="false" '
+            + 'aria-label="' + esc((opts.rightLabel || "") + pairs[i][1])
+            + '">' + renderRight(pairs[i][1]) + "</button>";
+        }).join("")
+      + "</div></div>";
+  }
+  /* tap a left card, tap its right card (either order): a
+     right pair locks in its colour with a line drawn between
+     the cards, a wrong pair shakes and lets go — the child
+     can always try again, nothing blocks. onDone(mistakes)
+     fires once every pair is matched. */
+  function bindMatchBoard(root, pairs, onDone, onWrong){
+    var board = root.querySelector(".match-board");
+    if(!board) return;
+    var svg = board.querySelector(".match-lines");
+    var pickedLeft = null, pickedRight = null;
+    var matched = {}, mistakes = 0, finished = false;
+    function btn(side, i){
+      return board.querySelector(
+        "[data-match-" + side + '="' + i + '"]');
+    }
+    function drawLines(){
+      if(!document.contains(board)){
+        window.removeEventListener("resize", drawLines);
+        return;
+      }
+      var br = board.getBoundingClientRect();
+      svg.setAttribute("viewBox",
+        "0 0 " + br.width + " " + br.height);
+      var html = "";
+      Object.keys(matched).forEach(function(k){
+        var i = parseInt(k, 10);
+        var lb = btn("left", i), rb = btn("right", i);
+        if(!lb || !rb) return;
+        var lr = lb.getBoundingClientRect();
+        var rr = rb.getBoundingClientRect();
+        html += '<line x1="' + (lr.right - br.left)
+          + '" y1="' + (lr.top + lr.height / 2 - br.top)
+          + '" x2="' + (rr.left - br.left)
+          + '" y2="' + (rr.top + rr.height / 2 - br.top)
+          + '" stroke="' + MATCH_COLORS[i % MATCH_COLORS.length]
+          + '"/>';
+      });
+      svg.innerHTML = html;
+    }
+    window.addEventListener("resize", drawLines);
+    function clearPicked(){
+      [pickedLeft, pickedRight].forEach(function(b){
+        if(b){ b.classList.remove("picked");
+          b.setAttribute("aria-pressed", "false"); }
+      });
+      pickedLeft = null; pickedRight = null;
+    }
+    function judge(){
+      if(!pickedLeft || !pickedRight) return;
+      var li = parseInt(pickedLeft.getAttribute("data-match-left"), 10);
+      var ri2 = parseInt(pickedRight.getAttribute("data-match-right"), 10);
+      var lb = pickedLeft, rb = pickedRight;
+      clearPicked();
+      if(li === ri2){
+        matched[li] = true;
+        [lb, rb].forEach(function(b){
+          b.classList.add("matched", "match-c" + (li % 6));
+          b.disabled = true;
+        });
+        ding();
+        drawLines();
+        if(Object.keys(matched).length >= pairs.length
+            && !finished){
+          finished = true;
+          setTimeout(function(){ onDone(mistakes); }, 650);
+        }
+      }else{
+        mistakes++;
+        [lb, rb].forEach(function(b){
+          b.classList.remove("wrong"); void b.offsetWidth;
+          b.classList.add("wrong");
+        });
+        sillySound();
+        if(onWrong) onWrong(mistakes, li, ri2);
+      }
+    }
+    Array.prototype.forEach.call(
+      board.querySelectorAll("[data-match-left]"), function(b){
+        b.addEventListener("click", function(){
+          if(finished || b.disabled) return;
+          if(pickedLeft === b){ clearPicked(); return; }
+          if(pickedLeft){
+            pickedLeft.classList.remove("picked");
+            pickedLeft.setAttribute("aria-pressed", "false");
+          }
+          pickedLeft = b;
+          b.classList.add("picked");
+          b.setAttribute("aria-pressed", "true");
+          ding();
+          judge();
+        });
+      });
+    Array.prototype.forEach.call(
+      board.querySelectorAll("[data-match-right]"), function(b){
+        b.addEventListener("click", function(){
+          if(finished || b.disabled) return;
+          if(pickedRight === b){ clearPicked(); return; }
+          if(pickedRight){
+            pickedRight.classList.remove("picked");
+            pickedRight.setAttribute("aria-pressed", "false");
+          }
+          pickedRight = b;
+          b.classList.add("picked");
+          b.setAttribute("aria-pressed", "true");
+          ding();
+          judge();
+        });
+      });
+    drawLines();
+  }
   function updateProgress(){
     var wrap = $("progressWrap");
     if(state.phase==="home" || state.phase==="start"){
@@ -4933,6 +5247,7 @@
        of whatever lesson ran before */
     var isBooks = state.subject === "chinese"
       && chineseTrack === "books";
+    var isTrace = /:trace$/.test(state.lessonKey || "");
     var pct = state.phase==="done" ? 100
       : isBooks && typeof bookSession !== "undefined" && bookSession
         ? Math.round(Object.keys(bookSession.heard).length
@@ -4948,9 +5263,11 @@
     var labels = (state.phase === "zh"
           || (state.phase === "done" && state.subject !== "english"
               && state.subject !== "relax"))
-        ? [isBooks ? "绘本阅读"
+        ? [isTrace ? "笔顺描红"
+            : isBooks ? "绘本阅读"
             : state.subject === "chinese" ? "语文练习"
             : state.subject === "math" ? "数学答题" : "绘本阅读"]
+      : isTrace ? ["笔顺描红"]
       : lessonDiff() === "easy"
         ? ["Listen", "Words again", "Tap & play"]
       : lessonDiff() === "hard"
@@ -4963,7 +5280,7 @@
       return '<span class="step '+cls+'"><span class="n">'+mark+"</span>"
         + maybeRuby(label) + "</span>";
     }).join("")
-      + (isBooks ? ""
+      + (isBooks || isTrace ? ""
         : '<span class="step diff-chip diff-'+m.id+'" aria-label="Difficulty '
           + m.name+" "+m.zh+", stars "+m.stars.replace("⭐ ","")+'">'
           + m.ico+" "+m.name+" "+maybeRuby(m.zh)+" · "+m.stars+"</span>");
@@ -9002,7 +9319,10 @@
         {id:"basic", ico:"🧱", name:"基础教学",
          sub:"零基础起步 · 从零打基础 · " + basicCount + "节课",
          aria:"基础教学，零基础起步、数与运算、应用题、图形与单位、二年级，共"
-           + basicCount + "节课"}];
+           + basicCount + "节课"},
+        {id:"trace", ico:"✍️", name:"数字笔顺",
+         sub:"简单模式描红 · 0–9 和运算符号",
+         aria:"数字笔顺，简单模式描红，数字0到9和运算符号，学正确的笔画顺序"}];
     }
     if(subject === "english"){
       var razCount = (LESSONS || []).filter(function(L){
@@ -9022,7 +9342,10 @@
         {id:"grapeseed", ico:"🍇", name:"Grapeseed教材",
          sub:"Unit 1–25 · " + gsCount + "节课 · Jennifer语音",
          aria:"Grapeseed教材，Unit 1到25，共" + gsCount
-           + "节课，Jennifer语音同步播放"}];
+           + "节课，Jennifer语音同步播放"},
+        {id:"trace", ico:"✍️", name:"字母笔顺",
+         sub:"简单模式描红 · A–Z a–z",
+         aria:"字母笔顺，简单模式描红，大小写字母A到Z，学正确的笔画顺序"}];
     }
     if(subject === "chinese"){
       var bookCount = (typeof visibleBooks === "function")
@@ -9040,7 +9363,10 @@
            + zhBasicCount + "节课"},
         {id:"books", ico:"📖", name:"绘本阅读",
          sub:bookCount + "本绘本 · 点读跟读",
-         aria:"绘本阅读，共" + bookCount + "本绘本，点读跟读"}];
+         aria:"绘本阅读，共" + bookCount + "本绘本，点读跟读"},
+        {id:"trace", ico:"✍️", name:"生字笔顺",
+         sub:"简单模式描红 · 先看笔顺再描",
+         aria:"生字笔顺，简单模式描红，先看正确的笔画顺序，再跟着描"}];
     }
     return [
       {id:"games", ico:"🎮", name:"游戏",
@@ -9057,7 +9383,7 @@
       return subject === "chinese" ? rubyHTML(text) : esc(text);
     }
     return '<div class="edition-switch track-switch'
-      + (opts.length > 2 ? " three" : "")
+      + (opts.length > 3 ? " four" : opts.length > 2 ? " three" : "")
       + '" role="group" aria-label="并列选择">'
       + opts.map(function(opt){
           return '<button type="button" class="edition-btn '
@@ -9271,6 +9597,10 @@
       return trackSwitchHTML(subject) + chineseBasicsHTML(doneMap);
     if(subject === "chinese" && chineseTrack === "books")
       return trackSwitchHTML(subject) + chineseBooksHTML(doneMap);
+    if((subject === "math" || subject === "english"
+          || subject === "chinese")
+        && subjectTrack(subject) === "trace")
+      return trackSwitchHTML(subject) + traceHTML(subject);
     var pickedEd = tbEditionPicked(subject);
     var grade = tbFlow.grade;
     var stage = !pickedEd ? "stage-edition"
@@ -9500,6 +9830,24 @@
     }).join("");
   }
   function bindTextbook(root, subject){
+    /* 笔顺描红： glyph cells open the tracing board; the gate
+       button switches to 简单 (the only mode tracing shows in) */
+    Array.prototype.forEach.call(
+      root.querySelectorAll("[data-trace-glyph]"), function(btn){
+        btn.addEventListener("click", function(){
+          ding();
+          renderTrace(subject,
+            parseInt(btn.getAttribute("data-trace-glyph"), 10));
+        });
+      });
+    Array.prototype.forEach.call(
+      root.querySelectorAll("[data-trace-easy]"), function(btn){
+        btn.addEventListener("click", function(){
+          setDifficulty("easy", false);
+          ding();
+          renderHome();
+        });
+      });
     /* the parallel track switch at the top of the column */
     Array.prototype.forEach.call(
       root.querySelectorAll("[data-track]"), function(btn){
@@ -9648,7 +9996,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-2";
+  var CHUNK_VERSION = "20261231-3";
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -9749,6 +10097,552 @@
     if(subject === "chinese"){ renderChineseHome(); return; }
     if(subject === "relax"){ renderRelaxHome(); return; }
     renderEnglishHome();
+  }
+  /* ---------- 笔顺描红 stroke-order tracing (Easy only) ----------
+     sean, 2026-12-31: 语文生字笔顺、英语字母笔顺、数学数字笔顺，
+     引导正确笔画顺序，可以跟着描红；描红只在简单模式出现，
+     默认 / 挑战不需要。每字每字母每数字按标准笔顺拆成笔画，
+     路径是 100x100 格子里的中心线：先看 Sunny 一笔一笔写
+     （动画 + 笔画名），再跟着描红，描够这一笔自动进下一笔。
+     Glyph: {g, sub （拼音/组词）, say （朗读）, strokes:[[笔画名， 路径], ...]} */
+  var TRACE_SETS = {
+    chinese:{title:"生字笔顺", ico:"✍️", grid:"field",
+      speakName:function(x){ return "生字" + x.g + "，" + x.sub; },
+      groups:[
+      {name:"数字字", glyphs:[
+        {g:"一", sub:"yī · 一个", strokes:[["横","M20 50 H80"]]},
+        {g:"二", sub:"èr · 二月", strokes:[["横","M28 36 H72"],["横","M20 66 H80"]]},
+        {g:"三", sub:"sān · 三人", strokes:[["横","M30 28 H70"],["横","M34 50 H66"],["横","M22 74 H78"]]},
+        {g:"四", sub:"sì · 四季", strokes:[["竖","M28 24 V78"],["横折","M28 24 H74 V78"],["撇","M54 36 L40 64"],["竖弯","M62 36 V62 H70"],["横","M28 78 H74"]]},
+        {g:"五", sub:"wǔ · 五星", strokes:[["横","M28 28 H74"],["竖","M40 28 V58"],["横折","M40 58 H70 V76"],["横","M26 76 H76"]]},
+        {g:"六", sub:"liù · 六月", strokes:[["点","M50 18 L45 30"],["横","M24 40 H76"],["撇","M50 40 L32 78"],["点","M64 58 L77 78"]]},
+        {g:"七", sub:"qī · 七天", strokes:[["横","M24 34 H76"],["竖弯钩","M54 22 V64 Q54 76 67 72 L73 67"]]},
+        {g:"八", sub:"bā · 八月", strokes:[["撇","M44 28 L26 78"],["捺","M58 28 L79 78"]]},
+        {g:"九", sub:"jiǔ · 九月", strokes:[["撇","M58 22 L34 52"],["横折弯钩","M26 42 H64 C75 42 75 58 66 68 C60 76 48 80 40 80"]]},
+        {g:"十", sub:"shí · 十个", strokes:[["横","M22 44 H78"],["竖","M50 20 V82"]]}]},
+      {name:"大自然", glyphs:[
+        {g:"日", sub:"rì · 日出", strokes:[["竖","M32 24 V78"],["横折","M32 24 H70 V78"],["横","M32 51 H70"],["横","M32 78 H70"]]},
+        {g:"月", sub:"yuè · 月亮", strokes:[["撇","M43 18 L30 82"],["横折钩","M43 24 H68 V71 Q68 80 57 78"],["横","M38 44 H68"],["横","M36 62 H68"]]},
+        {g:"山", sub:"shān · 大山", strokes:[["竖","M50 20 V74"],["横折","M26 44 V76 H76"],["竖","M76 44 V76"]]},
+        {g:"水", sub:"shuǐ · 喝水", strokes:[["竖钩","M50 18 V74 Q50 83 41 78"],["横撇","M52 38 H30 L41 62"],["撇","M50 54 L29 80"],["捺","M52 54 L77 80"]]},
+        {g:"火", sub:"huǒ · 火苗", strokes:[["点","M36 26 L30 42"],["撇","M64 24 L71 40"],["撇","M50 38 L27 82"],["捺","M50 47 L77 82"]]},
+        {g:"木", sub:"mù · 木头", strokes:[["横","M22 40 H78"],["竖","M50 18 V84"],["撇","M50 53 L27 79"],["捺","M50 53 L75 79"]]},
+        {g:"石", sub:"shí · 石头", strokes:[["横","M26 27 H74"],["撇","M53 27 L34 52"],["竖","M36 52 V78"],["横折","M36 52 H68 V78"],["横","M36 78 H68"]]},
+        {g:"田", sub:"tián · 田地", strokes:[["竖","M30 27 V77"],["横折","M30 27 H72 V77"],["横","M30 52 H72"],["竖","M51 27 V77"],["横","M30 77 H72"]]},
+        {g:"天", sub:"tiān · 天空", strokes:[["横","M28 29 H72"],["横","M22 50 H78"],["撇","M50 50 L27 82"],["捺","M50 50 L77 82"]]},
+        {g:"云", sub:"yún · 白云", strokes:[["横","M30 27 H70"],["横","M24 45 H76"],["撇折","M58 45 L40 66 H68"],["点","M62 68 L73 81"]]},
+        {g:"风", sub:"fēng · 大风", strokes:[["撇","M43 22 L27 80"],["横折弯钩","M43 24 H69 Q79 24 76 41 Q73 67 51 80"],["撇","M53 42 L38 69"],["点","M62 52 L73 67"]]},
+        {g:"花", sub:"huā · 小花", strokes:[["横","M26 23 H74"],["竖","M38 23 V42"],["竖","M62 23 V42"],["撇","M50 42 L33 67"],["竖提","M36 54 V77 L47 70"],["撇","M58 54 L45 80"],["竖弯钩","M67 54 V72 Q67 81 77 76"]]},
+        {g:"光", sub:"guāng · 阳光", strokes:[["竖","M50 18 V40"],["点","M34 28 L28 40"],["撇","M66 26 L73 40"],["横","M26 48 H74"],["竖提","M38 48 V78 L48 71"],["竖弯钩","M63 48 V73 Q63 82 74 76"]]}]},
+      {name:"人体和家人", glyphs:[
+        {g:"人", sub:"rén · 大人", strokes:[["撇","M52 20 L27 82"],["捺","M52 34 L79 82"]]},
+        {g:"口", sub:"kǒu · 口渴", strokes:[["竖","M34 31 V73"],["横折","M34 31 H68 V73"],["横","M34 73 H68"]]},
+        {g:"手", sub:"shǒu · 小手", strokes:[["撇","M59 20 L35 41"],["横","M28 42 H74"],["横","M24 60 H78"],["竖钩","M52 29 V77 Q52 85 42 80"]]},
+        {g:"耳", sub:"ěr · 耳朵", strokes:[["横","M28 29 H72"],["竖","M36 29 V75"],["竖","M66 29 V75"],["横","M36 47 H66"],["横","M36 61 H66"],["横","M24 77 H78"]]},
+        {g:"目", sub:"mù · 目光", strokes:[["竖","M34 23 V79"],["横折","M34 23 H68 V79"],["横","M34 42 H68"],["横","M34 60 H68"],["横","M34 79 H68"]]},
+        {g:"头", sub:"tóu · 头发", strokes:[["点","M36 24 L30 38"],["点","M64 24 L70 38"],["横","M24 48 H76"],["撇","M50 48 L27 82"],["点","M62 62 L77 81"]]},
+        {g:"子", sub:"zǐ · 儿子", strokes:[["弯钩","M63 24 C51 37 43 46 36 55"],["竖钩","M50 35 V77 Q50 85 40 80"],["横","M25 65 H77"]]},
+        {g:"女", sub:"nǚ · 女儿", strokes:[["撇点","M59 26 L38 52 L67 67"],["撇","M50 35 L27 82"],["横","M21 63 H81"]]},
+        {g:"妈", sub:"mā · 妈妈", strokes:[["撇点","M34 31 L19 50 L43 61"],["撇","M30 41 L15 79"],["横","M13 63 H47"],["横折","M55 31 H80 V56"],["竖折折钩","M55 31 V56 H76 V70 Q76 79 65 76"],["横","M50 79 H83"]]},
+        {g:"心", sub:"xīn · 开心", strokes:[["竖钩","M33 43 V64 Q33 73 24 68"],["卧钩","M45 34 Q40 71 63 73 Q79 73 81 55"],["点","M58 28 L51 42"],["点","M76 36 L83 50"]]}]},
+      {name:"小动物", glyphs:[
+        {g:"马", sub:"mǎ · 小马", strokes:[["横折","M34 29 H70 V54"],["竖折折钩","M34 29 V54 H66 V70 Q66 79 55 76"],["横","M27 79 H77"]]},
+        {g:"牛", sub:"niú · 奶牛", strokes:[["撇","M59 20 L35 43"],["横","M28 40 H74"],["横","M24 58 H78"],["竖","M51 27 V84"]]},
+        {g:"羊", sub:"yáng · 山羊", strokes:[["点","M36 22 L30 36"],["撇","M64 20 L71 36"],["横","M30 41 H70"],["横","M26 55 H74"],["横","M30 69 H70"],["竖","M50 33 V85"]]},
+        {g:"鸟", sub:"niǎo · 小鸟", strokes:[["撇","M45 20 L29 53"],["横折钩","M45 25 H68 V47 Q68 56 57 54"],["竖折折钩","M36 53 H64 V68 Q64 77 53 74"],["点","M51 58 L46 69"],["横","M25 81 H77"]]},
+        {g:"虫", sub:"chóng · 小虫", strokes:[["竖","M38 29 V67"],["横折","M38 29 H64 V67"],["横","M38 48 H64"],["竖","M51 29 V73"],["提","M29 73 H65 L75 64"],["点","M62 76 L73 85"]]},
+        {g:"鱼", sub:"yú · 小鱼", strokes:[["撇","M47 18 L31 45"],["横折","M47 23 H68 V42"],["竖","M38 42 V59"],["提","M29 59 H61 L71 50"],["横撇","M63 59 L43 73"],["竖","M38 73 V84"],["横折","M38 73 H66 V84"],["横","M38 84 H66"]]}]},
+      {name:"生活", glyphs:[
+        {g:"书", sub:"shū · 看书", strokes:[["横折","M36 29 H62 V52"],["横折钩","M29 52 H70 V70 Q70 79 59 76"],["竖","M50 29 V84"],["点","M66 35 L75 48"]]},
+        {g:"本", sub:"běn · 本子", strokes:[["横","M22 38 H78"],["竖","M50 18 V84"],["撇","M50 51 L27 77"],["捺","M50 51 L75 77"],["横","M35 67 H65"]]},
+        {g:"门", sub:"mén · 大门", strokes:[["点","M50 18 L44 32"],["竖","M32 36 V82"],["横折钩","M32 36 H70 V74 Q70 83 59 78"]]},
+        {g:"白", sub:"bái · 白色", strokes:[["撇","M53 20 L35 43"],["竖","M36 43 V79"],["横折","M36 43 H68 V79"],["横","M36 61 H68"],["横","M36 79 H68"]]},
+        {g:"红", sub:"hóng · 红色", strokes:[["撇折","M34 31 L21 48 H41"],["撇提","M30 48 L19 73 L34 64"],["横","M48 35 H78"],["竖","M63 27 V79"],["横","M48 56 H78"],["横","M44 77 H83"]]},
+        {g:"力", sub:"lì · 力气", strokes:[["横折钩","M29 36 H66 V62 Q66 73 53 70"],["撇","M57 26 L31 82"]]},
+        {g:"车", sub:"chē · 汽车", strokes:[["横","M26 33 H74"],["撇折","M50 33 L37 57 H65"],["横","M21 63 H79"],["竖","M50 20 V86"]]},
+        {g:"米", sub:"mǐ · 大米", strokes:[["点","M50 18 L44 32"],["撇","M63 26 L71 40"],["横","M24 46 H76"],["竖","M50 35 V86"],["撇","M50 59 L27 82"],["捺","M50 59 L77 82"]]},
+        {g:"衣", sub:"yī · 衣服", strokes:[["点","M50 18 L44 32"],["横","M24 38 H76"],["撇","M50 38 L29 67"],["横提","M37 57 H61 L71 48"],["撇","M50 63 L29 86"],["捺","M56 63 L79 86"]]},
+        {g:"王", sub:"wáng · 国王", strokes:[["横","M30 27 H70"],["横","M34 50 H66"],["横","M26 75 H74"],["竖","M50 27 V75"]]},
+        {g:"生", sub:"shēng · 生日", strokes:[["撇","M57 20 L35 45"],["横","M28 42 H72"],["横","M32 58 H68"],["横","M24 77 H76"],["竖","M50 33 V77"]]},
+        {g:"正", sub:"zhèng · 正在", strokes:[["横","M26 27 H74"],["竖","M38 27 V52"],["横","M38 52 H64"],["竖","M64 52 V77"],["横","M24 77 H76"]]},
+        {g:"左", sub:"zuǒ · 左边", strokes:[["横","M26 29 H74"],["撇","M53 29 L33 55"],["横","M36 55 H68"],["竖","M44 55 V79"],["横","M27 79 H73"]]},
+        {g:"右", sub:"yòu · 右边", strokes:[["横","M26 29 H74"],["撇","M53 29 L33 55"],["竖","M40 55 V79"],["横折","M40 55 H68 V79"],["横","M40 79 H68"]]},
+        {g:"见", sub:"jiàn · 看见", strokes:[["撇","M55 24 L35 53"],["横撇","M35 53 H65 L51 67"],["撇","M52 53 L33 82"],["竖弯钩","M65 53 V72 Q65 83 77 76"]]},
+        {g:"贝", sub:"bèi · 宝贝", strokes:[["竖","M36 29 V71"],["横折","M36 29 H66 V71"],["撇","M50 53 L31 82"],["点","M60 61 L75 82"]]}]}]},
+    english:{title:"字母笔顺", ico:"✍️", grid:"ruled",
+      speakName:function(x){ return "字母 " + x.g + "，" + x.sub; },
+      groups:[
+      {name:"大写字母 A–Z", glyphs:[
+        {g:"A", sub:"apple 🍎", strokes:[["左斜线","M50 16 L25 84"],["右斜线","M50 16 L75 84"],["横线","M36 59 H64"]]},
+        {g:"B", sub:"ball ⚽", strokes:[["竖线","M34 16 V84"],["上半圆","M34 16 H54 Q72 16 72 33 Q72 50 54 50 H34"],["下半圆","M34 50 H57 Q76 50 76 67 Q76 84 57 84 H34"]]},
+        {g:"C", sub:"cat 🐱", strokes:[["弧线","M74 30 Q62 15 48 15 Q26 15 26 50 Q26 85 48 85 Q63 85 75 69"]]},
+        {g:"D", sub:"dog 🐶", strokes:[["竖线","M33 16 V84"],["大弧线","M33 16 H49 Q76 16 76 50 Q76 84 49 84 H33"]]},
+        {g:"E", sub:"egg 🥚", strokes:[["竖线","M36 16 V84"],["上横线","M36 16 H72"],["中横线","M36 50 H64"],["下横线","M36 84 H74"]]},
+        {g:"F", sub:"fish 🐠", strokes:[["竖线","M36 16 V84"],["上横线","M36 16 H72"],["中横线","M36 50 H62"]]},
+        {g:"G", sub:"goat 🐐", strokes:[["弧线","M74 30 Q62 15 48 15 Q26 15 26 50 Q26 85 48 85 Q74 85 74 60"],["横线","M54 60 H74"]]},
+        {g:"H", sub:"hat 🎩", strokes:[["左竖线","M30 16 V84"],["右竖线","M70 16 V84"],["横线","M30 50 H70"]]},
+        {g:"I", sub:"ice 🧊", strokes:[["上横线","M34 16 H66"],["竖线","M50 16 V84"],["下横线","M34 84 H66"]]},
+        {g:"J", sub:"juice 🧃", strokes:[["上横线","M38 16 H74"],["弯钩","M62 16 V68 Q62 86 44 86 Q30 86 28 72"]]},
+        {g:"K", sub:"kite 🪁", strokes:[["竖线","M32 16 V84"],["斜线","M70 16 L36 52"],["斜线","M44 44 L72 84"]]},
+        {g:"L", sub:"lion 🦁", strokes:[["竖线","M36 16 V84"],["下横线","M36 84 H72"]]},
+        {g:"M", sub:"moon 🌙", strokes:[["左竖线","M24 84 V16"],["斜线","M24 16 L50 56"],["斜线","M50 56 L76 16"],["右竖线","M76 16 V84"]]},
+        {g:"N", sub:"nose 👃", strokes:[["左竖线","M28 84 V16"],["斜线","M28 16 L72 84"],["右竖线","M72 84 V16"]]},
+        {g:"O", sub:"orange 🍊", strokes:[["圆圈","M50 15 Q76 15 76 50 Q76 85 50 85 Q24 85 24 50 Q24 15 50 15"]]},
+        {g:"P", sub:"pig 🐷", strokes:[["竖线","M34 84 V16"],["半圆","M34 16 H55 Q74 16 74 34 Q74 52 55 52 H34"]]},
+        {g:"Q", sub:"queen 👑", strokes:[["圆圈","M48 15 Q74 15 74 50 Q74 85 48 85 Q22 85 22 50 Q22 15 48 15"],["小斜线","M58 66 L78 88"]]},
+        {g:"R", sub:"rabbit 🐰", strokes:[["竖线","M34 84 V16"],["半圆","M34 16 H55 Q74 16 74 34 Q74 52 55 52 H34"],["斜腿","M52 52 L74 84"]]},
+        {g:"S", sub:"sun ☀️", strokes:[["弧线","M70 28 Q60 14 47 15 Q30 16 31 32 Q32 46 50 50 Q70 54 70 68 Q70 85 50 85 Q34 85 27 71"]]},
+        {g:"T", sub:"tree 🌳", strokes:[["上横线","M24 16 H76"],["竖线","M50 16 V84"]]},
+        {g:"U", sub:"umbrella ☂️", strokes:[["弯线","M28 16 V62 Q28 85 50 85 Q72 85 72 62 V16"]]},
+        {g:"V", sub:"van 🚐", strokes:[["左斜线","M26 16 L50 84"],["右斜线","M50 84 L74 16"]]},
+        {g:"W", sub:"water 💧", strokes:[["斜线","M16 16 L30 84"],["斜线","M30 84 L44 34"],["斜线","M44 34 L58 84"],["斜线","M58 84 L72 16"]]},
+        {g:"X", sub:"box 📦", strokes:[["斜线","M28 16 L72 84"],["斜线","M72 16 L28 84"]]},
+        {g:"Y", sub:"yellow 💛", strokes:[["斜线","M26 16 L50 48"],["斜线","M74 16 L50 48"],["竖线","M50 48 V84"]]},
+        {g:"Z", sub:"zebra 🦓", strokes:[["上横线","M28 16 H72"],["斜线","M72 16 L28 84"],["下横线","M28 84 H74"]]}]},
+      {name:"小写字母 a–z", glyphs:[
+        {g:"a", sub:"apple 🍎", strokes:[["圆圈","M56 44 Q34 42 32 63 Q30 84 51 84 Q68 84 68 63 Q68 44 56 44"],["竖线","M68 44 V84"]]},
+        {g:"b", sub:"ball ⚽", strokes:[["竖线","M34 16 V84"],["圆圈","M34 52 Q58 42 66 58 Q74 76 56 84 Q40 88 34 76"]]},
+        {g:"c", sub:"cat 🐱", strokes:[["弧线","M68 52 Q58 41 48 42 Q30 44 30 64 Q30 84 49 84 Q60 84 69 74"]]},
+        {g:"d", sub:"dog 🐶", strokes:[["圆圈","M56 44 Q34 42 32 63 Q30 84 51 84 Q68 84 68 63 Q68 44 56 44"],["竖线","M68 16 V84"]]},
+        {g:"e", sub:"egg 🥚", strokes:[["横线加弧线","M32 62 H66 Q68 44 50 43 Q31 44 31 64 Q31 84 50 84 Q62 84 68 74"]]},
+        {g:"f", sub:"fish 🐠", strokes:[["弯竖线","M62 24 Q58 14 48 16 Q38 18 38 34 V84"],["横线","M28 46 H56"]]},
+        {g:"g", sub:"goat 🐐", strokes:[["圆圈","M56 44 Q34 42 32 63 Q30 84 51 84 Q68 84 68 63 Q68 44 56 44"],["弯钩","M68 44 V82 Q68 97 48 96 Q34 95 33 84"]]},
+        {g:"h", sub:"hat 🎩", strokes:[["竖线","M32 16 V84"],["拱线","M32 58 Q34 42 50 42 Q67 42 67 60 V84"]]},
+        {g:"i", sub:"ice 🧊", strokes:[["竖线","M50 44 V84"],["点","M50 26 L50 31"]]},
+        {g:"j", sub:"juice 🧃", strokes:[["弯钩","M58 44 V82 Q58 97 42 96 Q30 95 29 84"],["点","M58 26 L58 31"]]},
+        {g:"k", sub:"kite 🪁", strokes:[["竖线","M32 16 V84"],["斜线","M64 44 L36 66"],["斜线","M44 58 L66 84"]]},
+        {g:"l", sub:"lion 🦁", strokes:[["竖线","M50 16 V84"]]},
+        {g:"m", sub:"moon 🌙", strokes:[["竖线","M24 44 V84"],["拱线","M24 58 Q26 42 39 42 Q51 42 51 58 V84"],["拱线","M51 58 Q53 42 65 42 Q77 42 77 58 V84"]]},
+        {g:"n", sub:"nose 👃", strokes:[["竖线","M32 44 V84"],["拱线","M32 58 Q34 42 50 42 Q67 42 67 60 V84"]]},
+        {g:"o", sub:"orange 🍊", strokes:[["圆圈","M50 42 Q72 42 72 63 Q72 84 50 84 Q28 84 28 63 Q28 42 50 42"]]},
+        {g:"p", sub:"pig 🐷", strokes:[["竖线","M34 44 V96"],["圆圈","M34 52 Q58 42 66 58 Q74 76 56 84 Q40 88 34 76"]]},
+        {g:"q", sub:"queen 👑", strokes:[["圆圈","M56 44 Q34 42 32 63 Q30 84 51 84 Q68 84 68 63 Q68 44 56 44"],["弯钩","M68 44 V90 Q68 97 76 94"]]},
+        {g:"r", sub:"rabbit 🐰", strokes:[["竖线","M34 44 V84"],["小拱线","M34 58 Q36 43 50 43 Q60 43 64 52"]]},
+        {g:"s", sub:"sun ☀️", strokes:[["弧线","M65 52 Q57 41 47 42 Q33 43 34 55 Q35 65 50 67 Q66 69 65 76 Q64 85 48 84 Q37 83 32 75"]]},
+        {g:"t", sub:"tree 🌳", strokes:[["弯竖线","M50 26 V74 Q50 85 62 82"],["横线","M34 46 H66"]]},
+        {g:"u", sub:"umbrella ☂️", strokes:[["弯线","M32 44 V68 Q32 84 49 84 Q66 84 68 68 V44"],["竖线","M68 44 V84"]]},
+        {g:"v", sub:"van 🚐", strokes:[["左斜线","M28 44 L50 84"],["右斜线","M50 84 L72 44"]]},
+        {g:"w", sub:"water 💧", strokes:[["斜线","M16 44 L27 84"],["斜线","M27 84 L38 54"],["斜线","M38 54 L49 84"],["斜线","M49 84 L62 44"]]},
+        {g:"x", sub:"box 📦", strokes:[["斜线","M30 44 L68 84"],["斜线","M68 44 L30 84"]]},
+        {g:"y", sub:"yellow 💛", strokes:[["斜线","M28 44 L50 70"],["斜线","M72 44 L50 70"],["弯尾巴","M50 70 L38 94 Q34 99 27 95"]]},
+        {g:"z", sub:"zebra 🦓", strokes:[["上横线","M32 44 H68"],["斜线","M68 44 L32 84"],["下横线","M32 84 H70"]]}]}]},
+    math:{title:"数字笔顺", ico:"✍️", grid:"field",
+      speakName:function(x){ return x.say || ("数字 " + x.g); },
+      groups:[
+      {name:"数字 0–9", glyphs:[
+        {g:"0", sub:"零", strokes:[["圆圈","M50 15 Q74 15 74 50 Q74 85 50 85 Q26 85 26 50 Q26 15 50 15"]]},
+        {g:"1", sub:"一", strokes:[["斜线","M38 32 L52 18"],["竖线","M52 18 V84"]]},
+        {g:"2", sub:"二", strokes:[["弧线加斜线","M32 32 Q34 15 51 15 Q69 15 68 33 Q67 47 32 82"],["下横线","M32 82 H72"]]},
+        {g:"3", sub:"三", strokes:[["上弧线","M34 28 Q44 14 55 16 Q71 18 68 34 Q65 48 48 50"],["下弧线","M48 50 Q68 50 69 66 Q70 84 51 84 Q38 84 31 73"]]},
+        {g:"4", sub:"四", strokes:[["斜线加横线","M58 16 L28 62 H76"],["竖线","M58 16 V84"]]},
+        {g:"5", sub:"五", strokes:[["上横线","M68 16 H38"],["竖线加弧线","M38 16 V46 Q56 38 66 50 Q76 63 66 76 Q55 88 36 79"]]},
+        {g:"6", sub:"六", strokes:[["弧线加圆圈","M64 24 Q44 30 36 52 Q29 72 42 82 Q56 90 67 78 Q76 66 65 55 Q53 45 38 56"]]},
+        {g:"7", sub:"七", strokes:[["上横线","M28 16 H74"],["斜线","M74 16 L44 84"]]},
+        {g:"8", sub:"八", strokes:[["上圆圈","M50 15 Q67 15 66 32 Q65 47 50 48 Q35 47 34 32 Q33 15 50 15"],["下圆圈","M50 48 Q70 48 70 66 Q70 85 50 85 Q30 85 30 66 Q30 48 50 48"]]},
+        {g:"9", sub:"九", strokes:[["圆圈加弧线","M62 45 Q47 55 36 44 Q26 33 34 21 Q43 11 56 17 Q69 23 67 44 Q65 66 42 82"]]}]},
+      {name:"运算符号", glyphs:[
+        {g:"+", sub:"加号", say:"加号", strokes:[["横线","M26 50 H74"],["竖线","M50 26 V74"]]},
+        {g:"−", sub:"减号", say:"减号", strokes:[["横线","M24 50 H76"]]},
+        {g:"×", sub:"乘号", say:"乘号", strokes:[["斜线","M30 30 L70 70"],["斜线","M70 30 L30 70"]]},
+        {g:"÷", sub:"除号", say:"除号", strokes:[["点","M50 28 L50 33"],["横线","M24 50 H76"],["点","M50 67 L50 72"]]},
+        {g:"=", sub:"等号", say:"等号", strokes:[["上横线","M26 40 H74"],["下横线","M26 62 H74"]]}]}]}
+  };
+  var traceDone = {chinese:{}, english:{}, math:{}};
+  var traceSessionKey = "";
+  function traceGlyphs(subject){
+    var out = [];
+    TRACE_SETS[subject].groups.forEach(function(G){
+      G.glyphs.forEach(function(x){ out.push(x); });
+    });
+    return out;
+  }
+  function traceLocked(subject){
+    return easyLockedFor(subject + ":trace");
+  }
+  /* The 笔顺描红 column lives in every subject, but the
+     tracing itself only appears in 简单 mode: in 默认/挑战
+     the column explains itself and offers the switch instead
+     of showing a board (sean, 2026-12-31). Amelia's Easy lock
+     covers tracing too — it is lower-grade work. */
+  function traceHTML(subject){
+    var set = TRACE_SETS[subject];
+    if(traceLocked(subject)){
+      return '<div class="trace-gate">'
+        + '<div class="trace-gate-ico">✍️</div>'
+        + "<p>" + subjectRuby(subject,
+            "五年级啦，低年级的描红不用练啦！去挑战更高难度的题目吧。")
+        + "</p></div>";
+    }
+    if(state.difficulty !== "easy"){
+      return '<div class="trace-gate">'
+        + '<div class="trace-gate-ico">✍️</div>'
+        + "<p>" + subjectRuby(subject,
+            "笔顺描红在简单模式里：先看 Sunny 一笔一笔写，"
+            + "再跟着描，学会正确的笔画顺序。")
+        + "</p>"
+        + '<button type="button" class="big-btn" data-trace-easy>'
+        + subjectRuby(subject, "🌱 切到简单模式描红") + "</button>"
+        + "</div>";
+    }
+    var idx = 0, html = "";
+    set.groups.forEach(function(G){
+      html += '<div class="textbook-unit">'
+        + '<h3 class="tb-unit-title">'
+        + subjectRuby(subject, esc(G.name)) + "</h3>"
+        + '<div class="trace-grid">';
+      G.glyphs.forEach(function(x){
+        var done = traceDone[subject][x.g];
+        html += '<button type="button" class="trace-cell" '
+          + 'data-trace-glyph="' + idx + '" aria-label="'
+          + esc(set.title + " " + x.g + " " + x.sub) + '">'
+          + (done ? '<span class="trace-done">✓</span>' : "")
+          + esc(x.g)
+          + '<span class="trace-cell-sub">'
+          + subjectRuby(subject, esc(x.sub)) + "</span></button>";
+        idx++;
+      });
+      html += "</div></div>";
+    });
+    return html;
+  }
+  function traceGridSVG(kind){
+    if(kind === "ruled"){
+      /* 四线三格： cap line, x-height line, baseline, descender */
+      return '<line class="trace-ruled" x1="4" y1="15" x2="96" y2="15"/>'
+        + '<line class="trace-ruled" x1="4" y1="42" x2="96" y2="42"/>'
+        + '<line class="trace-ruled base" x1="4" y1="85" x2="96" y2="85"/>'
+        + '<line class="trace-ruled" x1="4" y1="98" x2="96" y2="98"/>';
+    }
+    /* 田字格 */
+    return '<rect class="trace-frame" x="5" y="5" width="90" height="90"/>'
+      + '<line class="trace-gridline" x1="50" y1="5" x2="50" y2="95"/>'
+      + '<line class="trace-gridline" x1="5" y1="50" x2="95" y2="50"/>';
+  }
+  function renderTrace(subject, idx){
+    var set = TRACE_SETS[subject];
+    var glyphs = traceGlyphs(subject);
+    idx = Math.max(0, Math.min(glyphs.length - 1, idx || 0));
+    var glyph = glyphs[idx];
+    /* tracing is Easy-only, always: entering pins the lesson
+       difficulty to easy so stars and time count as 简单 */
+    state.subject = subject;
+    state.lessonDifficulty = "easy";
+    var key = subject + ":trace";
+    if(traceSessionKey !== key){
+      traceSessionKey = key;
+      state.lessonStars = 0;
+      state.starCreditRaw = 0;
+      state.starCreditAwarded = 0;
+      state.lessonSec = 0;
+      state.repeatStarMult = 1;
+    }
+    state.lessonKey = key;
+    state.funStep = 0;
+    state.unitsTotal = glyphs.length;
+    state.unitsDone = Object.keys(traceDone[subject]).length;
+    relaxCleanup();
+    clearFlow();
+    cancelSpeech();
+    releaseMic();
+    paintSubjectChrome();
+    setPhase(subject === "english" ? "fun" : "zh");
+    var name = set.speakName(glyph);
+    setBubble("✍️ " + set.title,
+      name + "，一共 " + glyph.strokes.length + " 笔。先看笔顺，再跟着描红！");
+    var strokeChips = glyph.strokes.map(function(s, i){
+      return '<span class="trace-stroke-chip" data-trace-chip="' + i
+        + '">' + (i + 1) + " " + subjectRuby(subject, esc(s[0]))
+        + "</span>";
+    }).join("");
+    var paths = glyph.strokes.map(function(s, i){
+      return '<path class="trace-guide" data-trace-guide="' + i
+        + '" d="' + s[1] + '"/>'
+        + '<path class="trace-done-stroke" data-trace-done="' + i
+        + '" d="' + s[1] + '" hidden/>'
+        + '<path class="trace-current" data-trace-current="' + i
+        + '" d="' + s[1] + '" hidden/>'
+        + '<path class="trace-anim" data-trace-anim="' + i
+        + '" d="' + s[1] + '" hidden/>';
+    }).join("");
+    main.innerHTML =
+      '<section class="panel">'
+      + '<div class="trace-wrap">'
+      + '<div class="trace-board" id="traceBoard">'
+      + '<svg class="trace-svg" viewBox="0 0 100 100" '
+      + 'aria-hidden="true">' + traceGridSVG(set.grid) + paths
+      + '<g id="traceStartMark"></g></svg>'
+      + '<canvas id="traceCanvas" aria-label="描红区：用手指或鼠标跟着笔画描"></canvas>'
+      + "</div>"
+      + '<div class="trace-side">'
+      + '<div class="trace-glyph-name">'
+      + subjectRuby(subject, esc(glyph.g)) + "</div>"
+      + '<p class="trace-glyph-sub">'
+      + subjectRuby(subject, esc(glyph.sub)
+          + " · 共 " + glyph.strokes.length + " 笔") + "</p>"
+      + '<div class="trace-strokes">' + strokeChips + "</div>"
+      + '<div class="feedback" id="traceFeedback" aria-live="polite"></div>'
+      + '<div class="choice-grid" style="grid-template-columns:1fr 1fr">'
+      + '<button type="button" class="choice-btn" id="traceWatch">'
+      + subjectRuby(subject, "👀 看笔顺") + "</button>"
+      + '<button type="button" class="choice-btn" id="traceHear">'
+      + subjectRuby(subject, "🔊 听一听") + "</button>"
+      + '<button type="button" class="choice-btn" id="traceClear">'
+      + subjectRuby(subject, "🧽 擦掉重描") + "</button>"
+      + '<button type="button" class="choice-btn" id="traceNextStroke">'
+      + subjectRuby(subject, "✏️ 写好了，下一笔") + "</button>"
+      + "</div>"
+      + '<div class="row-btns">'
+      + '<button type="button" class="ghost-btn" id="tracePrev"'
+      + (idx === 0 ? " disabled" : "") + ">"
+      + subjectRuby(subject, "⬅ 上一个") + "</button>"
+      + '<button type="button" class="big-btn" id="traceNext">'
+      + subjectRuby(subject, idx >= glyphs.length - 1
+          ? "🏠 回栏目" : "下一个 ➡") + "</button>"
+      + '<button type="button" class="ghost-btn" id="traceHome">'
+      + subjectRuby(subject, "🏠 回栏目") + "</button>"
+      + "</div></div></div></section>";
+    window.scrollTo({top:0, behavior:"smooth"});
+
+    var board = $("traceBoard"), canvas = $("traceCanvas");
+    var ctx = canvas.getContext("2d");
+    var cur = 0, drawing = false, drawn = [], finished = false;
+    var animating = false, animTimer = null;
+    function fitCanvas(){
+      var r = board.getBoundingClientRect();
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(r.width * dpr);
+      canvas.height = Math.round(r.height * dpr);
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+    }
+    fitCanvas();
+    function clearCanvas(){
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawn = [];
+    }
+    function feedback(text){
+      var el = $("traceFeedback");
+      if(el) el.innerHTML = subjectRuby(subject, esc(text));
+    }
+    function paintStrokes(){
+      glyph.strokes.forEach(function(s, i){
+        var done = board.querySelector('[data-trace-done="' + i + '"]');
+        var curEl = board.querySelector('[data-trace-current="' + i + '"]');
+        var chip = document.querySelector('[data-trace-chip="' + i + '"]');
+        if(done) done.hidden = i >= cur;
+        if(curEl) curEl.hidden = i !== cur || finished;
+        if(chip){
+          chip.classList.toggle("done", i < cur);
+          chip.classList.toggle("now", i === cur && !finished);
+          chip.innerHTML = (i < cur ? "✓ " : (i + 1) + " ")
+            + subjectRuby(subject, esc(s[0]));
+        }
+      });
+      /* numbered green dot where the current stroke starts */
+      var mark = $("traceStartMark");
+      if(mark){
+        if(finished || cur >= glyph.strokes.length){
+          mark.innerHTML = "";
+        }else{
+          var p = board.querySelector('[data-trace-guide="' + cur + '"]');
+          var pt = p && p.getPointAtLength
+            ? p.getPointAtLength(0) : {x:50, y:50};
+          mark.innerHTML = '<circle class="trace-start-dot" cx="'
+            + pt.x + '" cy="' + pt.y + '" r="5.2"/>'
+            + '<text class="trace-start-num" x="' + pt.x
+            + '" y="' + pt.y + '">' + (cur + 1) + "</text>";
+        }
+      }
+    }
+    function strokeSamples(i){
+      var p = board.querySelector('[data-trace-guide="' + i + '"]');
+      if(!p || !p.getTotalLength) return [];
+      var len = p.getTotalLength(), out = [];
+      var steps = Math.max(6, Math.min(60, Math.round(len / 3)));
+      for(var k = 0; k <= steps; k++)
+        out.push(p.getPointAtLength(len * k / steps));
+      return out;
+    }
+    function coverage(){
+      if(!drawn.length) return 0;
+      var samples = strokeSamples(cur);
+      if(!samples.length) return 0;
+      var hit = 0;
+      samples.forEach(function(pt){
+        for(var k = 0; k < drawn.length; k++){
+          var dx = drawn[k].x - pt.x, dy = drawn[k].y - pt.y;
+          if(dx * dx + dy * dy <= 81){ hit++; break; }
+        }
+      });
+      return hit / samples.length;
+    }
+    function finishGlyph(){
+      finished = true;
+      paintStrokes();
+      var first = !traceDone[subject][glyph.g];
+      traceDone[subject][glyph.g] = true;
+      state.unitsDone = Object.keys(traceDone[subject]).length;
+      updateProgress();
+      confetti(46);
+      var praise = pickZhPraise(subject);
+      feedback("🎉 " + praise + " " + name + "写好啦！");
+      setBubble("🎉 " + praise,
+        name + "，笔顺全对！点“下一个”继续描。");
+      speakZh(praise + "！" + name + "写好啦！");
+      /* 1 raw star per glyph first time this session; Easy
+         scaling pays 1 star every 3 glyphs. Re-tracing the
+         same glyph is practice, not farming. */
+      if(first) awardStars(1);
+    }
+    function advanceStroke(){
+      if(finished || cur >= glyph.strokes.length) return;
+      cur++;
+      clearCanvas();
+      if(cur >= glyph.strokes.length){ finishGlyph(); return; }
+      ding();
+      paintStrokes();
+      feedback("第 " + (cur + 1) + " 笔：" + glyph.strokes[cur][0]
+        + "，从绿色圆点开始描。");
+      speakZh("第" + (cur + 1) + "笔，" + glyph.strokes[cur][0]);
+    }
+    function restart(){
+      cur = 0; finished = false;
+      clearCanvas();
+      paintStrokes();
+      feedback("第 1 笔：" + glyph.strokes[0][0]
+        + "，从绿色圆点开始描。");
+    }
+    function watchStrokes(){
+      if(animating) return;
+      var reduce = window.matchMedia
+        && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      restart();
+      if(reduce){
+        glyph.strokes.forEach(function(s, i){
+          var d = board.querySelector('[data-trace-done="' + i + '"]');
+          if(d) d.hidden = false;
+        });
+        feedback("笔顺：" + glyph.strokes.map(function(s){
+          return s[0];
+        }).join("、") + "。");
+        speakZh(name + "的笔顺：" + glyph.strokes.map(function(s){
+          return s[0];
+        }).join("、"));
+        return;
+      }
+      animating = true;
+      var i = 0;
+      function next(){
+        if(!document.contains(board)){ animating = false; return; }
+        if(i >= glyph.strokes.length){
+          animating = false;
+          restart();
+          speakZh("看清楚啦？现在你来描一遍！");
+          return;
+        }
+        var anim = board.querySelector('[data-trace-anim="' + i + '"]');
+        var done = board.querySelector('[data-trace-done="' + i + '"]');
+        speakZh("第" + (i + 1) + "笔，" + glyph.strokes[i][0]);
+        feedback("第 " + (i + 1) + " 笔：" + glyph.strokes[i][0]);
+        if(!anim || !anim.getTotalLength){
+          if(done) done.hidden = false;
+          i++; animTimer = setTimeout(next, 500); return;
+        }
+        var len = anim.getTotalLength();
+        anim.hidden = false;
+        anim.style.strokeDasharray = len;
+        anim.style.strokeDashoffset = len;
+        var t0 = null, dur = Math.max(420, Math.min(1100, len * 14));
+        function step(ts){
+          if(!document.contains(board)){ animating = false; return; }
+          if(t0 === null) t0 = ts;
+          var k = Math.min(1, (ts - t0) / dur);
+          anim.style.strokeDashoffset = len * (1 - k);
+          if(k < 1){ requestAnimationFrame(step); return; }
+          anim.hidden = true;
+          anim.style.strokeDasharray = "";
+          anim.style.strokeDashoffset = "";
+          if(done) done.hidden = false;
+          i++;
+          animTimer = setTimeout(next, 320);
+        }
+        requestAnimationFrame(step);
+      }
+      next();
+    }
+    function posOf(e){
+      var r = canvas.getBoundingClientRect();
+      return {x:(e.clientX - r.left) / r.width * 100,
+        y:(e.clientY - r.top) / r.height * 100,
+        px:(e.clientX - r.left) / r.width * canvas.width,
+        py:(e.clientY - r.top) / r.height * canvas.height};
+    }
+    canvas.addEventListener("pointerdown", function(e){
+      if(finished || animating) return;
+      drawing = true;
+      try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+      var p = posOf(e);
+      drawn.push({x:p.x, y:p.y});
+      ctx.strokeStyle = "#7c5cff";
+      ctx.lineWidth = canvas.width * 0.062;
+      ctx.beginPath(); ctx.moveTo(p.px, p.py);
+      e.preventDefault();
+    });
+    canvas.addEventListener("pointermove", function(e){
+      if(!drawing) return;
+      var p = posOf(e);
+      drawn.push({x:p.x, y:p.y});
+      ctx.lineTo(p.px, p.py); ctx.stroke();
+      if(coverage() >= 0.68) advanceStroke();
+      e.preventDefault();
+    });
+    function endDraw(){
+      if(!drawing) return;
+      drawing = false;
+      if(!finished && coverage() >= 0.6) advanceStroke();
+    }
+    canvas.addEventListener("pointerup", endDraw);
+    canvas.addEventListener("pointercancel", endDraw);
+    $("traceWatch").addEventListener("click", watchStrokes);
+    $("traceHear").addEventListener("click", function(){
+      speakZh(name + "，一共" + glyph.strokes.length + "笔："
+        + glyph.strokes.map(function(s){ return s[0]; }).join("、"));
+    });
+    $("traceClear").addEventListener("click", function(){
+      clearCanvas();
+      feedback("擦掉啦，第 " + (cur + 1) + " 笔再描一次："
+        + glyph.strokes[cur][0] + "。");
+    });
+    $("traceNextStroke").addEventListener("click", function(){
+      if(finished){
+        if(idx < glyphs.length - 1) renderTrace(subject, idx + 1);
+        else renderHome();
+        return;
+      }
+      advanceStroke();
+    });
+    $("tracePrev").addEventListener("click", function(){
+      if(idx > 0) renderTrace(subject, idx - 1);
+    });
+    $("traceNext").addEventListener("click", function(){
+      if(idx < glyphs.length - 1) renderTrace(subject, idx + 1);
+      else renderHome();
+    });
+    $("traceHome").addEventListener("click", function(){
+      traceSessionKey = "";
+      renderHome();
+    });
+    window.addEventListener("resize", function onResize(){
+      if(!document.contains(board)){
+        window.removeEventListener("resize", onResize);
+        return;
+      }
+      fitCanvas(); clearCanvas();
+    });
+    paintStrokes();
+    feedback("第 1 笔：" + glyph.strokes[0][0]
+      + "，从绿色圆点开始描。也可以先点“看笔顺”。");
+    speakZh(name + "，一共" + glyph.strokes.length
+      + "笔。先看笔顺，或者跟着描红！");
   }
   function renderHome(){
     parentPageOpen = false;
@@ -13504,6 +14398,9 @@
     get usageWarned5(){return usageWarned5},set usageWarned5(v){usageWarned5=v},
     get validDiff(){return validDiff},set validDiff(v){validDiff=v},
     get validateChoices(){return validateChoices},set validateChoices(v){validateChoices=v},
+    get validateMatchPairs(){return validateMatchPairs},set validateMatchPairs(v){validateMatchPairs=v},
+    get matchBoardHTML(){return matchBoardHTML},set matchBoardHTML(v){matchBoardHTML=v},
+    get bindMatchBoard(){return bindMatchBoard},set bindMatchBoard(v){bindMatchBoard=v},
     get visibleBooks(){return visibleBooks},set visibleBooks(v){visibleBooks=v},
     get voice(){return voice},set voice(v){voice=v},
     get voiceScore(){return voiceScore},set voiceScore(v){voiceScore=v},
