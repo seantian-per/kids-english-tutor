@@ -1589,8 +1589,8 @@
       + " <b>" + state.lessonStars + " "
       + subjectRuby(s.subject, "颗星星") + "</b> · ⏰ "
       + subjectRuby(s.subject, "学习") + " <b>"
-      + lessonMinutes() + " "
-      + subjectRuby(s.subject, "分钟") + "</b></p>"
+      + subjectRuby(s.subject, lessonDurationText())
+      + "</b></p>"
       + '<p class="sub">' + dm.ico + " "
       + subjectRuby(s.subject, "难度") + " <b>"
       + subjectRuby(s.subject, dm.zh) + " "
