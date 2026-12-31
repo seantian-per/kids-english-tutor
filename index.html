@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-8";
+  var BUILD = "20261231-9";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -3059,7 +3059,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-8</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-9</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -5248,6 +5248,25 @@
     return grantStars(n, x, y);
   }
   function addStar(x, y){ return awardStars(1, x, y); }
+  /* why a correct answer just paid 0 whole stars, in words the
+     child/parent can see instead of a silent nothing: Easy pays
+     1 star per 3 raw credit, so show the credit building up
+     （简单攒星 x/3); a resumed/repeat run pays nothing until it
+     passes what was already paid. Returns "" when stars paid. */
+  function starCreditNote(earned){
+    if(earned > 0) return "";
+    if(lessonDiff() === "easy"){
+      var rem = state.starCreditRaw % 3;
+      var shown = rem === 0 ? 3 : Math.round(rem * 2) / 2;
+      return "简单攒星 " + shown + "/3，攒满3个得1颗⭐";
+    }
+    if(state.paidBase > 0
+        && (state.runEarned || 0) <= (state.paidBase || 0))
+      return "前面重做不重复给星，接着往后做才有新星星";
+    if((state.repeatMult || 1) < 1)
+      return "重复练习星星递减，攒满1颗再发";
+    return "";
+  }
   /* Easy only: every finished lesson section pays at least 1 star,
      even if its raw credit has not reached the next whole star */
   function sectionTopUp(){
@@ -6575,9 +6594,11 @@
           + (lessonDiff() === "default" ? 0 : Math.min(8, earned)),
         state.streak >= 3 ? ["⭐","💖","✨","🌟"] : ["⭐","✨"]);
     setListen("done", "⭐", opts.title);
+    var creditNote = opts.star === false ? ""
+      : starCreditNote(earned);
     setFeedback("⭐ " + opts.title
-      + (lessonDiff() !== "default" && earned > 0
-          ? "  +" + earned + " ⭐" : "")
+      + (earned > 0 ? "  +" + earned + " ⭐"
+          : creditNote ? "  " + creditNote : "")
       + (state.streak >= 2 ? "  🔥×" + state.streak : ""), "good");
     state.pendingNext = function(){ state.pendingNext = null; opts.next(); };
     say(opts.title, opts.text, opts.speak, opts.rate || INTRO_RATE, function(){
@@ -7382,10 +7403,31 @@
     });
     var total = 0, totalSec = 0;
     rows.forEach(function(r){ total += r.stars; totalSec += r.sec; });
+    /* displayed percentages must add up to 100: independent
+       rounding gave 99%/101% totals (33+33+33). Largest-
+       remainder allocation for both the time share and the
+       star share; low/high below judge the EXACT share, so
+       24.6% (displayed 25%) still counts as 偏少. */
+    function allocShares(key, tot, outKey){
+      if(!tot){ rows.forEach(function(r){ r[outKey] = 0; }); return; }
+      var parts = rows.map(function(r, i){
+        var exact = r[key] / tot * 100;
+        return {i:i, floor:Math.floor(exact),
+          rem:exact - Math.floor(exact)};
+      });
+      var left = 100 - parts.reduce(function(n, p){
+        return n + p.floor; }, 0);
+      parts.slice().sort(function(a, b){
+        return b.rem - a.rem || a.i - b.i;
+      }).forEach(function(p){
+        if(left > 0){ p.floor++; left--; }
+      });
+      parts.forEach(function(p){ rows[p.i][outKey] = p.floor; });
+    }
+    allocShares("sec", totalSec, "timeShare");
+    allocShares("stars", total, "share");
     rows.forEach(function(r){
-      r.share = total ? Math.round(r.stars / total * 100) : 0;
-      r.timeShare = totalSec
-        ? Math.round(r.sec / totalSec * 100) : 0;
+      r.timeShareExact = totalSec ? r.sec / totalSec * 100 : 0;
       /* same rounding as the finish screen (studyMins), so
          the panel never contradicts it; capped at 59 until
          the hour is really reached, and 还差 counts from the
@@ -7398,16 +7440,16 @@
       /* low/high judge the TIME share only: course time is
          what we balance; stars are never adjusted */
       r.low = totalSec >= 30 * 60
-        && r.timeShare < BALANCE_MIN_SHARE;
+        && r.timeShareExact < BALANCE_MIN_SHARE;
       r.high = totalSec >= 30 * 60
-        && r.timeShare > BALANCE_MAX_SHARE;
+        && r.timeShareExact > BALANCE_MAX_SHARE;
     });
     var byTime = rows.slice().sort(function(a, b){
       return a.sec - b.sec || a.stars - b.stars;
     });
     var rec = null, recText = "";
     if(totalSec >= 30 * 60
-        && byTime[0].timeShare < BALANCE_MIN_SHARE){
+        && byTime[0].timeShareExact < BALANCE_MIN_SHARE){
       rec = byTime[0];
       var high = rows.filter(function(r){ return r.high; })[0];
       recText = "⚖️ " + (high
@@ -8605,7 +8647,7 @@
     function tbTotals(subject){
       var d = 0, t = 0;
       for(var g = 1; g <= 6; g++){
-        var c = tbGradeCounts(subject, g, doneMap);
+        var c = tbGradeCounts(subject, g, doneMap, hist);
         d += c.done; t += c.total;
       }
       return {done:d, total:t};
@@ -8620,16 +8662,20 @@
     var diffMix = {easy:0, default:0, hard:0};
     var subjFin = {en:0, math:0, chinese:0, books:0};
     Object.keys(hist).forEach(function(k){
+      /* only real finishes count: #partial (quit mid-lesson)
+         and #paid<stars>#<denom> (paid-progress cap) entries
+         are bookkeeping, not completions — counting every
+         history stamp inflated 近7天完成 and double-counted
+         a run that was first partial, then finished */
       var m = /^(en|math|chinese|books):.*@(easy|default|hard)$/.exec(k);
+      if(!m) return;
       var stamps = Array.isArray(hist[k]) ? hist[k] : [];
       stamps.forEach(function(t){
         if(t > now - 7 * 86400000) fin7++;
         if(t > now - 30 * 86400000) fin30++;
       });
-      if(m){
-        diffMix[m[2]] += stamps.length;
-        subjFin[m[1]] += stamps.length;
-      }
+      diffMix[m[2]] += stamps.length;
+      subjFin[m[1]] += stamps.length;
     });
     /* stars trend: last 14 days + this week vs last week */
     var today = todayKey().split("-");
@@ -8726,7 +8772,7 @@
       + "这一页只查看，不会改动星星和记录。</p>"
       + '<div class="parent-grid">'
       + '<div class="parent-card"><h3>📈 学习进度</h3>'
-      + progRowHTML("🔤 英语（教材+RAZ）", enDone, LESSONS.length)
+      + progRowHTML("🔤 英语（教材+RAZ+Grapeseed）", enDone, LESSONS.length)
       + progRowHTML("🧮 数学（" + (mathEdition() === "bsd"
           ? "北师大版" : "沪教版") + "）", mathT.done, mathT.total)
       + progRowHTML("📖 语文（人教版）", zhT.done, zhT.total)
@@ -8761,7 +8807,8 @@
       + "至少学 1 小时；哪科时间偏少，Sunny 会在首页和每节课"
       + "结束时提醒孩子做哪一科。星星和倍数都不动：仍按不同"
       + "课程、不同难度发星（默认难度每节课约：英语52、数学"
-      + "12、语文10、绘本3；简单 ×1/3、挑战 ×2；第二次答对"
+      + "50、语文50、绘本3；简单36题约12星（×1/3）、挑战50题"
+      + "约100星（×2）；第二次答对"
       + "半颗），不按时长发星、不设学科倍数、不判断挂机；"
       + "同一节课7天内重复练习星星递减（数学也一样）。"
       + "连续学习 1 小时会提示休息（55 分钟先预告），"
@@ -9819,15 +9866,22 @@
   function tbDoneKey(subject, id){
     return (subject === "english" ? "en:" : subject + ":") + id;
   }
-  function tbGradeCounts(subject, grade, doneMap){
-    var total = 0, done = 0;
+  function tbGradeCounts(subject, grade, doneMap, histMap){
+    /* same completion口径 as the unit/semester rows and the
+       badges (lessonDone: durable done record OR finish
+       history) — counting the done record alone made the
+       年级 bar and parent totals disagree with the ✓ rows
+       whenever a finish was known only from history. A lesson
+       id listed twice in a grade counts once. */
+    var total = 0, done = 0, seen = {};
+    var hist = histMap || readHistory();
     (tbBook(subject).grades[grade] || []).forEach(function(sem){
       sem.units.forEach(function(unit){
         unit.lessons.forEach(function(id){
+          if(seen[id]) return;
+          seen[id] = 1;
           total++;
-          var k = tbDoneKey(subject, id);
-          if(doneMap[k] || doneMap[k + "@easy"]
-              || doneMap[k + "@default"] || doneMap[k + "@hard"])
+          if(lessonDone(tbDoneKey(subject, id), doneMap, hist))
             done++;
         });
       });
@@ -10569,7 +10623,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-8"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-9"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -13453,9 +13507,9 @@
      still possible). The test account is unlimited. */
   var usageTimer = null, usageWarned5 = false, usageLocked = false;
   /* continuous-learning rest prompt （连续学习1小时提示休息）:
-     foreground seconds in a learning column （英语/数学/语文，
-     incl. its home and start screens; the picker, 娱乐 and the
-     parent page count as rest). 55 minutes gets a heads-up
+     actual lesson seconds only (the same口径 as the balance
+     statistics; home/start/finish browsing, the picker, 娱乐
+     and the parent page count as rest). 55 minutes heads-up
      banner, 60 minutes a rest card with 休息一下 / 再学15分钟.
      Five minutes of rest (or the tab hidden / device asleep
      for over five minutes) resets the continuous count. It is
@@ -13572,7 +13626,7 @@
       logout();
     });
   }
-  var usageLastTickAt = 0, usageSaveAt = 0;
+  var usageLastTickAt = 0, usageSaveAt = 0, usageRemainderMs = 0;
   function startUsageTimer(){
     if(usageTimer) return;
     usageTimer = setInterval(function(){
@@ -13580,11 +13634,19 @@
       /* count real elapsed seconds, not timer ticks: a busy
          tablet or a throttled interval used to under-count
          lesson time (and app time) second by second */
-      var deltaSec = usageLastTickAt
-        ? Math.round((nowTick - usageLastTickAt) / 1000) : 1;
+      /* accumulate the fractional remainder instead of rounding
+         every tick: a 1.4s-throttled interval used to count 1s
+         forever (and 0.6s ticks counted 1s), so lesson/app time
+         drifted away from real elapsed time */
+      var elapsedMs = usageLastTickAt
+        ? (nowTick - usageLastTickAt) : 1000;
       usageLastTickAt = nowTick;
-      if(deltaSec < 1) deltaSec = 1;
-      if(deltaSec > 10) deltaSec = 10; /* sleep/hidden gap */
+      if(elapsedMs > 10000) elapsedMs = 10000; /* sleep/hidden gap */
+      if(elapsedMs < 0) elapsedMs = 0;
+      usageRemainderMs += elapsedMs;
+      var deltaSec = Math.floor(usageRemainderMs / 1000);
+      usageRemainderMs -= deltaSec * 1000;
+      if(deltaSec < 1) return; /* remainder carries to next tick */
       if(!auth || authExpired || document.hidden) return;
       if(appLimitReached()){
         if(!usageLocked) renderUsageLock();
@@ -13616,15 +13678,16 @@
       }
       lastUsageTick = nowMs;
       var bcode = balanceCode(state.subject);
-      var learning = !!bcode && !parentPageOpen
-        && !document.body.classList.contains("at-picker");
+      /* one口径 for 学习时长 everywhere: seconds actually
+         inside a lesson (tickLessonTime). Browsing a subject
+         home / start / finish screen is not learning time —
+         it used to inflate the continuous-learning count
+         while the balance statistics (correctly) ignored it,
+         so the two time displays contradicted each other. */
+      var learning = !!lessonSecond;
       if(learning){
-        /* weekly subject time = actual lesson seconds only
-           (see tickLessonTime above), not home browsing */
-        if(lessonSecond){
-          var tk = balanceKey("t", bcode);
-          starDays[tk] = (starDays[tk] || 0) + deltaSec;
-        }
+        var tk = balanceKey("t", bcode);
+        starDays[tk] = (starDays[tk] || 0) + deltaSec;
         contLearnSec += deltaSec; contRestSec = 0;
         if(contLearnSec >= 55 * 60 && !restWarned){
           restWarned = true;
@@ -15049,6 +15112,7 @@
     get sceneParticles(){return sceneParticles},set sceneParticles(v){sceneParticles=v},
     get sceneRng(){return sceneRng},set sceneRng(v){sceneRng=v},
     get sectionTopUp(){return sectionTopUp},set sectionTopUp(v){sectionTopUp=v},
+    get starCreditNote(){return starCreditNote},set starCreditNote(v){starCreditNote=v},
     get selectedGrade(){return selectedGrade},set selectedGrade(v){selectedGrade=v},
     get sendAsr(){return sendAsr},set sendAsr(v){sendAsr=v},
     get sentenceHTML(){return sentenceHTML},set sentenceHTML(v){sentenceHTML=v},
