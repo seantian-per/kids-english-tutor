@@ -33206,7 +33206,7 @@
         }).join("") + "</div>"
       + '<div class="star-line" aria-label="'+state.lessonStars+' stars earned">'+starLine+"</div>"
       + '<p class="sub">You earned <b>'+state.lessonStars+" stars</b> in this lesson!"
-      + " ⏰ 学习 <b>" + lessonMinutes() + " 分钟</b></p>"
+      + " ⏰ 真实学习 <b>" + lessonDurationText() + "</b></p>"
       + '<p class="sub">'+dm.ico+" Difficulty 难度 <b>"+dm.name+" "+dm.zh
       + "</b> · Stars "+dm.stars+"</p>"
       + repeatFinishHTML()
