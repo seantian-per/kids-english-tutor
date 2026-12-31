@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-10";
+  var BUILD = "20261231-11";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -1293,6 +1293,7 @@
   .choice-btn:hover{transform:translateY(-3px);}
   .choice-btn:active{transform:translateY(3px);
     box-shadow:0 2px 0 rgba(37,48,77,.9);}
+  .choice-btn[disabled]{opacity:.45;pointer-events:none;}
   .row-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;
     margin:14px 0 4px;}
   .big-btn{background:var(--green);color:#10331b;
@@ -3059,7 +3060,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-10</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-11</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -3942,6 +3943,7 @@
      the epoch's first star paid out, so it is not recorded
      again. */
   function beginRepeatRun(key, diff){
+    accrueLearningTime(); /* cut the previous run's segment */
     var info = repeatInfo(key, diff);
     /* cap base across ALL difficulties (see epochBaseFor):
        quitting at one difficulty and re-entering at another
@@ -5283,37 +5285,124 @@
     }
     state.sectionStarStart = state.lessonStars;
   }
-  /* actual duration of the current course run, in whole
-     minutes — counted second by second in the usage timer
-     while the child is inside a lesson (see tickLessonTime);
-     used only for the finish-screen display and the weekly
-     balance statistics, never for stars */
-  /* THE one minutes rounding for every study-time display
-     (finish screen and the balance panel alike): nearest
-     minute, and any study at all shows at least 1 — the two
-     used to disagree (finish rounded, panel floored), so a
-     45-second lesson said 学习 1 分钟 on the finish screen
-     and 0 分钟 in the panel. 0 seconds stays 0. */
+  /* ---------- 真实学习时间 (real learning time) ----------
+     时间口径以真实学习时间计算 (sean, 2026-12-31): every
+     study-time number in the app — the finish-screen minutes,
+     the weekly balance shares, the continuous-learning rest
+     prompt and the parent page — counts only the seconds the
+     child actually spends inside a lesson in the foreground:
+     英语 / 数学 / 语文 lessons, 绘本阅读 and 笔顺描红 while
+     they are open on screen. Choosing a column / 版本 / 年级 /
+     难度, the lesson start page, the finish screen, browsing a
+     subject home, 娱乐 (games / cartoons), the parent page,
+     the ☰ sheet, the rest card, login, a hidden tab, a locked
+     screen and device sleep never count as learning time.
+     (The daily App-usage cap is a separate foreground-usage
+     limit and still includes browsing and relax; it is labelled
+     App使用 wherever it is shown, never 学习时长.)
+     Accounting is by timestamp segments, not timer ticks:
+     accrueLearningTime() is called every 250ms and at every
+     transition that can start or stop learning (setPhase,
+     subject / lesson switches, sheet, rest card, visibility,
+     exit, logout), so the elapsed real time is credited to
+     the subject that was actually open during it. A gap over
+     10 seconds (sleep / hidden / frozen page) credits nothing
+     instead of guessing. Seconds are kept fractional in the
+     record and displayed to the second — 45 seconds of study
+     shows 45秒, never rounded up to 1分钟. No idle judgement:
+     listening, reading and thinking inside a lesson are real
+     learning even without touching the screen.
+     Per-subject seconds ride in the cloud star record:
+       __bt_<en|math|zh>_<monday>__  this week's learning sec
+       __lt_<en|math|zh>_<date>__    that day's learning sec
+     so daily / weekly real learning time can be read back
+     per subject (the test account times its own finish screen
+     only and stays out of the statistics). */
+  function fmtStudyDuration(sec){
+    sec = Math.floor(Math.max(0, Number(sec) || 0));
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor(sec % 3600 / 60);
+    var s = sec % 60;
+    if(h) return h + "小时" + (m ? m + "分" : "")
+      + (s ? s + "秒" : "");
+    if(m) return m + "分" + (s ? s + "秒" : "");
+    return s + "秒";
+  }
   function studyMins(sec){
-    sec = Math.max(0, sec || 0);
-    return sec > 0 ? Math.max(1, Math.round(sec / 60)) : 0;
+    return Math.floor(Math.max(0, Number(sec) || 0) / 60);
   }
   function lessonMinutes(){
     return studyMins(state.lessonSec);
   }
-  /* one second of actual course time, called by the usage
-     timer; returns true when the second was inside a lesson
-     (the timer then adds it to that subject's weekly total).
-     Deliberately simple — inside a lesson counts, outside
-     does not; stars are not involved at all. */
-  function tickLessonTime(deltaSec){
-    if(!auth || authExpired || document.hidden) return false;
-    if(!state.lessonKey || parentPageOpen) return false;
+  function lessonDurationText(){
+    return fmtStudyDuration(state.lessonSec);
+  }
+  /* 笔顺描红 counts while a glyph is being demonstrated,
+     traced or corrected; sitting on a finished glyph waiting
+     to tap 下一个 is between items, not learning time */
+  var traceLearningActive = false;
+  var learnClock = {at:0, mode:null, key:"", user:""};
+  function learningCodeNow(){
+    if(!auth || authExpired || document.hidden) return null;
+    if(parentPageOpen || sheetOpen || usageLocked
+        || document.getElementById("restCard"))
+      return "rest";
+    if(!state.lessonKey) return "rest";
     if(["learn","talk","game","chat","fun","zh"]
-        .indexOf(state.phase) < 0) return false;
-    if(!balanceCode(state.subject)) return false; /* relax: none */
-    state.lessonSec += deltaSec || 1;
-    return true;
+        .indexOf(state.phase) < 0) return "rest";
+    if(/:trace$/.test(state.lessonKey) && !traceLearningActive)
+      return "rest";
+    return balanceCode(state.subject) || "rest";
+  }
+  function accrueLearningTime(now){
+    now = now || Date.now();
+    var seg = learnClock, credited = 0;
+    if(seg.at && seg.mode){
+      var elapsed = now - seg.at;
+      if(elapsed > 0 && elapsed <= 10000){
+        credited = elapsed / 1000;
+        if(seg.mode === "rest"){
+          contRestSec = (contRestSec || 0) + credited;
+          if(contRestSec >= 5 * 60){
+            contLearnSec = 0; restPromptAt = 60 * 60;
+            restWarned = false;
+          }
+        }else{
+          if(state.lessonKey === seg.key)
+            state.lessonSec += credited;
+          if(seg.user && seg.user !== "test" && auth
+              && String(auth.username).toLowerCase() === seg.user
+              && typeof starDays !== "undefined" && starDays){
+            var wk = balanceKey("t", seg.mode);
+            starDays[wk] = (starDays[wk] || 0) + credited;
+            var dk = "__lt_" + seg.mode + "_" + todayKey() + "__";
+            starDays[dk] = (starDays[dk] || 0) + credited;
+          }
+          if(seg.user !== "test"){
+            contLearnSec = (contLearnSec || 0) + credited;
+            contRestSec = 0;
+          }
+        }
+      }else if(elapsed > 5 * 60 * 1000){
+        /* away / asleep for over five minutes: the continuous
+           count starts over, and none of the gap is credited */
+        contLearnSec = 0; contRestSec = 0;
+        restPromptAt = 60 * 60; restWarned = false;
+      }
+    }
+    learnClock = {at:now, mode:learningCodeNow(),
+      key:state.lessonKey || "",
+      user:auth ? String(auth.username).toLowerCase() : ""};
+    return {sec:credited, mode:seg.mode};
+  }
+  function learningSecOn(code, date){
+    if(typeof starDays === "undefined" || !starDays) return 0;
+    return Number(starDays["__lt_" + code + "_"
+      + (date || todayKey()) + "__"]) || 0;
+  }
+  function todayLearningSec(){
+    return learningSecOn("en") + learningSecOn("math")
+      + learningSecOn("zh");
   }
   /* Sunny reacts differently each time: hop, spin, wing-flap or
      wiggle-dance (with happy closed eyes and glowing cheeks) on a
@@ -5876,9 +5965,11 @@
           + m.ico+" "+m.name+" "+maybeRuby(m.zh)+" · "+m.stars+"</span>");
   }
   function setPhase(phase){
+    accrueLearningTime(); /* real learning time: cut segment */
     var wasInLesson = ["learn","talk","game","chat","fun","zh"]
       .indexOf(state.phase) > -1;
     state.phase = phase; updateProgress();
+    accrueLearningTime(); /* start the new phase's segment */
     var inLesson = ["learn","talk","game","chat","fun","zh"].indexOf(phase) > -1;
     /* leaving a lesson: flush this run's balance seconds to
        the cache/cloud now, instead of waiting for the usage
@@ -7080,6 +7171,7 @@
   if(navigator.onLine === false)
     setTimeout(paintNetBanner, 600);
   function setAuth(token, username){
+    accrueLearningTime(); accrueAppUsage();
     exitSyncDone = false; /* new account: its exit syncs anew */
     auth = {token: token, username: username};
     authExpired = false; mistakesDirty = false; pendingMigration = false;
@@ -7097,6 +7189,7 @@
     loadDifficulty(); /* this account's remembered difficulty */
     loadSubject(); /* and remembered subject */
     refreshSkipBtn(); /* Skip pill follows the account (test only) */
+    accrueLearningTime(); accrueAppUsage();
   }
   function logout(){
     flushSyncOnExit("logout"); /* 退出账号前先把没同步的推上去 */
@@ -7198,14 +7291,27 @@
     var balanceCutoff = dateKeyOf(mondayBaseOfToday() - 28 * 86400000);
     if(obj && typeof obj === "object" && !Array.isArray(obj)){
       Object.keys(obj).forEach(function(k){
-        var n = Math.floor(Number(obj[k]));
+        /* learning / app-usage seconds are kept fractional
+           (real elapsed time, displayed to the second); every
+           other value in the record is a whole count */
+        var isTime = /^__(?:bt|lt)_(?:en|math|zh)_\d{4}-\d{2}-\d{2}__$/
+              .test(k)
+          || /^__app_used_\d{4}-\d{2}-\d{2}__$/.test(k);
+        var n = isTime
+          ? Math.round(Number(obj[k]) * 1000) / 1000
+          : Math.floor(Number(obj[k]));
         var bm = /^__b[st]_(?:en|math|zh)_(\d{4}-\d{2}-\d{2})__$/
           .exec(k);
+        var lm = /^__lt_(?:en|math|zh)_(\d{4}-\d{2}-\d{2})__$/
+          .exec(k);
+        var um = /^__(?:wknd_gift_used|app_used)_(\d{4}-\d{2}-\d{2})__$/
+          .exec(k);
         if(bm && bm[1] < balanceCutoff) return;
+        if(lm && lm[1] < balanceCutoff) return;
+        if(um && um[1] < balanceCutoff) return;
         if((/^\d{4}-\d{2}-\d{2}$/.test(k)
             || STAR_SPECIAL_KEYS.indexOf(k) > -1
-            || /^__(wknd_gift_used|app_used)_\d{4}-\d{2}-\d{2}__$/
-                 .test(k)
+            || !!um || !!lm
             || /^__fix_[a-z]+_\d{8}__$/.test(k)
             || !!bm)
             && isFinite(n) && n > 0)
@@ -7364,11 +7470,13 @@
      max-merge keeps them correct across devices with no API
      change (same trick as redemption / app-used seconds):
        __bs_<en|math|zh>_<monday>__  stars earned that week
-       __bt_<en|math|zh>_<monday>__  lesson seconds that week
+       __bt_<en|math|zh>_<monday>__  real learning sec that week
+       __lt_<en|math|zh>_<date>__    real learning sec that day
      Stars are attributed in grantStars by the current column
-     （绘本 counts as 语文， it lives in that column); lesson
-     seconds tick in the usage timer (tickLessonTime) while a
-     lesson of that subject is actually open.
+     （绘本 counts as 语文， it lives in that column); learning
+     seconds accrue by timestamp segment (accrueLearningTime)
+     only while a lesson of that subject is actually open in
+     the foreground — see 真实学习时间 above.
      When a subject's time falls behind, Sunny says so on the
      first page, on lesson-finish screens and in the star
      record, and names the subject to do next — the child
@@ -7428,15 +7536,14 @@
     allocShares("stars", total, "share");
     rows.forEach(function(r){
       r.timeShareExact = totalSec ? r.sec / totalSec * 100 : 0;
-      /* same rounding as the finish screen (studyMins), so
-         the panel never contradicts it; capped at 59 until
-         the hour is really reached, and 还差 counts from the
-         displayed minutes so the row adds up to 60 */
+      /* real learning time, shown to the second exactly as
+         accrued — never rounded up to whole minutes */
       r.mins = studyMins(r.sec);
+      r.durText = fmtStudyDuration(r.sec);
       r.timeDone = r.sec >= BALANCE_WEEK_GOAL_SEC;
-      if(!r.timeDone && r.mins > 59) r.mins = 59;
-      r.timeLeftMin = r.timeDone ? 0
-        : Math.max(1, 60 - r.mins);
+      r.timeLeftSec = r.timeDone ? 0
+        : BALANCE_WEEK_GOAL_SEC - r.sec;
+      r.timeLeftText = fmtStudyDuration(r.timeLeftSec);
       /* low/high judge the TIME share only: course time is
          what we balance; stars are never adjusted */
       r.low = totalSec >= 30 * 60
@@ -7453,10 +7560,10 @@
       rec = byTime[0];
       var high = rows.filter(function(r){ return r.high; })[0];
       recText = "⚖️ " + (high
-          ? high.name + "本周已经学了 " + high.mins + " 分钟（占 "
+          ? high.name + "本周真实学习 " + high.durText + "（占 "
             + high.timeShare + "%），"
           : "")
-        + rec.name + "学得偏少（" + rec.mins + " 分钟，占 "
+        + rec.name + "学得偏少（真实学习 " + rec.durText + "，占 "
         + rec.timeShare + "%，目标 25%~40%），下一节做"
         + rec.name + "吧！三科时间均衡发展！";
     }else if(totalSec >= 30 * 60){
@@ -7465,8 +7572,9 @@
       }).sort(function(a, b){ return a.sec - b.sec; })[0];
       if(needTime){
         rec = needTime;
-        recText = "⏰ " + rec.name + "本周还差 " + rec.timeLeftMin
-          + " 分钟到 1 小时，做一节" + rec.name + "正好！";
+        recText = "⏰ " + rec.name + "本周真实学习还差 "
+          + rec.timeLeftText
+          + " 到 1 小时，做一节" + rec.name + "正好！";
       }else if(totalSec >= 30 * 60){
         recText = "🎉 三科很均衡：学习时间占比都在 25%~40%，"
           + "每科也都学满 1 小时啦，太棒了！";
@@ -7490,9 +7598,9 @@
         + '" style="width:' + Math.min(100, r.timeShare)
         + '%"></span>'
         + "</span>"
-        + '<span class="balance-meta">⏰ <b>' + r.mins
-        + "</b> 分钟（" + r.timeShare + "%）/ 60 分钟"
-        + (r.timeDone ? " ✓" : "，还差 " + r.timeLeftMin + " 分钟")
+        + '<span class="balance-meta">⏰ <b>' + r.durText
+        + "</b>（" + r.timeShare + "%）/ 1小时"
+        + (r.timeDone ? " ✓" : "，还差 " + r.timeLeftText)
         + " · ⭐ <b>" + r.stars + "</b>（" + r.share + "%）"
         + (r.low ? " · 时间偏少" : r.high ? " · 时间偏多" : "")
         + "</span></div>";
@@ -7501,9 +7609,9 @@
   function balancePanelHTML(){
     var info = balanceInfo();
     return '<div class="balance-box" aria-label="本周均衡发展：'
-      + '英语数学语文学习时长占比">'
+      + '英语数学语文真实学习时长占比">'
       + '<p class="balance-title">⚖️ '
-      + maybeRuby("本周均衡发展（按学习时长）")
+      + maybeRuby("本周均衡发展（按真实学习时长）")
       + "</p>"
       + balanceRowsHTML(info)
       + '<p class="balance-rec">' + maybeRuby(info.recText) + "</p>"
@@ -8123,6 +8231,7 @@
   }, AUTO_SYNC_MS);
   var exitSyncDone = false;
   function flushSyncOnExit(reason){
+    accrueLearningTime(); accrueAppUsage();
     if(!auth || authExpired || exitSyncDone) return;
     exitSyncDone = true;
     if(typeof flushRelaxUsed === "function") flushRelaxUsed();
@@ -8173,7 +8282,12 @@
   }
   document.addEventListener("visibilitychange", function(){
     if(document.hidden) flushSyncOnExit("hidden");
-    else exitSyncDone = false; /* back again: next exit syncs anew */
+    else{
+      exitSyncDone = false; /* back again: next exit syncs anew */
+      /* hidden / locked time is never learning time: start a
+         fresh segment from the moment the page is visible */
+      accrueLearningTime(); accrueAppUsage();
+    }
   });
   window.addEventListener("pagehide", function(){
     flushSyncOnExit("pagehide");
@@ -8794,22 +8908,30 @@
       + fmtClock(relaxRemainingSec()) + "</b>；周末赠送：工作日星星 "
       + gift.stars + " / " + gift.goal
       + (gift.qualified ? "，已达标🎉" : "，未达标") + "。</p>"
-      + "<p>今日已使用 <b>" + fmtHoursMin(usedToday) + "</b> / 上限 <b>"
+      + "<p>今日真实学习 <b>" + fmtStudyDuration(todayLearningSec())
+      + "</b>（英语 " + fmtStudyDuration(learningSecOn("en"))
+      + " · 数学 " + fmtStudyDuration(learningSecOn("math"))
+      + " · 语文 " + fmtStudyDuration(learningSecOn("zh"))
+      + "；只算课内前台实际学习的时间，选课、完成页、娱乐、"
+      + "家长页和切后台/锁屏都不算，精确到秒）。</p>"
+      + "<p>今日App使用 <b>" + fmtStudyDuration(usedToday) + "</b> / 上限 <b>"
       + fmtHoursMin(limitToday) + "</b>（"
       + (isWeekendToday() ? "休息日" : "工作日")
-      + "），到时锁定提示休息，次日重新计时"
+      + "，含选课和娱乐；这是使用上限，不是学习时长），"
+      + "到时锁定提示休息，次日重新计时"
       + (isTestAccount() ? "（test 账户不限时）" : "") + "。</p></div>"
       + '<div class="parent-card"><h3>⚖️ 均衡发展（本周）</h3>'
       + balanceRowsHTML(balanceInfo())
       + "<p>" + esc(balanceInfo().recText) + "</p>"
-      + "<p>规则：均衡只按课程实际时长统计——英语、数学、"
-      + "语文每科本周在课程里实际学的时间各占 25%~40%、每科"
+      + "<p>规则：均衡只按真实学习时间统计——英语、数学、"
+      + "语文每科本周课内前台实际学习的时间各占 25%~40%、每科"
       + "至少学 1 小时；哪科时间偏少，Sunny 会在首页和每节课"
       + "结束时提醒孩子做哪一科。星星和倍数都不动：仍按不同"
       + "课程、不同难度发星（默认难度每节课约：英语52、数学"
       + "50、语文50、绘本3；简单36题约12星（×1/3）、挑战50题"
       + "约100星（×2）；第二次答对"
       + "半颗），不按时长发星、不设学科倍数、不判断挂机；"
+      + "学习时长精确到秒显示，不四舍五入成分钟；"
       + "同一节课7天内重复练习星星递减（数学也一样）。"
       + "连续学习 1 小时会提示休息（55 分钟先预告），"
       + "休息或娱乐 5 分钟后重新计时。</p></div>"
@@ -9732,14 +9854,17 @@
   var tbFlow = {subject:null, edition:null, grade:null};
   /* parallel tracks at the top of each of the four columns,
      side by side with the textbook flow （版本 -> 年级 -> 学期
-     -> 单元）: 英语 教材 / RAZ / Grapeseed, 数学
-     教材 / 基础教学， 语文 教材 / 基础教学 / 绘本， 娱乐 游戏 / 动画片.
-     In-memory only, like tbFlow: entering a column starts on
-     its first track, returning from a lesson keeps the track
-     the child picked. */
-  var mathTrack = "book";
-  var englishTrack = "book";
-  var chineseTrack = "book";
+     -> 单元）. 笔顺练习放在英语 / 数学 / 语文的最前面
+     (sean, 2026-12-31): 英语 字母笔顺 / 教材 / RAZ /
+     Grapeseed, 数学 数字笔顺 / 教材 / 基础教学， 语文
+     生字笔顺 / 教材 / 基础教学 / 绘本， 娱乐 游戏 / 动画片.
+     In-memory only, like tbFlow: entering a learning column
+     starts on its first track （笔顺； Amelia's locked tracing
+     falls back to 教材）, returning from a lesson keeps the
+     track the child picked. */
+  var mathTrack = "trace";
+  var englishTrack = "trace";
+  var chineseTrack = "trace";
   var relaxTrack = "games";
   function subjectTrack(subject){
     return subject === "math" ? mathTrack
@@ -9757,9 +9882,14 @@
     tbFlow = {subject:subject || null, edition:null, grade:null};
     editionFoldOpen = true;
     gradeFoldOpen = false;
-    if(subject === "math" || !subject) mathTrack = "book";
-    if(subject === "english" || !subject) englishTrack = "book";
-    if(subject === "chinese" || !subject) chineseTrack = "book";
+    /* 笔顺 first on entry; only Amelia (tracing locked for
+       her) lands on 教材 instead of a locked gate */
+    if(subject === "math" || !subject)
+      mathTrack = traceLocked("math") ? "book" : "trace";
+    if(subject === "english" || !subject)
+      englishTrack = traceLocked("english") ? "book" : "trace";
+    if(subject === "chinese" || !subject)
+      chineseTrack = traceLocked("chinese") ? "book" : "trace";
     if(subject === "relax" || !subject) relaxTrack = "games";
   }
   function ensureTbFlow(subject){
@@ -9940,16 +10070,16 @@
         return n + G.lessons.length;
       }, 0);
       return [
+        {id:"trace", ico:"✍️", name:"数字笔顺",
+         sub:"先看Sunny写 · 再描红 · 0–9 和运算符号",
+         aria:"数字笔顺，放在最前面，先看Sunny写一遍，再跟着描红，写错了Sunny再纠正一遍，数字0到9和运算符号"},
         {id:"book", ico:"📚", name:"教材学习",
          sub:"沪教版 / 北师大版 · 一至六年级",
          aria:"教材学习，沪教版和北师大版，一至六年级"},
         {id:"basic", ico:"🧱", name:"基础教学",
          sub:"零基础起步 · 从零打基础 · " + basicCount + "节课",
          aria:"基础教学，零基础起步、数与运算、应用题、图形与单位、二年级，共"
-           + basicCount + "节课"},
-        {id:"trace", ico:"✍️", name:"数字笔顺",
-         sub:"简单模式描红 · 0–9 和运算符号",
-         aria:"数字笔顺，简单模式描红，数字0到9和运算符号，学正确的笔画顺序"}];
+           + basicCount + "节课"}];
     }
     if(subject === "english"){
       var razCount = (LESSONS || []).filter(function(L){
@@ -9959,6 +10089,9 @@
         return L.group.indexOf("gs-") === 0;
       }).length;
       return [
+        {id:"trace", ico:"✍️", name:"字母笔顺",
+         sub:"先看Sunny写 · 再描红 · A–Z a–z",
+         aria:"字母笔顺，放在最前面，先看Sunny写一遍，再跟着描红，写错了Sunny再纠正一遍，大小写字母A到Z"},
         {id:"book", ico:"📚", name:"教材学习",
          sub:"沪教版牛津 · 一至六年级",
          aria:"教材学习，沪教版牛津英语，一至六年级"},
@@ -9969,10 +10102,7 @@
         {id:"grapeseed", ico:"🍇", name:"Grapeseed教材",
          sub:"Unit 1–25 · " + gsCount + "节课 · Jennifer语音",
          aria:"Grapeseed教材，Unit 1到25，共" + gsCount
-           + "节课，Jennifer语音同步播放"},
-        {id:"trace", ico:"✍️", name:"字母笔顺",
-         sub:"简单模式描红 · A–Z a–z",
-         aria:"字母笔顺，简单模式描红，大小写字母A到Z，学正确的笔画顺序"}];
+           + "节课，Jennifer语音同步播放"}];
     }
     if(subject === "chinese"){
       var bookCount = (typeof visibleBooks === "function")
@@ -9981,6 +10111,9 @@
         return n + G.lessons.length;
       }, 0);
       return [
+        {id:"trace", ico:"✍️", name:"生字笔顺",
+         sub:"先看Sunny写 · 再描红 · 写错再纠正",
+         aria:"生字笔顺，放在最前面，先看Sunny写一遍，再跟着描红，写错了Sunny再纠正一遍"},
         {id:"book", ico:"📚", name:"教材学习",
          sub:"人教版（统编）· 一至六年级",
          aria:"教材学习，人教版统编语文，一至六年级"},
@@ -9990,10 +10123,7 @@
            + zhBasicCount + "节课"},
         {id:"books", ico:"📖", name:"绘本阅读",
          sub:bookCount + "本绘本 · 点读跟读",
-         aria:"绘本阅读，共" + bookCount + "本绘本，点读跟读"},
-        {id:"trace", ico:"✍️", name:"生字笔顺",
-         sub:"简单模式描红 · 先看笔顺再描",
-         aria:"生字笔顺，简单模式描红，先看正确的笔画顺序，再跟着描"}];
+         aria:"绘本阅读，共" + bookCount + "本绘本，点读跟读"}];
     }
     return [
       {id:"games", ico:"🎮", name:"游戏",
@@ -10623,7 +10753,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-10"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-11"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -10835,8 +10965,13 @@
      sean, 2026-12-31: 语文生字笔顺、英语字母笔顺、数学数字笔顺，
      引导正确笔画顺序，可以跟着描红；描红只在简单模式出现，
      默认 / 挑战不需要。每字每字母每数字按标准笔顺拆成笔画，
-     路径是 100x100 格子里的中心线：先看 Sunny 一笔一笔写
-     （动画 + 笔画名），再跟着描红，描够这一笔自动进下一笔。
+     路径是 100x100 格子里的中心线。流程 (sean, 2026-12-31):
+     笔顺练习放在英语 / 数学 / 语文最前面；每个字/字母/数字
+     先由系统完整写一遍（动画 + 笔画名，写完才清板），再由
+     用户一笔一笔描红；每一笔按起点、方向、覆盖和是否先写了
+     后面的笔画判定，写错时系统擦掉这一笔的错误痕迹、保留
+     前面写对的笔画，再把这一笔纠正写一遍，然后用户重描
+     这一笔。
      Glyph: {g, sub （拼音/组词）, say （朗读）, strokes:[[笔画名， 路径], ...]}
      生字字形核对 (sean, 2026-12-31: "头字不对，核对所有生字
      字形笔顺"): 55 个生字的路径不再手画，改用 Make Me a Hanzi
@@ -11029,8 +11164,8 @@
       return '<div class="trace-gate">'
         + '<div class="trace-gate-ico">✍️</div>'
         + "<p>" + subjectRuby(subject,
-            "笔顺描红在简单模式里：先看 Sunny 一笔一笔写，"
-            + "再跟着描，学会正确的笔画顺序。")
+            "笔顺描红在简单模式里：先看 Sunny 写一遍，"
+            + "再跟着描红；写错了，Sunny 会再纠正一遍。")
         + "</p>"
         + '<button type="button" class="big-btn" data-trace-easy>'
         + subjectRuby(subject, "🌱 切到简单模式描红") + "</button>"
@@ -11071,6 +11206,7 @@
       + '<line class="trace-gridline" x1="5" y1="50" x2="95" y2="50"/>';
   }
   function renderTrace(subject, idx){
+    accrueLearningTime(); /* cut the previous segment first */
     var set = TRACE_SETS[subject];
     var glyphs = traceGlyphs(subject);
     idx = Math.max(0, Math.min(glyphs.length - 1, idx || 0));
@@ -11100,10 +11236,13 @@
     cancelSpeech();
     releaseMic();
     paintSubjectChrome();
+    traceLearningActive = true;
     setPhase(subject === "english" ? "fun" : "zh");
     var name = set.speakName(glyph);
     setBubble("✍️ " + set.title,
-      name + "，一共 " + glyph.strokes.length + " 笔。先看笔顺，再跟着描红！");
+      name + "，一共 " + glyph.strokes.length
+      + " 笔。先看 Sunny 写一遍，再跟着描红；"
+      + "写错了，Sunny 会再纠正一遍。");
     var strokeChips = glyph.strokes.map(function(s, i){
       return '<span class="trace-stroke-chip" data-trace-chip="' + i
         + '">' + (i + 1) + " " + subjectRuby(subject, esc(s[0]))
@@ -11126,7 +11265,7 @@
       + '<svg class="trace-svg" viewBox="0 0 100 100" '
       + 'aria-hidden="true">' + traceGridSVG(set.grid) + paths
       + '<g id="traceStartMark"></g></svg>'
-      + '<canvas id="traceCanvas" aria-label="描红区：用手指或鼠标跟着笔画描"></canvas>'
+      + '<canvas id="traceCanvas" aria-label="描红区：先看Sunny写一遍，再用手指或鼠标跟着笔画描；写错了Sunny会纠正这一笔"></canvas>'
       + "</div>"
       + '<div class="trace-side">'
       + '<div class="trace-glyph-name">'
@@ -11138,13 +11277,13 @@
       + '<div class="feedback" id="traceFeedback" aria-live="polite"></div>'
       + '<div class="choice-grid" style="grid-template-columns:1fr 1fr">'
       + '<button type="button" class="choice-btn" id="traceWatch">'
-      + subjectRuby(subject, "👀 看笔顺") + "</button>"
+      + subjectRuby(subject, "🔁 再看一遍") + "</button>"
       + '<button type="button" class="choice-btn" id="traceHear">'
       + subjectRuby(subject, "🔊 听一听") + "</button>"
       + '<button type="button" class="choice-btn" id="traceClear">'
       + subjectRuby(subject, "🧽 擦掉重描") + "</button>"
-      + '<button type="button" class="choice-btn" id="traceNextStroke">'
-      + subjectRuby(subject, "✏️ 写好了，下一笔") + "</button>"
+      + '<button type="button" class="choice-btn" id="traceCheck">'
+      + subjectRuby(subject, "✏️ 写好了，检查这一笔") + "</button>"
       + "</div>"
       + '<div class="row-btns">'
       + '<button type="button" class="ghost-btn" id="tracePrev"'
@@ -11160,8 +11299,17 @@
 
     var board = $("traceBoard"), canvas = $("traceCanvas");
     var ctx = canvas.getContext("2d");
-    var cur = 0, drawing = false, drawn = [], finished = false;
-    var animating = false, animTimer = null;
+    /* mode: demo （系统先写一遍） -> trace （用户描红） ->
+       correct （写错时系统纠正这一笔） -> trace ... -> done */
+    var cur = 0, drawing = false, finished = false;
+    var animating = false, animTimer = null, autoTimer = null;
+    var mode = "demo";
+    /* ink segments are kept per stroke: earlier correct strokes
+       stay on the board until the whole glyph is finished
+       (sean, 2026-12-31), and a wrong attempt can be erased
+       for correction without touching them */
+    var ink = [], attemptSegs = [], activeSegment = null;
+    var sampleCache = {}, lengthCache = {};
     function fitCanvas(){
       var r = board.getBoundingClientRect();
       var dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -11170,25 +11318,58 @@
       ctx.lineCap = "round"; ctx.lineJoin = "round";
     }
     fitCanvas();
-    function clearCanvas(){
+    function redrawInk(){
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      drawn = [];
+      ctx.strokeStyle = "#7c5cff";
+      ctx.lineWidth = canvas.width * 0.052;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ink.forEach(function(seg){
+        if(!seg.points.length) return;
+        ctx.beginPath();
+        seg.points.forEach(function(pt, i){
+          var px = pt.x / 100 * canvas.width;
+          var py = pt.y / 100 * canvas.height;
+          if(i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        if(seg.points.length === 1){
+          var p0 = seg.points[0];
+          ctx.lineTo(p0.x / 100 * canvas.width + 0.01,
+            p0.y / 100 * canvas.height + 0.01);
+        }
+        ctx.stroke();
+      });
     }
     function feedback(text){
       var el = $("traceFeedback");
       if(el) el.innerHTML = subjectRuby(subject, esc(text));
+    }
+    function paintControls(){
+      var watch = $("traceWatch"), hear = $("traceHear");
+      var clear = $("traceClear"), check = $("traceCheck");
+      if(watch) watch.disabled = animating;
+      if(hear) hear.disabled = animating;
+      if(clear) clear.disabled = animating;
+      if(check){
+        check.disabled = animating
+          || mode === "demo" || mode === "correct";
+        check.innerHTML = subjectRuby(subject, finished
+          ? (idx >= glyphs.length - 1 ? "🏠 回栏目" : "下一个 ➡")
+          : "✏️ 写好了，检查这一笔");
+      }
     }
     function paintStrokes(){
       glyph.strokes.forEach(function(s, i){
         var done = board.querySelector('[data-trace-done="' + i + '"]');
         var curEl = board.querySelector('[data-trace-current="' + i + '"]');
         var chip = document.querySelector('[data-trace-chip="' + i + '"]');
-        if(done) done.hidden = i >= cur;
-        if(curEl) curEl.hidden = i !== cur || finished;
+        if(done) done.hidden = !(finished || i < cur);
+        if(curEl) curEl.hidden = !(mode === "trace" && i === cur
+          && !finished);
         if(chip){
-          chip.classList.toggle("done", i < cur);
+          chip.classList.toggle("done", finished || i < cur);
           chip.classList.toggle("now", i === cur && !finished);
-          chip.innerHTML = (i < cur ? "✓ " : (i + 1) + " ")
+          chip.innerHTML = (finished || i < cur ? "✓ " : (i + 1) + " ")
             + subjectRuby(subject, esc(s[0]));
         }
       });
@@ -11207,31 +11388,128 @@
             + '" y="' + pt.y + '">' + (cur + 1) + "</text>";
         }
       }
+      paintControls();
     }
     function strokeSamples(i){
+      if(sampleCache[i]) return sampleCache[i];
       var p = board.querySelector('[data-trace-guide="' + i + '"]');
       if(!p || !p.getTotalLength) return [];
       var len = p.getTotalLength(), out = [];
+      lengthCache[i] = len;
       var steps = Math.max(6, Math.min(60, Math.round(len / 3)));
       for(var k = 0; k <= steps; k++)
         out.push(p.getPointAtLength(len * k / steps));
+      sampleCache[i] = out;
       return out;
     }
-    function coverage(){
-      if(!drawn.length) return 0;
-      var samples = strokeSamples(cur);
-      if(!samples.length) return 0;
+    function dist2(a, b){
+      var dx = a.x - b.x, dy = a.y - b.y;
+      return dx * dx + dy * dy;
+    }
+    function basicScore(points, i){
+      var samples = strokeSamples(i);
+      if(!samples.length || !points.length)
+        return {coverage:0, precision:0, score:0};
       var hit = 0;
       samples.forEach(function(pt){
-        for(var k = 0; k < drawn.length; k++){
-          var dx = drawn[k].x - pt.x, dy = drawn[k].y - pt.y;
-          if(dx * dx + dy * dy <= 81){ hit++; break; }
-        }
+        for(var k = 0; k < points.length; k++)
+          if(dist2(points[k], pt) <= 81){ hit++; break; }
       });
-      return hit / samples.length;
+      var onPath = 0;
+      points.forEach(function(pt){
+        for(var k = 0; k < samples.length; k++)
+          if(dist2(pt, samples[k]) <= 121){ onPath++; break; }
+      });
+      var coverage = hit / samples.length;
+      var precision = onPath / points.length;
+      return {coverage:coverage, precision:precision,
+        score:(coverage + precision) / 2};
+    }
+    function median(list){
+      if(!list.length) return 0;
+      var a = list.slice().sort(function(x, y){ return x - y; });
+      return a[Math.floor(a.length / 2)];
+    }
+    /* judge one attempted stroke against the stroke that
+       should be written now: coverage of the guide, staying on
+       the guide, starting at the green dot, ending at the
+       stroke's end, moving in the stroke's direction (not
+       backwards), and not actually writing a later stroke
+       first. Generous thresholds — this is for small hands. */
+    function attemptMetrics(){
+      var points = [];
+      attemptSegs.forEach(function(seg){
+        seg.points.forEach(function(pt){ points.push(pt); });
+      });
+      if(!points.length) return null;
+      var stride = Math.max(1, Math.ceil(points.length / 240));
+      var pts = points.filter(function(pt, i){
+        return i % stride === 0 || i === points.length - 1;
+      });
+      var samples = strokeSamples(cur);
+      if(!samples.length) return null;
+      var base = basicScore(pts, cur);
+      var tSeq = pts.map(function(pt){
+        var best = 0, bestD = Infinity;
+        samples.forEach(function(sp, k){
+          var d = dist2(pt, sp);
+          if(d < bestD){ bestD = d; best = k; }
+        });
+        return samples.length > 1 ? best / (samples.length - 1) : 0;
+      });
+      var third = Math.max(1, Math.floor(tSeq.length / 3));
+      var pathLen = 0;
+      attemptSegs.forEach(function(seg){
+        for(var k = 1; k < seg.points.length; k++)
+          pathLen += Math.sqrt(dist2(seg.points[k],
+            seg.points[k - 1]));
+      });
+      var guideLen = lengthCache[cur] || 0;
+      var futureBest = 0;
+      for(var f = cur + 1; f < glyph.strokes.length; f++)
+        futureBest = Math.max(futureBest, basicScore(pts, f).score);
+      return {
+        coverage:base.coverage, precision:base.precision,
+        score:base.score, futureBest:futureBest,
+        wrongOrder:futureBest >= 0.58
+          && futureBest > base.score + 0.22,
+        startDist:Math.sqrt(dist2(pts[0], samples[0])),
+        endDist:Math.sqrt(dist2(pts[pts.length - 1],
+          samples[samples.length - 1])),
+        firstT:median(tSeq.slice(0, third)),
+        lastT:median(tSeq.slice(-third)),
+        pathLen:pathLen, guideLen:guideLen,
+        lengthRatio:guideLen ? pathLen / guideLen : 0,
+        closed:Math.sqrt(dist2(samples[0],
+          samples[samples.length - 1])) <= 14
+      };
+    }
+    function strokeIsCorrect(m){
+      if(!m) return false;
+      var short = m.guideLen < 14;
+      var startOk = m.startDist <= 17 || m.firstT <= 0.2;
+      var endOk = m.endDist <= 19 || m.lastT >= 0.76;
+      var dirOk = short || m.lastT - m.firstT >= 0.16
+        || (m.closed && m.coverage >= 0.72);
+      return m.coverage >= 0.58 && m.precision >= 0.45
+        && startOk && endOk && dirOk
+        && m.lengthRatio <= 2.8 && !m.wrongOrder;
+    }
+    function clearAttemptInk(){
+      ink = ink.filter(function(seg){
+        return attemptSegs.indexOf(seg) < 0;
+      });
+      attemptSegs = [];
+      activeSegment = null;
+      redrawInk();
     }
     function finishGlyph(){
       finished = true;
+      mode = "done";
+      attemptSegs = [];
+      accrueLearningTime();
+      traceLearningActive = false;
+      accrueLearningTime();
       paintStrokes();
       var first = !traceDone[subject][glyph.g];
       traceDone[subject][glyph.g] = true;
@@ -11251,143 +11529,232 @@
     function advanceStroke(){
       if(finished || cur >= glyph.strokes.length) return;
       cur++;
-      /* 整字写完之前不清除前面描的笔 (sean, 2026-12-31):
-         canvas 上的痕迹保留到整字写完，只重置本笔的覆盖
-         计算，免得上一笔的点把下一笔误判为描够 */
-      drawn = [];
+      attemptSegs = []; /* ink stays until the glyph is done */
       if(cur >= glyph.strokes.length){ finishGlyph(); return; }
       ding();
       paintStrokes();
-      feedback("第 " + (cur + 1) + " 笔：" + glyph.strokes[cur][0]
-        + "，从绿色圆点开始描。");
-      speakZh("第" + (cur + 1) + "笔，" + glyph.strokes[cur][0]);
+      feedback("✅ 这一笔对啦！现在描第 " + (cur + 1) + " 笔："
+        + glyph.strokes[cur][0] + "，从绿色圆点开始描。");
+      speakZh("这一笔对啦！第" + (cur + 1) + "笔，"
+        + glyph.strokes[cur][0]);
     }
-    function restart(){
-      cur = 0; finished = false;
-      clearCanvas();
-      paintStrokes();
-      feedback("第 1 笔：" + glyph.strokes[0][0]
-        + "，从绿色圆点开始描。");
-    }
-    function watchStrokes(){
-      if(animating) return;
+    function animateStroke(i, onDone){
+      var anim = board.querySelector('[data-trace-anim="' + i + '"]');
+      var done = board.querySelector('[data-trace-done="' + i + '"]');
       var reduce = window.matchMedia
         && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      restart();
-      if(reduce){
-        glyph.strokes.forEach(function(s, i){
-          var d = board.querySelector('[data-trace-done="' + i + '"]');
-          if(d) d.hidden = false;
-        });
-        feedback("笔顺：" + glyph.strokes.map(function(s){
-          return s[0];
-        }).join("、") + "。");
-        speakZh(name + "的笔顺：" + glyph.strokes.map(function(s){
-          return s[0];
-        }).join("、"));
+      if(reduce || !anim || !anim.getTotalLength){
+        if(done) done.hidden = false;
+        animTimer = setTimeout(function(){
+          if(document.contains(board) && onDone) onDone();
+        }, reduce ? 900 : 450);
         return;
       }
+      var len = anim.getTotalLength();
+      anim.hidden = false;
+      anim.style.strokeDasharray = len;
+      anim.style.strokeDashoffset = len;
+      var t0 = null, dur = Math.max(420, Math.min(1100, len * 14));
+      function step(ts){
+        if(!document.contains(board)){ animating = false; return; }
+        if(t0 === null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / dur);
+        anim.style.strokeDashoffset = len * (1 - k);
+        if(k < 1){ requestAnimationFrame(step); return; }
+        anim.hidden = true;
+        anim.style.strokeDasharray = "";
+        anim.style.strokeDashoffset = "";
+        if(done) done.hidden = false;
+        if(onDone) onDone();
+      }
+      requestAnimationFrame(step);
+    }
+    /* 写错了，系统再纠正一次： erase only the wrong attempt
+       (earlier correct strokes stay), write the correct stroke
+       once, then hand the board back for the same stroke */
+    function correctCurrentStroke(){
+      if(mode !== "trace" || finished) return;
+      mode = "correct";
       animating = true;
+      drawing = false;
+      clearAttemptInk();
+      paintStrokes();
+      var msg = "这一笔笔顺不对。看 Sunny 纠正：第 " + (cur + 1)
+        + " 笔，" + glyph.strokes[cur][0] + "，从绿色圆点开始。";
+      feedback("🛠️ " + msg);
+      setBubble("🛠️ Sunny 纠正这一笔", msg);
+      speakZh(msg);
+      animateStroke(cur, function(){
+        animating = false;
+        mode = "trace";
+        attemptSegs = [];
+        paintStrokes();
+        feedback("✏️ 现在你再描一次第 " + (cur + 1) + " 笔："
+          + glyph.strokes[cur][0] + "，从绿色圆点开始描。");
+        speakZh("现在你再描一次第" + (cur + 1) + "笔，"
+          + glyph.strokes[cur][0]);
+      });
+    }
+    function judgeAttempt(force){
+      if(mode !== "trace" || finished) return;
+      var m = attemptMetrics();
+      if(strokeIsCorrect(m)){ advanceStroke(); return; }
+      if(!force && m){
+        /* lifted the pen halfway along the right stroke:
+           keep the ink and let the child finish it */
+        var startOk = m.startDist <= 17 || m.firstT <= 0.2;
+        if(m.precision >= 0.62 && startOk && !m.wrongOrder
+            && m.coverage >= 0.16 && m.coverage < 0.58
+            && m.lastT > m.firstT + 0.05){
+          feedback("还没写完这一笔，接着描完：第 " + (cur + 1)
+            + " 笔，" + glyph.strokes[cur][0] + "。");
+          return;
+        }
+        if(m.pathLen < 7 && m.guideLen >= 14){
+          clearAttemptInk();
+          feedback("从绿色圆点开始描第 " + (cur + 1) + " 笔："
+            + glyph.strokes[cur][0] + "。");
+          return;
+        }
+      }
+      correctCurrentStroke();
+    }
+    /* 系统先写一遍： the whole glyph, stroke by stroke, with
+       earlier strokes kept on the board until it is complete;
+       only then does the board clear for the child's tracing */
+    function watchStrokes(){
+      if(animating || !document.contains(board)) return;
+      if(autoTimer){ clearTimeout(autoTimer); autoTimer = null; }
+      mode = "demo";
+      animating = true;
+      finished = false;
+      cur = 0;
+      ink = []; attemptSegs = []; activeSegment = null;
+      drawing = false;
+      traceLearningActive = true;
+      accrueLearningTime();
+      redrawInk();
+      paintStrokes();
+      feedback("👀 先看 Sunny 写一遍：" + name + "，一共 "
+        + glyph.strokes.length + " 笔。");
+      setBubble("👀 先看 Sunny 写一遍",
+        name + "，一共 " + glyph.strokes.length
+        + " 笔。看清楚笔顺，再跟着描红！");
       var i = 0;
       function next(){
         if(!document.contains(board)){ animating = false; return; }
         if(i >= glyph.strokes.length){
           animating = false;
-          restart();
-          speakZh("看清楚啦？现在你来描一遍！");
+          mode = "trace";
+          cur = 0;
+          attemptSegs = [];
+          paintStrokes();
+          feedback("✏️ 现在你来描红：第 1 笔，"
+            + glyph.strokes[0][0] + "，从绿色圆点开始描。");
+          setBubble("✏️ 现在你来描红",
+            name + "，从第 1 笔开始，一笔一笔描；"
+            + "写错了 Sunny 会再纠正一遍。");
+          speakZh("看清楚啦？现在你来描一遍！第1笔，"
+            + glyph.strokes[0][0]);
           return;
         }
-        var anim = board.querySelector('[data-trace-anim="' + i + '"]');
-        var done = board.querySelector('[data-trace-done="' + i + '"]');
+        cur = i;
+        paintStrokes();
+        feedback("👀 Sunny 写第 " + (i + 1) + " 笔："
+          + glyph.strokes[i][0]);
         speakZh("第" + (i + 1) + "笔，" + glyph.strokes[i][0]);
-        feedback("第 " + (i + 1) + " 笔：" + glyph.strokes[i][0]);
-        if(!anim || !anim.getTotalLength){
-          if(done) done.hidden = false;
-          i++; animTimer = setTimeout(next, 500); return;
-        }
-        var len = anim.getTotalLength();
-        anim.hidden = false;
-        anim.style.strokeDasharray = len;
-        anim.style.strokeDashoffset = len;
-        var t0 = null, dur = Math.max(420, Math.min(1100, len * 14));
-        function step(ts){
-          if(!document.contains(board)){ animating = false; return; }
-          if(t0 === null) t0 = ts;
-          var k = Math.min(1, (ts - t0) / dur);
-          anim.style.strokeDashoffset = len * (1 - k);
-          if(k < 1){ requestAnimationFrame(step); return; }
-          anim.hidden = true;
-          anim.style.strokeDasharray = "";
-          anim.style.strokeDashoffset = "";
-          if(done) done.hidden = false;
+        animateStroke(i, function(){
           i++;
-          animTimer = setTimeout(next, 320);
-        }
-        requestAnimationFrame(step);
+          animTimer = setTimeout(next, 300);
+        });
       }
       next();
     }
     function posOf(e){
       var r = canvas.getBoundingClientRect();
       return {x:(e.clientX - r.left) / r.width * 100,
-        y:(e.clientY - r.top) / r.height * 100,
-        px:(e.clientX - r.left) / r.width * canvas.width,
-        py:(e.clientY - r.top) / r.height * canvas.height};
+        y:(e.clientY - r.top) / r.height * 100};
     }
     canvas.addEventListener("pointerdown", function(e){
-      if(finished || animating) return;
+      if(mode !== "trace" || finished || animating || drawing)
+        return;
       drawing = true;
       try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
       var p = posOf(e);
-      drawn.push({x:p.x, y:p.y});
+      activeSegment = {stroke:cur, points:[p]};
+      ink.push(activeSegment);
+      attemptSegs.push(activeSegment);
       ctx.strokeStyle = "#7c5cff";
       ctx.lineWidth = canvas.width * 0.052;
-      ctx.beginPath(); ctx.moveTo(p.px, p.py);
+      ctx.beginPath();
+      ctx.moveTo(p.x / 100 * canvas.width,
+        p.y / 100 * canvas.height);
       e.preventDefault();
     });
     canvas.addEventListener("pointermove", function(e){
-      if(!drawing) return;
+      if(!drawing || !activeSegment) return;
       var p = posOf(e);
-      drawn.push({x:p.x, y:p.y});
-      ctx.lineTo(p.px, p.py); ctx.stroke();
-      if(coverage() >= 0.68) advanceStroke();
+      activeSegment.points.push(p);
+      ctx.lineTo(p.x / 100 * canvas.width,
+        p.y / 100 * canvas.height);
+      ctx.stroke();
       e.preventDefault();
     });
     function endDraw(){
       if(!drawing) return;
       drawing = false;
-      if(!finished && coverage() >= 0.6) advanceStroke();
+      activeSegment = null;
+      judgeAttempt(false);
     }
     canvas.addEventListener("pointerup", endDraw);
     canvas.addEventListener("pointercancel", endDraw);
     $("traceWatch").addEventListener("click", watchStrokes);
     $("traceHear").addEventListener("click", function(){
+      if(animating) return;
       speakZh(name + "，一共" + glyph.strokes.length + "笔："
         + glyph.strokes.map(function(s){ return s[0]; }).join("、"));
     });
     $("traceClear").addEventListener("click", function(){
-      /* deliberate redo: the whole glyph starts over, so the
-         kept ink and the stroke counter reset together */
-      restart();
-      feedback("擦掉啦，从第 1 笔重新描："
-        + glyph.strokes[0][0] + "。");
+      /* deliberate redo follows the same order: Sunny writes
+         it once, then the child traces it again */
+      watchStrokes();
     });
-    $("traceNextStroke").addEventListener("click", function(){
+    $("traceCheck").addEventListener("click", function(){
       if(finished){
         if(idx < glyphs.length - 1) renderTrace(subject, idx + 1);
-        else renderHome();
+        else{
+          accrueLearningTime();
+          traceLearningActive = false;
+          traceSessionKey = "";
+          renderHome();
+        }
         return;
       }
-      advanceStroke();
+      if(mode !== "trace") return;
+      if(!attemptSegs.length){
+        feedback("先描第 " + (cur + 1) + " 笔："
+          + glyph.strokes[cur][0] + "，从绿色圆点开始描。");
+        speakZh("先描第" + (cur + 1) + "笔，"
+          + glyph.strokes[cur][0]);
+        return;
+      }
+      judgeAttempt(true);
     });
     $("tracePrev").addEventListener("click", function(){
       if(idx > 0) renderTrace(subject, idx - 1);
     });
     $("traceNext").addEventListener("click", function(){
       if(idx < glyphs.length - 1) renderTrace(subject, idx + 1);
-      else renderHome();
+      else{
+        accrueLearningTime();
+        traceLearningActive = false;
+        traceSessionKey = "";
+        renderHome();
+      }
     });
     $("traceHome").addEventListener("click", function(){
+      accrueLearningTime();
+      traceLearningActive = false;
       traceSessionKey = "";
       renderHome();
     });
@@ -11397,21 +11764,17 @@
         return;
       }
       /* keep the ink already traced across a resize/rotate */
-      var keep = document.createElement("canvas");
-      keep.width = canvas.width; keep.height = canvas.height;
-      if(keep.width && keep.height)
-        keep.getContext("2d").drawImage(canvas, 0, 0);
       fitCanvas();
-      if(keep.width && keep.height)
-        ctx.drawImage(keep, 0, 0, canvas.width, canvas.height);
+      redrawInk();
     });
     paintStrokes();
-    feedback("第 1 笔：" + glyph.strokes[0][0]
-      + "，从绿色圆点开始描。也可以先点“看笔顺”。");
-    speakZh(name + "，一共" + glyph.strokes.length
-      + "笔。先看笔顺，或者跟着描红！");
+    feedback("👀 先看 Sunny 写一遍：" + name + "，一共 "
+      + glyph.strokes.length + " 笔。");
+    /* every glyph starts with the system writing it once */
+    autoTimer = setTimeout(watchStrokes, 350);
   }
   function renderHome(){
+    accrueLearningTime(); accrueAppUsage();
     parentPageOpen = false;
     flushDoneNow(); /* quit point: cap syncs now */
     state.repeatMult = 1; state.repeatCount = 0;
@@ -11457,6 +11820,7 @@
      the app opens, where login lands, and where the pinned
      Home button returns to from anywhere. */
   function renderStartPage(){
+    accrueLearningTime(); accrueAppUsage();
     parentPageOpen = false;
     flushDoneNow(); /* quit point: cap syncs now */
     /* first page: four tiles expanded; the fold bars only appear
@@ -13221,6 +13585,7 @@
     paintSubjectChrome();
   }
   function setSubject(subject){
+    accrueLearningTime();
     if(subject === "books"){ subject = "chinese"; chineseTrack = "books"; }
     if(subject === "games"){ subject = "relax"; relaxTrack = "games"; }
     if(subject === "cartoons"){ subject = "relax"; relaxTrack = "cartoons"; }
@@ -13380,7 +13745,10 @@
     var subj = subject
       || (typeof zhSession !== "undefined" && zhSession
         ? zhSession.subject : state.subject);
-    var pool = subj === "chinese" ? CHINESE_PRAISE : MATH_PRAISE;
+    var pool = subj === "chinese" ? CHINESE_PRAISE
+      : subj === "math" ? MATH_PRAISE
+      : ["答对啦", "太棒了", "真聪明", "完全正确",
+         "好厉害", "就是它", "好样的"];
     lastZhPraise = pickFresh(pool, lastZhPraise);
     return lastZhPraise;
   }
@@ -13538,19 +13906,20 @@
      still possible). The test account is unlimited. */
   var usageTimer = null, usageWarned5 = false, usageLocked = false;
   /* continuous-learning rest prompt （连续学习1小时提示休息）:
-     actual lesson seconds only (the same口径 as the balance
-     statistics; home/start/finish browsing, the picker, 娱乐
-     and the parent page count as rest). 55 minutes heads-up
-     banner, 60 minutes a rest card with 休息一下 / 再学15分钟.
-     Five minutes of rest (or the tab hidden / device asleep
-     for over five minutes) resets the continuous count. It is
-     a prompt, not a lock — the daily cap above still locks.
-     The test account is exempt, like the daily cap. */
+     real learning seconds only (the same口径 as the balance
+     statistics; home/start/finish browsing, the picker, 娱乐，
+     the sheet and the parent page count as rest, and hidden /
+     locked / sleep time counts as neither). 55 minutes
+     heads-up banner, 60 minutes a rest card with 休息一下 /
+     再学15分钟. Five minutes of rest (or away / asleep for
+     over five minutes) resets the continuous count. It is a
+     prompt, not a lock — the daily App cap still locks. The
+     test account is exempt, like the daily cap. */
   var contLearnSec = 0, contRestSec = 0, restPromptAt = 60 * 60;
-  var restWarned = false, lastUsageTick = 0, restBannerTimer = null;
+  var restWarned = false, restBannerTimer = null;
   function hideRestCard(){
     var el = document.getElementById("restCard");
-    if(el) el.remove();
+    if(el){ accrueLearningTime(); el.remove(); accrueLearningTime(); }
   }
   function paintRestBanner(text){
     var el = document.getElementById("restBanner");
@@ -13569,6 +13938,7 @@
   }
   function showRestCard(){
     if(document.getElementById("restCard")) return;
+    accrueLearningTime();
     var mins = Math.floor(contLearnSec / 60);
     var el = document.createElement("div");
     el.id = "restCard";
@@ -13585,6 +13955,7 @@
       + '<button type="button" class="btn big" '
       + 'id="restLaterBtn">再学15分钟</button></div>';
     document.body.appendChild(el);
+    accrueLearningTime(); /* rest-card time is not learning */
     var b = document.getElementById("restBanner");
     if(b) b.remove();
     speakZh("休息一下啦！已经连续学习" + mins
@@ -13619,13 +13990,15 @@
       document.body.appendChild(el);
     }
     el.textContent = "⏰ 今天还能用 "
-      + fmtHoursMin(appLimitSecToday() - appUsedSecToday())
+      + fmtStudyDuration(appLimitSecToday() - appUsedSecToday())
       + "，快到休息时间啦";
   }
   function renderUsageLock(){
     if(usageLocked && document.getElementById("usageLockPanel"))
       return;
+    accrueLearningTime(); accrueAppUsage();
     usageLocked = true;
+    accrueLearningTime(); accrueAppUsage();
     clearFlow(); cancelSpeech(); releaseMic(); relaxCleanup();
     bookSession = null;
     setPhase("home");
@@ -13643,7 +14016,7 @@
       + '<span class="trophy" aria-hidden="true">🌙</span>'
       + "<h2>休息时间到啦</h2>"
       + '<p class="sub">今天（' + (isWeekendToday() ? "休息日" : "工作日")
-      + "）已经用了 <b>" + fmtHoursMin(appUsedSecToday())
+      + "）已经用了 <b>" + fmtStudyDuration(appUsedSecToday())
       + "</b>，到了每天 <b>" + limitH + " 小时</b>的上限。</p>"
       + '<p class="sub">放下平板，去活动活动、看看远处，'
       + "眼睛休息好，明天再来学习吧！🌳</p>"
@@ -13657,69 +14030,60 @@
       logout();
     });
   }
-  var usageLastTickAt = 0, usageSaveAt = 0, usageRemainderMs = 0;
+  /* App-usage clock: foreground time for the daily cap only.
+     Unlike real learning time it includes browsing, the sheet,
+     the parent page and relax — and is labelled App使用, never
+     学习时长. Same timestamp-segment accounting: hidden /
+     locked / sleep gaps credit nothing. */
+  var appClock = {at:0, active:false, user:"", date:""};
+  function accrueAppUsage(now){
+    now = now || Date.now();
+    var seg = appClock, credited = 0;
+    if(seg.at && seg.active){
+      var elapsed = now - seg.at;
+      if(elapsed > 0 && elapsed <= 10000 && seg.user
+          && seg.user !== "test" && auth
+          && String(auth.username).toLowerCase() === seg.user
+          && typeof starDays !== "undefined" && starDays){
+        credited = elapsed / 1000;
+        var key = "__app_used_" + seg.date + "__";
+        starDays[key] = (starDays[key] || 0) + credited;
+      }
+    }
+    appClock = {at:now,
+      active:!!auth && !authExpired && !document.hidden
+        && !isTestAccount() && !usageLocked,
+      user:auth ? String(auth.username).toLowerCase() : "",
+      date:todayKey()};
+    return credited;
+  }
+  var usageSaveAt = 0, usageCloudSaveAt = 0;
   function startUsageTimer(){
     if(usageTimer) return;
+    accrueLearningTime(); accrueAppUsage();
     usageTimer = setInterval(function(){
-      var nowTick = Date.now();
-      /* count real elapsed seconds, not timer ticks: a busy
-         tablet or a throttled interval used to under-count
-         lesson time (and app time) second by second */
-      /* accumulate the fractional remainder instead of rounding
-         every tick: a 1.4s-throttled interval used to count 1s
-         forever (and 0.6s ticks counted 1s), so lesson/app time
-         drifted away from real elapsed time */
-      var elapsedMs = usageLastTickAt
-        ? (nowTick - usageLastTickAt) : 1000;
-      usageLastTickAt = nowTick;
-      if(elapsedMs > 10000) elapsedMs = 10000; /* sleep/hidden gap */
-      if(elapsedMs < 0) elapsedMs = 0;
-      usageRemainderMs += elapsedMs;
-      var deltaSec = Math.floor(usageRemainderMs / 1000);
-      usageRemainderMs -= deltaSec * 1000;
-      if(deltaSec < 1) return; /* remainder carries to next tick */
+      var now = Date.now();
+      /* real elapsed time by timestamp segment, credited to
+         whatever was actually open during it (see
+         accrueLearningTime / accrueAppUsage) */
+      var learn = accrueLearningTime(now);
+      var appSec = accrueAppUsage(now);
       if(!auth || authExpired || document.hidden) return;
+      if(usageLocked && !appLimitReached()){
+        /* a new day started while the lock screen was up */
+        usageLocked = false;
+        accrueLearningTime(); accrueAppUsage();
+        renderStartPage();
+        return;
+      }
       if(appLimitReached()){
         if(!usageLocked) renderUsageLock();
         return;
       }
-      /* actual course duration, for the balance statistics
-         and the finish-screen minutes only — never stars.
-         A second counts while a lesson of a learning subject
-         is actually open (not home/start/done/relax, not the
-         parent page); no idle judgement. The test account's
-         run still times itself for the finish display, but
-         its seconds stay out of the weekly statistics. */
-      var lessonSecond = tickLessonTime(deltaSec);
-      if(isTestAccount()) return;
-      if(usageLocked){
-        /* a new day started while the lock screen was up */
-        usageLocked = false;
-        renderStartPage();
-        return;
-      }
-      /* balanced development + continuous-learning rest: tick
-         this subject's weekly learning seconds and the
-         continuous count (see the rest-prompt block above) */
-      var nowMs = Date.now();
-      if(lastUsageTick && nowMs - lastUsageTick > 5 * 60 * 1000){
-        contLearnSec = 0; contRestSec = 0;
-        restPromptAt = 60 * 60; restWarned = false;
-        hideRestCard();
-      }
-      lastUsageTick = nowMs;
-      var bcode = balanceCode(state.subject);
-      /* one口径 for 学习时长 everywhere: seconds actually
-         inside a lesson (tickLessonTime). Browsing a subject
-         home / start / finish screen is not learning time —
-         it used to inflate the continuous-learning count
-         while the balance statistics (correctly) ignored it,
-         so the two time displays contradicted each other. */
-      var learning = !!lessonSecond;
-      if(learning){
-        var tk = balanceKey("t", bcode);
-        starDays[tk] = (starDays[tk] || 0) + deltaSec;
-        contLearnSec += deltaSec; contRestSec = 0;
+      /* continuous real learning time: 55-minute heads-up,
+         60-minute rest card; rest / relax / browsing for five
+         minutes resets it (in accrueLearningTime) */
+      if(!isTestAccount()){
         if(contLearnSec >= 55 * 60 && !restWarned){
           restWarned = true;
           paintRestBanner("🌳 已经连续学习55分钟啦，"
@@ -13728,21 +14092,17 @@
             + "再学五分钟就休息一下，看看远处吧！", 0.92);
         }
         if(contLearnSec >= restPromptAt) showRestCard();
-      }else{
-        contRestSec += deltaSec;
-        if(contRestSec >= 5 * 60){
-          contLearnSec = 0; restPromptAt = 60 * 60;
-          restWarned = false;
+      }
+      if((learn.sec > 0 || appSec > 0)
+          && now - usageSaveAt >= 10000){
+        usageSaveAt = now;
+        writeStarCache(); /* real seconds survive a close */
+        if(now - usageCloudSaveAt >= 30000){
+          usageCloudSaveAt = now;
+          saveStars();
         }
       }
-      var key = "__app_used_" + todayKey() + "__";
-      starDays[key] = (starDays[key] || 0) + deltaSec;
-      if(nowTick - usageSaveAt >= 10000){
-        usageSaveAt = nowTick;
-        writeStarCache(); /* lesson seconds survive a close */
-        if(starDays[key] % 30 < deltaSec) saveStars();
-      }
-      var left = appLimitSecToday() - starDays[key];
+      var left = appLimitSecToday() - appUsedSecToday();
       if(left <= 30 * 60) paintUsageBanner();
       if(left <= 5 * 60 && left > 0 && !usageWarned5){
         usageWarned5 = true;
@@ -13750,7 +14110,7 @@
           + "做完这一题就准备休息吧！", 0.92);
       }
       if(left <= 0) renderUsageLock();
-    }, 1000);
+    }, 250);
   }
 
   /* ---------- relax module （放松） ----------
@@ -14056,7 +14416,7 @@
     if(gift.active && gift.leftSec > 0)
       line = "🎉 本周工作日星星已达标！周末赠送的 <b>2 小时</b>"
         + "放松时间正在使用，还剩 <b>"
-        + fmtHoursMin(gift.leftSec)
+        + fmtStudyDuration(gift.leftSec)
         + "</b>（周六+周日共2小时，周日晚过期，不累计到下周；"
         + "先用赠送时长，再用兑换的）。";
     else if(gift.active)
@@ -14084,8 +14444,8 @@
       + '<div class="book-progress-fill" style="width:' + pct
       + '%"></div></div>'
       + '<p class="redeem-line">' + line + "</p>"
-      + '<p class="redeem-line">⏰ 今日已使用 <b>'
-      + fmtHoursMin(appUsedSecToday()) + "</b> / 上限 <b>"
+      + '<p class="redeem-line">⏰ 今日App使用 <b>'
+      + fmtStudyDuration(appUsedSecToday()) + "</b> / 上限 <b>"
       + (isWeekendToday() ? "4" : "3") + " 小时</b>（"
       + (isWeekendToday() ? "休息日" : "工作日")
       + "），到时锁定提示休息，明天重新计时。</p></div>";
@@ -14352,13 +14712,17 @@
       $("parentDebug").hidden ? "false" : "true");
   }
   function openSheet(){
+    accrueLearningTime();
     sheetOpen = true; paintSheet();
+    accrueLearningTime(); /* sheet time is not learning time */
     $("sheetBackdrop").hidden = false;
     $("moreBtn").setAttribute("aria-expanded", "true");
     $("sheetClose").focus();
   }
   function closeSheet(){
+    accrueLearningTime();
     sheetOpen = false;
+    accrueLearningTime();
     $("sheetBackdrop").hidden = true;
     $("moreBtn").setAttribute("aria-expanded", "false");
     $("moreBtn").focus();
@@ -14901,6 +15265,7 @@
     get lessonDiff(){return lessonDiff},set lessonDiff(v){lessonDiff=v},
     get lessonDone(){return lessonDone},set lessonDone(v){lessonDone=v},
     get lessonMinutes(){return lessonMinutes},set lessonMinutes(v){lessonMinutes=v},
+    get lessonDurationText(){return lessonDurationText},set lessonDurationText(v){lessonDurationText=v},
     get lessonLabel(){return lessonLabel},set lessonLabel(v){lessonLabel=v},
     get listenBarHTML(){return listenBarHTML},set listenBarHTML(v){listenBarHTML=v},
     get listening(){return listening},set listening(v){listening=v},
