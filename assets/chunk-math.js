@@ -393,12 +393,20 @@
     var offsets = [1, -1, 2, -2, 10, -10, 3, -3, 5, -5, 20, -20,
       100, -100, 4, -4, 6, -6, 9, -9, 11, -11, 30, -30];
     if(spread) offsets = spread.concat(offsets);
+    /* distractors stay plausible for the answer's size:
+       8-4 must not offer 104 and counting 5 birds must not
+       offer 9 (checklist 2026-12-31). Small answers only get
+       near misses; the cap grows with the answer. */
+    var maxOff = Math.max(3, Math.ceil(answer / 2));
+    var maxVal = Math.max(10, answer * 2);
     shuffle(offsets).forEach(function(off){
       if(out.length >= 4) return;
+      if(Math.abs(off) > maxOff) return;
       var v = answer + off;
-      if(v >= 0 && !set[v]){ set[v] = 1; out.push(v); }
+      if(v >= 0 && v <= maxVal && !set[v]){
+        set[v] = 1; out.push(v); }
     });
-    var extra = answer + 7;
+    var extra = answer + 1;
     while(out.length < 4){
       if(!set[extra]){ set[extra] = 1; out.push(extra); }
       extra += 3;
@@ -2551,6 +2559,14 @@
         return Math.random() < 0.5 ? genAddQ(r, d) : genSubQ(r, d);
       }]];
     var avail = pools.filter(function(p){ return p[0] !== exclude; });
+    /* 数一数比多少 comes before addition/subtraction is
+       taught: its interspersed questions must not be word
+       problems or oral arithmetic (checklist 2026-12-31:
+       第二题是减法应用题，与课题不符） */
+    if(exclude === "compare")
+      avail = avail.filter(function(p){
+        return p[0] === "shape" || p[0] === "pattern";
+      });
     return pickOne(avail)[1](R, diff, grade);
   };
 
