@@ -41,17 +41,166 @@
     {id:"tictactoe", cat:"board", ico:"❌", title:"井字棋", sub:"人机/双人，三子连线"},
     {id:"flight", cat:"board", ico:"✈️", title:"飞行棋", sub:"人机/双人，掷骰子飞行"}
   ];
-  openRelaxGame = function openRelaxGame(id){
+
+  /* ---------- 游戏记录保存 (sean, 2026-12-31) ----------
+     默认保留每个游戏的记录：玩的过程中自动保存（状态变化
+     后约 0.3 秒、每 2 秒兜底检查、切后台/关页面/放松时间
+     到期锁定/每日时长到上限之前都会先保存），异常退出
+     （刷新、崩溃、没电）后重新打开同一个游戏就恢复上次
+     局面接着玩。每个游戏在 box.__sunnySave 里给出自己的
+     状态，init 函数第二个参数收到上次保存的状态（没有则
+     null）。记录按账号分开存在本机 localStorage（和星星
+     缓存、完成标记同一套本机存储），互不串号。游戏页有
+     「保存记录」「重置记录」按钮：保存是手动立即存，
+     重置是清掉这局记录重新开始（点两次确认，防误触）。
+     没动过的全新一局不写记录，避免游戏列表里到处是
+     「有上次记录」。 */
+  var GAME_SAVE_PREFIX = "sunny-game-save-v1:";
+  var activeGameSave = null;
+  function gameSaveKey(id){
+    var user = (typeof auth !== "undefined" && auth && auth.username)
+      ? String(auth.username).toLowerCase() : "guest";
+    return GAME_SAVE_PREFIX + user + ":" + id;
+  }
+  function readGameSave(id){
+    try{
+      var raw = window.localStorage.getItem(gameSaveKey(id));
+      if(!raw) return null;
+      var rec = JSON.parse(raw);
+      if(rec && rec.v === 1 && rec.state
+          && typeof rec.state === "object") return rec;
+    }catch(e){}
+    return null;
+  }
+  function writeGameSave(id, state){
+    try{
+      window.localStorage.setItem(gameSaveKey(id), JSON.stringify(
+        {v:1, savedAt:Date.now(), state:state}));
+      return true;
+    }catch(e){ return false; }
+  }
+  function clearGameSave(id){
+    try{ window.localStorage.removeItem(gameSaveKey(id)); }
+    catch(e){}
+  }
+  function gameSaveTimeText(ts){
+    var d = new Date(ts || Date.now());
+    function p2(n){ return (n < 10 ? "0" : "") + n; }
+    return p2(d.getHours()) + ":" + p2(d.getMinutes())
+      + ":" + p2(d.getSeconds());
+  }
+  function paintGameSaveStatus(text){
+    var el = document.getElementById("gameSaveStatus");
+    if(el) el.textContent = text;
+  }
+  function startGameSaveSession(id, box, hadSave, savedJson){
+    /* 恢复的记录先记为已保存状态：没动过就不重写，
+       「已恢复上次记录」提示也不会被自动保存文案冲掉 */
+    var lastJson = savedJson || null;
+    var initialJson = savedJson || null;
+    var timer = null, observer = null, debounce = null;
+    var disposed = false;
+    function snapshot(){
+      try{
+        if(box.__sunnySave) return box.__sunnySave();
+      }catch(e){}
+      return null;
+    }
+    function save(force, manual){
+      if(disposed) return false;
+      var st = snapshot();
+      if(!st || typeof st !== "object") return false;
+      var json;
+      try{ json = JSON.stringify(st); }catch(e){ return false; }
+      if(initialJson === null) initialJson = json;
+      if(!force && json === lastJson) return false;
+      if(!force && !hadSave && json === initialJson) return false;
+      if(writeGameSave(id, st)){
+        lastJson = json;
+        hadSave = true;
+        paintGameSaveStatus(manual
+          ? "✅ 已保存记录 " + gameSaveTimeText(Date.now())
+            + "，下次打开接着玩"
+          : "💾 已自动保存 " + gameSaveTimeText(Date.now()));
+        return true;
+      }
+      paintGameSaveStatus("⚠️ 保存失败（本机存储空间不足），"
+        + "请清理后再点「保存记录」");
+      return false;
+    }
+    function schedule(){
+      if(disposed) return;
+      if(debounce) clearTimeout(debounce);
+      debounce = setTimeout(function(){
+        debounce = null; save(false);
+      }, 300);
+    }
+    if(window.MutationObserver){
+      observer = new MutationObserver(schedule);
+      observer.observe(box, {childList:true, subtree:true,
+        attributes:true, characterData:true});
+    }
+    box.addEventListener("click", schedule);
+    box.addEventListener("pointerup", schedule);
+    box.addEventListener("keyup", schedule);
+    timer = setInterval(function(){ save(false); }, 2000);
+    var session = {
+      save: save,
+      dispose: function(saveFirst){
+        if(disposed) return;
+        if(saveFirst) save(false);
+        disposed = true;
+        if(timer) clearInterval(timer);
+        if(debounce) clearTimeout(debounce);
+        if(observer) observer.disconnect();
+        box.removeEventListener("click", schedule);
+        box.removeEventListener("pointerup", schedule);
+        box.removeEventListener("keyup", schedule);
+        if(activeGameSave === session) activeGameSave = null;
+      }
+    };
+    activeGameSave = session;
+    return session;
+  }
+  /* 异常退出兜底：切后台、关页面、刷新前先保存当前记录
+     （只保存不销毁会话，从后台回来还能继续自动保存） */
+  if(!window.__sunnyGameSaveHooked){
+    window.__sunnyGameSaveHooked = true;
+    var flushGameSave = function(){
+      if(activeGameSave) activeGameSave.save(false);
+    };
+    window.addEventListener("pagehide", flushGameSave);
+    window.addEventListener("beforeunload", flushGameSave);
+    document.addEventListener("visibilitychange", function(){
+      if(document.hidden) flushGameSave();
+    });
+  }
+  /* 核心层 relaxCleanup 在拆游戏之前调用：先保存再清理，
+     所以放松时间到期、每日时长到上限、回游戏列表、
+     切换账号都不会把这局记录弄丢 */
+  window.SunnyGameSaveFlush = function(){
+    if(activeGameSave) activeGameSave.dispose(true);
+  };
+  window.SunnyGameSave = {
+    exists: function(id){ return !!readGameSave(id); },
+    read: readGameSave,
+    clear: clearGameSave
+  };
+
+  openRelaxGame = function openRelaxGame(id, opts){
     if(relaxRemainingSec() <= 0){ lockRelax(); return; }
     var game = null;
     RELAX_GAMES.forEach(function(g){ if(g.id === id) game = g; });
     if(!game) return;
+    var saved = (opts && opts.fresh) ? null : readGameSave(id);
     clearFlow(); cancelSpeech(); relaxCleanup();
     setPhase("home");
     setScene("home");
     paintSubjectChrome();
-    setBubble(game.title + " " + game.ico, game.sub + "！");
-    speakZh(game.title + "！" + game.sub + "！", 0.95);
+    setBubble(game.title + " " + game.ico,
+      game.sub + "！" + (saved ? "已恢复上次记录，接着玩！" : ""));
+    speakZh(game.title + "！" + game.sub + "！"
+      + (saved ? "已恢复上次的记录，接着玩！" : ""), 0.95);
     main.innerHTML =
       '<section class="panel relax-game" aria-label="' + game.title + '">'
       + '<div class="q-head"><span class="stage-tag">' + game.ico + " "
@@ -61,68 +210,144 @@
       + "</span></span>"
       + '<button type="button" class="btn" id="relaxBackBtn">'
       + "⬅ 回游戏</button></div>"
+      + '<div class="game-save-row">'
+      + '<button type="button" class="btn green" id="gameSaveBtn">'
+      + "💾 保存记录</button>"
+      + '<button type="button" class="btn" id="gameResetBtn">'
+      + "🗑️ 重置记录</button>"
+      + '<span id="gameSaveStatus" role="status">'
+      + (saved
+          ? "▶ 已恢复上次记录（保存于 "
+            + gameSaveTimeText(saved.savedAt) + "），接着玩吧！"
+          : "💾 记录会自动保存，异常退出或时间到也不会丢")
+      + "</span></div>"
       + '<div id="relaxGameBox"></div></section>';
     $("relaxBackBtn").addEventListener("click", function(){
       ding(); renderRelaxHome();
     });
     var box = $("relaxGameBox");
-    if(id === "memory") relaxGameCleanup = initMemoryGame(box);
-    else if(id === "whack") relaxGameCleanup = initWhackGame(box);
-    else if(id === "draw") relaxGameCleanup = initDrawGame(box);
-    else if(id === "snake") relaxGameCleanup = initSnakeGame(box);
-    else if(id === "g2048") relaxGameCleanup = init2048Game(box);
-    else if(id === "blocks") relaxGameCleanup = initBlocksGame(box);
-    else if(id === "bubble") relaxGameCleanup = initBubbleGame(box);
-    else if(id === "puzzle") relaxGameCleanup = initPuzzleGame(box);
-    else if(id === "color") relaxGameCleanup = initColorGame(box);
-    else if(id === "rhythm") relaxGameCleanup = initRhythmGame(box);
-    else if(id === "maze") relaxGameCleanup = initMazeGame(box);
-    else if(id === "fish") relaxGameCleanup = initFishGame(box);
-    else if(id === "spot") relaxGameCleanup = initSpotGame(box);
-    else if(id === "hide") relaxGameCleanup = initHideGame(box);
-    else if(id === "catch") relaxGameCleanup = initCatchGame(box);
-    else if(id === "count") relaxGameCleanup = initCountGame(box);
-    else if(id === "listenpick")
-      relaxGameCleanup = initListenPickGame(box);
-    else if(id === "pattern") relaxGameCleanup = initPatternGame(box);
-    else if(id === "letter") relaxGameCleanup = initLetterGame(box);
-    else if(id === "shape") relaxGameCleanup = initShapeGame(box);
-    else if(id === "mathrace")
-      relaxGameCleanup = initMathRaceGame(box);
-    else if(id === "clock") relaxGameCleanup = initClockGame(box);
-    else if(id === "piano") relaxGameCleanup = initPianoGame(box);
-    else if(id === "sticker") relaxGameCleanup = initStickerGame(box);
-    else if(id === "gomoku") relaxGameCleanup = initGomokuGame(box);
-    else if(id === "reversi") relaxGameCleanup = initReversiGame(box);
-    else if(id === "xiangqi") relaxGameCleanup = initXiangqiGame(box);
-    else if(id === "go") relaxGameCleanup = initGoGame(box);
-    else if(id === "tictactoe")
-      relaxGameCleanup = initTicTacToeGame(box);
-    else if(id === "flight") relaxGameCleanup = initFlightGame(box);
+    function attempt(rec){
+      var st = rec ? rec.state : null;
+      box.__sunnySave = null;
+      if(id === "memory") relaxGameCleanup = initMemoryGame(box, st);
+      else if(id === "whack") relaxGameCleanup = initWhackGame(box, st);
+      else if(id === "draw") relaxGameCleanup = initDrawGame(box, st);
+      else if(id === "snake") relaxGameCleanup = initSnakeGame(box, st);
+      else if(id === "g2048") relaxGameCleanup = init2048Game(box, st);
+      else if(id === "blocks") relaxGameCleanup = initBlocksGame(box, st);
+      else if(id === "bubble") relaxGameCleanup = initBubbleGame(box, st);
+      else if(id === "puzzle") relaxGameCleanup = initPuzzleGame(box, st);
+      else if(id === "color") relaxGameCleanup = initColorGame(box, st);
+      else if(id === "rhythm") relaxGameCleanup = initRhythmGame(box, st);
+      else if(id === "maze") relaxGameCleanup = initMazeGame(box, st);
+      else if(id === "fish") relaxGameCleanup = initFishGame(box, st);
+      else if(id === "spot") relaxGameCleanup = initSpotGame(box, st);
+      else if(id === "hide") relaxGameCleanup = initHideGame(box, st);
+      else if(id === "catch") relaxGameCleanup = initCatchGame(box, st);
+      else if(id === "count") relaxGameCleanup = initCountGame(box, st);
+      else if(id === "listenpick")
+        relaxGameCleanup = initListenPickGame(box, st);
+      else if(id === "pattern") relaxGameCleanup = initPatternGame(box, st);
+      else if(id === "letter") relaxGameCleanup = initLetterGame(box, st);
+      else if(id === "shape") relaxGameCleanup = initShapeGame(box, st);
+      else if(id === "mathrace")
+        relaxGameCleanup = initMathRaceGame(box, st);
+      else if(id === "clock") relaxGameCleanup = initClockGame(box, st);
+      else if(id === "piano") relaxGameCleanup = initPianoGame(box, st);
+      else if(id === "sticker") relaxGameCleanup = initStickerGame(box, st);
+      else if(id === "gomoku") relaxGameCleanup = initGomokuGame(box, st);
+      else if(id === "reversi") relaxGameCleanup = initReversiGame(box, st);
+      else if(id === "xiangqi") relaxGameCleanup = initXiangqiGame(box, st);
+      else if(id === "go") relaxGameCleanup = initGoGame(box, st);
+      else if(id === "tictactoe")
+        relaxGameCleanup = initTicTacToeGame(box, st);
+      else if(id === "flight") relaxGameCleanup = initFlightGame(box, st);
+    }
+    try{
+      attempt(saved);
+    }catch(e){
+      /* 记录损坏/不兼容时不许卡住：清掉记录开新局 */
+      if(!saved) throw e;
+      clearGameSave(id);
+      saved = null;
+      try{ relaxCleanup(); }catch(e2){}
+      box = $("relaxGameBox");
+      attempt(null);
+      paintGameSaveStatus("💾 上次记录已损坏，已重新开始，"
+        + "新记录会自动保存");
+    }
+    var session = startGameSaveSession(id, box, !!saved,
+      saved ? JSON.stringify(saved.state) : null);
+    session.save(false); /* 记下初始局面，没动过不写记录 */
+    if(saved) paintGameSaveStatus("▶ 已恢复上次记录（保存于 "
+      + gameSaveTimeText(saved.savedAt) + "），接着玩吧！");
+    $("gameSaveBtn").addEventListener("click", function(){
+      ding();
+      session.save(true, true);
+    });
+    var resetArmed = false, resetTimer = null;
+    $("gameResetBtn").addEventListener("click", function(){
+      var btn = this;
+      if(!resetArmed){
+        resetArmed = true;
+        btn.textContent = "⚠️ 再点一次，清空这局记录";
+        paintGameSaveStatus("重置会清掉这局记录重新开始，"
+          + "再点一次「重置记录」确认");
+        if(resetTimer) clearTimeout(resetTimer);
+        resetTimer = setTimeout(function(){
+          resetArmed = false;
+          btn.textContent = "🗑️ 重置记录";
+        }, 4000);
+        return;
+      }
+      if(resetTimer) clearTimeout(resetTimer);
+      ding();
+      session.dispose(false); /* 重置不保存旧局面 */
+      clearGameSave(id);
+      openRelaxGame(id, {fresh:true});
+    });
     startRelaxTimer();
   };
 
   /* 数一数大挑战： count the pictures (tap each one to mark it),
      then tap the right number; rounds grow from 10 to 20 */
-  initCountGame = function initCountGame(box){
+  initCountGame = function initCountGame(box, saved){
     var round = 0, score = 0, answer = 0, marked = {}, done = false;
+    var thing = "", choices = [], pending = saved || null;
     var THINGS = ["🍎","⭐","🐥","🎈","🍓","🦋","🐠","🌸","🍬","🚗"];
     function setup(){
-      round++; marked = {}; done = false;
-      var maxN = round <= 3 ? 10 : round <= 6 ? 15 : 20;
-      answer = ri(3, maxN);
-      var thing = pickOne(THINGS);
+      if(pending && pending.answer > 0 && !pending.done){
+        round = pending.round || 1;
+        score = pending.score || 0;
+        answer = pending.answer;
+        thing = pending.thing || THINGS[0];
+        choices = pending.choices || [answer];
+        marked = pending.marked || {};
+        done = false;
+        pending = null;
+      }else{
+        if(pending){ /* 上次已答对：接着下一题，分数保留 */
+          round = pending.round || 0;
+          score = pending.score || 0;
+          pending = null;
+        }
+        round++; marked = {}; done = false;
+        var maxN = round <= 3 ? 10 : round <= 6 ? 15 : 20;
+        answer = ri(3, maxN);
+        thing = pickOne(THINGS);
+        choices = [answer];
+        while(choices.length < 4){
+          var c = answer + pickOne([-3,-2,-1,1,2,3]);
+          if(c >= 1 && choices.indexOf(c) < 0) choices.push(c);
+        }
+        /* exactly one correct number, validated like every
+           other choice question */
+        choices = validateChoices(answer, choices)
+          .map(function(c){ return parseInt(c, 10); });
+        choices = shuffle(choices);
+      }
       var cells = [];
       for(var i = 0; i < answer; i++) cells.push(thing);
-      var choices = [answer];
-      while(choices.length < 4){
-        var c = answer + pickOne([-3,-2,-1,1,2,3]);
-        if(c >= 1 && choices.indexOf(c) < 0) choices.push(c);
-      }
-      /* exactly one correct number, validated like every
-         other choice question */
-      choices = validateChoices(answer, choices)
-        .map(function(c){ return parseInt(c, 10); });
       box.innerHTML =
         '<p class="game-status" id="countStatus"></p>'
         + '<div class="count-grid">'
@@ -132,7 +357,7 @@
               + '个">' + e + "</button>";
           }).join("")
         + '</div><div class="teach-quiz-row" style="margin-top:14px">'
-        + shuffle(choices).map(function(c){
+        + choices.map(function(c){
             return '<button type="button" class="teach-quiz-btn"'
               + ' data-count="' + c + '">' + c + "</button>";
           }).join("")
@@ -159,8 +384,17 @@
       $("countAgain").addEventListener("click", function(){
         ding(); setup();
       });
+      Array.prototype.forEach.call(
+        box.querySelectorAll(".count-cell"), function(btn){
+          if(marked[btn.getAttribute("data-i")])
+            btn.classList.add("marked");
+        });
       paint();
     }
+    box.__sunnySave = function(){
+      return {round:round, score:score, answer:answer,
+        thing:thing, choices:choices, marked:marked, done:done};
+    };
     function paint(){
       var el = $("countStatus");
       if(!el || done) return;
@@ -192,8 +426,9 @@
 
   /* 听音选图： Sunny says an English word, tap the matching
      picture; the word is shown after a correct tap */
-  initListenPickGame = function initListenPickGame(box){
+  initListenPickGame = function initListenPickGame(box, saved){
     var round = 0, score = 0, target = null, done = false;
+    var pool = [], pending = saved || null;
     var WORDS = [
       ["apple","🍎"],["banana","🍌"],["cat","🐱"],["dog","🐶"],
       ["bird","🐦"],["fish","🐠"],["rabbit","🐰"],["duck","🦆"],
@@ -206,9 +441,24 @@
       ["monkey","🐵"],["elephant","🐘"],["tiger","🐯"],["frog","🐸"],
       ["butterfly","🦋"],["kite","🪁"],["boat","⛵"],["plane","✈️"]];
     function setup(){
-      round++; done = false;
-      var pool = shuffle(WORDS.slice()).slice(0, 4);
-      target = pickOne(pool);
+      if(pending && pending.pool && pending.pool.length
+          && pending.target && !pending.done){
+        round = pending.round || 1;
+        score = pending.score || 0;
+        pool = pending.pool;
+        target = pending.target;
+        done = false;
+        pending = null;
+      }else{
+        if(pending){
+          round = pending.round || 0;
+          score = pending.score || 0;
+          pending = null;
+        }
+        round++; done = false;
+        pool = shuffle(WORDS.slice()).slice(0, 4);
+        target = pickOne(pool);
+      }
       box.innerHTML =
         '<p class="game-status" id="listenStatus"></p>'
         + '<div class="count-grid listen-grid">'
@@ -259,33 +509,49 @@
         say();
       }
     }
+    box.__sunnySave = function(){
+      return {round:round, score:score, pool:pool,
+        target:target, done:done};
+    };
     setup();
     say();
     return function(){};
   };
 
   /* 找不同： two emoji scenes, tap the 3 cells that differ */
-  initSpotGame = function initSpotGame(box){
+  initSpotGame = function initSpotGame(box, saved){
     var round = 0, found = {}, wrong = 0, diffs = [];
+    var left = [], right = [], pending = saved || null;
     var THEMES = [
       ["🍎","🍐","🍊","🍋","🍉","🍇","🍓","🍒","🍑","🥭","🍍","🥝","🍅","🥕","🌽","🍄"],
       ["🐶","🐱","🐰","🦊","🐼","🐨","🐯","🦁","🐸","🐵","🐷","🐮","🐔","🦆","🐢","🐠"],
       ["🌸","🌼","🌻","🌷","🌹","🌺","🍀","🌿","🍁","🌲","🌳","🌴","🌵","🍄","🌰","🍂"],
       ["🚗","🚌","🚲","✈️","🚂","⛵","🚀","🎈","🪁","⚽","🏀","🎾","🎸","🎺","🥁","🎨"]];
     function setup(){
-      round++;
-      found = {}; wrong = 0;
-      var pool = shuffle(pickOne(THEMES).slice());
-      var left = pool.slice(0, 16);
-      var right = left.slice();
-      diffs = shuffle([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15])
-        .slice(0, 3);
-      diffs.forEach(function(i){
-        var alt = pickOne(pool.slice(16).concat(
-          ["⭐","🌙","❤️","🔔","🎁","🍬"]));
-        if(alt === right[i]) alt = "⭐";
-        right[i] = alt;
-      });
+      if(pending && pending.left && pending.left.length === 16
+          && pending.right && pending.right.length === 16){
+        round = pending.round || 1;
+        left = pending.left; right = pending.right;
+        diffs = pending.diffs || [];
+        found = pending.found || {};
+        wrong = pending.wrong || 0;
+        pending = null;
+      }else{
+        pending = null;
+        round++;
+        found = {}; wrong = 0;
+        var pool = shuffle(pickOne(THEMES).slice());
+        left = pool.slice(0, 16);
+        right = left.slice();
+        diffs = shuffle([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15])
+          .slice(0, 3);
+        diffs.forEach(function(i){
+          var alt = pickOne(pool.slice(16).concat(
+            ["⭐","🌙","❤️","🔔","🎁","🍬"]));
+          if(alt === right[i]) alt = "⭐";
+          right[i] = alt;
+        });
+      }
       function gridHTML(cells, side){
         return '<div class="spot-grid" role="group" aria-label="'
           + (side === "L" ? "左图" : "右图") + '">'
@@ -311,8 +577,17 @@
       $("spotAgain").addEventListener("click", function(){
         ding(); setup();
       });
+      Object.keys(found).forEach(function(i){
+        Array.prototype.forEach.call(
+          box.querySelectorAll('.spot-cell[data-i="' + i + '"]'),
+          function(c){ c.classList.add("found"); });
+      });
       paint();
     }
+    box.__sunnySave = function(){
+      return {round:round, left:left, right:right,
+        diffs:diffs, found:found, wrong:wrong};
+    };
     function paint(){
       var el = $("spotStatus");
       if(!el) return;
@@ -350,11 +625,26 @@
 
   /* Sunny躲猫猫： guess the bush, Sunny hints direction and
      warmer/colder after every tap */
-  initHideGame = function initHideGame(box){
+  initHideGame = function initHideGame(box, saved){
     var round = 0, hidden = 0, tries = 0, lastDist = null, done = false;
+    var guessed = [], pending = saved || null;
     function setup(){
-      round++; tries = 0; lastDist = null; done = false;
-      hidden = ri(0, 11);
+      if(pending && typeof pending.hidden === "number"
+          && !pending.done){
+        round = pending.round || 1;
+        hidden = pending.hidden;
+        tries = pending.tries || 0;
+        lastDist = (pending.lastDist === undefined
+          ? null : pending.lastDist);
+        guessed = pending.guessed || [];
+        done = false;
+        pending = null;
+      }else{
+        if(pending){ round = pending.round || 0; pending = null; }
+        round++; tries = 0; lastDist = null; done = false;
+        guessed = [];
+        hidden = ri(0, 11);
+      }
       box.innerHTML =
         '<p class="game-status" id="hideStatus"></p>'
         + '<div class="hide-grid">'
@@ -373,8 +663,19 @@
       $("hideAgain").addEventListener("click", function(){
         ding(); setup();
       });
-      paint("🦉 Sunny躲进草丛啦！点一点，猜猜它在哪儿？");
+      guessed.forEach(function(i){
+        var btn = box.querySelector(
+          '.hide-bush[data-i="' + i + '"]');
+        if(btn){ btn.disabled = true; btn.textContent = "🍃"; }
+      });
+      paint(tries
+        ? "🦉 接着猜！Sunny还躲在草丛里（已猜 " + tries + " 次）"
+        : "🦉 Sunny躲进草丛啦！点一点，猜猜它在哪儿？");
     }
+    box.__sunnySave = function(){
+      return {round:round, hidden:hidden, tries:tries,
+        lastDist:lastDist, guessed:guessed, done:done};
+    };
     function paint(msg){
       var el = $("hideStatus");
       if(el) el.textContent = msg;
@@ -395,6 +696,7 @@
       }
       btn.disabled = true;
       btn.textContent = "🍃";
+      guessed.push(i);
       sillySound();
       var hx = hidden % 4, hy = Math.floor(hidden / 4);
       var gx = i % 4, gy = Math.floor(i / 4);
@@ -417,12 +719,23 @@
 
   /* 接星星： slide the basket (drag or tap left/right) to catch
      falling stars; moons are worth 3, clouds cost 1 */
-  initCatchGame = function initCatchGame(box){
+  initCatchGame = function initCatchGame(box, saved){
     var score = 0, timeLeft = 45, playing = true;
     var basketX = 50, items = [], timer = null, tick = 0;
+    var pending = saved || null;
     function setup(){
-      score = 0; timeLeft = 45; playing = true;
-      basketX = 50; items = []; tick = 0;
+      if(pending && typeof pending.score === "number"){
+        score = pending.score;
+        timeLeft = Math.max(0, pending.timeLeft || 0);
+        basketX = pending.basketX || 50;
+        playing = !!pending.playing && timeLeft > 0;
+        pending = null;
+      }else{
+        pending = null;
+        score = 0; timeLeft = 45; playing = true;
+        basketX = 50;
+      }
+      items = []; tick = 0;
       box.innerHTML =
         '<p class="game-status" id="catchStatus"></p>'
         + '<div class="catch-area" id="catchArea">'
@@ -458,8 +771,12 @@
       });
       paintBasket();
       paint();
-      timer = setInterval(step, 50);
+      if(playing) timer = setInterval(step, 50);
     }
+    box.__sunnySave = function(){
+      return {score:score, timeLeft:timeLeft,
+        basketX:Math.round(basketX), playing:playing};
+    };
     function paintBasket(){
       var b = $("catchBasket");
       if(b) b.style.left = basketX + "%";
@@ -526,12 +843,53 @@
   };
 
 
-  initMemoryGame = function initMemoryGame(box){
+  initMemoryGame = function initMemoryGame(box, saved){
     var emojis = ["🍎", "🐶", "🌻", "🚗", "🐱", "🍓"];
     var cards, open, matched, moves, lock;
+    var matchedSet = {}, pending = saved || null;
     function setup(){
+      if(pending && pending.cards
+          && pending.cards.length === emojis.length * 2){
+        cards = pending.cards;
+        matchedSet = pending.matchedSet || {};
+        matched = Object.keys(matchedSet).length / 2;
+        moves = pending.moves || 0;
+        open = [];
+        lock = false;
+        var openIdx = pending.openIdx || [];
+        pending = null;
+        renderBoard();
+        openIdx.forEach(function(i){
+          if(matchedSet[i]) return;
+          var btn = box.querySelector(
+            '.memory-card[data-i="' + i + '"]');
+          if(btn && open.length < 1){
+            btn.classList.add("flipped");
+            btn.querySelector(".mem-face").textContent = cards[i];
+            open.push({i:i, btn:btn});
+          }
+        });
+        paintStatus();
+        return;
+      }
+      pending = null;
       cards = shuffle(emojis.concat(emojis));
+      matchedSet = {};
       open = []; matched = 0; moves = 0; lock = false;
+      renderBoard();
+    }
+    function paintStatus(){
+      var el = $("memStatus");
+      if(!el) return;
+      el.textContent = matched >= emojis.length
+        ? "🎉 全部找到啦！一共翻了 " + moves + " 次！"
+        : matched > 0
+          ? "找到 " + matched + " 对！还剩 "
+            + (emojis.length - matched) + " 对（翻了 "
+            + moves + " 次）"
+          : "翻开两张一样的牌！";
+    }
+    function renderBoard(){
       box.innerHTML =
         '<p class="game-status" id="memStatus">翻开两张一样的牌！</p>'
         + '<div class="memory-grid">'
@@ -552,7 +910,19 @@
       $("memAgain").addEventListener("click", function(){
         ding(); setup();
       });
+      Object.keys(matchedSet).forEach(function(i){
+        var btn = box.querySelector(
+          '.memory-card[data-i="' + i + '"]');
+        if(btn){
+          btn.classList.add("flipped", "matched");
+          btn.querySelector(".mem-face").textContent = cards[i];
+        }
+      });
     }
+    box.__sunnySave = function(){
+      return {cards:cards, matchedSet:matchedSet, moves:moves,
+        openIdx:open.map(function(o){ return o.i; })};
+    };
     function flip(i, btn){
       if(lock || btn.classList.contains("flipped")
           || btn.classList.contains("matched")) return;
@@ -567,6 +937,8 @@
       if(cards[a.i] === cards[b.i]){
         a.btn.classList.add("matched");
         b.btn.classList.add("matched");
+        matchedSet[a.i] = true;
+        matchedSet[b.i] = true;
         matched++;
         chime();
         $("memStatus").textContent = matched >= emojis.length
@@ -592,10 +964,20 @@
     return function(){};
   };
 
-  initWhackGame = function initWhackGame(box){
+  initWhackGame = function initWhackGame(box, saved){
     var score, timeLeft, moleAt, spawnTimer, tickTimer, playing;
+    var pending = saved || null;
     function setup(){
-      score = 0; timeLeft = 45; moleAt = -1; playing = true;
+      if(pending && typeof pending.score === "number"){
+        score = pending.score;
+        timeLeft = Math.max(0, pending.timeLeft || 0);
+        playing = !!pending.playing && timeLeft > 0;
+        pending = null;
+      }else{
+        pending = null;
+        score = 0; timeLeft = 45; playing = true;
+      }
+      moleAt = -1;
       box.innerHTML =
         '<p class="game-status" id="whackStatus">Sunny冒头就点它！'
         + "得分 0 · 还剩 45 秒</p>"
@@ -617,14 +999,20 @@
       $("whackAgain").addEventListener("click", function(){
         ding(); stop(); setup();
       });
-      spawn();
-      tickTimer = setInterval(function(){
-        if(!playing) return;
-        timeLeft--;
-        paint();
-        if(timeLeft <= 0) finish();
-      }, 1000);
+      paint();
+      if(playing){
+        spawn();
+        tickTimer = setInterval(function(){
+          if(!playing) return;
+          timeLeft--;
+          paint();
+          if(timeLeft <= 0) finish();
+        }, 1000);
+      }
     }
+    box.__sunnySave = function(){
+      return {score:score, timeLeft:timeLeft, playing:playing};
+    };
     function paint(){
       var el = $("whackStatus");
       if(el) el.textContent = playing
@@ -675,7 +1063,7 @@
     return function(){ playing = false; stop(); };
   };
 
-  initDrawGame = function initDrawGame(box){
+  initDrawGame = function initDrawGame(box, saved){
     var colors = ["#25304d", "#ff6b6b", "#ff9f1c", "#ffc93c",
       "#3ecf6f", "#12b5a5", "#4dabf7", "#7c5cff", "#ff8fab"];
     box.innerHTML =
@@ -703,6 +1091,38 @@
     var color = colors[0], sizes = [5, 12, 24], sizeIdx = 1;
     var sizeNames = ["细", "中", "粗"];
     var drawing = false, last = null;
+    var cachedImg = null, imgDirty = true;
+    if(saved && saved.img){
+      cachedImg = saved.img;
+      imgDirty = false;
+      var restoreImg = new Image();
+      restoreImg.onload = function(){
+        ctx2.drawImage(restoreImg, 0, 0,
+          canvas.width, canvas.height);
+      };
+      restoreImg.src = saved.img;
+    }
+    if(saved && saved.color && colors.indexOf(saved.color) > -1){
+      color = saved.color;
+      Array.prototype.forEach.call(
+        box.querySelectorAll(".draw-color"), function(b){
+          b.classList.toggle("on",
+            b.getAttribute("data-color") === color);
+        });
+    }
+    if(saved && typeof saved.sizeIdx === "number"
+        && sizes[saved.sizeIdx]){
+      sizeIdx = saved.sizeIdx;
+      $("drawSize").textContent = "笔粗：" + sizeNames[sizeIdx];
+    }
+    box.__sunnySave = function(){
+      if(imgDirty){
+        try{ cachedImg = canvas.toDataURL("image/png"); }
+        catch(e){ cachedImg = null; }
+        imgDirty = false;
+      }
+      return {img:cachedImg, color:color, sizeIdx:sizeIdx};
+    };
     function pos(ev){
       var r = canvas.getBoundingClientRect();
       return {
@@ -733,7 +1153,10 @@
       ctx2.stroke();
       last = p;
     }
-    function up(){ drawing = false; }
+    function up(){
+      if(drawing) imgDirty = true;
+      drawing = false;
+    }
     canvas.addEventListener("pointerdown", down);
     canvas.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
@@ -755,6 +1178,7 @@
     $("drawClear").addEventListener("click", function(){
       ctx2.fillStyle = "#ffffff";
       ctx2.fillRect(0, 0, canvas.width, canvas.height);
+      imgDirty = true;
       ding();
     });
     $("drawSave").addEventListener("click", function(){
@@ -771,7 +1195,7 @@
     };
   };
 
-  initSnakeGame = function initSnakeGame(box){
+  initSnakeGame = function initSnakeGame(box, saved){
     var N = 18, cell = 20;
     box.innerHTML =
       '<p class="game-status" id="snakeStatus">吃苹果，别撞墙！得分 0</p>'
@@ -863,15 +1287,32 @@
         ArrowLeft:"left", ArrowRight:"right"};
       if(map[ev.key]){ ev.preventDefault(); setDir(map[ev.key]); }
     }
+    var pending = saved || null;
     function setup(){
-      snake = [{x:8, y:9}, {x:7, y:9}, {x:6, y:9}];
-      dir = {x:1, y:0}; nextDir = dir;
-      score = 0; alive = true;
-      placeFood();
+      if(pending && pending.snake && pending.snake.length
+          && pending.food){
+        snake = pending.snake;
+        dir = pending.dir || {x:1, y:0};
+        nextDir = pending.nextDir || dir;
+        food = pending.food;
+        score = pending.score || 0;
+        alive = !!pending.alive;
+        pending = null;
+      }else{
+        pending = null;
+        snake = [{x:8, y:9}, {x:7, y:9}, {x:6, y:9}];
+        dir = {x:1, y:0}; nextDir = dir;
+        score = 0; alive = true;
+        placeFood();
+      }
       draw(); paint();
       if(timer) clearInterval(timer);
       timer = setInterval(step, 170);
     }
+    box.__sunnySave = function(){
+      return {snake:snake, dir:dir, nextDir:nextDir,
+        food:food, score:score, alive:alive};
+    };
     Array.prototype.forEach.call(box.querySelectorAll("[data-dir]"),
       function(btn){
         btn.addEventListener("click", function(){
@@ -892,7 +1333,7 @@
 
 
   /* ----- extra relax games (all in-page, no stars) ----- */
-  init2048Game = function init2048Game(box){
+  init2048Game = function init2048Game(box, saved){
     var ICONS = {2:"🍒", 4:"🍓", 8:"🍎", 16:"🍊", 32:"🍋", 64:"🍇",
       128:"🍉", 256:"🍍", 512:"🥭", 1024:"🍑", 2048:"👑", 4096:"🌈"};
     var COLORS = {2:"#ffe9f3", 4:"#ffc7dd", 8:"#ffb3b3", 16:"#ffd0a3",
@@ -998,12 +1439,28 @@
       }
       render();
     }
+    var pending = saved || null;
     function setup(){
-      grid = [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0];
-      score = 0; over = false; celebrated = {};
-      spawn(); spawn();
+      if(pending && pending.grid && pending.grid.length === 16){
+        grid = pending.grid;
+        score = pending.score || 0;
+        over = !!pending.over;
+        celebrated = pending.celebrated || {};
+        lastSpawn = (typeof pending.lastSpawn === "number"
+          ? pending.lastSpawn : -1);
+        pending = null;
+      }else{
+        pending = null;
+        grid = [0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,0];
+        score = 0; over = false; celebrated = {};
+        spawn(); spawn();
+      }
       render();
     }
+    box.__sunnySave = function(){
+      return {grid:grid, score:score, over:over,
+        celebrated:celebrated, lastSpawn:lastSpawn};
+    };
     Array.prototype.forEach.call(box.querySelectorAll("[data-gdir]"),
       function(btn){
         btn.addEventListener("click", function(){
@@ -1040,7 +1497,7 @@
     };
   };
 
-  initBlocksGame = function initBlocksGame(box){
+  initBlocksGame = function initBlocksGame(box, saved){
     var COLS = 10, ROWS = 16, CELL = 26;
     var SHAPES = [
       {s:[[1,1,1,1]], c:"#4dabf7"},
@@ -1230,18 +1687,35 @@
       }
       draw();
     }
+    var pending = saved || null;
     function setup(){
-      if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
-      board = [];
-      for(var y = 0; y < ROWS; y++)
-        board.push(new Array(COLS).fill(null));
-      score = 0; lines = 0; over = false;
-      nextPiece = randomPiece();
-      spawnPiece();
+      if(timer){ clearTimeout(timer); timer = null; }
+      if(pending && pending.board
+          && pending.board.length === ROWS && pending.piece
+          && pending.nextPiece){
+        board = pending.board;
+        piece = pending.piece;
+        nextPiece = pending.nextPiece;
+        score = pending.score || 0;
+        lines = pending.lines || 0;
+        over = !!pending.over;
+        pending = null;
+      }else{
+        pending = null;
+        board = [];
+        for(var y = 0; y < ROWS; y++)
+          board.push(new Array(COLS).fill(null));
+        score = 0; lines = 0; over = false;
+        nextPiece = randomPiece();
+        spawnPiece();
+      }
       draw();
-      if(timer) clearTimeout(timer);
-      timer = setTimeout(tick, speed());
+      if(!over) timer = setTimeout(tick, speed());
     }
+    box.__sunnySave = function(){
+      return {board:board, piece:piece, nextPiece:nextPiece,
+        score:score, lines:lines, over:over};
+    };
     Array.prototype.forEach.call(box.querySelectorAll("[data-bact]"),
       function(btn){
         btn.addEventListener("click", function(){
@@ -1265,11 +1739,21 @@
   };
 
 
-  initBubbleGame = function initBubbleGame(box){
+  initBubbleGame = function initBubbleGame(box, saved){
     var TREATS = ["🐠", "⭐", "❤️", "🌸", "🦋", "🐚"];
     var score, popped, timeLeft, playing, spawnTimer, tickTimer;
+    var pending = saved || null;
     function setup(){
-      score = 0; popped = 0; timeLeft = 45; playing = true;
+      if(pending && typeof pending.score === "number"){
+        score = pending.score;
+        popped = pending.popped || 0;
+        timeLeft = Math.max(0, pending.timeLeft || 0);
+        playing = !!pending.playing && timeLeft > 0;
+        pending = null;
+      }else{
+        pending = null;
+        score = 0; popped = 0; timeLeft = 45; playing = true;
+      }
       box.innerHTML =
         '<p class="game-status" id="bubbleStatus"></p>'
         + '<div class="bubble-stage" id="bubbleStage" '
@@ -1280,15 +1764,21 @@
         ding(); stop(); setup();
       });
       paint();
-      spawn();
-      spawnTimer = setInterval(spawn, 620);
-      tickTimer = setInterval(function(){
-        if(!playing) return;
-        timeLeft--;
-        paint();
-        if(timeLeft <= 0) finish();
-      }, 1000);
+      if(playing){
+        spawn();
+        spawnTimer = setInterval(spawn, 620);
+        tickTimer = setInterval(function(){
+          if(!playing) return;
+          timeLeft--;
+          paint();
+          if(timeLeft <= 0) finish();
+        }, 1000);
+      }
     }
+    box.__sunnySave = function(){
+      return {score:score, popped:popped,
+        timeLeft:timeLeft, playing:playing};
+    };
     function paint(){
       var el = $("bubbleStatus");
       if(el) el.textContent = playing
@@ -1350,7 +1840,7 @@
      blank. Tap a piece, then tap another to swap them; the
      small preview shows the complete picture. Solved, the
      gaps close so the finished image shows whole. */
-  initPuzzleGame = function initPuzzleGame(box){
+  initPuzzleGame = function initPuzzleGame(box, saved){
     var SCENES = [
       {name:"Sunny的花园", img:"assets/puzzle-owl.jpg"},
       {name:"海底世界", img:"assets/puzzle-sea.jpg"},
@@ -1369,10 +1859,25 @@
       }while(fixed > 1);
       return a;
     }
+    var pending = saved || null;
     function setup(){
+      if(pending && pending.order
+          && (pending.n === 3 || pending.n === 4)
+          && pending.order.length === pending.n * pending.n){
+        sceneIdx = Math.min(SCENES.length - 1,
+          Math.max(0, pending.sceneIdx || 0));
+        n = pending.n;
+        order = pending.order;
+        moves = pending.moves || 0;
+        solved = !!pending.solved;
+        selected = -1;
+        pending = null;
+      }else{
+        pending = null;
+        order = shuffled();
+        selected = -1; moves = 0; solved = false;
+      }
       var scene = SCENES[sceneIdx];
-      order = shuffled();
-      selected = -1; moves = 0; solved = false;
       box.innerHTML =
         '<p class="game-status" id="puzzleStatus"></p>'
         + '<div class="puzzle-wrap"><div class="puzzle-grid" '
@@ -1403,6 +1908,10 @@
       });
       render();
     }
+    box.__sunnySave = function(){
+      return {sceneIdx:sceneIdx, n:n, order:order,
+        moves:moves, solved:solved};
+    };
     function isSolved(){
       return order.every(function(v, i){ return v === i; });
     }
@@ -1460,7 +1969,7 @@
   };
 
 
-  initColorGame = function initColorGame(box){
+  initColorGame = function initColorGame(box, saved){
     var PALETTE = [
       {n:1, c:"#ff6b6b", name:"红色"}, {n:2, c:"#ff9f1c", name:"橙色"},
       {n:3, c:"#ffc93c", name:"黄色"}, {n:4, c:"#3ecf6f", name:"绿色"},
@@ -1522,6 +2031,12 @@
       ]}
     ];
     var picIdx = 0, selected = 1, filled, done;
+    var pending = saved || null;
+    if(pending){
+      picIdx = Math.min(PICTURES.length - 1,
+        Math.max(0, pending.picIdx || 0));
+      if(pending.selected) selected = pending.selected;
+    }
     function colorOf(n){
       var found = PALETTE[0];
       PALETTE.forEach(function(p){ if(p.n === n) found = p; });
@@ -1529,7 +2044,14 @@
     }
     function setup(){
       var pic = PICTURES[picIdx];
-      filled = {}; done = false;
+      if(pending && pending.filled){
+        filled = pending.filled;
+        done = !!pending.done;
+        pending = null;
+      }else{
+        pending = null;
+        filled = {}; done = false;
+      }
       box.innerHTML =
         '<p class="game-status" id="colorStatus"></p>'
         + '<div class="color-palette" role="group" aria-label="选颜色">'
@@ -1593,6 +2115,16 @@
             paint();
           });
         });
+      Object.keys(filled).forEach(function(i){
+        var region = pic.regions[i];
+        if(!region) return;
+        var el = svg.querySelector(
+          '.color-region[data-i="' + i + '"]');
+        if(el) el.setAttribute("fill", colorOf(region.n).c);
+        var label = svg.querySelector(
+          '.color-num[data-i="' + i + '"]');
+        if(label) label.setAttribute("display", "none");
+      });
       $("colorNext").addEventListener("click", function(){
         ding();
         picIdx = (picIdx + 1) % PICTURES.length;
@@ -1605,6 +2137,10 @@
       $("colorSave").addEventListener("click", savePicture);
       paint();
     }
+    box.__sunnySave = function(){
+      return {picIdx:picIdx, selected:selected,
+        filled:filled, done:done};
+    };
     function filledCount(){
       return Object.keys(filled).length;
     }
@@ -1667,15 +2203,28 @@
   };
 
 
-  initRhythmGame = function initRhythmGame(box){
+  initRhythmGame = function initRhythmGame(box, saved){
     var LANE_ICONS = ["🌸", "⭐", "🍀"];
     var NOTE_ICONS = ["🎵", "🎶", "🎼"];
     var PITCHES = [523, 659, 784];
     var score, combo, bestCombo, hits, timeLeft, playing;
     var notes, spawnTimer, tickTimer, rafId, lastTs, lastLane, feedbackTimer;
+    var pending = saved || null;
     function setup(){
-      score = 0; combo = 0; bestCombo = 0; hits = 0;
-      timeLeft = 45; playing = true; notes = []; lastLane = -1;
+      if(pending && typeof pending.score === "number"){
+        score = pending.score;
+        combo = pending.combo || 0;
+        bestCombo = pending.bestCombo || 0;
+        hits = pending.hits || 0;
+        timeLeft = Math.max(0, pending.timeLeft || 0);
+        playing = !!pending.playing && timeLeft > 0;
+        pending = null;
+      }else{
+        pending = null;
+        score = 0; combo = 0; bestCombo = 0; hits = 0;
+        timeLeft = 45; playing = true;
+      }
+      notes = []; lastLane = -1;
       box.innerHTML =
         '<p class="game-status" id="rhythmStatus"></p>'
         + '<div class="rhythm-stage" id="rhythmStage">'
@@ -1700,16 +2249,22 @@
         ding(); stop(); setup();
       });
       paint();
-      spawnTimer = setInterval(spawn, 620);
-      tickTimer = setInterval(function(){
-        if(!playing) return;
-        timeLeft--;
-        paint();
-        if(timeLeft <= 0) finish();
-      }, 1000);
-      lastTs = 0;
-      rafId = requestAnimationFrame(frame);
+      if(playing){
+        spawnTimer = setInterval(spawn, 620);
+        tickTimer = setInterval(function(){
+          if(!playing) return;
+          timeLeft--;
+          paint();
+          if(timeLeft <= 0) finish();
+        }, 1000);
+        lastTs = 0;
+        rafId = requestAnimationFrame(frame);
+      }
     }
+    box.__sunnySave = function(){
+      return {score:score, combo:combo, bestCombo:bestCombo,
+        hits:hits, timeLeft:timeLeft, playing:playing};
+    };
     function paint(){
       var el = $("rhythmStatus");
       if(el) el.textContent = playing
@@ -1823,7 +2378,7 @@
     return function(){ playing = false; stop(); };
   };
 
-  initMazeGame = function initMazeGame(box){
+  initMazeGame = function initMazeGame(box, saved){
     var level = 1, size, cells, pos, goal, steps, won, trail;
     box.innerHTML =
       '<p class="game-status" id="mazeStatus"></p>'
@@ -1936,10 +2491,33 @@
       }
       draw();
     }
+    var pending = saved || null;
     function setup(){
-      generate();
+      if(pending && pending.cells && pending.size
+          && pending.cells.length === pending.size * pending.size
+          && pending.pos && pending.goal){
+        level = pending.level || 1;
+        size = pending.size;
+        cells = pending.cells.map(function(w){
+          return {walls:w, seen:true};
+        });
+        pos = pending.pos;
+        goal = pending.goal;
+        steps = pending.steps || 0;
+        won = !!pending.won;
+        trail = pending.trail || {};
+        pending = null;
+      }else{
+        pending = null;
+        generate();
+      }
       draw();
     }
+    box.__sunnySave = function(){
+      return {level:level, size:size,
+        cells:cells.map(function(c){ return c.walls; }),
+        pos:pos, goal:goal, steps:steps, won:won, trail:trail};
+    };
     Array.prototype.forEach.call(box.querySelectorAll("[data-mdir]"),
       function(btn){
         btn.addEventListener("click", function(){
@@ -1977,7 +2555,7 @@
     };
   };
 
-  initFishGame = function initFishGame(box){
+  initFishGame = function initFishGame(box, saved){
     var W = 720, H = 440, WATER = 150;
     var KINDS = [
       {ico:"🐠", pts:1, w:34}, {ico:"🐟", pts:2, w:26},
@@ -2020,17 +2598,30 @@
         size:ri(38, 52)
       };
     }
+    var pending = saved || null;
     function setup(){
-      boatX = W / 2;
       hook = {state:"idle", y:WATER + 10};
       fishes = [];
       for(var i = 0; i < 7; i++) fishes.push(newFish(false));
-      caught = null; score = 0; caughtCount = 0;
-      timeLeft = 60; playing = true; message = "";
+      caught = null;
+      if(pending && typeof pending.score === "number"){
+        boatX = pending.boatX || W / 2;
+        score = pending.score;
+        caughtCount = pending.caughtCount || 0;
+        timeLeft = Math.max(0, pending.timeLeft || 0);
+        playing = !!pending.playing && timeLeft > 0;
+        message = pending.message || "";
+        pending = null;
+      }else{
+        pending = null;
+        boatX = W / 2;
+        score = 0; caughtCount = 0;
+        timeLeft = 60; playing = true; message = "";
+      }
       paintCast();
       paint();
       if(tickTimer) clearInterval(tickTimer);
-      tickTimer = setInterval(function(){
+      if(playing) tickTimer = setInterval(function(){
         if(!playing) return;
         timeLeft--;
         paint();
@@ -2040,6 +2631,11 @@
       if(rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(frame);
     }
+    box.__sunnySave = function(){
+      return {score:score, caughtCount:caughtCount,
+        timeLeft:timeLeft, playing:playing,
+        boatX:Math.round(boatX), message:message};
+    };
     function paintCast(){
       var btn = $("fishCast");
       if(btn) btn.textContent = hook.state === "idle"
@@ -2241,8 +2837,9 @@
 
   /* 找规律： what comes next in the pattern? (emoji patterns,
      growing counts and number steps; exactly one right answer) */
-  initPatternGame = function initPatternGame(box){
+  initPatternGame = function initPatternGame(box, saved){
     var round = 0, score = 0, answer = "", done = false;
+    var seq = [], choices = [], pending = saved || null;
     var PAIRS = [["🍎","🍌"],["🐶","🐱"],["⭐","🌙"],["🔴","🔵"],
       ["🌸","🌼"],["🚗","🚌"],["🍓","🍇"],["🐥","🦋"]];
     var TRIOS = [["🍎","🍌","🍇"],["🐶","🐱","🐰"],
@@ -2295,24 +2892,41 @@
           .map(function(n){ return String(n); })};
     }
     function setup(){
-      round++; done = false;
-      var item = build();
-      answer = item.ans;
-      var choices = [answer];
-      shuffle(item.pool.slice()).forEach(function(c){
-        if(choices.length < 4 && choices.indexOf(c) < 0)
-          choices.push(c);
-      });
-      choices = validateChoices(answer, choices);
+      if(pending && pending.seq && pending.seq.length
+          && pending.answer && !pending.done){
+        round = pending.round || 1;
+        score = pending.score || 0;
+        seq = pending.seq;
+        answer = pending.answer;
+        choices = pending.choices || [answer];
+        done = false;
+        pending = null;
+      }else{
+        if(pending){
+          round = pending.round || 0;
+          score = pending.score || 0;
+          pending = null;
+        }
+        round++; done = false;
+        var item = build();
+        seq = item.seq;
+        answer = item.ans;
+        choices = [answer];
+        shuffle(item.pool.slice()).forEach(function(c){
+          if(choices.length < 4 && choices.indexOf(c) < 0)
+            choices.push(c);
+        });
+        choices = shuffle(validateChoices(answer, choices));
+      }
       box.innerHTML =
         '<p class="game-status" id="patternStatus"></p>'
         + '<div class="pattern-row">'
-        + item.seq.map(function(e){
+        + seq.map(function(e){
             return '<span class="pattern-cell">' + e + "</span>";
           }).join("")
         + '<span class="pattern-cell q" id="patternQ">?</span></div>'
         + '<div class="teach-quiz-row" style="margin-top:16px">'
-        + shuffle(choices).map(function(c){
+        + choices.map(function(c){
             return '<button type="button" class="teach-quiz-btn"'
               + ' data-pattern="' + c + '">' + c + "</button>";
           }).join("")
@@ -2331,6 +2945,10 @@
       paint("🔁 第 " + round + " 题：看看规律，下一个是什么？"
         + "答对 " + score + " 题");
     }
+    box.__sunnySave = function(){
+      return {round:round, score:score, seq:seq,
+        answer:answer, choices:choices, done:done};
+    };
     function paint(msg){
       var el = $("patternStatus");
       if(el) el.textContent = msg;
@@ -2356,8 +2974,9 @@
   };
 
   /* 字母找一找： hear the letter, tap it (with a word for each) */
-  initLetterGame = function initLetterGame(box){
+  initLetterGame = function initLetterGame(box, saved){
     var round = 0, score = 0, target = "", done = false;
+    var pool = [], pending = saved || null;
     var WORDS = {A:["apple","🍎"],B:["bear","🐻"],C:["cat","🐱"],
       D:["dog","🐶"],E:["egg","🥚"],F:["fish","🐠"],G:["grape","🍇"],
       H:["hat","🎩"],I:["ice cream","🍦"],J:["juice","🧃"],
@@ -2368,9 +2987,24 @@
       X:["box","📦"],Y:["yellow","🟡"],Z:["zebra","🦓"]};
     var LETTERS = Object.keys(WORDS);
     function setup(){
-      round++; done = false;
-      var pool = shuffle(LETTERS.slice()).slice(0, 4);
-      target = pickOne(pool);
+      if(pending && pending.pool && pending.pool.length
+          && pending.target && !pending.done){
+        round = pending.round || 1;
+        score = pending.score || 0;
+        pool = pending.pool;
+        target = pending.target;
+        done = false;
+        pending = null;
+      }else{
+        if(pending){
+          round = pending.round || 0;
+          score = pending.score || 0;
+          pending = null;
+        }
+        round++; done = false;
+        pool = shuffle(LETTERS.slice()).slice(0, 4);
+        target = pickOne(pool);
+      }
       box.innerHTML =
         '<p class="game-status" id="letterStatus"></p>'
         + '<div class="count-grid listen-grid">'
@@ -2400,6 +3034,10 @@
       paint("🔤 第 " + round + " 题：听Sunny说，点对字母！"
         + "答对 " + score + " 题");
     }
+    box.__sunnySave = function(){
+      return {round:round, score:score, pool:pool,
+        target:target, done:done};
+    };
     function say(){ speak("Find the letter " + target + "!", 0.85); }
     function paint(msg){
       var el = $("letterStatus");
@@ -2428,8 +3066,9 @@
   };
 
   /* 形状配对： hear the shape name, tap the shape */
-  initShapeGame = function initShapeGame(box){
+  initShapeGame = function initShapeGame(box, saved){
     var round = 0, score = 0, target = null, done = false;
+    var pool = [], poolColors = [], pending = saved || null;
     var SHAPES2 = [
       {id:"circle", zh:"圆形", en:"circle"},
       {id:"square", zh:"正方形", en:"square"},
@@ -2468,20 +3107,37 @@
         + ' stroke-linejoin="round">' + inner + "</g></svg>";
     }
     function setup(){
-      round++; done = false;
-      /* category overlap: a square is also a rectangle and a
-         diamond, a circle is a special oval — never offer those
-         pairs together or two taps are both right */
-      var overlap = {square:["rectangle", "diamond"],
-        rectangle:["square"], diamond:["square"],
-        oval:["circle"], circle:["oval"]};
-      target = pickOne(SHAPES2);
-      var banned = overlap[target.id] || [];
-      var pool = shuffle([target].concat(shuffle(SHAPES2.filter(
-        function(s){
-          return s.id !== target.id && banned.indexOf(s.id) < 0;
-        })).slice(0, 3)));
-      var colors = shuffle(COLORS.slice());
+      if(pending && pending.pool && pending.pool.length
+          && pending.target && !pending.done){
+        round = pending.round || 1;
+        score = pending.score || 0;
+        pool = pending.pool;
+        poolColors = pending.poolColors || COLORS;
+        target = pending.target;
+        done = false;
+        pending = null;
+      }else{
+        if(pending){
+          round = pending.round || 0;
+          score = pending.score || 0;
+          pending = null;
+        }
+        round++; done = false;
+        /* category overlap: a square is also a rectangle and a
+           diamond, a circle is a special oval — never offer those
+           pairs together or two taps are both right */
+        var overlap = {square:["rectangle", "diamond"],
+          rectangle:["square"], diamond:["square"],
+          oval:["circle"], circle:["oval"]};
+        target = pickOne(SHAPES2);
+        var banned = overlap[target.id] || [];
+        pool = shuffle([target].concat(shuffle(SHAPES2.filter(
+          function(s){
+            return s.id !== target.id && banned.indexOf(s.id) < 0;
+          })).slice(0, 3)));
+        poolColors = shuffle(COLORS.slice());
+      }
+      var colors = poolColors;
       box.innerHTML =
         '<p class="game-status" id="shapeStatus"></p>'
         + '<div class="count-grid listen-grid">'
@@ -2510,6 +3166,10 @@
       paint("🔷 第 " + round + " 题：点一点" + target.zh + "（"
         + target.en + "）！答对 " + score + " 题");
     }
+    box.__sunnySave = function(){
+      return {round:round, score:score, pool:pool,
+        poolColors:poolColors, target:target, done:done};
+    };
     function say(){
       speakZh("请点一点" + target.zh + "！", 0.95);
     }
@@ -2538,29 +3198,43 @@
   };
 
   /* 口算小火箭： answer 10 sums to fly the rocket to the moon */
-  initMathRaceGame = function initMathRaceGame(box){
+  initMathRaceGame = function initMathRaceGame(box, saved){
     var round = 0, score = 0, answer = 0, done = false, finished = false;
     var GOAL = 10;
+    var a = 0, b = 0, sign = "+", choices = [];
+    var pending = saved || null;
     function setup(){
-      if(finished){ finished = false; score = 0; round = 0; }
-      round++; done = false;
-      var maxN = round <= 5 ? 10 : 20;
-      var a, b, sign;
-      if(Math.random() < 0.55){
-        a = ri(2, maxN - 2); b = ri(2, maxN - a); sign = "+";
-        answer = a + b;
+      if(pending && typeof pending.a === "number"
+          && pending.choices && pending.choices.length){
+        round = pending.round || 1;
+        score = pending.score || 0;
+        a = pending.a; b = pending.b; sign = pending.sign;
+        answer = pending.answer;
+        choices = pending.choices;
+        done = !!pending.done;
+        finished = !!pending.finished;
+        pending = null;
       }else{
-        a = ri(4, maxN); b = ri(1, a - 1); sign = "−";
-        answer = a - b;
+        pending = null;
+        if(finished){ finished = false; score = 0; round = 0; }
+        round++; done = false;
+        var maxN = round <= 5 ? 10 : 20;
+        if(Math.random() < 0.55){
+          a = ri(2, maxN - 2); b = ri(2, maxN - a); sign = "+";
+          answer = a + b;
+        }else{
+          a = ri(4, maxN); b = ri(1, a - 1); sign = "−";
+          answer = a - b;
+        }
+        choices = [answer];
+        shuffle([1, -1, 2, -2, 3, -3, 10, -10]).forEach(function(d){
+          var c = answer + d;
+          if(choices.length < 4 && c >= 0 && choices.indexOf(c) < 0)
+            choices.push(c);
+        });
+        choices = shuffle(validateChoices(answer, choices)
+          .map(function(c){ return parseInt(c, 10); }));
       }
-      var choices = [answer];
-      shuffle([1, -1, 2, -2, 3, -3, 10, -10]).forEach(function(d){
-        var c = answer + d;
-        if(choices.length < 4 && c >= 0 && choices.indexOf(c) < 0)
-          choices.push(c);
-      });
-      choices = validateChoices(answer, choices)
-        .map(function(c){ return parseInt(c, 10); });
       box.innerHTML =
         '<p class="game-status" id="raceStatus"></p>'
         + '<div class="rocket-track" aria-hidden="true">'
@@ -2570,7 +3244,7 @@
         + '<p class="teach-quiz-q">' + a + " " + sign + " " + b
         + " = ?</p>"
         + '<div class="teach-quiz-row">'
-        + shuffle(choices).map(function(c){
+        + choices.map(function(c){
             return '<button type="button" class="teach-quiz-btn"'
               + ' data-race="' + c + '">' + c + "</button>";
           }).join("")
@@ -2588,6 +3262,11 @@
       });
       paint();
     }
+    box.__sunnySave = function(){
+      return {round:round, score:score, a:a, b:b, sign:sign,
+        answer:answer, choices:choices, done:done,
+        finished:finished};
+    };
     function paint(){
       var el = $("raceStatus"), ship = $("raceShip");
       if(ship)
@@ -2627,8 +3306,9 @@
   };
 
   /* 时钟小达人： read the clock hands, tap the right time */
-  initClockGame = function initClockGame(box){
+  initClockGame = function initClockGame(box, saved){
     var round = 0, score = 0, answer = "", done = false;
+    var h = 12, m = 0, choices = [], pending = saved || null;
     function fmt(h, m){
       return h + ":" + (m < 10 ? "0" : "") + m;
     }
@@ -2668,23 +3348,39 @@
         + '<circle cx="100" cy="100" r="8" fill="#25304d"/></svg>';
     }
     function setup(){
-      round++; done = false;
-      var h = ri(1, 12);
-      var m = round > 3 && Math.random() < 0.5 ? 30 : 0;
-      answer = fmt(h, m);
-      var choices = [answer];
-      var guard = 0;
-      while(choices.length < 4 && guard++ < 60){
-        var c = fmt(ri(1, 12),
-          round > 3 && Math.random() < 0.5 ? 30 : 0);
-        if(choices.indexOf(c) < 0) choices.push(c);
+      if(pending && pending.h && pending.choices
+          && pending.choices.length && !pending.done){
+        round = pending.round || 1;
+        score = pending.score || 0;
+        h = pending.h; m = pending.m || 0;
+        answer = pending.answer || fmt(h, m);
+        choices = pending.choices;
+        done = false;
+        pending = null;
+      }else{
+        if(pending){
+          round = pending.round || 0;
+          score = pending.score || 0;
+          pending = null;
+        }
+        round++; done = false;
+        h = ri(1, 12);
+        m = round > 3 && Math.random() < 0.5 ? 30 : 0;
+        answer = fmt(h, m);
+        choices = [answer];
+        var guard = 0;
+        while(choices.length < 4 && guard++ < 60){
+          var c = fmt(ri(1, 12),
+            round > 3 && Math.random() < 0.5 ? 30 : 0);
+          if(choices.indexOf(c) < 0) choices.push(c);
+        }
+        choices = shuffle(validateChoices(answer, choices));
       }
-      choices = validateChoices(answer, choices);
       box.innerHTML =
         '<p class="game-status" id="clockStatus"></p>'
         + '<div class="clock-wrap">' + clockSVG(h, m) + "</div>"
         + '<div class="teach-quiz-row" style="margin-top:14px">'
-        + shuffle(choices).map(function(c){
+        + choices.map(function(c){
             return '<button type="button" class="teach-quiz-btn"'
               + ' data-clock="' + c + '">' + c + "</button>";
           }).join("")
@@ -2703,6 +3399,10 @@
       paint("🕐 第 " + round + " 题：短针是时针，长针是分针，"
         + "现在是几点？答对 " + score + " 题");
     }
+    box.__sunnySave = function(){
+      return {round:round, score:score, h:h, m:m,
+        answer:answer, choices:choices, done:done};
+    };
     function paint(msg){
       var el = $("clockStatus");
       if(el) el.textContent = msg;
@@ -2727,7 +3427,7 @@
   };
 
   /* 小钢琴： tap the rainbow keys; hear Twinkle Twinkle */
-  initPianoGame = function initPianoGame(box){
+  initPianoGame = function initPianoGame(box, saved){
     var NOTES = [
       {name:"do", zh:"哆", freq:261.63, color:"#ffd6dd"},
       {name:"re", zh:"来", freq:293.66, color:"#ffe3c2"},
@@ -2738,6 +3438,7 @@
       {name:"si", zh:"西", freq:493.88, color:"#e5dbff"},
       {name:"do", zh:"哆", freq:523.25, color:"#ffd6dd"}];
     var timers = [], playing = false;
+    var melody = (saved && saved.melody) ? saved.melody.slice(-64) : [];
     box.innerHTML =
       '<p class="game-status" id="pianoStatus">🎹 点一点琴键，'
       + "弹一首你自己的小曲子吧！</p>"
@@ -2753,8 +3454,15 @@
       + '</div><div class="action-row">'
       + '<button type="button" class="btn big" id="pianoSong">'
       + "⭐ 听小星星</button></div>";
-    function press(i){
+    box.__sunnySave = function(){
+      return {melody:melody};
+    };
+    function press(i, record){
       var n = NOTES[i];
+      if(record){
+        melody.push(i);
+        if(melody.length > 64) melody = melody.slice(-64);
+      }
       tone(n.freq, n.freq, 1.1, "triangle", 0.5, 0);
       var btn = box.querySelector('[data-note="' + i + '"]');
       if(btn){
@@ -2770,9 +3478,17 @@
     Array.prototype.forEach.call(
       box.querySelectorAll("[data-note]"), function(btn){
         btn.addEventListener("click", function(){
-          press(parseInt(btn.getAttribute("data-note"), 10));
+          press(parseInt(btn.getAttribute("data-note"), 10), true);
         });
       });
+    if(melody.length){
+      var el0 = $("pianoStatus");
+      if(el0) el0.textContent = "🎹 上次弹了："
+        + melody.slice(-12).map(function(i){
+            return NOTES[i].zh;
+          }).join(" ")
+        + "，接着弹吧！";
+    }
     $("pianoSong").addEventListener("click", function(){
       if(playing) return;
       playing = true;
@@ -2797,7 +3513,7 @@
   };
 
   /* 贴纸乐园： pick a sticker, tap the scene to stick it */
-  initStickerGame = function initStickerGame(box){
+  initStickerGame = function initStickerGame(box, saved){
     var STICKERS = ["⭐","🌈","🦉","🐰","🦋","🌸","🍓","🚀",
       "🎈","🐠","🍦","❤️"];
     var SCENES = [
@@ -2805,6 +3521,13 @@
       {name:"🏖️ 海边", cls:"scene-sea"},
       {name:"🌌 星空", cls:"scene-night"}];
     var picked = STICKERS[0], scene = 0, placed = [];
+    if(saved){
+      if(saved.picked && STICKERS.indexOf(saved.picked) > -1)
+        picked = saved.picked;
+      if(typeof saved.scene === "number")
+        scene = Math.min(SCENES.length - 1,
+          Math.max(0, saved.scene));
+    }
     box.innerHTML =
       '<p class="game-status" id="stickerStatus"></p>'
       + '<div class="sticker-palette" role="group"'
@@ -2814,7 +3537,7 @@
             + ' data-sticker="' + s + '" aria-label="贴纸 ' + s
             + '">' + s + "</button>";
         }).join("")
-      + '</div><div class="sticker-stage scene-grass"'
+      + '</div><div class="sticker-stage ' + SCENES[scene].cls + '"'
       + ' id="stickerStage" role="button" tabindex="0"'
       + ' aria-label="贴纸画面，点一点贴上贴纸"></div>'
       + '<div class="action-row">'
@@ -2843,6 +3566,29 @@
           ding(); paint();
         });
       });
+    function addSticker(s, x, y, rot){
+      var item = document.createElement("span");
+      item.className = "sticker-item";
+      item.textContent = s;
+      item.style.left = x + "%";
+      item.style.top = y + "%";
+      item.style.transform = "translate(-50%,-50%) rotate("
+        + rot + "deg)";
+      stage.appendChild(item);
+      placed.push({el:item, s:s, x:x, y:y, rot:rot});
+    }
+    if(saved && saved.placed){
+      saved.placed.forEach(function(p){
+        addSticker(p.s, p.x, p.y, p.rot || 0);
+      });
+    }
+    box.__sunnySave = function(){
+      return {picked:picked, scene:scene,
+        placed:placed.map(function(p){
+          return {s:p.s, x:Math.round(p.x * 10) / 10,
+            y:Math.round(p.y * 10) / 10, rot:p.rot};
+        })};
+    };
     stage.addEventListener("click", function(ev){
       var r = stage.getBoundingClientRect();
       if(!r.width || !r.height) return;
@@ -2850,15 +3596,7 @@
         (ev.clientX - r.left) / r.width * 100));
       var y = Math.max(6, Math.min(94,
         (ev.clientY - r.top) / r.height * 100));
-      var item = document.createElement("span");
-      item.className = "sticker-item";
-      item.textContent = picked;
-      item.style.left = x + "%";
-      item.style.top = y + "%";
-      item.style.transform = "translate(-50%,-50%) rotate("
-        + ri(-18, 18) + "deg)";
-      stage.appendChild(item);
-      placed.push(item);
+      addSticker(picked, x, y, ri(-18, 18));
       ding();
       if(placed.length === 10) confetti(70);
       paint();
@@ -2869,13 +3607,13 @@
       ding(); paint();
     });
     $("stickerUndo").addEventListener("click", function(){
-      var item = placed.pop();
-      if(item && item.parentNode) item.parentNode.removeChild(item);
+      var p = placed.pop();
+      if(p && p.el.parentNode) p.el.parentNode.removeChild(p.el);
       ding(); paint();
     });
     $("stickerClear").addEventListener("click", function(){
-      placed.forEach(function(item){
-        if(item.parentNode) item.parentNode.removeChild(item);
+      placed.forEach(function(p){
+        if(p.el.parentNode) p.el.parentNode.removeChild(p.el);
       });
       placed = [];
       ding(); paint();
@@ -2910,10 +3648,16 @@
   }
 
   /* 井字棋： tic-tac-toe, 人机 (Sunny minimax) or two players */
-  initTicTacToeGame = function initTicTacToeGame(box){
+  initTicTacToeGame = function initTicTacToeGame(box, saved){
     var board, turn, over, starter = "❌", mode = "ai";
     var aiTimer = null;
     var wins = {"❌":0, "⭕":0, draw:0};
+    var pending = saved || null;
+    if(pending){
+      if(pending.mode === "duo") mode = "duo";
+      if(pending.starter) starter = pending.starter;
+      if(pending.wins) wins = pending.wins;
+    }
     var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],
       [2,5,8],[0,4,8],[2,4,6]];
     function winnerOf(b){
@@ -2966,8 +3710,16 @@
     }
     function setup(){
       if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
-      board = ["","","","","","","","",""];
-      turn = starter; over = false;
+      if(pending && pending.board && pending.board.length === 9){
+        board = pending.board;
+        turn = pending.turn || starter;
+        over = !!pending.over;
+        pending = null;
+      }else{
+        pending = null;
+        board = ["","","","","","","","",""];
+        turn = starter; over = false;
+      }
       box.innerHTML = boardModeHTML(mode)
         + '<p class="game-status" id="tttStatus"></p>'
         + '<div class="ttt-grid" role="group" aria-label="井字棋棋盘">'
@@ -2998,9 +3750,30 @@
         starter = starter === "❌" ? "⭕" : "❌";
         ding(); setup();
       });
-      paint();
+      board.forEach(function(v, i){
+        if(!v) return;
+        var c = box.querySelector('[data-ttt="' + i + '"]');
+        if(c) c.textContent = v;
+      });
+      if(over){
+        var w = winnerOf(board);
+        if(w) LINES.forEach(function(L){
+          if(board[L[0]] === w && board[L[1]] === w
+              && board[L[2]] === w)
+            L.forEach(function(j){
+              var c = box.querySelector('[data-ttt="' + j + '"]');
+              if(c) c.classList.add("win");
+            });
+        });
+        paint(w ? "🎉 " + w + " 连成一条线，赢啦！"
+          : "🤝 棋盘下满啦，平局！点“再来一局”继续！");
+      }else paint();
       maybeAi();
     }
+    box.__sunnySave = function(){
+      return {board:board, turn:turn, over:over,
+        starter:starter, mode:mode, wins:wins};
+    };
     function paint(msg){
       var el = $("tttStatus");
       if(!el) return;
@@ -3052,9 +3825,11 @@
   };
 
   /* 五子棋： gomoku 15x15, 人机 (Sunny 白棋) or two players */
-  initGomokuGame = function initGomokuGame(box){
+  initGomokuGame = function initGomokuGame(box, saved){
     var N = 15, board, turn, history, over, last;
-    var mode = "ai", aiTimer = null;
+    var mode = (saved && saved.mode === "duo") ? "duo" : "ai";
+    var aiTimer = null;
+    var pending = saved || null;
     box.innerHTML = boardModeHTML(mode)
       + '<p class="game-status" id="gomokuStatus"></p>'
       + '<canvas id="gomokuCanvas" class="board-canvas"'
@@ -3069,15 +3844,37 @@
     var M = 40, STEP = (720 - M * 2) / (N - 1);
     function setup(){
       if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
-      board = [];
-      for(var i = 0; i < N * N; i++) board.push(0);
-      turn = 1; history = []; over = false; last = -1;
+      if(pending && pending.board
+          && pending.board.length === N * N){
+        board = pending.board;
+        turn = pending.turn || 1;
+        history = pending.history || [];
+        over = !!pending.over;
+        last = (typeof pending.last === "number"
+          ? pending.last : -1);
+        pending = null;
+      }else{
+        pending = null;
+        board = [];
+        for(var i = 0; i < N * N; i++) board.push(0);
+        turn = 1; history = []; over = false; last = -1;
+      }
       var rules = $("gomokuRules");
       if(rules) rules.textContent = mode === "ai"
         ? "你下 ⚫ 黑棋先下，Sunny 下 ⚪ 白棋。先把五颗棋子连成一条线（横、竖、斜都可以）的人获胜。点棋盘的交叉点落子。"
         : "两个人轮流下：⚫ 黑棋先下，先把五颗棋子连成一条线（横、竖、斜都可以）的人获胜。点棋盘的交叉点落子。";
-      draw(); paint();
+      draw();
+      if(over && last >= 0 && isWin(last, board[last]))
+        paint("🎉 " + (board[last] === 1 ? "⚫ 黑棋" : "⚪ 白棋")
+          + " 连成五子，赢啦！");
+      else if(over) paint("🤝 棋盘下满啦，平局！");
+      else paint();
+      maybeAi();
     }
+    box.__sunnySave = function(){
+      return {board:board, turn:turn, history:history,
+        over:over, last:last, mode:mode};
+    };
     bindBoardMode(box, function(m){ mode = m; setup(); });
     function paint(msg){
       var el = $("gomokuStatus");
@@ -3283,9 +4080,11 @@
   };
 
   /* 黑白棋： reversi, 人机 (Sunny 白棋) or two players */
-  initReversiGame = function initReversiGame(box){
+  initReversiGame = function initReversiGame(box, saved){
     var board, turn, over, history;
-    var mode = "ai", aiTimer = null;
+    var mode = (saved && saved.mode === "duo") ? "duo" : "ai";
+    var aiTimer = null;
+    var pending = saved || null;
     var DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
     function flipsFor(i, v, b){
       if(b[i]) return [];
@@ -3316,12 +4115,33 @@
     }
     function setup(){
       if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
-      board = [];
-      for(var i = 0; i < 64; i++) board.push(0);
-      board[27] = 2; board[28] = 1; board[35] = 1; board[36] = 2;
-      turn = 1; over = false; history = [];
-      render();
+      if(pending && pending.board && pending.board.length === 64){
+        board = pending.board;
+        turn = pending.turn || 1;
+        over = !!pending.over;
+        history = pending.history || [];
+        pending = null;
+        if(over){
+          var c = counts();
+          render(c[1] === c[2]
+            ? "🤝 下满啦，⚫⚪ 一样多，平局！"
+            : "🎉 下满啦！" + (c[1] > c[2] ? "⚫ 黑棋" : "⚪ 白棋")
+              + " 棋子更多，赢啦！");
+        }else render();
+      }else{
+        pending = null;
+        board = [];
+        for(var i = 0; i < 64; i++) board.push(0);
+        board[27] = 2; board[28] = 1; board[35] = 1; board[36] = 2;
+        turn = 1; over = false; history = [];
+        render();
+      }
+      maybeAi();
     }
+    box.__sunnySave = function(){
+      return {board:board, turn:turn, over:over,
+        history:history, mode:mode};
+    };
     function render(msg){
       var c = counts();
       var moves = over ? [] : legal(turn, board);
@@ -3449,10 +4269,12 @@
 
   /* 围棋： 9x9 go, 人机 (Sunny 白棋) or two players;
      captures, ko, pass, area scoring */
-  initGoGame = function initGoGame(box){
+  initGoGame = function initGoGame(box, saved){
     var N = 9, board, turn, over, history, positions, passes, last;
     var captured = {1:0, 2:0};
-    var mode = "ai", aiTimer = null;
+    var mode = (saved && saved.mode === "duo") ? "duo" : "ai";
+    var aiTimer = null;
+    var pending = saved || null;
     box.innerHTML = boardModeHTML(mode)
       + '<p class="game-status" id="goStatus"></p>'
       + '<canvas id="goCanvas" class="board-canvas"'
@@ -3494,12 +4316,34 @@
       return {group:group, liberties:Object.keys(libs).length};
     }
     function setup(){
-      board = [];
-      for(var i = 0; i < N * N; i++) board.push(0);
-      turn = 1; over = false; history = [];
-      positions = [board.join("")];
-      passes = 0; last = -1;
-      captured = {1:0, 2:0};
+      if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
+      if(pending && pending.board
+          && pending.board.length === N * N){
+        board = pending.board;
+        turn = pending.turn || 1;
+        over = !!pending.over;
+        positions = pending.positions || [board.join("")];
+        /* 保存时去掉了每步快照里的 positions（太大），
+           恢复时按步数重建，悔棋照样能用 */
+        history = (pending.history || []).map(function(h, idx){
+          return {board:h.board, turn:h.turn, passes:h.passes,
+            last:h.last, captured:h.captured,
+            positions:positions.slice(0, idx + 1)};
+        });
+        passes = pending.passes || 0;
+        last = (typeof pending.last === "number"
+          ? pending.last : -1);
+        captured = pending.captured || {1:0, 2:0};
+        pending = null;
+      }else{
+        pending = null;
+        board = [];
+        for(var i = 0; i < N * N; i++) board.push(0);
+        turn = 1; over = false; history = [];
+        positions = [board.join("")];
+        passes = 0; last = -1;
+        captured = {1:0, 2:0};
+      }
       var rules = $("goRules");
       if(rules) rules.textContent = "9 路棋盘，"
         + (mode === "ai"
@@ -3508,8 +4352,20 @@
         + "没有气的棋子会被提掉，不能下在没气的地方（禁着点），"
         + "也不能马上回提（劫）。双方连续停一手就数子："
         + "棋子加围住的空，白棋贴 3.5 目。";
-      draw(); paint();
+      draw();
+      if(over) paint("🏁 这一局下完啦，点「重新开始」再来一局！");
+      else paint();
+      maybeAi();
     }
+    box.__sunnySave = function(){
+      return {board:board, turn:turn, over:over,
+        positions:positions, passes:passes, last:last,
+        captured:captured, mode:mode,
+        history:history.map(function(h){
+          return {board:h.board, turn:h.turn, passes:h.passes,
+            last:h.last, captured:h.captured};
+        })};
+    };
     bindBoardMode(box, function(m){ mode = m; setup(); });
     function paint(msg){
       var el = $("goStatus");
@@ -3768,9 +4624,11 @@
   /* 中国象棋： xiangqi, 人机 (Sunny 黑棋) or two players;
      legal moves are dotted, moves that leave your general
      in check are not allowed */
-  initXiangqiGame = function initXiangqiGame(box){
+  initXiangqiGame = function initXiangqiGame(box, saved){
     var pieces, turn, selected, over, history, lastFrom, lastTo;
-    var mode = "ai", aiTimer = null;
+    var mode = (saved && saved.mode === "duo") ? "duo" : "ai";
+    var aiTimer = null;
+    var pending = saved || null;
     var CHARS = {
       r:{R:"俥", N:"傌", B:"相", A:"仕", K:"帥", C:"炮", P:"兵"},
       b:{R:"車", N:"馬", B:"象", A:"士", K:"將", C:"炮", P:"卒"}};
@@ -3933,15 +4791,35 @@
     }
     function setup(){
       if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
-      pieces = initial();
-      turn = "r"; selected = null; over = false;
-      history = []; lastFrom = null; lastTo = null;
+      if(pending && pending.pieces && pending.pieces.length){
+        pieces = pending.pieces;
+        turn = pending.turn || "r";
+        selected = null;
+        over = !!pending.over;
+        history = pending.history || [];
+        lastFrom = pending.lastFrom || null;
+        lastTo = pending.lastTo || null;
+        pending = null;
+      }else{
+        pending = null;
+        pieces = initial();
+        turn = "r"; selected = null; over = false;
+        history = []; lastFrom = null; lastTo = null;
+      }
       var rules = $("xqRules");
       if(rules) rules.textContent = mode === "ai"
         ? "你下 🔴 红棋先下，Sunny 下 ⚫ 黑棋。点自己的棋子，会显示能走的位置，再点位置走棋。把对方将（帥）困住、让对方无棋可走的人获胜。"
         : "两个人轮流下：🔴 红棋先下。点自己的棋子，会显示能走的位置，再点位置走棋。把对方将（帥）困住、让对方无棋可走的人获胜。";
-      draw(); paint();
+      draw();
+      if(over) paint("🏁 这一局下完啦，点「重新开始」再来一局！");
+      else paint();
+      maybeAi();
     }
+    box.__sunnySave = function(){
+      return {pieces:pieces, turn:turn, over:over,
+        history:history, lastFrom:lastFrom, lastTo:lastTo,
+        mode:mode};
+    };
     bindBoardMode(box, function(m){ mode = m; setup(); });
     function paint(msg){
       var el = $("xqStatus");
@@ -4197,18 +5075,38 @@
 
   /* 飞行棋： dice race, 人机 (Sunny 蓝飞机自动掷骰)
      or two players */
-  initFlightGame = function initFlightGame(box){
+  initFlightGame = function initFlightGame(box, saved){
     var FINISH = 30;
     var STAR = {5:3, 14:3, 23:3};
     var SWIRL = {9:-3, 19:-3};
     var pos, turn, over, dice;
-    var mode = "ai", aiTimer = null;
+    var mode = (saved && saved.mode === "duo") ? "duo" : "ai";
+    var aiTimer = null;
+    var pending = saved || null;
     var DICE_FACE = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
     function setup(){
       if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
-      pos = [0, 0]; turn = 0; over = false; dice = 0;
-      render();
+      if(pending && pending.pos && pending.pos.length === 2){
+        pos = pending.pos;
+        turn = pending.turn || 0;
+        over = !!pending.over;
+        dice = pending.dice || 0;
+        pending = null;
+        render(over
+          ? "🎉 " + (pos[0] >= FINISH ? "🔴 红飞机" : "🔵 蓝飞机")
+            + " 到达终点，赢啦！点「重新开始」再来一局！"
+          : undefined);
+      }else{
+        pending = null;
+        pos = [0, 0]; turn = 0; over = false; dice = 0;
+        render();
+      }
+      maybeAi();
     }
+    box.__sunnySave = function(){
+      return {pos:pos, turn:turn, over:over, dice:dice,
+        mode:mode};
+    };
     function maybeAi(){
       if(mode !== "ai" || over || turn !== 1) return;
       aiTimer = setTimeout(function(){
