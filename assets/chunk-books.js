@@ -778,6 +778,7 @@
        the finish are never scaled by a previous lesson's
        difficulty (and the done badge records Default) */
     state.lessonDifficulty = "default";
+    state.lessonDifficulty = "default"; /* books: flat 3 stars */
     beginRepeatRun("books:" + book.id, "default");
     bookSession = {book:book, page:0, heard:{}, auto:false,
       reading:false, finished:false};
