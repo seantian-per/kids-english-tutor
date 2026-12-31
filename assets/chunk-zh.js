@@ -451,12 +451,31 @@
      TRACE_SETS, never invented, in lesson order. Text/poem
      lessons with no single-生字 answers fall back to up to
      four verified 生字 that actually appear in the lesson's
-     items. Default/Hard get no opening tracing. */
+     items. Default/Hard get no opening tracing.
+     二年级及以上不要拼音描红，增加生字笔顺描红 (sean,
+     2026-12-31): a lesson whose own grade is 2 or above
+     never traces pinyin, whatever its title says; instead
+     it traces the 生字 of its own 生字词 (the short word
+     answers, up to six characters, in lesson order) — the
+     grade 2-6 生字 are registered in TRACE_SETS by the
+     Chinese chunk. Ungraded lessons （基础教学 / 拼音 /
+     识字） and grade 1 keep pinyin tracing. */
+  function zhLessonGrade(L){
+    var m = /-g(\d)/.exec((L && L.id) || "");
+    if(m) return parseInt(m[1], 10);
+    var sub = (L && L.sub) || "";
+    var names = ["一", "二", "三", "四", "五", "六"];
+    for(var i = 0; i < names.length; i++)
+      if(sub.indexOf(names[i] + "年级") > -1) return i + 1;
+    return 0;
+  }
   function zhEasyTraceCands(L, items){
     if(typeof traceHasChar !== "function") return [];
-    var pinyinLesson = /py-|initials|finals|whole|tones|blend|pinyin/
-      .test(L.id || "")
-      || /拼音|声母|韵母|声调|拼读/.test(L.title || "");
+    var grade2Up = zhLessonGrade(L) >= 2;
+    var pinyinLesson = !grade2Up
+      && (/py-|initials|finals|whole|tones|blend|pinyin/
+        .test(L.id || "")
+        || /拼音|声母|韵母|声调|拼读/.test(L.title || ""));
     var cand = [], candSeen = {};
     function addCand(type, value, cap){
       var k = type + ":" + value;
@@ -475,6 +494,13 @@
           else if(/^[a-züāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]+$/.test(v)
               && /[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]/.test(v))
             addCand("syllable", v);
+        }else if(grade2Up){
+          /* 本课生字词里的生字： short word answers only, so
+             retell sentences do not flood the opening */
+          if(v.length <= 4)
+            for(var ci = 0; ci < v.length; ci++)
+              if(traceHasChar(v.charAt(ci)))
+                addCand("char", v.charAt(ci), 6);
         }else if(v.length === 1 && traceHasChar(v)){
           addCand("char", v);
         }
@@ -499,7 +525,7 @@
   /* 开头描红： trace the lesson's 生字/拼音 first, before the
      teach slides and before any question. Not a question: no
      第X题, no stars, no correct count — finishing the last
-     glyph (or Skip, test account) goes on to the lesson. */
+     glyph goes on to the lesson. */
   function renderZhOpeningTrace(cands, onDone){
     var entries = [];
     cands.forEach(function(c){
