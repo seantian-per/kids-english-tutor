@@ -44,7 +44,7 @@
    refresh / reopen with no parameters reaches the newest
    build on its own and can never reload-loop. */
 (function(){
-  var BUILD = "20261231-31";
+  var BUILD = "20261231-33";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -3354,7 +3354,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-31</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-32</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -12046,7 +12046,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-31"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-32"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -12354,7 +12354,9 @@
        按中国小学英语字母书写通行规则核对全部大小写：
        一笔大写 C G J L O S V W Z；两笔 B D K M P Q R T U
        X Y；三笔 A E F H I N。一笔小写 a b c d e g h k l
-       m n o q r s u v w y z；两笔 f i j p t x。先左后右、
+       m n o q r s u v w y z；两笔 f i j p t x（h 一笔：
+       竖线到底、回笔向上、接拱线落下，sean 2026-12-31
+       纠正规范一笔并恢复，hello 共5笔）。先左后右、
        先上后下，中横（A E F H f t 的"腰带"）最后写，
        i j 的点最后写，e 从左边中间起笔，a d g q 左半圆
        从右上起笔向左画，整圆 O Q o 从上方起笔往左下
@@ -13571,9 +13573,14 @@
       }
       if(mode !== "trace") return;
       if(!attemptSegs.length){
-        feedback("先描第 " + (cur + 1) + " 笔："
-          + glyph.strokes[cur][0] + "，从绿色圆点开始描。");
-        speakZh("先描第" + (cur + 1) + "笔，"
+        /* checklist 必修3: tapping 检查 with nothing traced
+           must answer visibly, not repeat the standing prompt */
+        var emptyMsg = "🖐️ 还没描呢！先从绿色圆点描第 "
+          + (cur + 1) + " 笔：" + glyph.strokes[cur][0]
+          + "，描完再点检查。";
+        feedback(emptyMsg);
+        setBubble("🖐️ 还没描呢", emptyMsg);
+        speakZh("还没描呢！先描第" + (cur + 1) + "笔，"
           + glyph.strokes[cur][0]);
         return;
       }
@@ -14426,11 +14433,16 @@
     "娱乐":"yú lè","均衡":"jūn héng","本周":"běn zhōu",
     "掌握":"zhǎng wò","马上":"mǎ shàng","太棒了":"tài bàng le",
     "音乐":"yīn yuè","快乐":"kuài lè","平衡":"píng héng"});
-  var PINYIN_PHRASE_HEADS = null;
+  var PINYIN_PHRASE_HEADS = null, PINYIN_PHRASE_COUNT = -1;
   function rubyHTML(s){
     s = String(s === null || s === undefined ? "" : s);
-    if(!PINYIN_PHRASE_HEADS){
+    /* phrases are also registered after this definition (the
+       着/绘本 assigns below), so rebuild the head index
+       whenever the phrase table has grown since last use */
+    if(!PINYIN_PHRASE_HEADS
+        || PINYIN_PHRASE_COUNT !== Object.keys(PINYIN_PHRASES).length){
       PINYIN_PHRASE_HEADS = {};
+      PINYIN_PHRASE_COUNT = Object.keys(PINYIN_PHRASES).length;
       Object.keys(PINYIN_PHRASES).sort(function(a, b){
         return b.length - a.length;
       }).forEach(function(ph){
@@ -14439,7 +14451,6 @@
           .push(ph);
       });
     }
-    var out = "", i = 0;
     function rubyChar(ch, py){
       /* plain span unit, not <ruby>/<rt> （拼音重叠复跑）:
          tablet browsers lay <ruby> annotations out their own
@@ -14453,6 +14464,19 @@
         + '</span><span class="py-ch">' + esc(ch)
         + '</span></span>';
     }
+    /* tokenise first, then apply 一/不 tone sandhi （变调） in
+       context — annotating the citation tone everywhere read
+       wrong on screen (checklist 必修1: 一天 yī tiān, 一个
+       yī gè): 一 before a 4th tone is yí （一个 yí gè, 一共
+       yí gòng), before 1st/2nd/3rd it is yì （一天 yì tiān,
+       一年 yì nián, 一起 yì qǐ); 不 before a 4th tone is bú
+       （不是 bú shì, 不会 bú huì), elsewhere bù. Citation yī
+       stays where 一 is not a modifier: alone/at the end,
+       ordinals and number words （第一课， 十一， 二十一, 唯一,
+       万一), listings （一二三, 一至六年级, 一一对应）, and the
+       math noun in 个一合起来. Between a reduplicated verb
+       （数一数/想一想/看一看） 一 is neutral yi. */
+    var units = [], i = 0;
     while(i < s.length){
       var ch = s.charAt(i), matched = null;
       var cands = PINYIN_PHRASE_HEADS[ch];
@@ -14466,15 +14490,53 @@
       if(matched){
         var pys = PINYIN_PHRASES[matched].split(" ");
         for(var j = 0; j < matched.length; j++)
-          out += rubyChar(matched.charAt(j), pys[j]);
+          units.push({ch:matched.charAt(j),
+            py:pys[j] || CHAR_PINYIN[matched.charAt(j)] || ""});
         i += matched.length;
         continue;
       }
-      if(CHAR_PINYIN[ch]) out += rubyChar(ch, CHAR_PINYIN[ch]);
-      else out += esc(ch);
+      if(CHAR_PINYIN[ch]) units.push({ch:ch, py:CHAR_PINYIN[ch]});
+      else if(/[\u4e00-\u9fff]/.test(ch)) units.push({ch:ch, py:""});
+      else units.push({raw:ch});
       i++;
     }
-    return out;
+    function toneOf(py){
+      if(/[āēīōūǖ]/.test(py)) return 1;
+      if(/[áéíóúǘ]/.test(py)) return 2;
+      if(/[ǎěǐǒǔǚ]/.test(py)) return 3;
+      if(/[àèìòùǜ]/.test(py)) return 4;
+      return 0;
+    }
+    units.forEach(function(u, idx){
+      if(u.ch !== "一" && u.ch !== "不") return;
+      var prev = idx > 0 ? units[idx - 1] : null;
+      var next = idx + 1 < units.length ? units[idx + 1] : null;
+      if(prev && prev.raw) prev = null;
+      if(next && next.raw) next = null;
+      if(u.ch === "不"){
+        if(u.py === "bu") return; /* neutral: 差不多/舍不得 */
+        u.py = next && toneOf(next.py) === 4 ? "bú" : "bù";
+        return;
+      }
+      if(!next || !next.py){ u.py = "yī"; return; }
+      /* verb reduplication only: 一个一个/一天一天 is a
+         repeated measure phrase, its 一 keeps the sandhi */
+      if(prev && prev.ch === next.ch
+          && !(idx > 1 && units[idx - 2].ch === "一")){
+        u.py = "yi"; return;
+      }
+      if(prev && "第唯万十百千万亿零二三四五六七八九"
+          .indexOf(prev.ch) > -1){ u.py = "yī"; return; }
+      if("一二至".indexOf(next.ch) > -1){ u.py = "yī"; return; }
+      if(prev && prev.ch === "个"
+          && "合是".indexOf(next.ch) > -1){ u.py = "yī"; return; }
+      var t = toneOf(next.py);
+      u.py = t === 4 ? "yí" : t ? "yì" : "yī";
+    });
+    return units.map(function(u){
+      if(u.raw !== undefined) return esc(u.raw);
+      return u.py ? rubyChar(u.ch, u.py) : esc(u.ch);
+    }).join("");
   }
   /* annotate only while the Chinese module is on screen.
      state.suppressRuby: while a pinyin-test question is being
@@ -15072,6 +15134,36 @@
     "日积月累":"日积月垒","进率":"进律","频率":"频律",
     "及格率":"及格律","利率":"利律","不着觉":"不招叫",
     "为梦想":"喂梦想","数着":"鼠着","差点":"岔点","号子":"耗子"});
+  /* 数 as a verb is shǔ, never the noun shù (checklist 必修1:
+     数得越快越好 was annotated shù dé): every verb use in the
+     lessons/games — 数清/数到/数东西/数图形/数方格/数错/
+     数一个/数的时候/往后数 — gets its phrase, and the spoken
+     reading goes through 鼠 so the voice cannot pick shù.
+     Bare 数得 is deliberately not a phrase: 任何数得0 is the
+     noun + dé. */
+  Object.assign(PINYIN_PHRASES, {
+    "数得越":"shǔ de yuè","数得快":"shǔ de kuài",
+    "数得对":"shǔ de duì","数清":"shǔ qīng","数到":"shǔ dào",
+    "数完":"shǔ wán","数好":"shǔ hǎo","数错":"shǔ cuò",
+    "数东西":"shǔ dōng xi","数图形":"shǔ tú xíng",
+    "数方格":"shǔ fāng gé","数标点":"shǔ biāo diǎn",
+    "数页数":"shǔ yè shù","数苹果":"shǔ píng guǒ",
+    "数一个":"shǔ yí gè","数的时候":"shǔ de shí hou",
+    "数每一种":"shǔ měi yì zhǒng","数很多":"shǔ hěn duō",
+    "数起来":"shǔ qǐ lái","数子":"shǔ zǐ",
+    "往后数":"wǎng hòu shǔ","往前数":"wǎng qián shǔ",
+    "向后数":"xiàng hòu shǔ","向前数":"xiàng qián shǔ",
+    "点着数":"diǎn zhe shǔ","一个一个数":"yí gè yí gè shǔ"});
+  Object.assign(POLYPHONE_SPEECH, {
+    "数得越":"鼠的越","数得快":"鼠的快","数得对":"鼠的对",
+    "数清":"鼠清","数到":"鼠到","数完":"鼠完","数好":"鼠好",
+    "数错":"鼠错","数东西":"鼠东西","数图形":"鼠图形",
+    "数方格":"鼠方格","数标点":"鼠标点","数页数":"鼠页数",
+    "数苹果":"鼠苹果","数一个":"鼠一个","数的时候":"鼠的时候",
+    "数每一种":"鼠每一种","数很多":"鼠很多","数起来":"鼠起来",
+    "数子":"鼠子","往后数":"往后鼠","往前数":"往前鼠",
+    "向后数":"向后鼠","向前数":"向前鼠","点着数":"点着鼠",
+    "一个一个数":"一个一个鼠"});
   var POLYPHONE_SPEECH_KEYS = Object.keys(POLYPHONE_SPEECH)
     .sort(function(a, b){ return b.length - a.length; });
   function zhSpeechText(text){
