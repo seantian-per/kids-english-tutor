@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-14";
+  var BUILD = "20261231-15";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -2992,6 +2992,72 @@
     body.in-lesson .panel.finish .rec-banner{font-size:16.5px;
       padding:8px 14px;}
   }
+
+  /* ---------- bigger questions when there is room ----------
+     On a landscape tablet a short question (84 - 48 = ?) used
+     to sit in the middle of a mostly empty panel at ~56px
+     with 76px option cards, wasting half the screen. The
+     base sizes below are larger on roomy screens, and the
+     qfit engine in the script then scales the question and
+     its options up (or back down) to the panel's actual
+     spare height, so the whole question + options stay on
+     one screen with no dragging. Short / narrow screens keep
+     the compact sizes above; qfit only enlarges there when
+     it has measured real spare space. */
+  @media (min-width:700px) and (min-height:560px){
+    body.in-lesson .panel.zh-q .q-text.equation{
+      font-size:clamp(44px,9.5dvh,86px);}
+    body.in-lesson .panel.zh-q .q-big{
+      font-size:clamp(48px,min(10.5dvh,16vw),96px);}
+    body.in-lesson .panel.zh-q .q-pic{
+      font-size:clamp(46px,min(10dvh,16vw),88px);}
+    body.in-lesson .panel.zh-q .q-pic.scene-pic{
+      font-size:clamp(48px,min(11dvh,17vw),96px);}
+    body.in-lesson .panel.zh-q .q-shape{width:min(200px,32dvh);}
+    body.in-lesson .panel.zh-q .q-shape.wide{width:min(300px,46dvh);}
+    body.in-lesson .panel.zh-q .q-text{
+      font-size:clamp(24px,min(4.6dvh,7vw),42px);}
+    body.in-lesson .panel.zh-q.has-big .q-text{
+      font-size:clamp(22px,min(4.1dvh,6.4vw),36px);}
+    body.in-lesson .panel.zh-q .q-sub{
+      font-size:clamp(20px,3.8dvh,30px);}
+    body.in-lesson .panel.zh-q .q-choices{
+      max-width:980px;gap:14px;margin-top:14px;}
+    body.in-lesson .panel.zh-q .q-choices.cols-4{max-width:1120px;}
+    body.in-lesson .panel.zh-q .q-choices.cols-3{max-width:980px;}
+    body.in-lesson .panel.zh-q .q-choice{
+      min-height:clamp(66px,min(12.5dvh,20vw),108px);
+      font-size:clamp(30px,min(6.4dvh,10vw),54px);}
+    body.in-lesson .panel.zh-q
+      .q-choices:not(.cols-3):not(.cols-4) .q-choice{
+      font-size:clamp(24px,min(5.2dvh,8vw),42px);}
+    body.in-lesson .option-card{
+      min-height:clamp(120px,23dvh,176px);}
+    body.in-lesson .option-card .pic{
+      font-size:clamp(48px,10.5dvh,72px);}
+    body.in-lesson .option-card .label{
+      font-size:clamp(22px,4.6dvh,32px);}
+    body.in-lesson .teach-quiz{max-width:840px;padding:18px 20px;}
+    body.in-lesson .teach-quiz-q{
+      font-size:clamp(26px,5.4dvh,38px);}
+    body.in-lesson .teach-quiz-btn{
+      min-height:clamp(70px,12dvh,96px);
+      font-size:clamp(28px,6.2dvh,44px);padding:12px 28px;}
+    body.in-lesson .choice-btn{
+      min-height:clamp(72px,12dvh,96px);
+      font-size:clamp(22px,4.8dvh,32px);}
+    body.in-lesson .match-btn{
+      min-height:clamp(64px,13dvh,104px);
+      font-size:clamp(28px,6.6dvh,46px);}
+  }
+  @media (orientation:landscape) and (min-width:700px)
+      and (min-height:560px){
+    /* four long options in one row: type grows with the wider
+       cards, still one line for a sentence-length option */
+    body.in-lesson .panel.zh-q
+      .q-choices:not(.cols-4):has(> .q-choice:nth-child(4):last-child)
+      > .q-choice{font-size:clamp(21px,2.9vw,42px);}
+  }
 </style>
 </head>
 <body class="at-home">
@@ -3078,7 +3144,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-14</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-15</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -3449,6 +3515,13 @@
   function markLessonDone(key){
     if(!key) return;
     try{
+      /* this run's difficulty as locked in at lesson start
+         (beginRepeatRun), not whatever difficulty the previous
+         screen left selected — a picture book (always Default)
+         finished after a Hard lesson used to be counted as a
+         Hard completion in the badges and parent statistics */
+      var runDiff = (state.lessonKey === key && state.repeatDiff)
+        ? state.repeatDiff : lessonDiff();
       var done = readDone();
       if(!done[key]) done[key] = Date.now();
       /* durable per-difficulty completion ("<key>@easy" etc.):
@@ -3456,7 +3529,7 @@
          window, but the difficulty badges must not fade, and
          these keys ride the same cloud done-sync (union of ids)
          as the lesson key itself */
-      var dkey = repeatKey(key, lessonDiff());
+      var dkey = repeatKey(key, runDiff);
       if(!done[dkey]) done[dkey] = Date.now();
       window.localStorage.setItem(doneKeyFor(currentUser()),
         JSON.stringify(done));
@@ -3482,12 +3555,12 @@
            with that same timestamp (repeatInfo dedupes the pair,
            so the run still counts once for diminishing) */
         if(state.repeatStamp)
-          recordRepeatHistory(key, lessonDiff(), false,
+          recordRepeatHistory(key, runDiff, false,
             state.repeatStamp);
         else saveDone(); /* debounced cloud push; caches saved */
         return;
       }
-      recordRepeatHistory(key, lessonDiff());
+      recordRepeatHistory(key, runDiff);
       if(state.lessonKey === key) state.repeatRecorded = true;
     }catch(e){}
   }
@@ -3610,6 +3683,18 @@
   function lessonDone(key, doneMap, histMap){
     var st = diffDoneState(key, doneMap, histMap);
     return !!(st.easy || st.default || st.hard);
+  }
+  /* {done,total} over lesson keys, each lesson counted once
+     however many lists name it — the one口径 for group /
+     unit / semester headers and parent progress */
+  function countLessonKeys(keys, doneMap, histMap){
+    var seen = {}, done = 0, total = 0;
+    (keys || []).forEach(function(key){
+      if(!key || seen[key]) return;
+      seen[key] = 1; total++;
+      if(lessonDone(key, doneMap, histMap)) done++;
+    });
+    return {done:done, total:total};
   }
   /* 🌱简单✓ / 🦉默认✓ / 🔥挑战✓ on the lesson row, for every
      account and every lesson; unfinished stays grey without ✓.
@@ -4358,6 +4443,7 @@
       centerCheckTimer = setTimeout(function(){
         centerCheckTimer = null;
         centerMainContent(false);
+        qfitSchedule();
       }, 120);
     }).observe(main, {childList:true, subtree:true,
         attributes:true, attributeFilter:["hidden"]});
@@ -4369,11 +4455,225 @@
       var now = document.querySelector("#main .read-tok.now");
       if(now) centerInView(now, {force:true, instant:true});
       else centerMainContent(true);
+      qfitSchedule();
     }, 180);
   });
   window.addEventListener("orientationchange", function(){
     setTimeout(function(){ centerMainContent(true); }, 320);
+    setTimeout(qfitSchedule, 340);
   });
+
+  /* ---------- question fit: use the spare space ----------
+     A short question on a tablet left half the panel empty
+     (84 - 48 = ? at ~56px, options at 76px, dead space
+     above and below). This engine measures the lesson
+     panel's real spare height and scales the question and
+     its options up to fill it — bigger type, taller option
+     cards — while keeping the complete question + options
+     on one screen, so nobody has to drag to see them. It
+     also scales back down (to a floor) when a long question
+     would otherwise push its options below the fold, and
+     it re-runs on every new question, on feedback /
+     explanation opening, on resize and on rotation. A
+     reserve is kept for the feedback line and the Next row
+     that appear after answering, so answering does not
+     suddenly push the options off screen. Only sizes the
+     engine itself set (data-qfit) are ever cleared, and
+     the base sizes always come from the stylesheet. */
+  var qfitTimer = null;
+  var QFIT_SPECS = [
+    {sel:".q-text.equation", cap:118, primary:true},
+    {sel:".q-big", cap:122, primary:true},
+    {sel:".q-pic", cap:142, primary:true},
+    {sel:".q-text:not(.equation)", cap:60, primary:true},
+    {sel:".q-sub", cap:40, primary:true},
+    {sel:".q-choice", cap:68, minHCap:150, primary:true},
+    {sel:".option-card", cap:0, minHCap:196, primary:true},
+    {sel:".option-card .pic", cap:86, minHCap:124, primary:true},
+    {sel:".option-card .label", cap:38, primary:true},
+    {sel:".teach-quiz-q", cap:48, primary:true},
+    {sel:".teach-quiz-btn", cap:54, minHCap:118, primary:true},
+    {sel:".choice-btn", cap:40, minHCap:118, primary:true},
+    {sel:".match-btn", cap:54, minHCap:136, primary:true},
+    {sel:".focus-word", cap:78, primary:true},
+    {sel:".focus-sentence", cap:54, primary:true},
+    {sel:".focus-pic", cap:142, primary:true},
+    {sel:".listen-bar", cap:29, minHCap:78, gentle:0.45},
+    {sel:".feedback", cap:27, gentle:0.35}
+  ];
+  function qfitClear(panel){
+    var marked = panel.querySelectorAll("[data-qfit]");
+    for(var i = 0; i < marked.length; i++){
+      marked[i].style.fontSize = "";
+      marked[i].style.minHeight = "";
+      marked[i].style.width = "";
+      marked[i].style.gap = "";
+      marked[i].removeAttribute("data-qfit");
+    }
+  }
+  /* height of the panel's content, ignoring the flex spacers
+     that centre it (::before/::after are not children) and
+     absolutely positioned overlays such as side buttons */
+  function qfitContentH(panel){
+    var cs = window.getComputedStyle(panel);
+    var h = (parseFloat(cs.paddingTop) || 0)
+      + (parseFloat(cs.paddingBottom) || 0);
+    for(var i = 0; i < panel.children.length; i++){
+      var child = panel.children[i];
+      var style = window.getComputedStyle(child);
+      if(style.display === "none" || style.position === "absolute"
+          || style.position === "fixed") continue;
+      h += child.getBoundingClientRect().height
+        + (parseFloat(style.marginTop) || 0)
+        + (parseFloat(style.marginBottom) || 0);
+    }
+    return h;
+  }
+  function qfitRun(){
+    if(!main || !document.body.classList.contains("in-lesson"))
+      return;
+    var panel = main.querySelector(":scope > .panel");
+    if(!panel || panel.classList.contains("finish")
+        || panel.classList.contains("book-panel")
+        || panel.classList.contains("easy")
+        || panel.classList.contains("login-panel")) return;
+    var panelH = panel.clientHeight;
+    if(panelH < 200) return;
+    qfitClear(panel);
+    /* collect targets at their stylesheet base sizes */
+    var targets = [], primary = 0, i, j;
+    for(i = 0; i < QFIT_SPECS.length; i++){
+      var spec = QFIT_SPECS[i];
+      var els = panel.querySelectorAll(spec.sel);
+      for(j = 0; j < els.length; j++){
+        var el = els[j], cs = window.getComputedStyle(el);
+        if(cs.display === "none") continue;
+        targets.push({el:el, spec:spec,
+          font:parseFloat(cs.fontSize) || 0,
+          minH:parseFloat(cs.minHeight) || 0});
+        if(spec.primary) primary++;
+      }
+    }
+    var shapes = panel.querySelectorAll(".q-shape");
+    for(i = 0; i < shapes.length; i++){
+      var w = shapes[i].getBoundingClientRect().width;
+      if(w > 0) targets.push({el:shapes[i],
+        spec:{cap:0, widthCap:340, primary:true},
+        font:0, minH:0, width:w});
+      primary++;
+    }
+    if(!primary || !targets.length) return;
+    /* the part of the content height that grows with scale:
+       question blocks + the options container (counted once,
+       not per card) */
+    var scalableH = 0;
+    var blocks = panel.querySelectorAll(
+      ".q-text,.q-big,.q-pic,.q-sub,.focus-card,.focus-word,"
+      + ".focus-sentence,.q-choices,.options,.choice-grid,"
+      + ".teach-quiz,.match-board");
+    var seen = [];
+    for(i = 0; i < blocks.length; i++){
+      var nested = false;
+      for(j = 0; j < seen.length; j++)
+        if(seen[j].contains(blocks[i])) nested = true;
+      if(nested) continue;
+      seen.push(blocks[i]);
+      scalableH += blocks[i].getBoundingClientRect().height;
+    }
+    if(scalableH < 40) return;
+    var gaps = [];
+    var gapEls = panel.querySelectorAll(
+      ".q-choices,.options,.choice-grid,.teach-quiz-row");
+    for(i = 0; i < gapEls.length; i++){
+      var gap = parseFloat(
+        window.getComputedStyle(gapEls[i]).rowGap) || 0;
+      if(gap > 0) gaps.push({el:gapEls[i], gap:gap});
+    }
+    var explain = panel.querySelector(".q-explain:not([hidden])");
+    var reserve = explain && explain.textContent.trim() ? 8
+      : panel.querySelector(".action-row[hidden],.q-explain[hidden]")
+        ? 64 : 36;
+    var baseH = qfitContentH(panel);
+    var spare = panelH - reserve - baseH;
+    var overflow = baseH > panelH - 8;
+    if(!overflow && spare < 26) return; /* already fills screen */
+    var qText = panel.querySelector(".q-text,.q-big");
+    var shortQ = !qText
+      || qText.textContent.trim().length <= 16;
+    var maxScale = shortQ ? 1.8 : 1.58;
+    var minScale = explain ? 0.82 : 0.72;
+    var scale = overflow
+      ? Math.max(minScale, 1 - (baseH - (panelH - 8)) / scalableH)
+      : Math.min(maxScale, 1 + spare / scalableH);
+    function apply(s){
+      for(var k = 0; k < targets.length; k++){
+        var t = targets[k];
+        var eff = t.spec.gentle
+          ? 1 + (s - 1) * t.spec.gentle : s;
+        if(t.font && t.spec.cap)
+          t.el.style.fontSize = Math.min(t.spec.cap,
+            t.font * eff).toFixed(1) + "px";
+        if(t.minH && t.spec.minHCap)
+          t.el.style.minHeight = Math.min(t.spec.minHCap,
+            t.minH * eff).toFixed(1) + "px";
+        if(t.width && t.spec.widthCap)
+          t.el.style.width = Math.min(t.spec.widthCap,
+            t.width * eff).toFixed(1) + "px";
+        t.el.setAttribute("data-qfit", "1");
+      }
+      for(var g = 0; g < gaps.length; g++){
+        gaps[g].el.style.gap = Math.min(24,
+          gaps[g].gap * s).toFixed(1) + "px";
+        gaps[g].el.setAttribute("data-qfit", "1");
+      }
+    }
+    /* step the scale until the whole question + options fit
+       the panel (with the reserve kept when enlarged); an
+       equation / big word that wraps to a second line counts
+       as not fitting, however much height is spare */
+    var avail = scale > 1 ? panelH - reserve : panelH - 8;
+    for(i = 0; i < 10; i++){
+      apply(scale);
+      var h = qfitContentH(panel);
+      var wrapped = false;
+      if(qText && (qText.classList.contains("equation")
+          || qText.classList.contains("q-big"))){
+        var qFont = parseFloat(
+          window.getComputedStyle(qText).fontSize) || 0;
+        if(qFont && qText.getBoundingClientRect().height
+            > qFont * 1.75) wrapped = true;
+      }
+      if(wrapped && scale > minScale){
+        scale = Math.max(minScale, scale - 0.09);
+        continue;
+      }
+      if(h > avail + 2 && scale > minScale){
+        scale = Math.max(minScale,
+          scale - Math.max(0.04, (h - avail) / scalableH));
+        continue;
+      }
+      if(scale > 1 && avail - h > 72 && scale < maxScale){
+        scale = Math.min(maxScale,
+          scale + Math.min(0.12, (avail - h) / scalableH));
+        continue;
+      }
+      break;
+    }
+    if(!overflow && scale <= 1.03){ qfitClear(panel); return; }
+    apply(scale);
+    if(qfitContentH(panel) <= panelH) panel.scrollTop = 0;
+  }
+  function qfitSchedule(){
+    if(qfitTimer) clearTimeout(qfitTimer);
+    qfitTimer = setTimeout(function(){
+      qfitTimer = null;
+      try{ qfitRun(); }catch(e){}
+    }, 50);
+  }
+  try{
+    if(document.fonts && document.fonts.ready)
+      document.fonts.ready.then(qfitSchedule);
+  }catch(e){}
 
   /* ---------- read-along highlight （跟读高亮） ----------
      While Sunny reads, the exact character / word being read in
@@ -7207,6 +7507,17 @@
     loadDifficulty(); /* this account's remembered difficulty */
     loadSubject(); /* and remembered subject */
     refreshSkipBtn(); /* Skip pill follows the account (test only) */
+    /* daily cap + continuous-learning rest are per account:
+       a fresh login never inherits the previous account's
+       lock, warnings or continuous count on this device
+       (the timer re-locks within a tick if THIS account is
+       already at its own cap) */
+    usageLocked = false; usageWarned5 = false;
+    contLearnSec = 0; contRestSec = 0;
+    restPromptAt = 60 * 60; restWarned = false;
+    hideRestCard();
+    var ub = document.getElementById("usageBanner");
+    if(ub) ub.remove();
     accrueLearningTime(); accrueAppUsage();
   }
   function logout(){
@@ -7229,6 +7540,12 @@
     loadDifficulty(); /* back to the device default */
     loadSubject();
     refreshSkipBtn(); /* no account, no Skip pill */
+    usageLocked = false; usageWarned5 = false;
+    contLearnSec = 0; contRestSec = 0;
+    restPromptAt = 60 * 60; restWarned = false;
+    hideRestCard();
+    var ub2 = document.getElementById("usageBanner");
+    if(ub2) ub2.remove();
     renderLogin();
   }
 
@@ -7314,7 +7631,8 @@
            other value in the record is a whole count */
         var isTime = /^__(?:bt|lt)_(?:en|math|zh)_\d{4}-\d{2}-\d{2}__$/
               .test(k)
-          || /^__app_used_\d{4}-\d{2}-\d{2}__$/.test(k);
+          || /^__app_used_\d{4}-\d{2}-\d{2}(?:_[a-z0-9]+)?__$/
+              .test(k);
         var n = isTime
           ? Math.round(Number(obj[k]) * 1000) / 1000
           : Math.floor(Number(obj[k]));
@@ -7322,7 +7640,7 @@
           .exec(k);
         var lm = /^__lt_(?:en|math|zh)_(\d{4}-\d{2}-\d{2})__$/
           .exec(k);
-        var um = /^__(?:wknd_gift_used|app_used)_(\d{4}-\d{2}-\d{2})__$/
+        var um = /^__(?:wknd_gift_used|app_used)_(\d{4}-\d{2}-\d{2})(?:_[a-z0-9]+)?__$/
           .exec(k);
         if(bm && bm[1] < balanceCutoff) return;
         if(lm && lm[1] < balanceCutoff) return;
@@ -7673,10 +7991,24 @@
      the next week (used seconds are keyed by that week's
      Monday, so a new week starts from a fresh gift).
      Usage rule: foreground app time is capped at 3 hours on
-     weekdays and 4 hours on Saturday/Sunday; at the cap the
-     app locks with a rest prompt until the next day. The test
-     account is exempt from both. Used seconds ride the cloud
-     star record under per-week / per-day keys (max-merge). */
+     weekdays and 4 hours on Saturday/Sunday PER ACCOUNT
+     （按账户计，sean 2026-12-31), not per device: the same
+     account on a tablet and a phone shares one daily total,
+     and a different account on the same device starts from
+     its own total. At the cap the app locks with a rest
+     prompt until the next day. The test account is exempt
+     from both. The cloud star record merges by per-key max,
+     so one shared __app_used_<date>__ key could only ever
+     hold the largest single device's total — that made the
+     cap effectively per-device. Instead each device writes
+     only its own __app_used_<date>_<deviceId>__ key inside
+     the account's record and the account total is the SUM
+     of those keys (plus the legacy shared key as the base
+     accumulated before this split, so today never double
+     counts or resets; from tomorrow the sum is exact).
+     Devices sync the record every ~30s while in use and on
+     the 5-minute auto sync, so another device's usage joins
+     the total within about half a minute online. */
   var WEEKDAY_STAR_GOAL = 150;
   var WEEKEND_GIFT_SEC = 2 * 60 * 60;
   function dateKeyOf(base){
@@ -7722,8 +8054,48 @@
       leftSec:active
         ? Math.max(0, WEEKEND_GIFT_SEC - used) : 0};
   }
+  /* stable id for THIS browser/device, used only to give each
+     device its own app-usage sub-key inside the account record
+     (see the per-account cap above); it carries no account
+     data and is shared by whichever account logs in here */
+  var sunnyDeviceId = "";
+  function deviceId(){
+    if(sunnyDeviceId) return sunnyDeviceId;
+    try{
+      sunnyDeviceId = window.localStorage
+        .getItem("sunny-device-id-v1") || "";
+      if(!/^[a-z0-9]{6,16}$/.test(sunnyDeviceId)){
+        sunnyDeviceId = "";
+        while(sunnyDeviceId.length < 12)
+          sunnyDeviceId += Math.random().toString(36).slice(2);
+        sunnyDeviceId = sunnyDeviceId.slice(0, 12);
+        window.localStorage.setItem("sunny-device-id-v1",
+          sunnyDeviceId);
+      }
+    }catch(e){
+      if(!sunnyDeviceId)
+        sunnyDeviceId = Math.random().toString(36).slice(2, 12);
+    }
+    return sunnyDeviceId;
+  }
+  function appUsedKeyFor(date){
+    return "__app_used_" + date + "_" + deviceId() + "__";
+  }
+  /* the ACCOUNT's app-usage seconds on a date: the legacy
+     shared key (base from before the per-device split) plus
+     every device's own sub-key in this account's record */
+  function appUsedSecOn(date){
+    var prefix = "__app_used_" + date, sum = 0;
+    Object.keys(starDays).forEach(function(k){
+      if(k === prefix + "__"
+          || (k.indexOf(prefix + "_") === 0
+            && /_[a-z0-9]+__$/.test(k)))
+        sum += Number(starDays[k]) || 0;
+    });
+    return sum;
+  }
   function appUsedSecToday(){
-    return starDays["__app_used_" + todayKey() + "__"] || 0;
+    return appUsedSecOn(todayKey());
   }
   function appLimitSecToday(){
     return (isWeekendToday() ? 4 : 3) * 60 * 60;
@@ -8007,6 +8379,18 @@
   function doneIds(){
     return Object.keys(readDone()).filter(function(k){ return !!k; });
   }
+  /* finished LESSONS in the done record: one per base key —
+     the @easy/@default/@hard difficulty keys and trace glyph
+     marks ride in the same record and are not extra lessons */
+  function doneLessonCount(){
+    var seen = {}, n = 0;
+    doneIds().forEach(function(k){
+      if(k.indexOf("trace:") === 0) return;
+      var base = k.replace(/@(easy|default|hard)$/, "");
+      if(!seen[base]){ seen[base] = 1; n++; }
+    });
+    return n;
+  }
   function writeDoneCache(map){
     try{
       window.localStorage.setItem(doneKeyFor(currentUser()),
@@ -8097,6 +8481,29 @@
      page, whichever is showing. Runs after EVERY merge, not
      only when the done list changed — a history-only merge
      (per-difficulty finishes) changes badges too. */
+  /* unique-lesson counts for a box of lesson rows: a lesson
+     listed twice counts once, matching the group / unit /
+     semester headers and the parent totals */
+  function uniqueRowCounts(box){
+    var seen = {}, done = 0, total = 0;
+    Array.prototype.forEach.call(
+      box.querySelectorAll(".lesson-row"), function(row, i){
+        var key = row.getAttribute("data-done-key")
+          || row.getAttribute("data-lesson")
+          || row.getAttribute("data-zh-lesson")
+          || ("row" + i);
+        if(seen[key]){
+          if(row.classList.contains("done") && !seen[key].done){
+            seen[key].done = true; done++;
+          }
+          return;
+        }
+        seen[key] = {done: row.classList.contains("done")};
+        total++;
+        if(seen[key].done) done++;
+      });
+    return {done:done, total:total};
+  }
   function repaintDoneRows(){
     var doneMap = readDone();
     var histMap = readHistory();
@@ -8120,11 +8527,11 @@
     Array.prototype.forEach.call(
       document.querySelectorAll(".panel.group"),
       function(sec){
-        var rows = sec.querySelectorAll(".lesson-row");
         var countEl = sec.querySelector(".group-count");
-        if(!rows.length || !countEl) return;
-        var done = sec.querySelectorAll(".lesson-row.done").length;
-        countEl.innerHTML = doneCountHTML(done, rows.length,
+        if(!countEl) return;
+        var c = uniqueRowCounts(sec);
+        if(!c.total) return;
+        countEl.innerHTML = doneCountHTML(c.done, c.total,
           sec.querySelector("[data-zh-lesson]") ? " 节课" : " lessons");
       });
     refreshTextbookCounts();
@@ -8182,7 +8589,7 @@
           doneSyncTimer = setTimeout(pushDone, 800);
         }
         dbgLog("done lessons saved to cloud for " + sentFor
-          + " (" + doneIds().length + " lessons)");
+          + " (" + doneLessonCount() + " lessons)");
       })
       .catch(function(err){
         if(!auth || auth.username !== sentFor) return;
@@ -8219,7 +8626,7 @@
           doneSyncState = "saved";
         }
         dbgLog("done lessons loaded for " + forUser
-          + " (" + doneIds().length + " lessons)");
+          + " (" + doneLessonCount() + " lessons)");
       })
       .catch(function(err){
         if(!auth || auth.username !== forUser) return;
@@ -8794,41 +9201,98 @@
     setBubble("家长后台 👨‍👩‍👧",
       "进度、错词、时长和学习报告都在这里，慢慢看。");
     var doneMap = readDone(), hist = readHistory();
-    /* progress per column */
-    var enDone = LESSONS.filter(function(L){
-      return lessonDone("en:" + L.id, doneMap, hist); }).length;
-    function tbTotals(subject){
-      var d = 0, t = 0;
-      for(var g = 1; g <= 6; g++){
-        var c = tbGradeCounts(subject, g, doneMap, hist);
-        d += c.done; t += c.total;
-      }
+    /* progress per column: EVERY track of the column counts
+       （教材 + 基础教学； English LESSONS already spans 教材 /
+       RAZ / Grapeseed), each lesson counted once however
+       many units or grades list it — counting the textbook
+       alone made 数学 / 语文 progress read low （完成计数偏低）
+       whenever the finished lessons were 基础教学 ones */
+    function countKeys(keys){
+      var seen = {}, d = 0, t = 0;
+      keys.forEach(function(key){
+        if(seen[key]) return;
+        seen[key] = 1; t++;
+        if(lessonDone(key, doneMap, hist)) d++;
+      });
       return {done:d, total:t};
     }
-    var mathT = tbTotals("math"), zhT = tbTotals("chinese");
+    function textbookKeys(subject){
+      var keys = [];
+      for(var g = 1; g <= 6; g++)
+        (tbBook(subject).grades[g] || []).forEach(function(sem){
+          sem.units.forEach(function(unit){
+            unit.lessons.forEach(function(id){
+              keys.push(tbDoneKey(subject, id));
+            });
+          });
+        });
+      return keys;
+    }
+    function basicKeys(subject, groups){
+      var keys = [];
+      (groups || []).forEach(function(G){
+        (G.lessons || []).forEach(function(L){
+          keys.push(tbDoneKey(subject, L.id));
+        });
+      });
+      return keys;
+    }
+    var enT = countKeys((LESSONS || []).map(function(L){
+      return "en:" + L.id; }));
+    var mathT = countKeys(textbookKeys("math").concat(
+      basicKeys("math", mathBasicGroups())));
+    var zhT = countKeys(textbookKeys("chinese").concat(
+      basicKeys("chinese", chineseBasicGroups())));
     var booksVisible = (typeof visibleBooks === "function")
       ? visibleBooks(doneMap) : BOOKS;
     var booksRead = booksVisible.filter(function(b){
       return bookIsRead(b, doneMap); }).length;
-    /* finish history: last 7 / 30 days, difficulty mix, by subject */
+    /* 笔顺描红： unique glyphs across 英语 / 数学 / 语文，
+       done marks persist per account in the done record */
+    var traceT = {done:0, total:0};
+    ["english", "math", "chinese"].forEach(function(subject){
+      var seenG = {};
+      traceGlyphs(subject).forEach(function(x){
+        if(seenG[x.g]) return;
+        seenG[x.g] = 1; traceT.total++;
+        if(doneMap["trace:" + subject + ":" + x.g]
+            || (traceDone[subject] && traceDone[subject][x.g]))
+          traceT.done++;
+      });
+    });
+    /* finish history: last 7 / 30 days, difficulty mix, by
+       subject. Only real finishes count, each run once:
+       #partial (quit mid-lesson) and #paid<stars>#<denom>
+       (paid-progress cap) entries are bookkeeping, not
+       completions; legacy keys without a difficulty suffix
+       count as Default; the same run recorded under two keys
+       with one timestamp (legacy + @default) counts once.
+       History is trimmed to 30 days, so the difficulty mix
+       and per-subject counts are 近30天， not 累计. */
     var now = Date.now(), fin7 = 0, fin30 = 0;
     var diffMix = {easy:0, default:0, hard:0};
     var subjFin = {en:0, math:0, chinese:0, books:0};
+    var seenFin = {};
     Object.keys(hist).forEach(function(k){
-      /* only real finishes count: #partial (quit mid-lesson)
-         and #paid<stars>#<denom> (paid-progress cap) entries
-         are bookkeeping, not completions — counting every
-         history stamp inflated 近7天完成 and double-counted
-         a run that was first partial, then finished */
-      var m = /^(en|math|chinese|books):.*@(easy|default|hard)$/.exec(k);
-      if(!m) return;
+      if(k.indexOf("#") >= 0) return;
+      var m = /^(en|english|math|chinese|books):(.+?)(?:@(easy|default|hard))?$/
+        .exec(k);
+      if(!m || m[2] === "trace") return;
+      var subj = m[1] === "english" ? "en" : m[1];
+      var diff = m[3] || "default";
       var stamps = Array.isArray(hist[k]) ? hist[k] : [];
       stamps.forEach(function(t){
+        t = Number(t);
+        if(!isFinite(t) || t <= now - 30 * 86400000
+            || t > now + 60 * 60 * 1000) return;
+        var id = subj + ":" + m[2] + "|" + t;
+        if(seenFin[id]) return;
+        seenFin[id] = 1;
+        fin30++;
         if(t > now - 7 * 86400000) fin7++;
-        if(t > now - 30 * 86400000) fin30++;
+        diffMix[diff]++;
+        subjFin[subj]++;
       });
-      diffMix[m[2]] += stamps.length;
-      subjFin[m[1]] += stamps.length;
     });
     /* stars trend: last 14 days + this week vs last week */
     var today = todayKey().split("-");
@@ -8925,13 +9389,17 @@
       + "这一页只查看，不会改动星星和记录。</p>"
       + '<div class="parent-grid">'
       + '<div class="parent-card"><h3>📈 学习进度</h3>'
-      + progRowHTML("🔤 英语（教材+RAZ+Grapeseed）", enDone, LESSONS.length)
+      + progRowHTML("🔤 英语（教材+RAZ+Grapeseed）", enT.done, enT.total)
       + progRowHTML("🧮 数学（" + (mathEdition() === "bsd"
-          ? "北师大版" : "沪教版") + "）", mathT.done, mathT.total)
-      + progRowHTML("📖 语文（人教版）", zhT.done, zhT.total)
+          ? "北师大版" : "沪教版") + "教材+基础教学）",
+          mathT.done, mathT.total)
+      + progRowHTML("📖 语文（人教版教材+基础教学）",
+          zhT.done, zhT.total)
       + progRowHTML("🌈 绘本", booksRead, booksVisible.length)
+      + progRowHTML("✍️ 笔顺描红（英语+数学+语文）",
+          traceT.done, traceT.total)
       + "<p>近7天完成 <b>" + fin7 + "</b> 节（次），近30天 <b>"
-      + fin30 + "</b> 节（次）；难度分布：简单 " + diffMix.easy
+      + fin30 + "</b> 节（次）；近30天难度分布：简单 " + diffMix.easy
       + " · 默认 " + diffMix.default + " · 挑战 " + diffMix.hard
       + "。绿色✓和难度徽章会随账号同步到云端。</p>"
       + "<p>教材目录说明：一年级上册已按课本目录对齐；其余学期"
@@ -8956,7 +9424,8 @@
       + "<p>今日App使用 <b>" + fmtStudyDuration(usedToday) + "</b> / 上限 <b>"
       + fmtHoursMin(limitToday) + "</b>（"
       + (isWeekendToday() ? "休息日" : "工作日")
-      + "，含选课和娱乐；这是使用上限，不是学习时长），"
+      + "，按账户累计、所有设备合计，含选课和娱乐；"
+      + "这是使用上限，不是学习时长），"
       + "到时锁定提示休息，次日重新计时"
       + (isTestAccount() ? "（test 账户不限时）" : "") + "。</p></div>"
       + '<div class="parent-card"><h3>⚖️ 均衡发展（本周）</h3>'
@@ -8975,7 +9444,7 @@
       + "连续学习 1 小时会提示休息（55 分钟先预告），"
       + "休息或娱乐 5 分钟后重新计时。</p></div>"
       + '<div class="parent-card"><h3>🎯 掌握与薄弱分析</h3>'
-      + "<p>完成次数（累计）：英语 " + subjFin.en + " · 数学 "
+      + "<p>完成次数（近30天）：英语 " + subjFin.en + " · 数学 "
       + subjFin.math + " · 语文 " + subjFin.chinese + " · 绘本 "
       + subjFin.books + "。挑战难度完成 " + diffMix.hard
       + " 次，越多说明掌握越扎实。</p>"
@@ -10105,9 +10574,12 @@
   }
   function trackOptions(subject){
     if(subject === "math"){
-      var basicCount = mathBasicGroups().reduce(function(n, G){
-        return n + G.lessons.length;
-      }, 0);
+      var basicKeys = [];
+      mathBasicGroups().forEach(function(G){
+        G.lessons.forEach(function(L){
+          basicKeys.push(tbDoneKey("math", L.id)); });
+      });
+      var basicCount = countLessonKeys(basicKeys, {}, {}).total;
       return [
         {id:"trace", ico:"✍️", name:"数字笔顺",
          sub:"先看Sunny写 · 再描红 · 0–9 和运算符号",
@@ -10121,12 +10593,15 @@
            + basicCount + "节课"}];
     }
     if(subject === "english"){
-      var razCount = (LESSONS || []).filter(function(L){
-        return L.group !== "oxford" && L.group.indexOf("gs-") !== 0;
-      }).length;
-      var gsCount = (LESSONS || []).filter(function(L){
-        return L.group.indexOf("gs-") === 0;
-      }).length;
+      var razCount = countLessonKeys((LESSONS || [])
+        .filter(function(L){
+          return L.group !== "oxford"
+            && L.group.indexOf("gs-") !== 0;
+        }).map(function(L){ return "en:" + L.id; }), {}, {}).total;
+      var gsCount = countLessonKeys((LESSONS || [])
+        .filter(function(L){
+          return L.group.indexOf("gs-") === 0;
+        }).map(function(L){ return "en:" + L.id; }), {}, {}).total;
       return [
         {id:"trace", ico:"✍️", name:"字母单词笔顺",
          sub:"先看Sunny写 · 再描红 · A–Z a–z 和单词",
@@ -10146,9 +10621,12 @@
     if(subject === "chinese"){
       var bookCount = (typeof visibleBooks === "function")
         ? visibleBooks().length : (BOOKS || []).length;
-      var zhBasicCount = chineseBasicGroups().reduce(function(n, G){
-        return n + G.lessons.length;
-      }, 0);
+      var zhBasicKeys = [];
+      chineseBasicGroups().forEach(function(G){
+        G.lessons.forEach(function(L){
+          zhBasicKeys.push(tbDoneKey("chinese", L.id)); });
+      });
+      var zhBasicCount = countLessonKeys(zhBasicKeys, {}, {}).total;
       return [
         {id:"trace", ico:"✍️", name:"生字拼音笔顺",
          sub:"先看Sunny写 · 再描红 · 生字和汉语拼音",
@@ -10214,10 +10692,11 @@
           });
           if(!inGroup.length) return "";
           var open = isGroupOpen(G, gi);
-          var doneInGroup = 0;
+          var gc = countLessonKeys(inGroup.map(function(L){
+            return "en:" + L.id; }), doneMap, histMap);
+          var doneInGroup = gc.done;
           var rows = inGroup.map(function(L){
             var done = lessonDone("en:" + L.id, doneMap, histMap);
-            if(done) doneInGroup++;
             return '<button type="button" class="lesson-row'
               + (done ? " done" : "") + '" data-lesson="'
               + LESSONS.indexOf(L) + '" data-done-key="en:' + L.id
@@ -10245,7 +10724,7 @@
             + '<button type="button" class="group-head" data-group="'
             + G.id + '" aria-expanded="' + (open ? "true" : "false")
             + '" aria-label="' + esc(G.title) + ", "
-            + inGroup.length + " lessons"
+            + gc.total + " lessons"
             + (doneInGroup ? ", " + doneInGroup + " completed" : "")
             + ". Tap to " + (open ? "fold" : "open") + '">'
             + '<span class="group-ico" aria-hidden="true">' + G.ico
@@ -10253,7 +10732,7 @@
             + '<span class="group-name">' + esc(G.title)
             + '</span><span class="group-sub">' + esc(G.sub)
             + '</span></span><span class="group-count">'
-            + doneCountHTML(doneInGroup, inGroup.length, " lessons")
+            + doneCountHTML(doneInGroup, gc.total, " lessons")
             + '</span><span class="group-chev" aria-hidden="true">'
             + "▾</span></button>"
             + '<div class="lesson-rows">' + rows + "</div></section>";
@@ -10308,10 +10787,10 @@
       + "没学过先学🌱零基础起步，再按顺序往下学，点一组开始</span></div>"
       + mathBasicGroups().map(function(G, gi){
           var open = isGroupOpen(G, gi);
-          var doneInGroup = 0;
+          var gc = countLessonKeys(G.lessons.map(function(L){
+            return tbDoneKey("math", L.id); }), doneMap, histMap);
+          var doneInGroup = gc.done;
           var rows = G.lessons.map(function(L, li){
-            if(lessonDone(tbDoneKey("math", L.id), doneMap, histMap))
-              doneInGroup++;
             return tbRowHTML("math", L.id, li, doneMap, histMap);
           }).join("");
           return '<section class="panel group group-' + G.id
@@ -10320,7 +10799,7 @@
             + '<button type="button" class="group-head" data-group="'
             + G.id + '" aria-expanded="' + (open ? "true" : "false")
             + '" aria-label="' + esc(G.title) + "，"
-            + G.lessons.length + "节课"
+            + gc.total + "节课"
             + (doneInGroup ? "，已完成" + doneInGroup + "节" : "")
             + "。点一下" + (open ? "收起" : "展开") + '">'
             + '<span class="group-ico" aria-hidden="true">' + G.ico
@@ -10329,7 +10808,7 @@
             + esc(G.title) + '</span><span class="group-sub">'
             + esc(G.sub) + "</span></span>"
             + '<span class="group-count">'
-            + doneCountHTML(doneInGroup, G.lessons.length, " 节课")
+            + doneCountHTML(doneInGroup, gc.total, " 节课")
             + "</span>"
             + '<span class="group-chev" aria-hidden="true">▾</span>'
             + "</button>"
@@ -10345,10 +10824,10 @@
       + "</span></div>"
       + chineseBasicGroups().map(function(G, gi){
           var open = isGroupOpen(G, gi);
-          var doneInGroup = 0;
+          var gc = countLessonKeys(G.lessons.map(function(L){
+            return tbDoneKey("chinese", L.id); }), doneMap, histMap);
+          var doneInGroup = gc.done;
           var rows = G.lessons.map(function(L, li){
-            if(lessonDone(tbDoneKey("chinese", L.id), doneMap, histMap))
-              doneInGroup++;
             return tbRowHTML("chinese", L.id, li, doneMap, histMap);
           }).join("");
           return '<section class="panel group group-' + G.id
@@ -10357,7 +10836,7 @@
             + '<button type="button" class="group-head" data-group="'
             + G.id + '" aria-expanded="' + (open ? "true" : "false")
             + '" aria-label="' + esc(G.title) + "，"
-            + G.lessons.length + "节课"
+            + gc.total + "节课"
             + (doneInGroup ? "，已完成" + doneInGroup + "节" : "")
             + "。点一下" + (open ? "收起" : "展开") + '">'
             + '<span class="group-ico" aria-hidden="true">' + G.ico
@@ -10366,7 +10845,7 @@
             + rubyHTML(G.title) + '</span><span class="group-sub">'
             + rubyHTML(G.sub) + "</span></span>"
             + '<span class="group-count">'
-            + doneCountHTML(doneInGroup, G.lessons.length, " 节课")
+            + doneCountHTML(doneInGroup, gc.total, " 节课")
             + "</span>"
             + '<span class="group-chev" aria-hidden="true">▾</span>'
             + "</button>"
@@ -10568,18 +11047,23 @@
         + (subject === "math" ? ":" + mathEdition() : "")
         + ":" + grade + ":" + si;
       var semOpen = tbFoldOpen(semKey, false);
-      var semTotal = 0, semDone = 0;
+      var semKeys = [];
+      sem.units.forEach(function(unit){
+        unit.lessons.forEach(function(id){
+          semKeys.push(tbDoneKey(subject, id));
+        });
+      });
+      var semC = countLessonKeys(semKeys, doneMap, histMap);
+      var semTotal = semC.total, semDone = semC.done;
       var units = sem.units.map(function(unit, ui){
         var unitKey = semKey + ":" + ui;
         var unitOpen = tbFoldOpen(unitKey, false);
-        var uDone = 0;
+        var uc = countLessonKeys(unit.lessons.map(function(id){
+          return tbDoneKey(subject, id); }), doneMap, histMap);
+        var uDone = uc.done;
         var rows = unit.lessons.map(function(id, li){
-          if(lessonDone(tbDoneKey(subject, id), doneMap, histMap))
-            uDone++;
           return tbRowHTML(subject, id, li, doneMap, histMap);
         }).join("");
-        semTotal += unit.lessons.length;
-        semDone += uDone;
         var unitTitle = subject === "chinese"
           ? rubyHTML(unit.title) : esc(unit.title);
         var unitSub = subject === "chinese"
@@ -10588,7 +11072,7 @@
           + '<button type="button" class="unit-head" data-fold="'
           + unitKey + '" aria-expanded="' + unitOpen
           + '" aria-label="' + esc(unit.title) + "，"
-          + unit.lessons.length + "节课"
+          + uc.total + "节课"
           + (uDone ? "，已完成" + uDone + "节" : "")
           + "。点一下" + (unitOpen ? "收起" : "展开") + '">'
           + '<span class="unit-ico" aria-hidden="true">' + unit.ico
@@ -10596,7 +11080,7 @@
           + '<span class="unit-name">' + unitTitle
           + '<span class="unit-sub">' + unitSub + "</span></span>"
           + '<span class="tb-count">'
-          + doneCountHTML(uDone, unit.lessons.length,
+          + doneCountHTML(uDone, uc.total,
               subject === "chinese" ? rubyHTML(" 节课") : " 节课")
           + "</span>"
           + '<span class="unit-chev" aria-hidden="true">▾</span>'
@@ -10772,13 +11256,13 @@
     Array.prototype.forEach.call(
       document.querySelectorAll(".semester, .unit"),
       function(box){
-        var rows = box.querySelectorAll(".lesson-row");
         var head = box.querySelector(".sem-head, .unit-head");
         var countEl = head
           ? head.querySelector(".tb-count") : null;
-        if(!rows.length || !countEl) return;
-        var done = box.querySelectorAll(".lesson-row.done").length;
-        countEl.innerHTML = doneCountHTML(done, rows.length,
+        if(!countEl) return;
+        var c = uniqueRowCounts(box);
+        if(!c.total) return;
+        countEl.innerHTML = doneCountHTML(c.done, c.total,
           subject === "chinese" ? rubyHTML(" 节课") : " 节课");
       });
   }
@@ -10792,7 +11276,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-14"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-15"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -11411,6 +11895,44 @@
     });
     return out;
   }
+  /* tracing completion persists per account in the done
+     record ("trace:<subject>:<glyph>", cloud union sync like
+     lesson keys) — it used to live only in memory, so the ✓
+     marks and the done count reset on every reload. The
+     in-memory set above still governs the once-per-session
+     star, unchanged. */
+  function traceIsDone(subject, g, doneMap){
+    return !!((doneMap || readDone())["trace:" + subject + ":" + g]
+      || (traceDone[subject] && traceDone[subject][g]));
+  }
+  function traceDoneCount(subject){
+    var doneMap = readDone(), seen = {}, n = 0;
+    traceGlyphs(subject).forEach(function(x){
+      if(seen[x.g]) return;
+      seen[x.g] = 1;
+      if(traceIsDone(subject, x.g, doneMap)) n++;
+    });
+    return n;
+  }
+  function traceGlyphTotal(subject){
+    var seen = {}, n = 0;
+    traceGlyphs(subject).forEach(function(x){
+      if(!seen[x.g]){ seen[x.g] = 1; n++; }
+    });
+    return n;
+  }
+  function markTraceDone(subject, g){
+    try{
+      var done = readDone();
+      var key = "trace:" + subject + ":" + g;
+      if(!done[key]){
+        done[key] = Date.now();
+        window.localStorage.setItem(doneKeyFor(currentUser()),
+          JSON.stringify(done));
+        saveDone(); /* cloud union sync, per account */
+      }
+    }catch(e){}
+  }
   function traceLocked(subject){
     return easyLockedFor(subject + ":trace");
   }
@@ -11440,13 +11962,14 @@
         + "</div>";
     }
     var idx = 0, html = "";
+    var traceDoneMap = readDone();
     set.groups.forEach(function(G){
       html += '<div class="textbook-unit">'
         + '<h3 class="tb-unit-title">'
         + subjectRuby(subject, esc(G.name)) + "</h3>"
         + '<div class="trace-grid">';
       G.glyphs.forEach(function(x){
-        var done = traceDone[subject][x.g];
+        var done = traceIsDone(subject, x.g, traceDoneMap);
         html += '<button type="button" class="trace-cell" '
           + (x.g.length > 3 ? 'style="font-size:25px" '
               : x.g.length > 2 ? 'style="font-size:32px" ' : "")
@@ -11547,8 +12070,8 @@
       }
       state.lessonKey = key;
       state.funStep = 0;
-      state.unitsTotal = glyphs.length;
-      state.unitsDone = Object.keys(traceDone[subject]).length;
+      state.unitsTotal = traceGlyphTotal(subject);
+      state.unitsDone = traceDoneCount(subject);
     }
     relaxCleanup();
     clearFlow();
@@ -11875,7 +12398,8 @@
       }
       var first = !traceDone[subject][glyph.g];
       traceDone[subject][glyph.g] = true;
-      state.unitsDone = Object.keys(traceDone[subject]).length;
+      markTraceDone(subject, glyph.g);
+      state.unitsDone = traceDoneCount(subject);
       updateProgress();
       confetti(46);
       var praise = pickZhPraise(subject);
@@ -14292,11 +14816,13 @@
 
 
   /* ---------- daily app-usage limit （使用时长限制） ----------
-     Foreground time counts (tab hidden pauses): weekdays
-     3 hours, Saturday/Sunday 4 hours. A banner appears in the
-     last 30 minutes; at the cap everything stops and a rest
-     lock screen shows until the next day (switching account is
-     still possible). The test account is unlimited. */
+     Foreground time counts (tab hidden pauses), per ACCOUNT
+     across all devices (see appUsedSecOn): weekdays 3 hours,
+     Saturday/Sunday 4 hours. A banner appears in the last
+     30 minutes; at the cap everything stops and a rest lock
+     screen shows until the next day (switching account is
+     still possible, and the other account has its own
+     total). The test account is unlimited. */
   var usageTimer = null, usageWarned5 = false, usageLocked = false;
   /* continuous-learning rest prompt （连续学习1小时提示休息）:
      real learning seconds only (the same口径 as the balance
@@ -14439,7 +14965,10 @@
           && String(auth.username).toLowerCase() === seg.user
           && typeof starDays !== "undefined" && starDays){
         credited = elapsed / 1000;
-        var key = "__app_used_" + seg.date + "__";
+        /* only this device's sub-key in the account record:
+           the daily cap is the sum over devices (per account,
+           not per device — see appUsedSecOn) */
+        var key = appUsedKeyFor(seg.date);
         starDays[key] = (starDays[key] || 0) + credited;
       }
     }
@@ -14841,7 +15370,8 @@
       + fmtStudyDuration(appUsedSecToday()) + "</b> / 上限 <b>"
       + (isWeekendToday() ? "4" : "3") + " 小时</b>（"
       + (isWeekendToday() ? "休息日" : "工作日")
-      + "），到时锁定提示休息，明天重新计时。</p></div>";
+      + "，按账户累计、所有设备合计），到时锁定提示休息，"
+      + "明天重新计时。</p></div>";
   }
   function renderRelaxHome(quiet){
     if(!auth || authExpired){
@@ -15027,7 +15557,7 @@
       + "用余额兑换放松时长（10星=1分钟，可批量选分钟数），"
       + "兑换后余额相应减少，时长存入放松银行、没用完长期保留。"
       + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（两天共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用）；娱乐页有工作日星星进度条。"
-      + "使用时长限制：整个App前台使用时间工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时（test账户不限时）；今日已用时长显示在娱乐页。"
+      + "使用时长限制：整个App前台使用时间按账户累计（同一账号所有设备合计，换账号各算各的），工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时（test账户不限时）；今日已用时长显示在娱乐页。"
       + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–25共300节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学先有🌱零基础起步6节：数一数、认识0、分与合、认识符号、认识10、看图说故事，再接数与运算、应用题、图形与单位、二年级，每课都从小白先修讲起、讲解页有小互动答题，起步课练习只练本课内容不跳题），语文教材、基础教学与绘本阅读并列（语文基础教学17节：🌱零基础起步认识汉字与拼音、单韵母、声母、声调、拼读，识字起步天地人到小动物，词语和句子起步量词反义词标点，每课从零详细讲解带小互动）（绘本逐句播放、高亮跟随声音），娱乐里游戏（30个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有30个，分五组每组6个排版：动脑想一想、手快眼快、边玩边学、轻松玩一玩、棋牌对战；新增找规律、字母找一找、形状配对、口算小火箭、时钟小达人、小钢琴、贴纸乐园，以及双人对战的五子棋、黑白棋、中国象棋、围棋（9路）、井字棋、飞行棋（同一台设备两个人轮流下，棋类带悔棋）。"
       + "累计获得、已兑换时长与已用秒数都随账号同步到云端，换设备不丢失。"
       + "玩内置游戏、看家里动画时倒计时运行，切到后台暂停，"
