@@ -2468,8 +2468,18 @@
     }
     function setup(){
       round++; done = false;
-      var pool = shuffle(SHAPES2.slice()).slice(0, 4);
-      target = pickOne(pool);
+      /* category overlap: a square is also a rectangle and a
+         diamond, a circle is a special oval — never offer those
+         pairs together or two taps are both right */
+      var overlap = {square:["rectangle", "diamond"],
+        rectangle:["square"], diamond:["square"],
+        oval:["circle"], circle:["oval"]};
+      target = pickOne(SHAPES2);
+      var banned = overlap[target.id] || [];
+      var pool = shuffle([target].concat(shuffle(SHAPES2.filter(
+        function(s){
+          return s.id !== target.id && banned.indexOf(s.id) < 0;
+        })).slice(0, 3)));
       var colors = shuffle(COLORS.slice());
       box.innerHTML =
         '<p class="game-status" id="shapeStatus"></p>'
