@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-9";
+  var BUILD = "20261231-10";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -3059,7 +3059,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-9</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-10</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -10623,7 +10623,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-9"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-10"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -10902,36 +10902,47 @@
         {g:"右", sub:"yòu · 右边", strokes:[["横","M26 29 H74"],["撇","M53 29 L33 55"],["竖","M40 55 V79"],["横折","M40 55 H68 V79"],["横","M40 79 H68"]]},
         {g:"见", sub:"jiàn · 看见", strokes:[["撇","M55 24 L35 53"],["横撇","M35 53 H65 L51 67"],["撇","M52 53 L33 82"],["竖弯钩","M65 53 V72 Q65 83 77 76"]]},
         {g:"贝", sub:"bèi · 宝贝", strokes:[["竖","M36 29 V71"],["横折","M36 29 H66 V71"],["撇","M50 53 L31 82"],["点","M60 61 L75 82"]]}]}]},
+    /* 字母笔顺核对 (sean, 2026-12-31: "w 明明是一笔，你这边分了
+       四笔。核对所有字母笔顺。")。原则：一笔 = 不抬笔的一条
+       连续运笔，折点处不拆笔（W/V/Z/M/N/L/G 等都是一笔连写）；
+       只有真正抬笔的地方才分笔（横线、点、交叉的第二斜线），
+       以及印刷体里要回到竖线顶端再起笔的部位（a/d/g/q 的圆与
+       竖、b/h/m/n/p/r/u 的竖与拱/圆）按学校印刷体分笔。
+       核对后笔画数 — 大写: A3 B2 C1 D2 E4 F3 G1 H3 I3 J2 K2
+       L1 M1 N1 O1 P2 Q2 R2 S1 T2 U1 V1 W1 X2 Y2 Z1;
+       小写: a2 b2 c1 d2 e1 f2 g2 h2 i2 j2 k2 l1 m3 n2 o1 p2
+       q2 r2 s1 t2 u2 v1 w1 x2 y2 z1。竖线一律自上而下
+       (M/N 一笔连写从左下起笔向上，是连写本身的走法)。 */
     english:{title:"字母笔顺", ico:"✍️", grid:"ruled",
       speakName:function(x){ return "字母 " + x.g + "，" + x.sub; },
       groups:[
       {name:"大写字母 A–Z", glyphs:[
         {g:"A", sub:"apple 🍎", strokes:[["左斜线","M50 16 L25 84"],["右斜线","M50 16 L75 84"],["横线","M36 59 H64"]]},
-        {g:"B", sub:"ball ⚽", strokes:[["竖线","M34 16 V84"],["上半圆","M34 16 H54 Q72 16 72 33 Q72 50 54 50 H34"],["下半圆","M34 50 H57 Q76 50 76 67 Q76 84 57 84 H34"]]},
+        {g:"B", sub:"ball ⚽", strokes:[["竖线","M34 16 V84"],["上下两个半圆","M34 16 H54 Q72 16 72 33 Q72 50 54 50 H34 H57 Q76 50 76 67 Q76 84 57 84 H34"]]},
         {g:"C", sub:"cat 🐱", strokes:[["弧线","M74 30 Q62 15 48 15 Q26 15 26 50 Q26 85 48 85 Q63 85 75 69"]]},
         {g:"D", sub:"dog 🐶", strokes:[["竖线","M33 16 V84"],["大弧线","M33 16 H49 Q76 16 76 50 Q76 84 49 84 H33"]]},
         {g:"E", sub:"egg 🥚", strokes:[["竖线","M36 16 V84"],["上横线","M36 16 H72"],["中横线","M36 50 H64"],["下横线","M36 84 H74"]]},
         {g:"F", sub:"fish 🐠", strokes:[["竖线","M36 16 V84"],["上横线","M36 16 H72"],["中横线","M36 50 H62"]]},
-        {g:"G", sub:"goat 🐐", strokes:[["弧线","M74 30 Q62 15 48 15 Q26 15 26 50 Q26 85 48 85 Q74 85 74 60"],["横线","M54 60 H74"]]},
+        {g:"G", sub:"goat 🐐", strokes:[["弧线加横线","M74 30 Q62 15 48 15 Q26 15 26 50 Q26 85 48 85 Q74 85 74 60 H54"]]},
         {g:"H", sub:"hat 🎩", strokes:[["左竖线","M30 16 V84"],["右竖线","M70 16 V84"],["横线","M30 50 H70"]]},
         {g:"I", sub:"ice 🧊", strokes:[["上横线","M34 16 H66"],["竖线","M50 16 V84"],["下横线","M34 84 H66"]]},
         {g:"J", sub:"juice 🧃", strokes:[["上横线","M38 16 H74"],["弯钩","M62 16 V68 Q62 86 44 86 Q30 86 28 72"]]},
-        {g:"K", sub:"kite 🪁", strokes:[["竖线","M32 16 V84"],["斜线","M70 16 L36 52"],["斜线","M44 44 L72 84"]]},
-        {g:"L", sub:"lion 🦁", strokes:[["竖线","M36 16 V84"],["下横线","M36 84 H72"]]},
-        {g:"M", sub:"moon 🌙", strokes:[["左竖线","M24 84 V16"],["斜线","M24 16 L50 56"],["斜线","M50 56 L76 16"],["右竖线","M76 16 V84"]]},
-        {g:"N", sub:"nose 👃", strokes:[["左竖线","M28 84 V16"],["斜线","M28 16 L72 84"],["右竖线","M72 84 V16"]]},
+        {g:"K", sub:"kite 🪁", strokes:[["竖线","M32 16 V84"],["斜线折","M70 16 L38 50 L72 84"]]},
+        {g:"L", sub:"lion 🦁", strokes:[["竖线加下横线","M36 16 V84 H72"]]},
+        {g:"M", sub:"moon 🌙", strokes:[["折线","M24 84 V16 L50 56 L76 16 V84"]]},
+        {g:"N", sub:"nose 👃", strokes:[["折线","M28 84 V16 L72 84 V16"]]},
         {g:"O", sub:"orange 🍊", strokes:[["圆圈","M50 15 Q76 15 76 50 Q76 85 50 85 Q24 85 24 50 Q24 15 50 15"]]},
-        {g:"P", sub:"pig 🐷", strokes:[["竖线","M34 84 V16"],["半圆","M34 16 H55 Q74 16 74 34 Q74 52 55 52 H34"]]},
+        {g:"P", sub:"pig 🐷", strokes:[["竖线","M34 16 V84"],["半圆","M34 16 H55 Q74 16 74 34 Q74 52 55 52 H34"]]},
         {g:"Q", sub:"queen 👑", strokes:[["圆圈","M48 15 Q74 15 74 50 Q74 85 48 85 Q22 85 22 50 Q22 15 48 15"],["小斜线","M58 66 L78 88"]]},
-        {g:"R", sub:"rabbit 🐰", strokes:[["竖线","M34 84 V16"],["半圆","M34 16 H55 Q74 16 74 34 Q74 52 55 52 H34"],["斜腿","M52 52 L74 84"]]},
+        {g:"R", sub:"rabbit 🐰", strokes:[["竖线","M34 16 V84"],["半圆加斜腿","M34 16 H55 Q74 16 74 34 Q74 52 52 52 L74 84"]]},
         {g:"S", sub:"sun ☀️", strokes:[["弧线","M70 28 Q60 14 47 15 Q30 16 31 32 Q32 46 50 50 Q70 54 70 68 Q70 85 50 85 Q34 85 27 71"]]},
         {g:"T", sub:"tree 🌳", strokes:[["上横线","M24 16 H76"],["竖线","M50 16 V84"]]},
         {g:"U", sub:"umbrella ☂️", strokes:[["弯线","M28 16 V62 Q28 85 50 85 Q72 85 72 62 V16"]]},
-        {g:"V", sub:"van 🚐", strokes:[["左斜线","M26 16 L50 84"],["右斜线","M50 84 L74 16"]]},
-        {g:"W", sub:"water 💧", strokes:[["斜线","M16 16 L30 84"],["斜线","M30 84 L44 34"],["斜线","M44 34 L58 84"],["斜线","M58 84 L72 16"]]},
+        {g:"V", sub:"van 🚐", strokes:[["折线","M26 16 L50 84 L74 16"]]},
+        {g:"W", sub:"water 💧", strokes:[["连续折线","M16 16 L30 84 L44 34 L58 84 L72 16"]]},
         {g:"X", sub:"box 📦", strokes:[["斜线","M28 16 L72 84"],["斜线","M72 16 L28 84"]]},
-        {g:"Y", sub:"yellow 💛", strokes:[["斜线","M26 16 L50 48"],["斜线","M74 16 L50 48"],["竖线","M50 48 V84"]]},
-        {g:"Z", sub:"zebra 🦓", strokes:[["上横线","M28 16 H72"],["斜线","M72 16 L28 84"],["下横线","M28 84 H74"]]}]},
+        {g:"Y", sub:"yellow 💛", strokes:[["斜线","M26 16 L50 48"],["斜线加竖线","M74 16 L50 48 V84"]]},
+        {g:"Z", sub:"zebra 🦓", strokes:[["横斜横","M28 16 H72 L28 84 H74"]]}]},
       {name:"小写字母 a–z", glyphs:[
         {g:"a", sub:"apple 🍎", strokes:[["圆圈","M56 44 Q34 42 32 63 Q30 84 51 84 Q68 84 68 63 Q68 44 56 44"],["竖线","M68 44 V84"]]},
         {g:"b", sub:"ball ⚽", strokes:[["竖线","M34 16 V84"],["圆圈","M34 52 Q58 42 66 58 Q74 76 56 84 Q40 88 34 76"]]},
@@ -10943,7 +10954,7 @@
         {g:"h", sub:"hat 🎩", strokes:[["竖线","M32 16 V84"],["拱线","M32 58 Q34 42 50 42 Q67 42 67 60 V84"]]},
         {g:"i", sub:"ice 🧊", strokes:[["竖线","M50 44 V84"],["点","M50 26 L50 31"]]},
         {g:"j", sub:"juice 🧃", strokes:[["弯钩","M58 44 V82 Q58 97 42 96 Q30 95 29 84"],["点","M58 26 L58 31"]]},
-        {g:"k", sub:"kite 🪁", strokes:[["竖线","M32 16 V84"],["斜线","M64 44 L36 66"],["斜线","M44 58 L66 84"]]},
+        {g:"k", sub:"kite 🪁", strokes:[["竖线","M32 16 V84"],["斜线折","M64 44 L38 64 L66 84"]]},
         {g:"l", sub:"lion 🦁", strokes:[["竖线","M50 16 V84"]]},
         {g:"m", sub:"moon 🌙", strokes:[["竖线","M24 44 V84"],["拱线","M24 58 Q26 42 39 42 Q51 42 51 58 V84"],["拱线","M51 58 Q53 42 65 42 Q77 42 77 58 V84"]]},
         {g:"n", sub:"nose 👃", strokes:[["竖线","M32 44 V84"],["拱线","M32 58 Q34 42 50 42 Q67 42 67 60 V84"]]},
@@ -10954,11 +10965,11 @@
         {g:"s", sub:"sun ☀️", strokes:[["弧线","M65 52 Q57 41 47 42 Q33 43 34 55 Q35 65 50 67 Q66 69 65 76 Q64 85 48 84 Q37 83 32 75"]]},
         {g:"t", sub:"tree 🌳", strokes:[["弯竖线","M50 26 V74 Q50 85 62 82"],["横线","M34 46 H66"]]},
         {g:"u", sub:"umbrella ☂️", strokes:[["弯线","M32 44 V68 Q32 84 49 84 Q66 84 68 68 V44"],["竖线","M68 44 V84"]]},
-        {g:"v", sub:"van 🚐", strokes:[["左斜线","M28 44 L50 84"],["右斜线","M50 84 L72 44"]]},
-        {g:"w", sub:"water 💧", strokes:[["斜线","M16 44 L27 84"],["斜线","M27 84 L38 54"],["斜线","M38 54 L49 84"],["斜线","M49 84 L62 44"]]},
+        {g:"v", sub:"van 🚐", strokes:[["折线","M28 44 L50 84 L72 44"]]},
+        {g:"w", sub:"water 💧", strokes:[["连续折线","M16 44 L27 84 L38 54 L49 84 L62 44"]]},
         {g:"x", sub:"box 📦", strokes:[["斜线","M30 44 L68 84"],["斜线","M68 44 L30 84"]]},
-        {g:"y", sub:"yellow 💛", strokes:[["斜线","M28 44 L50 70"],["斜线","M72 44 L50 70"],["弯尾巴","M50 70 L38 94 Q34 99 27 95"]]},
-        {g:"z", sub:"zebra 🦓", strokes:[["上横线","M32 44 H68"],["斜线","M68 44 L32 84"],["下横线","M32 84 H70"]]}]}]},
+        {g:"y", sub:"yellow 💛", strokes:[["斜线","M28 44 L50 70"],["斜线加弯尾巴","M72 44 L50 70 L38 94 Q34 99 27 95"]]},
+        {g:"z", sub:"zebra 🦓", strokes:[["横斜横","M32 44 H68 L32 84 H70"]]}]}]},
     math:{title:"数字笔顺", ico:"✍️", grid:"field",
       speakName:function(x){ return x.say || ("数字 " + x.g); },
       groups:[
