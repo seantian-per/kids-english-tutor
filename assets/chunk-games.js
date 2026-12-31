@@ -4424,18 +4424,47 @@
       board.forEach(function(v, i){
         if(!v) return;
         var x = M + (i % N) * STEP, y = M + Math.floor(i / N) * STEP;
+        var r = STEP * 0.46;
+        /* 围棋白子 (checklist 2026-12-31 复跑): a flat white
+           disc with a thin outline on the pale board, plus a
+           big pink hollow last-move ring, read as a pink
+           empty circle — the white stone itself was nearly
+           invisible. Stones are now solid shaded discs with
+           a thick dark outline and a soft shadow, and the
+           last move is a small filled dot in the centre
+           (same marker as gomoku), so a white stone always
+           looks like a white stone. */
+        ctx2.save();
+        ctx2.shadowColor = "rgba(37,48,77,.45)";
+        ctx2.shadowBlur = 6;
+        ctx2.shadowOffsetY = 3;
+        var grad = ctx2.createRadialGradient(
+          x - r * 0.35, y - r * 0.35, r * 0.15, x, y, r);
+        if(v === 1){
+          grad.addColorStop(0, "#5a6a94");
+          grad.addColorStop(1, "#141c33");
+        }else{
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.75, "#f4f6fb");
+          grad.addColorStop(1, "#c3cbdd");
+        }
         ctx2.beginPath();
-        ctx2.arc(x, y, STEP * 0.46, 0, Math.PI * 2);
-        ctx2.fillStyle = v === 1 ? "#25304d" : "#ffffff";
+        ctx2.arc(x, y, r, 0, Math.PI * 2);
+        ctx2.fillStyle = grad;
         ctx2.fill();
+        ctx2.restore();
+        ctx2.beginPath();
+        ctx2.arc(x, y, r, 0, Math.PI * 2);
         ctx2.strokeStyle = "#25304d";
-        ctx2.lineWidth = 3;
+        ctx2.lineWidth = 5;
         ctx2.stroke();
         if(i === last){
-          ctx2.strokeStyle = "#e84393";
-          ctx2.lineWidth = 5;
+          ctx2.fillStyle = "#e84393";
           ctx2.beginPath();
-          ctx2.arc(x, y, STEP * 0.28, 0, Math.PI * 2);
+          ctx2.arc(x, y, STEP * 0.11, 0, Math.PI * 2);
+          ctx2.fill();
+          ctx2.strokeStyle = "#ffffff";
+          ctx2.lineWidth = 2;
           ctx2.stroke();
         }
       });
