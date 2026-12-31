@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-25";
+  var BUILD = "20261231-26";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -1707,6 +1707,11 @@
     border:3px solid var(--ink);}
   .relax-game .q-head{justify-content:space-between;}
   .relax-game .q-head .btn{min-height:48px;padding:8px 18px;font-size:17px;}
+  .game-save-row{display:flex;align-items:center;gap:10px;
+    flex-wrap:wrap;margin:10px 0 2px;}
+  .game-save-row .btn{min-height:48px;padding:8px 18px;font-size:17px;}
+  #gameSaveStatus{font-weight:800;color:#54617f;font-size:16px;
+    min-width:0;overflow-wrap:anywhere;}
   /* home cartoon browser (Raspberry Pi nginx autoindex) */
   .cartoon-home-row{background:#fff6d8;}
   .cartoon-path{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
@@ -3233,7 +3238,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-25</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-26</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -11848,7 +11853,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-25"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-26"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -15750,7 +15755,8 @@
       + "</b>，到了每天 <b>" + limitH + " 小时</b>的上限。</p>"
       + '<p class="sub">放下平板，去活动活动、看看远处，'
       + "眼睛休息好，明天再来学习吧！🌳</p>"
-      + '<p class="sub">星星和已读标记都保存好啦，不会丢。</p>'
+      + '<p class="sub">星星、已读标记和游戏记录都保存好啦，'
+      + "不会丢；明天打开同一个游戏接着玩。</p>"
       + '<div class="action-row">'
       + '<button type="button" class="btn big" id="usageLogoutBtn">'
       + "切换账号 Log out</button></div></section>";
@@ -15912,6 +15918,12 @@
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
   function relaxCleanup(){
+    /* 游戏记录先保存再清理：放松时间到期锁定、每日时长
+       到上限、回游戏列表、切换账号都走这里，记录不会
+       因为时间到期被打断丢失（见 chunk-games.js） */
+    if(window.SunnyGameSaveFlush){
+      try{ window.SunnyGameSaveFlush(); }catch(e){}
+    }
     if(relaxTimer){ clearInterval(relaxTimer); relaxTimer = null; }
     flushRelaxUsed();
     if(typeof stopCartoonVideo === "function") stopCartoonVideo();
@@ -15939,7 +15951,8 @@
       paintRelaxClocks();
       if(left === 60 && !relaxWarned){
         relaxWarned = true;
-        speakZh("放松时间还有一分钟哦，玩完这一局就休息一下吧！", 0.95);
+        speakZh("放松时间还有一分钟哦，游戏记录会自动保存，"
+          + "下次打开同一个游戏接着玩！", 0.95);
       }
       if(left <= 0) lockRelax();
     }, 1000);
@@ -15955,10 +15968,13 @@
       canRedeem
         ? "兑换的放松时间用完啦，可以再兑换一些哦！🎟️"
         : "放松时间用完啦，去学习赚星星吧！⭐",
-      canRedeem
-        ? "兑换的放松时间用完啦！你的星星余额还有"
-          + starBalance() + "颗，可以再兑换一些放松时间！"
-        : "放松时间用完啦！去英语、数学或者语文赚星星，星星长期有效，攒够了就能兑换放松时间！");
+      "放松时间用完啦！游戏记录已经自动保存好，下次打开"
+        + "同一个游戏就能接着上次玩，不会丢。"
+        + (canRedeem
+          ? "你的星星余额还有" + starBalance()
+            + "颗，可以再兑换一些放松时间！"
+          : "去英语、数学或者语文赚星星，星星长期有效，"
+            + "攒够了就能兑换放松时间！"));
     main.innerHTML =
       subjectSwitcherHTML()
       + zhUserBarHTML()
@@ -15967,6 +15983,8 @@
       + "<h2>放松时间用完啦</h2>"
       + '<p class="sub">已兑换时长累计 <b>' + redeemedMinutes()
       + " 分钟</b>，已经用完啦。</p>"
+      + '<p class="sub">💾 游戏记录已自动保存：下次兑换时间后'
+      + "点开同一个游戏，就能接着上次的局面玩，不会丢。</p>"
       + '<p class="sub">星星长期有效：<b>10 颗星星</b>兑换 '
       + "<b>1 分钟</b>放松时间，可以一次兑换很多分钟。</p>"
       + '<p class="sub">现有余额 <b>' + starBalance()
@@ -16240,13 +16258,19 @@
       {cat:"make", ico:"🌈", name:"轻松玩一玩", hint:"画一画，弹一弹"},
       {cat:"board", ico:"♟️", name:"棋牌对战", hint:"两个人轮流下"}];
     function gameCardHTML(g){
+      var hasSave = !!(window.SunnyGameSave
+        && window.SunnyGameSave.exists(g.id));
       return '<button type="button" class="relax-card" data-relax-game="'
         + g.id + '"' + (left > 0 ? "" : " disabled")
-        + ' aria-label="' + g.title + (left > 0 ? "" : "，已锁定") + '">'
+        + ' aria-label="' + g.title
+        + (hasSave ? "，有上次记录，可以接着玩" : "")
+        + (left > 0 ? "" : "，已锁定") + '">'
         + '<span class="r-ico" aria-hidden="true">'
         + (left > 0 ? g.ico : "🔒") + "</span>"
         + '<span class="r-title">' + g.title + "</span>"
-        + '<span class="r-sub">' + g.sub + "</span></button>";
+        + '<span class="r-sub">' + g.sub
+        + (hasSave ? " · ▶ 有上次记录" : "")
+        + "</span></button>";
     }
     var allGames = RELAX_GAMES || [];
     var groupedIds = {};
@@ -16329,7 +16353,8 @@
       + " ⭐</b> · 今日获得 <b>" + todayStars() + " ⭐</b>。"
       + (left > 0
           ? (zone === "games"
-              ? "玩游戏时倒计时会走，时间用完游戏会自动锁定；"
+              ? "玩游戏时倒计时会走，时间用完游戏会自动锁定，"
+                + "但记录会自动保存，下次打开同一个游戏接着玩；"
               : "看家里动画时倒计时会走，时间用完会自动锁定；")
             + "没用完的时长长期保留，下次接着用。"
           : balance >= STARS_PER_RELAX_MIN
@@ -16377,7 +16402,15 @@
       + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–25共300节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学先有🌱零基础起步6节：数一数、认识0、分与合、认识符号、认识10、看图说故事，再接数与运算、应用题、图形与单位、二年级，每课都从小白先修讲起、讲解页有小互动答题，起步课练习只练本课内容不跳题），语文教材、基础教学与绘本阅读并列（语文基础教学17节：🌱零基础起步认识汉字与拼音、单韵母、声母、声调、拼读，识字起步天地人到小动物，词语和句子起步量词反义词标点，每课从零详细讲解带小互动）（绘本逐句播放、高亮跟随声音），娱乐里游戏（30个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有30个，分五组每组6个排版：动脑想一想、手快眼快、边玩边学、轻松玩一玩、棋牌对战；新增找规律、字母找一找、形状配对、口算小火箭、时钟小达人、小钢琴、贴纸乐园，以及棋类对战的五子棋、黑白棋、中国象棋、围棋（9路）、井字棋、飞行棋（每种都有人机对战和双人对战两种模式：人机是和Sunny下、Sunny自动走棋，双人是同一台设备两个人轮流下，棋类带悔棋）。"
       + "累计获得、已兑换时长与已用秒数都随账号同步到云端，换设备不丢失。"
       + "玩内置游戏、看家里动画时倒计时运行，切到后台暂停，"
-      + "时间用完自动暂停并锁定，可再兑换或去学习。「家里动画」来自家里的"
+      + "时间用完自动暂停并锁定，可再兑换或去学习。"
+      + "游戏记录默认保留：每个游戏玩的过程中自动保存"
+      + "（按账号分开存在本机），异常退出（刷新/崩溃/没电）、"
+      + "放松时间到期或每日时长到上限锁定前都会先保存，"
+      + "下次打开同一个游戏恢复上次局面接着玩，游戏卡片上"
+      + "会标「▶ 有上次记录」；游戏页有「💾 保存记录」手动"
+      + "立即保存、「🗑️ 重置记录」清掉这局重新开始"
+      + "（点两次确认防误触）。"
+      + "「家里动画」来自家里的"
       + "树莓派，在页面内播放；其余动画片链接到哔哩哔哩番剧、"
       + "CCTV少儿和央视网等官方平台（部分内容可能需要会员或受地区限制），"
       + "在外部平台观看的时间无法计时，请家长陪同把关。放松不产生星星。</p>";
@@ -16496,7 +16529,8 @@
     "英语描红：移动端宽度下描 hello 等单词，点检查后画板、反馈和继续入口必须都在，不能消失卡住；同一笔纠正两次后放行进下一笔，不无限卡住。",
     "数学讲解：讲解步骤不许在小互动答题前自动跳步；移动端苹果图不被卡片顶部裁切，下一步按钮首屏可见。",
     "兑换一致：确认兑换的同一瞬间，顶部余额、娱乐卡片余额、时间银行和游戏锁定状态必须一致，不许数秒后才同步一致（云端同步在后台继续，失败如实提示）。",
-    "棋类人机对战：五子棋、黑白棋、中国象棋、围棋（9路）、井字棋、飞行棋都有人机对战（Sunny 自动下）和双人对战两种模式，可切换；人机模式悔棋一次退回一轮（人+机），AI 不能下非法棋、不能卡住不走。"
+    "棋类人机对战：五子棋、黑白棋、中国象棋、围棋（9路）、井字棋、飞行棋都有人机对战（Sunny 自动下）和双人对战两种模式，可切换；人机模式悔棋一次退回一轮（人+机），AI 不能下非法棋、不能卡住不走。",
+    "游戏记录保存：30个游戏默认自动保存记录（按账号分开），异常退出/刷新后重开同一个游戏恢复上次局面；放松时间到期、每日时长到上限锁定前先保存，锁定后兑换时间再打开接着玩；游戏页「保存记录」手动立即保存、「重置记录」点两次确认后清掉重开；有记录的游戏卡片标「▶ 有上次记录」；没动过的全新一局不产生记录；换账号不串记录。"
   ];
   function renderManualPage(note){
     clearFlow(); cancelSpeech(); relaxCleanup();
@@ -16517,7 +16551,11 @@
       + "新注册用户赠200星，老用户不变。英语/数学/语文按实际学习时长均衡（每科25%–40%），"
       + "连续学习1小时提示休息，工作日每天最多3小时、周末4小时（按账户）。"
       + "简单模式只听和点、不录音；描红先看Sunny写一遍再描，写错纠正；"
-      + "棋类游戏可选人机对战（和Sunny下）或双人对战（同一台设备轮流下）。</p>"
+      + "棋类游戏可选人机对战（和Sunny下）或双人对战（同一台设备轮流下）。"
+      + "游戏记录默认自动保存（按账号分开存在本机）：异常退出、"
+      + "放松时间到期或每日时长到上限都不会丢，下次打开同一个"
+      + "游戏接着上次玩；游戏页有「💾 保存记录」和"
+      + "「🗑️ 重置记录」按钮。</p>"
       + "<p><b>check list 本次新增检查项（发现新问题就加入清单，防复发）：</b></p>"
       + "<ol>" + items + "</ol>"
       + "<p>完整版说明 PDF 在 ☰ 菜单里；每次跑完 check list、每次修完 bug 复查后都重新生成带时间戳的 PDF，"
