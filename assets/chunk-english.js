@@ -30292,8 +30292,14 @@
      Each item plays the word model, sounds it out chip by chip
      against the IPA (c/k/ a/æ/ t/t/ -> cat; tap any chip to hear
      that sound again), then plays the phrase model, and moves
-     on by itself — no speaking, no microphone, no checking, no
-     gating. Tap Next to move on sooner, tap the picture (or
+     on by itself — no speaking, no microphone, no checking.
+     Then the word Sunny just pointed to and read （指读单词）
+     must be traced letter by letter in its own case
+     (sean, 2026-12-31: 简单模式增加指读单词的描红需求）:
+     Sunny writes it once, the child traces it, a wrong
+     stroke is corrected once — only then does the item end.
+     Tap Next to move on sooner (to the tracing), tap the
+     picture (or
      Again) to hear it once more. Then the words are
      heard once more in a recap, and the lesson ends with a
      tap-only chat and listen-and-tap rounds. Stars pay out at
@@ -30332,7 +30338,9 @@
       + '<span id="easyStepWord" class="now">1 · Word</span>'
       + (chips ? '<span id="easyStepSound">2 · Sound out 拼读</span>'
                + '<span id="easyStepPhrase">3 · Phrase</span>'
-               : '<span id="easyStepPhrase">2 · Phrase</span>')
+               + '<span id="easyStepTrace">4 · Trace 描红</span>'
+               : '<span id="easyStepPhrase">2 · Phrase</span>'
+               + '<span id="easyStepTrace">3 · Trace 描红</span>')
       + "</div>"
       + dotsHTML(L.words.length, idx)
       + '<div class="focus-card">'
@@ -30388,9 +30396,10 @@
         + (part === "phrase" ? "" : " now");
       if(pb) pb.className = "easy-part"
         + (part === "phrase" ? " now" : "");
-      var order = chips ? ["word", "sound", "phrase"] : ["word", "phrase"];
+      var order = chips ? ["word", "sound", "phrase", "trace"]
+        : ["word", "phrase", "trace"];
       var ids = {word:"easyStepWord", sound:"easyStepSound",
-        phrase:"easyStepPhrase"};
+        phrase:"easyStepPhrase", trace:"easyStepTrace"};
       order.forEach(function(name, i){
         var el = $(ids[name]);
         if(el) el.className = name === part ? "now"
@@ -30431,6 +30440,41 @@
         startEasyRecap();
       }
     }
+    var traceStarted = false;
+    /* 指读单词描红： trace the very word just pointed to and
+       read, in its own upper/lower case, up to five letters
+       per board. Finishing the tracing ends the item (and
+       pays its stars); there is no tap-through past it. */
+    function traceStep(){
+      if(finished || traceStarted) return;
+      var parts = String(dispWord).match(/[A-Za-z]+/g) || [];
+      if(!parts.length){ finishItem(); return; }
+      traceStarted = true;
+      token++;
+      cancelSpeech();
+      if(state.easyTimer){
+        clearTimeout(state.easyTimer); state.easyTimer = null;
+      }
+      var glyphs = [];
+      parts.forEach(function(part){
+        for(var i = 0; i < part.length; i += 5){
+          var chunk = part.slice(i, i + 5);
+          glyphs.push(traceWordGlyph(chunk,
+            dispWord + " " + w.ipa,
+            "单词 " + dispWord));
+        }
+      });
+      renderTraceSequence("english", glyphs, {
+        title:"单词描红 Trace",
+        name:"单词 " + dispWord,
+        sub:dispWord + " " + w.ipa + " · " + phrase,
+        phase:"learn",
+        nextLabel:"继续 Next ➡",
+        hearFn:function(){
+          speak(w.word + "! " + w.word + "!", WORD_RATE);
+        }
+      }, function(){ finishItem(); });
+    }
     function phraseStep(tok){
       if(!alive(tok)) return;
       setPart("phrase");
@@ -30440,9 +30484,12 @@
         if(!alive(tok)) return;
         phraseDone = true;
         setListen("done", "👂", "Lovely listening!");
-        setFeedback("👂 Lovely listening!", "good");
+        setFeedback("👂 Lovely listening! Now trace the word! ✍️",
+          "good");
         sunnyReact();
-        easyLater(gen, 850, function(){ if(alive(tok)) finishItem(); });
+        easyLater(gen, 850, function(){
+          if(alive(tok)) traceStep();
+        });
       });
     }
     /* sound the word out chip by chip against the IPA, then
@@ -30533,7 +30580,7 @@
           if(!alive(tok)) return;
           if(!soundDone) soundOut(tok, false);
           else if(!phraseDone) phraseStep(tok);
-          else finishItem();
+          else traceStep();
         });
       }
       if(ch.silent){
@@ -30553,7 +30600,10 @@
       });
     });
     $("easyNextBtn").addEventListener("click", function(){
-      ding(); finishItem();
+      ding();
+      /* Next moves on to the tracing, never past it */
+      if(!traceStarted) traceStep();
+      else finishItem();
     });
     function again(){
       if(finished) return;
