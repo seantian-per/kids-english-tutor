@@ -436,80 +436,113 @@
           items[pos] = mk;
       });
     }
-    /* 简单模式描红 (sean, 2026-12-31): 语文简单模式增加
-       生字描红，汉语拼音增加发音和描红。Up to four trace
-       items replace evenly spaced choice items (same item
-       count, same stars): pinyin lessons trace the pinyin
-       they teach (with pronunciation), other lessons trace
-       生字 from the lesson — only characters whose stroke
-       order is verified in TRACE_SETS are ever traced,
-       never invented. Default/Hard get no tracing. */
-    if(subject === "chinese" && diff === "easy"
-        && typeof traceHasChar === "function"){
-      var pinyinLesson = /py-|initials|finals|whole|tones|blend|pinyin/
-        .test(L.id || "")
-        || /拼音|声母|韵母|声调|拼读/.test(L.title || "");
-      var cand = [], candSeen = {};
-      function addCand(type, value){
-        var k = type + ":" + value;
-        if(candSeen[k] || cand.length >= 4) return;
-        candSeen[k] = 1;
-        cand.push({type:type, value:value});
-      }
-      items.forEach(function(item){
-        if(cand.length >= 4 || !item) return;
-        [item.answer, item.bigText].forEach(function(v){
-          if(typeof v !== "string") return;
-          v = v.trim();
-          if(pinyinLesson){
-            if(tracePinyinKnown(v)) addCand("pinyin", v);
-            else if(/^[a-züāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]+$/.test(v)
-                && /[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]/.test(v))
-              addCand("syllable", v);
-          }else if(v.length === 1 && traceHasChar(v)){
-            addCand("char", v);
-          }
-        });
-      });
-      if(!pinyinLesson && !cand.length){
-        /* text/poem lessons: trace a verified 生字 that
-           actually appears in the lesson's own items */
-        items.forEach(function(item){
-          if(cand.length >= 4 || !item) return;
-          var text = String(item.text || "")
-            + String(item.bigText || "");
-          for(var ci = 0; ci < text.length; ci++){
-            if(traceHasChar(text.charAt(ci))){
-              addCand("char", text.charAt(ci));
-              break;
-            }
-          }
-        });
-      }
-      if(cand.length && items.length > cand.length + 4){
-        var tStep = Math.floor(items.length / (cand.length + 1));
-        cand.forEach(function(c, i){
-          var pos = Math.min(items.length - 1, tStep * (i + 1));
-          var tries = 0;
-          while(pos < items.length - 1
-              && items[pos].kind !== "choice"
-              && items[pos].kind !== undefined
-              && tries++ < items.length) pos++;
-          if(items[pos].kind === "choice"
-              || items[pos].kind === undefined)
-            items[pos] = {kind:"trace",
-              text:(c.type === "char" ? "生字描红：" : "拼音描红：")
-                + c.value,
-              speak:c.type === "char"
-                ? "生字描红，先看Sunny写，再跟着描！"
-                : "拼音描红，先听发音，再跟着描！",
-              traceType:c.type, traceValue:c.value,
-              answer:c.value};
-        });
-      }
-    }
+    /* 简单模式描红不再是题目 (sean, 2026-12-31: 开头就要把
+       对应的生字描红，不要以题目的形式出现）: the question
+       list stays pure questions (36题, stars unchanged) and
+       the opening tracing is picked by zhEasyTraceCands and
+       run before the teach slides in startZhLesson. */
     return items;
   };
+
+  /* 语文简单模式开头描红的生字/拼音 (sean, 2026-12-31):
+     pinyin lessons trace the pinyin they teach (with
+     pronunciation), other lessons trace the lesson's own
+     生字 — every one whose stroke order is verified in
+     TRACE_SETS, never invented, in lesson order. Text/poem
+     lessons with no single-生字 answers fall back to up to
+     four verified 生字 that actually appear in the lesson's
+     items. Default/Hard get no opening tracing. */
+  function zhEasyTraceCands(L, items){
+    if(typeof traceHasChar !== "function") return [];
+    var pinyinLesson = /py-|initials|finals|whole|tones|blend|pinyin/
+      .test(L.id || "")
+      || /拼音|声母|韵母|声调|拼读/.test(L.title || "");
+    var cand = [], candSeen = {};
+    function addCand(type, value, cap){
+      var k = type + ":" + value;
+      if(candSeen[k]) return;
+      if(cap && cand.length >= cap) return;
+      candSeen[k] = 1;
+      cand.push({type:type, value:value});
+    }
+    items.forEach(function(item){
+      if(!item) return;
+      [item.answer, item.bigText].forEach(function(v){
+        if(typeof v !== "string") return;
+        v = v.trim();
+        if(pinyinLesson){
+          if(tracePinyinKnown(v)) addCand("pinyin", v);
+          else if(/^[a-züāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]+$/.test(v)
+              && /[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]/.test(v))
+            addCand("syllable", v);
+        }else if(v.length === 1 && traceHasChar(v)){
+          addCand("char", v);
+        }
+      });
+    });
+    if(!pinyinLesson && !cand.length){
+      items.forEach(function(item){
+        if(cand.length >= 4 || !item) return;
+        var text = String(item.text || "")
+          + String(item.bigText || "");
+        for(var ci = 0; ci < text.length; ci++){
+          if(traceHasChar(text.charAt(ci))){
+            addCand("char", text.charAt(ci), 4);
+            break;
+          }
+        }
+      });
+    }
+    return cand;
+  }
+
+  /* 开头描红： trace the lesson's 生字/拼音 first, before the
+     teach slides and before any question. Not a question: no
+     第X题, no stars, no correct count — finishing the last
+     glyph (or Skip, test account) goes on to the lesson. */
+  function renderZhOpeningTrace(cands, onDone){
+    var entries = [];
+    cands.forEach(function(c){
+      var glyph = c.type === "char" ? traceCharGlyph(c.value)
+        : c.type === "syllable"
+          ? tracePinyinSyllableGlyph(c.value)
+          : tracePinyinGlyph(c.value);
+      if(glyph && glyph.strokes && glyph.strokes.length)
+        entries.push({cand:c, glyph:glyph});
+    });
+    if(!entries.length){ onDone(); return; }
+    if(zhSession) zhSession.stage = "trace-open";
+    var isPinyin = entries[0].cand.type !== "char";
+    setBubble(isPinyin ? "拼音描红" : "生字描红",
+      isPinyin ? "先描拼音，再上课！先听发音，再跟着描红！🔊✍️"
+        : "先描生字，再上课！先看Sunny写一遍，再跟着描红！✍️");
+    renderTraceSequence("chinese",
+      entries.map(function(e){ return e.glyph; }), {
+      title:isPinyin ? "拼音描红" : "生字描红",
+      phase:"zh",
+      quietFinish:true,
+      nextLabel:"开始上课 ➡",
+      perGlyph:function(glyph, i, total){
+        var e = entries[i], c = e.cand;
+        return {
+          title:(c.type === "char" ? "生字描红" : "拼音描红")
+            + " " + (i + 1) + " / " + total,
+          name:glyph.say || c.value,
+          sub:glyph.sub || "",
+          hearFn:function(){
+            speakZh((glyph.say || c.value)
+              + "。一共" + glyph.strokes.length + "笔："
+              + glyph.strokes.map(function(st){
+                  return st[0];
+                }).join("、"));
+          }
+        };
+      }
+    }, function(){
+      if(zhSession) zhSession.stage = "teach";
+      onDone();
+    });
+  }
 
   /* ---------- 连线题 generators (math / chinese) ----------
      Every board passes validateMatchPairs: lefts all differ,
@@ -852,6 +885,17 @@
       dbgLog(subject + " lesson started: " + L.id
         + " difficulty " + diff + " items " + items.length);
       setScene("school", L);
+      /* 语文简单模式开头先描红对应的生字/拼音，不是题目，
+         描完才讲基础、做练习 (sean, 2026-12-31) */
+      if(subject === "chinese" && diff === "easy"){
+        var traceCands = zhEasyTraceCands(L, items);
+        if(traceCands.length){
+          renderZhOpeningTrace(traceCands, function(){
+            renderTeachSlide();
+          });
+          return;
+        }
+      }
       renderTeachSlide();
     };
     if(effDiff === "easy"){
@@ -1052,50 +1096,10 @@
     state.unitsDone = s.idx;
     state.unitsTotal = s.items.length;
     setPhase("zh");
-    if(item.kind === "trace") renderZhTraceItem(item);
-    else if(item.kind === "read") renderZhReadItem(item);
+    if(item.kind === "read") renderZhReadItem(item);
     else if(item.kind === "speak") renderZhSpeakItem(item);
     else if(item.kind === "match") renderZhMatchItem(item);
     else renderZhChoiceItem(item);
-  };
-
-  /* 简单模式描红题：生字按核对过的笔顺描，拼音先听发音
-     再描。Sunny先写一遍，孩子跟着描，写错纠正一遍，
-     描完才得星、才下一题。 */
-  renderZhTraceItem = function renderZhTraceItem(item){
-    var s = zhSession;
-    var isChar = item.traceType === "char";
-    var glyph = isChar ? traceCharGlyph(item.traceValue)
-      : item.traceType === "syllable"
-        ? tracePinyinSyllableGlyph(item.traceValue)
-        : tracePinyinGlyph(item.traceValue);
-    if(!glyph){ nextZhItem(); return; }
-    setBubble(isChar ? "生字描红" : "拼音描红",
-      isChar ? "先看Sunny写一遍，再跟着描红！✍️"
-        : "先听拼音的发音，再跟着描红！🔊✍️");
-    renderTraceEmbedded("chinese", glyph, {
-      title:isChar ? "生字描红" : "拼音描红",
-      name:glyph.say || item.traceValue,
-      sub:glyph.sub || "",
-      phase:"zh",
-      quietFinish:true,
-      nextLabel:"继续 ➡",
-      hearFn:function(){
-        speakZh((glyph.say || item.traceValue)
-          + "。一共" + glyph.strokes.length + "笔："
-          + glyph.strokes.map(function(st){
-              return st[0];
-            }).join("、"));
-      },
-      onDone:function(){
-        if(s.answered) return;
-        s.answered = true;
-        state.streak++;
-        zhPraiseAdvance(pickZhPraise(),
-          (isChar ? "生字" : "拼音") + item.traceValue
-            + "描得真好，笔顺全对！");
-      }
-    });
   };
 
   nextZhItem = function nextZhItem(){
@@ -1450,6 +1454,7 @@
   };
 
   zhSkip = function zhSkip(){
+    if(state.traceSkipFn){ state.traceSkipFn(); return; }
     var s = zhSession; if(!s) return;
     dbgLog("Skip tapped in zh phase, stage " + s.stage);
     if(state.pendingNext){
