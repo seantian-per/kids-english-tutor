@@ -21,24 +21,30 @@
 <script>
 /* ---- force-update self-heal （强制清缓存自愈） ----
    A stale service worker / Cache Storage entry used to keep
-   serving an old shell (and old chunks) forever: 数学/语文
-   stuck on 加载中 and the star cap never took effect, even
-   though the live site was already the new build. This boot
-   guard runs before everything else:
-   - build marker differs from the last run -> purge every
-     Cache Storage entry, unregister every service worker,
-     then reload once with a cache-busting query so the shell
-     and every chunk come from the network;
-   - marker matches -> still unregister service workers and
-     clear Cache Storage (nothing in the app uses them; the
-     old cache-first worker is what trapped tablets), and at
-     most every 30 minutes probe the shell with a no-store
-     HEAD: if the server copy changed, purge + reload busted.
-   Loop guards: the marker is written before reloading, the
-   busted URL carries the build, and a session flag stops a
-   second automatic reload for the same build. */
+   serving an old shell (and old chunks) forever, so opening
+   the plain no-parameter URL （无参数旧版， checklist
+   2026-12-31) showed the old build until someone added a
+   ?sunnyv=... parameter by hand. Root causes fixed here:
+   - the old probe fetched the bare pathname while the cache
+     purge was still in flight, so a cache-first service
+     worker answered the probe with the same stale shell and
+     the builds "matched" -- no heal ever fired;
+   - one-shot session flags (sunny-heal / sunny-sw-heal)
+     permanently blocked a second attempt when the first
+     busted reload was itself served stale.
+   Now, on every load: purge service workers + Cache Storage
+   FIRST and wait for it (1.2s cap), then probe the shell
+   with a unique sunnyprobe query (a cache-first worker
+   misses on the new URL and must go to the network) and
+   compare the server BUILD with this page's BUILD. A
+   mismatch, an old worker still controlling the page, or a
+   changed build marker triggers a cache-busted reload,
+   bounded to 3 attempts per session (counter reset as soon
+   as the probe confirms this shell is current), so a plain
+   refresh / reopen with no parameters reaches the newest
+   build on its own and can never reload-loop. */
 (function(){
-  var BUILD = "20261231-26";
+  var BUILD = "20261231-27";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -53,94 +59,102 @@
           }));
     }catch(e){}
     try{
-      if(window.caches && caches.keys)
-        jobs.push(caches.keys().then(function(keys){
+      if(window.caches && window.caches.keys)
+        jobs.push(window.caches.keys().then(function(keys){
           return Promise.all(keys.map(function(k){
-            return caches.delete(k);
+            return window.caches.delete(k);
           }));
         }));
     }catch(e){}
     return Promise.all(jobs).catch(function(){});
   }
   window.sunnyPurgeCaches = purge;
-  function bustedReload(){
+  function purgeCapped(){
+    return Promise.race([purge(),
+      new Promise(function(res){ setTimeout(res, 1200); })]);
+  }
+  function bustedReload(target){
     try{
       var u = new URL(window.location.href);
-      u.searchParams.set("sunnyv", BUILD + "-" + Date.now());
+      u.searchParams.set("sunnyv",
+        (target || BUILD) + "-" + Date.now());
       window.location.replace(u.toString());
     }catch(e){ window.location.reload(); }
   }
   window.sunnyForceUpdate = function(){
     try{ window.localStorage.removeItem("sunny-build"); }catch(e){}
     try{ window.localStorage.removeItem("sunny-shell-tag"); }catch(e){}
-    purge().then(bustedReload, bustedReload);
+    try{ window.sessionStorage.removeItem("sunny-heal-count"); }
+    catch(e){}
+    purgeCapped().then(function(){ bustedReload(BUILD); });
   };
-  var seen = null, tried = null;
+  var seen = null, attempts = 0;
   try{ seen = window.localStorage.getItem("sunny-build"); }catch(e){}
-  try{ tried = window.sessionStorage.getItem("sunny-heal"); }catch(e){}
-  if(seen !== BUILD){
-    try{ window.localStorage.setItem("sunny-build", BUILD); }catch(e){}
-    purge();
-    if(tried !== BUILD
-        && window.location.search.indexOf("sunnyv=" + BUILD) < 0){
-      try{ window.sessionStorage.setItem("sunny-heal", BUILD); }catch(e){}
-      /* let the purge land, then one busted reload; if the
-         purge hangs, reload anyway after 1.2s */
-      var done = false;
-      var go = function(){ if(!done){ done = true; bustedReload(); } };
-      purge().then(go, go);
-      setTimeout(go, 1200);
-      return;
-    }
-    return;
+  try{
+    attempts = parseInt(window.sessionStorage
+      .getItem("sunny-heal-count"), 10) || 0;
+  }catch(e){}
+  function heal(target){
+    if(attempts >= 3) return false;
+    attempts++;
+    try{
+      window.sessionStorage.setItem("sunny-heal-count",
+        String(attempts));
+      /* marker = the build we are reloading towards: the
+         next load only counts as current when its own BUILD
+         equals it, so a stale shell served again re-heals
+         (bounded by the counter) instead of matching */
+      window.localStorage.setItem("sunny-build",
+        target || BUILD);
+    }catch(e){}
+    purgeCapped().then(function(){ bustedReload(target); });
+    return true;
   }
-  /* same build marker: keep the trap from re-forming. But a
-     stale shell carries its own old BUILD and its marker
-     matches it, so the branch above never fires and ordinary
-     refresh stayed on the old version until 强制更新
-     (checklist 2026-12-31 复跑: 首开 -24 链接仍显示 -23).
-     Two unconditional guards, every load:
-     1. an old service worker still controlling this page ->
-        purge + one busted reload (session-guarded);
-     2. fetch the shell no-store and compare the BUILD inside
-        the server copy with this page's BUILD -> purge + one
-        busted reload when they differ. No 30-minute throttle:
-        the probe is one small request and stale shells are
-        exactly what it exists to catch. */
-  purge();
+  function current(){
+    try{ window.localStorage.setItem("sunny-build", BUILD); }
+    catch(e){}
+    try{ window.sessionStorage.removeItem("sunny-heal-count"); }
+    catch(e){}
+  }
+  var swControlled = false;
   try{
-    if("serviceWorker" in navigator
-        && navigator.serviceWorker.controller
-        && window.sessionStorage.getItem("sunny-sw-heal")
-          !== BUILD){
-      window.sessionStorage.setItem("sunny-sw-heal", BUILD);
-      purge().then(bustedReload, bustedReload);
+    swControlled = !!("serviceWorker" in navigator
+      && navigator.serviceWorker.controller);
+  }catch(e){}
+  purgeCapped().then(function(){
+    /* an old worker controlling this page can serve stale
+       chunks even when the shell matches: one busted reload
+       after unregistering it (bounded by the counter) */
+    if(swControlled){ heal(BUILD); return; }
+    if(!window.fetch
+        || !/^https?:$/.test(window.location.protocol)){
+      if(seen !== BUILD) heal(BUILD); else current();
       return;
     }
-  }catch(e){}
-  try{
-    if(window.fetch && /^https?:$/.test(window.location.protocol)){
-      fetch(window.location.pathname, {method:"GET",
-          cache:"no-store", credentials:"same-origin"})
-        .then(function(r){
-          if(!r || !r.ok) return null;
-          return r.text();
-        })
-        .then(function(html){
-          if(!html) return;
-          var m = html.match(/var BUILD = "([^"]+)"/);
-          if(!m || m[1] === BUILD) return;
-          var healKey = "shell-" + m[1];
-          try{
-            if(window.sessionStorage.getItem("sunny-heal")
-                === healKey) return;
-            window.sessionStorage.setItem("sunny-heal", healKey);
-            window.localStorage.removeItem("sunny-build");
-          }catch(e){}
-          purge().then(bustedReload, bustedReload);
-        }).catch(function(){});
-    }
-  }catch(e){}
+    fetch(window.location.pathname
+        + "?sunnyprobe=" + Date.now(),
+        {method:"GET", cache:"no-store",
+         credentials:"same-origin"})
+      .then(function(r){
+        if(!r || !r.ok) return null;
+        return r.text();
+      })
+      .then(function(html){
+        var m = html && html.match(/var BUILD = "([^"]+)"/);
+        if(!m){
+          /* probe inconclusive (offline / gateway page):
+             fall back to the marker check only */
+          if(seen !== BUILD) heal(BUILD); else current();
+          return;
+        }
+        if(m[1] !== BUILD){ heal(m[1]); return; }
+        if(seen !== BUILD){ heal(BUILD); return; }
+        current();
+      })
+      .catch(function(){
+        if(seen !== BUILD) heal(BUILD); else current();
+      });
+  });
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1604,11 +1618,24 @@
   body.in-lesson .teach-title{font-size:clamp(26px,5dvh,38px);}
   body.in-lesson .teach-text{font-size:clamp(20px,4dvh,28px);}
 
-  /* pinyin ruby annotation over Chinese characters （语文） */
-  ruby.py-ruby{ruby-position:over;ruby-align:center;margin:0 .045em;}
-  ruby.py-ruby rt{font-size:max(10px,.4em);font-weight:800;
-    color:#7c4dff;line-height:1.15;letter-spacing:.02em;padding:0 .08em;
-    font-family:"Nunito",inherit;}
+  /* pinyin ruby annotation over Chinese characters （语文）.
+     Native ruby let a long syllable (zhuāng/chuáng, wider
+     than its character, and wider still where the 10px rt
+     floor kicked in at small sizes) overhang into the
+     neighbouring characters' pinyin, and the annotation
+     overflowed the line box into the line above （拼音重叠，
+     checklist 2026-12-31). Each character+pinyin is now an
+     inline-flex column whose width is max（汉字， 拼音） and
+     whose full height counts in the line box, so pinyin can
+     never overlap sideways or vertically; spacing only
+     grows where the syllable is actually long. */
+  ruby.py-ruby{display:inline-flex;flex-direction:column;
+    align-items:center;vertical-align:bottom;text-align:center;
+    min-width:1em;line-height:1.12;margin:0 .05em;}
+  ruby.py-ruby rt{order:-1;font-size:max(10px,.4em);font-weight:800;
+    color:#7c4dff;line-height:1.15;letter-spacing:.01em;padding:0 .04em;
+    white-space:nowrap;font-family:"Nunito",inherit;}
+  ruby.py-ruby rp{display:none;}
   .subject-btn .s-name{line-height:1.55;}
   body.subject-chinese .q-text{line-height:1.95;}
   body.subject-chinese .q-big{line-height:1.5;}
@@ -1856,7 +1883,8 @@
     color:#fff;text-shadow:0 2px 0 rgba(37,48,77,.55);}
   .color-chip.on{box-shadow:0 4px 0 rgba(37,48,77,.9),
     0 0 0 6px rgba(255,201,60,.75);transform:scale(1.14);}
-  #colorSvg{display:block;width:min(640px,94vw);height:auto;margin:0 auto;
+  #colorSvg{display:block;width:min(640px,100%);max-width:100%;
+    height:auto;margin:0 auto;
     border:4px solid var(--ink);border-radius:24px;box-shadow:var(--shadow);
     background:#fff;}
   #colorSvg .color-region{cursor:pointer;}
@@ -1944,10 +1972,18 @@
   .sticker-stage.scene-night{background:linear-gradient(180deg,#25304d,#4a3f78);}
   .sticker-item{position:absolute;font-size:54px;line-height:1;
     pointer-events:none;}
-  .board-canvas{display:block;width:min(560px,94vw);height:auto;
+  /* board width is capped by the panel it sits in, never by
+     vw alone: 94vw + wrap/panel padding pushed the right
+     files of the xiangqi/gomoku/go boards off the panel edge
+     where body overflow-x:clip cut them off （棋盘裁切，
+     checklist 2026-12-31; same fix as .trace-board). The dvh
+     cap keeps the whole board + buttons on one screen in
+     landscape instead of pushing the bottom rank below. */
+  .board-canvas{display:block;width:min(560px,100%,72dvh);
+    max-width:100%;height:auto;
     margin:0 auto;border:4px solid var(--ink);border-radius:24px;
     box-shadow:var(--shadow);background:#f3d9a4;touch-action:manipulation;}
-  .board-canvas.xq-canvas{width:min(520px,94vw);}
+  .board-canvas.xq-canvas{width:min(520px,100%,58dvh);}
   .ttt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
     gap:12px;max-width:380px;margin:0 auto;}
   .ttt-cell{aspect-ratio:1;background:#fff;border:4px solid var(--ink);
@@ -3238,7 +3274,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-26</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-27</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -3250,7 +3286,7 @@
         download="Sunny完全使用说明.pdf" target="_blank" rel="noopener">
         <span class="si-ico" aria-hidden="true">📖</span>
         <span class="si-main">完全使用说明 PDF（新生成）
-          <span class="si-sub">2026-12-31 重新生成 · 全部功能、check list 清单（含本次新增5项与棋类人机对战）、历史问题全表与修复说明；PDF打不开时自动打开站内版说明，永不404</span></span>
+          <span class="si-sub">全部功能、check list 清单（棋类人机对战、游戏记录保存、无参数旧版、象棋AI违规、棋盘裁切、拼音重叠等历史问题全表与修复说明）；每次check list后重新生成，PDF打不开时自动打开站内版说明，永不404</span></span>
         <span class="si-go" aria-hidden="true">›</span></a>
       <button type="button" class="sheet-item" id="sheetPasswordBtn">
         <span class="si-ico" aria-hidden="true">🔐</span>
@@ -11853,7 +11889,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-26"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-27"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -16530,7 +16566,11 @@
     "数学讲解：讲解步骤不许在小互动答题前自动跳步；移动端苹果图不被卡片顶部裁切，下一步按钮首屏可见。",
     "兑换一致：确认兑换的同一瞬间，顶部余额、娱乐卡片余额、时间银行和游戏锁定状态必须一致，不许数秒后才同步一致（云端同步在后台继续，失败如实提示）。",
     "棋类人机对战：五子棋、黑白棋、中国象棋、围棋（9路）、井字棋、飞行棋都有人机对战（Sunny 自动下）和双人对战两种模式，可切换；人机模式悔棋一次退回一轮（人+机），AI 不能下非法棋、不能卡住不走。",
-    "游戏记录保存：30个游戏默认自动保存记录（按账号分开），异常退出/刷新后重开同一个游戏恢复上次局面；放松时间到期、每日时长到上限锁定前先保存，锁定后兑换时间再打开接着玩；游戏页「保存记录」手动立即保存、「重置记录」点两次确认后清掉重开；有记录的游戏卡片标「▶ 有上次记录」；没动过的全新一局不产生记录；换账号不串记录。"
+    "游戏记录保存：30个游戏默认自动保存记录（按账号分开），异常退出/刷新后重开同一个游戏恢复上次局面；放松时间到期、每日时长到上限锁定前先保存，锁定后兑换时间再打开接着玩；游戏页「保存记录」手动立即保存、「重置记录」点两次确认后清掉重开；有记录的游戏卡片标「▶ 有上次记录」；没动过的全新一局不产生记录；换账号不串记录。",
+    "无参数旧版：用不带任何参数的原始链接打开/普通刷新/重开 App，必须自动到最新版本号（☰ 里核对），不许停在旧版、更不许要手动加 ?sunnyv= 参数或点强制更新才更新；旧 service worker 控制页面、缓存里是旧壳时也要自动清缓存重载到新版，且不能无限重载循环。",
+    "象棋AI违规：中国象棋人机对战里 Sunny（黑棋）每一步都必须是合法棋——车/炮（炮吃子隔一子）/马（别马腿）/象（塞象眼、不过河）/士/将（不出九宫、将帅不照面）/卒（过河前只向前）全按规则，不能吃掉红帅、不能走出让自己被将军的棋、不能连走两步或替红棋走；恢复上次记录、悔棋（包括 Sunny 思考时悔棋）、切换人机/双人、重新开始之后 AI 也不能违规或卡住不走，损坏/不合法的旧记录要自动开新局而不是接着下出非法局面。",
+    "棋盘裁切：中国象棋、五子棋、围棋棋盘在手机/平板竖屏和横屏下必须完整显示在面板内，左右边缘和最下排棋子不被裁切、不横向溢出，点棋盘边缘格子位置准确；涂色画板同理不裁切。",
+    "拼音重叠：语文及各栏目汉字上的拼音不能和左右相邻汉字的拼音重叠（zhuāng/chuáng 这类长拼音、小字号标题/选项/课程列表里重点看），也不能和上一行文字重叠；绘本跟读高亮、题目选项、连线题按钮里的拼音同样不重叠、不把行高撑乱。"
   ];
   function renderManualPage(note){
     clearFlow(); cancelSpeech(); relaxCleanup();
