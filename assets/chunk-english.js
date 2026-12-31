@@ -30768,6 +30768,8 @@
               speak:msg + " " + target.word + "!", confetti:45});
           }else{
             wrongs++;
+            if(wrongs === 1)
+              recordMistake(target, L.id, L.title, target.hl || L.hl);
             card.classList.remove("wrong"); void card.offsetWidth;
             card.classList.add("wrong");
             var wrongWord = L.words[picked].word;
@@ -30825,7 +30827,14 @@
         speak:msg + " All matched! Great job!",
         confetti:60
       });
-    }, function(){
+    }, function(mistakes, li, ri){
+      if(li !== undefined && pairs[li]){
+        var missed = pool.filter(function(w){
+          return dispOf(w) === pairs[li][0]; })[0];
+        if(missed && state.lesson)
+          recordMistake(missed, state.lesson.id,
+            state.lesson.title, missed.hl || state.lesson.hl);
+      }
       setFeedback(gentle() + " Look at the picture again! 👀", "try");
       if(!wrongSpoken){
         wrongSpoken = true;
@@ -30904,7 +30913,13 @@
       finish({rawStars:mistakes ? 0.5 : 1, title:msg,
         text:"All matched! 🔗🎉",
         speak:msg + " All matched! Great job!", confetti:60});
-    }, function(){
+    }, function(mistakes, li, ri){
+      if(li !== undefined && pairs[li]){
+        var missed = pool.filter(function(w){
+          return dispOf(w) === pairs[li][0]; })[0];
+        if(missed)
+          recordMistake(missed, L.id, L.title, missed.hl || L.hl);
+      }
       setFeedback("Look at the picture again! 👀", "try");
     });
   };
