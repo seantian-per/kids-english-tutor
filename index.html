@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-21";
+  var BUILD = "20261231-22";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -477,7 +477,7 @@
   .group-count{background:var(--ink);color:#fff;border-radius:999px;padding:7px 18px;
     font-weight:900;font-size:16px;white-space:nowrap;}
   .vowel-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
-  .vowel-chips span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+  .vowel-chips>span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
     background:#fff;border:3px solid var(--ink);box-shadow:0 4px 0 rgba(37,48,77,.9);
     font-family:"Baloo 2",inherit;font-size:26px;font-weight:800;color:var(--coral);line-height:1;}
   .how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px;}
@@ -570,9 +570,9 @@
   .panel.wide .talk-pic{font-size:84px;}
   .panel.wide .option-card .pic{font-size:54px;}
   .dots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px;}
-  .dots span{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--ink);}
-  .dots span.on{background:var(--sun);}
-  .dots span.done{background:var(--green);}
+  .dots>span{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--ink);}
+  .dots>span.on{background:var(--sun);}
+  .dots>span.done{background:var(--green);}
   .action-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:20px;}
   .feedback{min-height:44px;text-align:center;font-size:24px;font-weight:900;margin-top:16px;}
   .feedback.good{color:#159947;}
@@ -640,12 +640,12 @@
 
   /* word -> phrase -> sentence build-up indicator */
   .build-steps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
-  .build-steps span{display:inline-flex;align-items:center;gap:6px;
+  .build-steps>span{display:inline-flex;align-items:center;gap:6px;
     background:rgba(255,255,255,.75);border:3px solid rgba(37,48,77,.3);
     border-radius:999px;padding:5px 14px;font-weight:900;font-size:16px;color:#5a6785;}
-  .build-steps span.now{background:var(--sun);border-color:var(--ink);color:var(--ink);
+  .build-steps>span.now{background:var(--sun);border-color:var(--ink);color:var(--ink);
     box-shadow:0 3px 0 rgba(37,48,77,.9);}
-  .build-steps span.done{background:#e4ffe9;border-color:var(--ink);color:var(--ink);}
+  .build-steps>span.done{background:#e4ffe9;border-color:var(--ink);color:var(--ink);}
 
   #confetti{position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden;}
   .float-star{position:fixed;z-index:51;font-size:40px;pointer-events:none;animation:floatup 1.15s ease-out forwards;}
@@ -816,7 +816,7 @@
     text-decoration-thickness:5px;text-underline-offset:7px;}
   .focus-ipa{font-size:clamp(26px,5vw,38px);color:var(--purple);font-weight:900;margin:0;}
   .blend-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px;}
-  .blend-chips span{background:#f0eaff;border:3px solid var(--ink);border-radius:999px;
+  .blend-chips>span{background:#f0eaff;border:3px solid var(--ink);border-radius:999px;
     padding:5px 18px;font-family:"Baloo 2",inherit;font-size:clamp(20px,4vw,28px);font-weight:800;}
   /* Easy sounding-out chips: letters over their IPA sound, tap to
      hear that sound; silent letters are grey and dashed */
@@ -1993,9 +1993,9 @@
   body.in-lesson .step .n{width:24px;height:24px;font-size:14px;}
   /* item / review panel contents scale with viewport height */
   body.in-lesson .build-steps{margin-top:6px;gap:6px;}
-  body.in-lesson .build-steps span{padding:3px 11px;font-size:14px;}
+  body.in-lesson .build-steps>span{padding:3px 11px;font-size:14px;}
   body.in-lesson .dots{margin:6px 0 2px;gap:6px;}
-  body.in-lesson .dots span{width:13px;height:13px;border-width:2px;}
+  body.in-lesson .dots>span{width:13px;height:13px;border-width:2px;}
   body.in-lesson .focus-card{padding:2px 0 0;}
   body.in-lesson .panel.item .focus-pic{font-size:clamp(54px,13dvh,96px);}
   body.in-lesson .panel.item.stage-phrase .focus-pic{font-size:clamp(48px,11dvh,84px);}
@@ -2008,7 +2008,7 @@
   body.in-lesson .focus-sentence{font-size:clamp(26px,5.6dvh,44px);margin:4px 0;}
   body.in-lesson .focus-ipa{font-size:clamp(20px,4dvh,32px);}
   body.in-lesson .blend-chips{margin-top:6px;gap:6px;}
-  body.in-lesson .blend-chips span{padding:3px 14px;font-size:clamp(17px,3.4dvh,24px);}
+  body.in-lesson .blend-chips>span{padding:3px 14px;font-size:clamp(17px,3.4dvh,24px);}
   body.in-lesson .phon-chips{margin-top:6px;gap:5px;}
   body.in-lesson .phon-chip{min-width:46px;min-height:50px;padding:3px 10px 5px;
     border-radius:15px;}
@@ -2102,7 +2102,7 @@
     .group-ico{width:56px;height:56px;font-size:30px;border-radius:18px;}
     .group-sub{font-size:16px;}
     .group-count{font-size:14px;padding:5px 13px;}
-    .vowel-chips span{width:38px;height:38px;font-size:22px;}
+    .vowel-chips>span{width:38px;height:38px;font-size:22px;}
     .how{grid-template-columns:1fr;}
     .panel{padding:20px 16px;}
     .word-grid{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));}
@@ -2139,7 +2139,7 @@
   body.subject-chinese.in-lesson .panel.zh-q .stage-tag,
   body.subject-chinese.in-lesson .panel.zh-q .q-count{line-height:1.55;}
   body.in-lesson .panel.zh-q .dots{margin:4px 0 0;gap:5px;}
-  body.in-lesson .panel.zh-q .dots span{width:11px;height:11px;
+  body.in-lesson .panel.zh-q .dots>span{width:11px;height:11px;
     border-width:2px;}
   body.in-lesson .panel.zh-q .q-pic{
     font-size:clamp(38px,min(7.5dvh,14vw),64px);line-height:1.15;margin-top:2px;}
@@ -3165,7 +3165,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-21</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-22</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -4789,6 +4789,16 @@
      (a ruby character + its pinyin stays one unit) */
   function readWrap(el){
     if(!el) return [];
+    /* NEVER wrap a read-tok inside another read-tok. The blend
+       chips ("thank" / "you") matched ".blend-chips span" again
+       after wrapping, so every re-read added one more nested
+       pill outline around the chip — sean's video showed ~15
+       concentric rings after repeated retries (2026-12-31).
+       The chip selectors are child-only now; this guard makes
+       nesting impossible from any selector. */
+    if(el.classList && el.classList.contains("read-tok"))
+      return [{el:el, key:el.getAttribute("data-read-key")
+        || el.textContent}];
     /* bubble / feedback elements get fresh innerHTML each time:
        drop the cached wrap when its nodes left the document */
     if(el._readToks && el._readToks.length
@@ -4956,7 +4966,7 @@
         ".q-big", ".q-sub", ".focus-sentence", ".focus-word",
         ".teach-title", ".q-explain-answer", ".q-steps li",
         ".feedback", "#bubbleText", "#bubbleTitle", ".book-title",
-        ".blend-chips span"];
+        ".blend-chips>span"];
       selectors.forEach(function(sel, prio){
         Array.prototype.forEach.call(document.querySelectorAll(sel),
           function(el){
@@ -5478,25 +5488,192 @@
     }
     return d[m][n];
   }
-  var DIGIT_WORDS = {"1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten"};
+  var DIGIT_WORDS = {"0":"zero","1":"one","2":"two","3":"three","4":"four",
+    "5":"five","6":"six","7":"seven","8":"eight","9":"nine","10":"ten",
+    "11":"eleven","12":"twelve","13":"thirteen","14":"fourteen",
+    "15":"fifteen","16":"sixteen","17":"seventeen","18":"eighteen",
+    "19":"nineteen","20":"twenty","30":"thirty","40":"forty",
+    "50":"fifty","60":"sixty","70":"seventy","80":"eighty",
+    "90":"ninety","100":"hundred"};
+  var WORD_DIGITS = {};
+  Object.keys(DIGIT_WORDS).forEach(function(d){
+    WORD_DIGITS[DIGIT_WORDS[d]] = d;
+  });
+  /* letter names ASR returns when a child reads a single letter */
+  var LETTER_SAY = {a:["a","eh"],b:["bee","be"],c:["see","sea"],
+    d:["dee"],e:["ee"],f:["ef"],g:["gee"],h:["aitch"],i:["eye"],
+    j:["jay"],k:["kay"],l:["el"],m:["em"],n:["en"],o:["oh","owe"],
+    p:["pee"],q:["cue","queue"],r:["are"],s:["ess"],t:["tee","tea"],
+    u:["you","yu"],v:["vee"],w:["doubleu"],x:["ex"],y:["why"],
+    z:["zee","zed"]};
+  var IRREGULAR = {children:"child",men:"man",women:"woman",
+    teeth:"tooth",feet:"foot",mice:"mouse",geese:"goose",
+    people:"person",hid:"hide",went:"go",gone:"go",saw:"see",
+    took:"take",gave:"give",fell:"fall",ran:"run",sat:"sit",
+    stood:"stand",brought:"bring",thought:"think",bought:"buy",
+    caught:"catch",taught:"teach",fifth:"five",ninth:"nine",
+    twelfth:"twelve",better:"good",best:"good"};
+  /* possible base forms of a heard token: butterflies->butterfly,
+     buses->bus, leaves->leaf, studied->study, dancing->dance,
+     noisy->noise, rainy->rain, hundredth->hundred ... Reading the
+     sentence exactly as shown must never be judged a miss just
+     because the sentence uses an inflected form of the key word
+     (that was the 2026-12-31 "read it right, judged Missed" bug
+     class, alongside multi-word targets below). */
+  function stemForms(token){
+    var out = {}, list = [];
+    function add(f){ if(f && f.length >= 2 && !out[f]){ out[f] = 1; list.push(f); } }
+    add(token);
+    if(IRREGULAR[token]) add(IRREGULAR[token]);
+    var t = token;
+    if(/ies$/.test(t) && t.length > 4) add(t.slice(0,-3) + "y");
+    if(/ied$/.test(t) && t.length > 4) add(t.slice(0,-3) + "y");
+    if(/ves$/.test(t) && t.length > 4){
+      add(t.slice(0,-3) + "f"); add(t.slice(0,-3) + "fe");
+    }
+    if(/oes$/.test(t) && t.length > 4) add(t.slice(0,-2));
+    if(/es$/.test(t) && t.length > 3) add(t.slice(0,-2));
+    if(/s$/.test(t) && t.length > 3) add(t.slice(0,-1));
+    /* suffix rules are guarded: evening is not even+ing,
+       forest is not for+est, flower/mother are not flow/moth+er,
+       story/party are not store/part+y (audit 2026-12-31) */
+    var NO_SUFFIX = {evening:1,morning:1,ceiling:1,forest:1,
+      flower:1,mother:1,brother:1,father:1,sister:1,water:1,
+      dinner:1,winter:1,summer:1,number:1,river:1,never:1,
+      weather:1,feather:1,health:1,ready:1};
+    if(/ing$/.test(t) && t.length > 5 && !NO_SUFFIX[t]){
+      var b = t.slice(0,-3);
+      add(b); add(b + "e");
+      if(b.length > 2 && b.charAt(b.length-1) === b.charAt(b.length-2))
+        add(b.slice(0,-1)); /* running->run, swimming->swim */
+    }
+    if(/ed$/.test(t) && t.length > 4){
+      var d = t.slice(0,-2);
+      add(d); add(d + "e"); add(t.slice(0,-1));
+      if(d.length > 2 && d.charAt(d.length-1) === d.charAt(d.length-2))
+        add(d.slice(0,-1)); /* wrapped->wrap, stopped->stop */
+    }
+    if(/est$/.test(t) && t.length > 6 && !NO_SUFFIX[t]){
+      add(t.slice(0,-3)); add(t.slice(0,-3) + "e");
+      if(/iest$/.test(t)) add(t.slice(0,-4) + "y");
+      var eb = t.slice(0,-3);
+      if(eb.length > 2 && eb.charAt(eb.length-1) === eb.charAt(eb.length-2))
+        add(eb.slice(0,-1)); /* biggest->big */
+    }else if(/er$/.test(t) && t.length > 5 && !NO_SUFFIX[t]){
+      add(t.slice(0,-2)); add(t.slice(0,-2) + "e");
+      if(/ier$/.test(t)) add(t.slice(0,-3) + "y");
+      var rb = t.slice(0,-2);
+      if(rb.length > 2 && rb.charAt(rb.length-1) === rb.charAt(rb.length-2))
+        add(rb.slice(0,-1)); /* bigger->big */
+    }
+    if(/ly$/.test(t) && t.length > 5) add(t.slice(0,-2));
+    /* -y adjectives: only known derivations, never a blanket
+       strip (story!=store, party!=part, ready!=read) */
+    var Y_DERIVED = {rainy:"rain",noisy:"noise",sunny:"sun",
+      cloudy:"cloud",windy:"wind",snowy:"snow",foggy:"fog",
+      dirty:"dirt",sleepy:"sleep",hungry:"hunger",
+      healthy:"health",lucky:"luck",funny:"fun",angry:"anger",
+      thirsty:"thirst",messy:"mess",sticky:"stick",
+      shiny:"shine",curly:"curl",wavy:"wave",sandy:"sand",
+      rocky:"rock",grassy:"grass",leafy:"leaf",juicy:"juice",
+      salty:"salt",bumpy:"bump",stormy:"storm",frosty:"frost",
+      muddy:"mud",dusty:"dust",hairy:"hair",scary:"scare"};
+    if(Y_DERIVED[t]) add(Y_DERIVED[t]);
+    if(/th$/.test(t) && t.length > 5 && !NO_SUFFIX[t])
+      add(t.slice(0,-2)); /* hundredth->hundred, fourth->four */
+    return list;
+  }
   function tokenMatches(token, target){
     if(DIGIT_WORDS[token]) token = DIGIT_WORDS[token];
+    if(DIGIT_WORDS[target]) target = DIGIT_WORDS[target];
+    if(WORD_DIGITS[token] && WORD_DIGITS[token] === target) return true;
     if(token === target) return true;
     var aliases = (WORD_ALIASES && WORD_ALIASES[target]) || [];
     if(aliases.indexOf(token) > -1) return true;
-    var stem = token.length > 3 && token.charAt(token.length-1) === "s" ? token.slice(0,-1) : token;
-    if(stem === target) return true; /* plural of the target word */
+    if(target.length === 1 && LETTER_SAY[target]
+        && LETTER_SAY[target].indexOf(token) > -1) return true;
+    /* inflected / derived form of the target, checked BEFORE the
+       known-word veto: "butterflies" is a known word AND the
+       correct reading of a "butterfly" sentence */
+    var forms = stemForms(token), i;
+    for(i=0;i<forms.length;i++) if(forms[i] === target) return true;
+    /* compound with the target as a whole morpheme at the
+       start or end, the other part at least 3 letters:
+       earthworm/worm, torchlight/torch, staircase/stairs,
+       megacities/city. NOT start/star or ready/read — a
+       1-letter tail is a different word, not a compound. */
+    function compoundHas(word, part){
+      if(part.length < 4 || word.length - part.length < 3)
+        return false;
+      var atStart = word.indexOf(part) === 0;
+      var atEnd = word.indexOf(part) === word.length - part.length;
+      if(!atStart && !atEnd) return false;
+      /* the other part must be a word-like piece, not a suffix:
+         evening is not even+ing, morning is not morn+ing */
+      var rest = atStart ? word.slice(part.length)
+        : word.slice(0, word.length - part.length);
+      return ["ing","ed","er","est","ly","es","tion","ness"]
+        .indexOf(rest) < 0;
+    }
+    if(compoundHas(token, target)) return true;
+    for(i=0;i<forms.length;i++)
+      if(compoundHas(forms[i], target)) return true;
+    if(target.length >= 5 && /s$/.test(target)
+        && compoundHas(token, target.slice(0,-1))) return true;
     if(KNOWN_WORDS && KNOWN_WORDS[token]) return false; /* said a different known word */
     if(target.length >= 5) return editDist(token, target) <= 2;
     if(target.length >= 3) return editDist(token, target) <= 1;
     return false;
   }
+  /* canonical tokens for matching: contractions collapse to one
+     token however ASR writes them (don't / dont / do not -> dont,
+     won't / will not -> wont, I'm / I am -> im, let's -> lets) */
+  function matchTokens(s){
+    var t = " " + norm(String(s || "").replace(/[’‘]/g, "'")) + " ";
+    t = t.replace(/ do not /g, " dont ").replace(/ can not /g, " cant ")
+      .replace(/ cannot /g, " cant ").replace(/ will not /g, " wont ")
+      .replace(/ i am /g, " im ").replace(/ let us /g, " lets ");
+    t = t.replace(/\b(don|can|won|isn|aren|wasn|weren|didn|doesn|haven|hasn|couldn|wouldn|shouldn) t\b/g, "$1t");
+    t = t.replace(/\b(i|you|we|they|he|she|it|that|what|there|here|let) (m|re|ve|ll|d|s)\b/g, "$1$2");
+    return t.trim() ? t.trim().split(" ") : [];
+  }
   function heardWord(alts, target){
-    target = norm(target);
+    /* a target may be a whole phrase ("thank you", "ice cream",
+       "yo-yo", "Children's Day", an old mistake-book entry with
+       no split keys): EVERY part must be heard, in order, however
+       ASR spaces it ("thank you" / "thankyou"). The old code
+       compared each single heard token against the whole phrase,
+       so a perfect reading could NEVER match — the child read
+       "Thank you very much." and was told "Missed: thank you"
+       forever (sean's video, 2026-12-31). */
+    var parts = matchTokens(target);
+    if(!parts.length) return false;
     for(var i=0;i<alts.length;i++){
-      var words = norm(alts[i]).split(" ");
-      for(var j=0;j<words.length;j++){
-        if(words[j] && tokenMatches(words[j], target)) return true;
+      var words = matchTokens(alts[i]);
+      if(!words.length) continue;
+      if(parts.length === 1){
+        for(var j=0;j<words.length;j++){
+          if(tokenMatches(words[j], parts[0])) return true;
+          /* ASR split one word apart: "butter fly",
+             "merry go round" for merrygoround, spelled-out
+             "B I N G O" for bingo */
+          var joinedAlt = words[j];
+          for(var s2=j+1;s2<words.length && s2<j+6;s2++){
+            joinedAlt += words[s2];
+            if(joinedAlt.length > parts[0].length + 2) break;
+            if(tokenMatches(joinedAlt, parts[0])) return true;
+          }
+        }
+      }else{
+        /* joined form: "thankyou" for "thank you" */
+        var joined = parts.join("");
+        for(var k=0;k<words.length;k++)
+          if(tokenMatches(words[k], joined)) return true;
+        /* parts in order, other words may sit between them */
+        var p = 0;
+        for(var m=0;m<words.length && p<parts.length;m++)
+          if(tokenMatches(words[m], parts[p])) p++;
+        if(p >= parts.length) return true;
       }
     }
     return false;
@@ -5957,7 +6134,11 @@
   }
   /* model sentence with the key word(s) highlighted */
   function sentenceHTML(w){
-    var keys = w.keys || [w.word];
+    /* split phrase keys ("thank you") so each word highlights */
+    var keys = [];
+    (w.keys || [w.word]).forEach(function(k){
+      norm(k).split(" ").forEach(function(p){ if(p) keys.push(p); });
+    });
     return w.sentence.split(" ").map(function(tok){
       var bare = norm(tok);
       var stem = bare.length > 3 && bare.charAt(bare.length-1) === "s"
@@ -6397,12 +6578,20 @@
   function paintRecordBtn(){
     var btn = $("recordBtn"); if(!btn) return;
     var cfg = state.await;
-    var show = !!(cfg && cfg.voiceCheck && cfg.tapReady && !cfg.done
+    /* also shown while ASR is thinking (cfg.asrWaiting): tapping
+       it cancels the wait and records again, so a slow/hung
+       recognition can never trap the child on "Listening to
+       you…" with no way out (2026-12-31) */
+    var show = !!(cfg && cfg.voiceCheck
+      && (cfg.tapReady || cfg.asrWaiting) && !cfg.done
       && !easyNoMic() && !listening && !speaking
-      && $("listenBar") && /listening|blocked/.test($("listenBar").className));
+      && $("listenBar")
+      && /listening|blocked|thinking/.test($("listenBar").className));
     btn.hidden = !show;
     if(show){
-      btn.innerHTML = maybeRuby(cfg.recordLabel
+      btn.innerHTML = maybeRuby(cfg.asrWaiting
+        ? "🎤 重新读 Read again"
+        : cfg.recordLabel
         || (cfg.lang === "zh" ? "🎤 点这里开始读"
             : "🎤 Tap to read 点这里开始读"));
       btn.setAttribute("aria-label", cfg.lang === "zh"
@@ -6431,12 +6620,32 @@
       return;
     cancelSpeech();
     clearIdle();
+    if(cfg.asrWaiting){
+      /* cancel the hung/slow recognition; its late response is
+         ignored via the generation bump */
+      cfg.asrWaiting = false; captureGen++;
+      dbgLog("ASR wait cancelled by tap — recording again");
+    }
     cfg.tapReady = false;
     cfg.recordArmed = true;
     setListen("listening", "🎤", cfg.listenText);
     paintRecordBtn();
+    var attempt = cfg.recordAttempt = (cfg.recordAttempt || 0) + 1;
+    /* if the permission prompt never resolves, hand the 🎤
+       button back instead of sitting on "I'm listening…"
+       forever; a late grant for this attempt is dropped */
+    setTimeout(function(){
+      if(state.await === cfg && !cfg.done && !listening
+          && cfg.recordAttempt === attempt && cfg.recordArmed){
+        cfg.recordAttempt++;
+        cfg.recordArmed = false;
+        dbgLog("mic request timed out after 12s — back to tap");
+        showTapRecord(cfg); armIdle(6000);
+      }
+    }, 12000);
     ensureMic({explicit:true, source:"record-tap"}).then(function(ok){
-      if(state.await !== cfg || cfg.done) { releaseMic(); return; }
+      if(state.await !== cfg || cfg.done
+          || cfg.recordAttempt !== attempt) { releaseMic(); return; }
       if(ok){ startListening(); armIdle(12000); }
       else { cfg.recordArmed = false; showTapRecord(cfg); armIdle(6000); }
     });
@@ -6594,7 +6803,10 @@
     /* any ASR response still in flight is now stale — unless the
        caller just captured an utterance and is sending it */
     if(!keepGen) captureGen++;
-    if(rec){ dbgLog("recording stopped by page"); rec = null; }
+    if(rec){
+      if(rec.watchdog) clearInterval(rec.watchdog);
+      dbgLog("recording stopped by page"); rec = null;
+    }
     listening = false;
     if(state.await){
       state.await.recordArmed = false;
@@ -6657,9 +6869,32 @@
       cfg: cfg, gen: ++captureGen,
       chunks: [], preRoll: [], preRollSamples: 0,
       speechStarted: false, voicedChunks: 0, noiseFloor: 0.004,
-      speechStartAt: 0, lastSpeechAt: 0, peakRms: 0
+      speechStartAt: 0, lastSpeechAt: 0, peakRms: 0,
+      startedAt: Date.now(), lastChunkAt: Date.now(), watchdog: null
     };
     listening = true;
+    /* watchdog: finishRecording normally fires from audio
+       chunks (silence / max length), so if chunks stop arriving
+       (audio context suspended, track muted, iOS interruption)
+       nothing would ever end the recording — and the idle clock
+       is cleared once speech starts. Never sit in "Listening…"
+       forever (2026-12-31). */
+    (function(s){
+      s.watchdog = setInterval(function(){
+        if(rec !== s){ clearInterval(s.watchdog); return; }
+        var now = Date.now();
+        if(s.speechStarted && now - s.lastChunkAt > 4000){
+          dbgLog("watchdog: audio chunks stopped — finishing");
+          finishRecording(s, "watchdog silence");
+        }else if(!s.speechStarted && now - s.startedAt > 15000){
+          dbgLog("watchdog: no speech in 15s — back to tap");
+          stopListening();
+          if(state.await === s.cfg && !s.cfg.done){
+            showTapRecord(s.cfg); armIdle(6000);
+          }
+        }
+      }, 1000);
+    })(rec);
     dbgAsr = "listening";
     dbgLog("recording started — listening for speech ("
       + audioCtx.sampleRate + "Hz, will send 16kHz WAV)");
@@ -6679,6 +6914,7 @@
     var threshold = Math.min(0.05, Math.max(0.01, s.noiseFloor * 4));
     var voiced = rms > threshold || (peak > 0.12 && rms > threshold * 0.6);
     var now = Date.now();
+    s.lastChunkAt = now;
     if(!s.speechStarted){
       /* keep a short pre-roll so the start of the word is never clipped */
       s.preRoll.push(new Float32Array(input));
@@ -6713,6 +6949,7 @@
   }
   function finishRecording(s, reason){
     if(rec !== s) return;
+    if(s.watchdog) clearInterval(s.watchdog);
     rec = null; listening = false;
     s.cfg.recordArmed = false;
     s.cfg.tapReady = false;
@@ -6731,8 +6968,37 @@
     dbgAsr = "sending to ASR";
     dbgLog("recording stopped (" + reason + "): " + dur.toFixed(2)
       + "s audio, peak rms " + s.peakRms.toFixed(3));
+    cfg.asrWaiting = true;
     setListen("thinking", "👂",
       cfg.lang === "zh" ? "正在听你说…" : "Listening to you…");
+    /* slow recognition must say so and offer the 🎤 re-read
+       button; a hung one (no AbortController, dead network)
+       is cut off by the watchdog and handed back to the child */
+    var slowTimer = setTimeout(function(){
+      if(cfg.asrWaiting && gen === captureGen
+          && state.await === cfg && !cfg.done){
+        setListen("thinking", "👂", cfg.lang === "zh"
+          ? "Sunny 还在听…网络有点慢，可以点 🎤 重新读"
+          : "Still listening… network is slow, tap 🎤 to read again");
+        paintRecordBtn();
+      }
+    }, 5000);
+    var asrWatchdog = setTimeout(function(){
+      if(cfg.asrWaiting && gen === captureGen
+          && state.await === cfg && !cfg.done){
+        captureGen++; cfg.asrWaiting = false;
+        dbgLog("watchdog: ASR wait over 20s — back to tap");
+        dbgAsr = "idle"; dbgRender();
+        setFeedback(cfg.lang === "zh"
+          ? "识别太慢啦，点 🎤 再读一次！💪"
+          : "That took too long — tap 🎤 and read again! 💪", "try");
+        showTapRecord(cfg); armIdle(6000);
+      }
+    }, 20000);
+    function asrSettled(){
+      clearTimeout(slowTimer); clearTimeout(asrWatchdog);
+      if(gen === captureGen) cfg.asrWaiting = false;
+    }
     var wavB64 = encodeWavBase64(downsample(samples, srcRate, 16000), 16000);
     /* ASR language follows the subject, never a fixed default:
        语文/数学 (and any cfg.lang:"zh" step) -> Chinese,
@@ -6746,6 +7012,7 @@
     sendAsr(wavB64, function(){
       return gen === captureGen && state.await === cfg && !cfg.done;
     }, asrLang).then(function(text){
+      asrSettled();
       if(gen !== captureGen || state.await !== cfg || cfg.done){
         dbgLog("ASR response ignored (step already moved on)");
         return;
@@ -6763,6 +7030,7 @@
       }
       handleResult([text], true);
     }).catch(function(err){
+      asrSettled();
       if(gen !== captureGen || state.await !== cfg || cfg.done) return;
       asrErrors++;
       dbgError = "ASR: " + err.message;
@@ -6801,7 +7069,7 @@
       dbgLog("ASR attempt " + n + "/3 POST proxy");
       var controller = ("AbortController" in window) ? new AbortController() : null;
       var timer = controller
-        ? setTimeout(function(){ controller.abort(); }, 25000) : null;
+        ? setTimeout(function(){ controller.abort(); }, 10000) : null;
       function settle(p){
         return p.then(function(v){ if(timer) clearTimeout(timer); return v; },
                       function(e){ if(timer) clearTimeout(timer); throw e; });
@@ -6840,7 +7108,7 @@
         });
       }).catch(function(err){
         if(err && err.name === "AbortError")
-          throw new Error("request timed out after 25s");
+          throw new Error("request timed out after 10s");
         if(err && /^(HTTP |unreadable)/.test(err.message || "")) throw err;
         var netErr = new Error("network error: " + ((err && err.message) || err));
         netErr.retryable = true; /* fetch itself threw — transient, retry it */
@@ -11380,7 +11648,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-21"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-22"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
