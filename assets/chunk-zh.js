@@ -496,19 +496,35 @@
       + listenBarHTML()
       + '<p class="feedback" id="feedback" aria-live="polite"></p>'
       + '<p class="heard-text" id="heardText"></p></section>';
-    var wrongSpoken = false;
+    var wrongSpoken = false, recordedPairs = {};
     bindMatchBoard(main, item.pairs, function(mistakes){
       if(s.answered || s.stage !== "item") return;
       s.answered = true;
       stopZhAwait();
+      if(!mistakes && typeof creditZhMistake === "function")
+        item.pairs.forEach(function(p){
+          if(creditZhMistake(s.subject,
+              {text:item.text + " " + p[0], answer:p[1]}))
+            s.fixed = (s.fixed || 0) + 1;
+        });
       if(!mistakes) state.streak++;
       else state.streak = 0;
       zhPraiseAdvance(pickZhPraise(),
         "连线全对：" + (item.explain || []).join("，") + "！",
         mistakes ? 0.5 : 1);
-    }, function(mistakes){
+    }, function(mistakes, li, ri){
       state.streak = 0;
       sunnyReact("gentle");
+      /* a wrong line is a mistake too: record the pair once */
+      if(li !== undefined && !recordedPairs[li]
+          && item.pairs[li] && item.pairs[ri]){
+        recordedPairs[li] = true;
+        recordZhMistake(s.subject, s.lesson,
+          {text:item.text + " " + item.pairs[li][0],
+           answer:item.pairs[li][1],
+           trap:item.hint || ""},
+          item.pairs[ri][1]);
+      }
       var gentle = pickZhGentle();
       setFeedback(gentle + "！" + (item.hint || "再想一想")
         + "，再试一次！", "try");
@@ -642,7 +658,10 @@
             + " · "
           : subjectRuby(subject, "简单") + " ⭐×1/3 · ")
       + subjectRuby(subject, "默认")
-      + " ⭐×1 · " + subjectRuby(subject, "挑战") + " ⭐×2</p>"
+      + " ⭐×1 · " + subjectRuby(subject, "挑战") + " ⭐×2<br>"
+      + subjectRuby(subject,
+          "简单36题约12星 · 默认50题约50星 · 挑战50题约100星")
+      + "</p>"
       + subjectDifficultyHTML(subject + ":" + id)
       + micBoxHTML("start", subject + ":" + id)
       + '<div class="action-row">'
@@ -795,6 +814,12 @@
             var picked = slide.quiz.choices[
               parseInt(btn.getAttribute("data-teach-quiz"), 10)];
             if(String(picked) === String(slide.quiz.answer)){
+              if(slide.quiz._missed
+                  && typeof creditZhMistake === "function"
+                  && creditZhMistake(s.subject,
+                      {text:slide.quiz.q,
+                       answer:slide.quiz.answer}))
+                s.fixed = (s.fixed || 0) + 1;
               ding();
               btn.classList.add("correct");
               Array.prototype.forEach.call(
@@ -806,6 +831,12 @@
             }else{
               btn.classList.add("wrong");
               btn.disabled = true;
+              if(!slide.quiz._missed){
+                slide.quiz._missed = true;
+                recordZhMistake(s.subject, s.lesson,
+                  {text:slide.quiz.q, answer:slide.quiz.answer,
+                   trap:slide.quiz.hint || ""}, picked);
+              }
               setFeedback("💡 " + (slide.quiz.hint
                 || "再想一想，点另一个试试！"), "try");
             }
@@ -886,6 +917,7 @@
     var item = s.items[s.idx];
     s.answered = false;
     s.attempts = 0; /* choice questions allow two tries */
+    s.mistakeRecorded = false; /* this item already in 错题本 */
     s.stage = "item";
     state.unitsDone = s.idx;
     state.unitsTotal = s.items.length;
@@ -921,6 +953,8 @@
         && creditZhMistake(s.subject, s.items[s.idx]))
       s.fixed = (s.fixed || 0) + 1;
     var earned = awardStars(raw);
+    var creditNote = (typeof starCreditNote === "function")
+      ? starCreditNote(earned) : "";
     ding();
     confetti(45 + Math.min(60, state.streak * 10));
     starBurst(4 + Math.min(10, state.streak * 2));
@@ -928,8 +962,10 @@
     setFeedback("⭐ " + praiseLine
       + (half
           ? "  第二次答对，星星减半"
-            + (earned > 0 ? "，+" + earned + " ⭐" : "")
-          : (earned > 0 ? "  +" + earned + " ⭐" : ""))
+            + (earned > 0 ? "，+" + earned + " ⭐"
+                : creditNote ? "，" + creditNote : "")
+          : (earned > 0 ? "  +" + earned + " ⭐"
+              : creditNote ? "  " + creditNote : ""))
       + (state.streak >= 2 ? "  🔥×" + state.streak : ""), "good");
     setBubble(praiseLine + " 🎉", confirmText || "太棒了！");
     state.pendingNext = function(){
@@ -940,7 +976,10 @@
         if(state.pendingNext){ var f = state.pendingNext; f(); }
       }, 450);
     });
-    if(s) s.correct++;
+    /* 答对计数只算第一次答对；第二次/连错后答对单独计数，
+       完成页不再把半星题也算成全对 */
+    if(s){ if(half) s.halfCorrect = (s.halfCorrect || 0) + 1;
+      else s.correct++; }
   };
 
 
@@ -1107,6 +1146,14 @@
     if(!correct && (s.attempts || 0) < 1){
       s.attempts = 1;
       state.streak = 0;
+      /* record the mistake at the FIRST wrong answer: waiting
+         for a second miss meant wrong-then-right (and wrong-
+         then-quit) never reached the 错题本 at all. Answering
+         it right on the second try then marks it 已订正. */
+      if(!s.mistakeRecorded){
+        s.mistakeRecorded = true;
+        recordZhMistake(s.subject, s.lesson, item, yours);
+      }
       stopZhAwait();
       Array.prototype.forEach.call(main.querySelectorAll("[data-choice]"),
         function(card){
@@ -1149,7 +1196,10 @@
     }
     state.streak = 0;
     sunnyReact("gentle");
-    recordZhMistake(s.subject, s.lesson, item, yours);
+    if(!s.mistakeRecorded){
+      s.mistakeRecorded = true;
+      recordZhMistake(s.subject, s.lesson, item, yours);
+    }
     var gentleLine = pickZhGentle();
     setListen("done", "💡", "听 Sunny 讲一讲");
     setFeedback(gentleLine + "！正确答案是 " + item.answer, "try");
@@ -1321,6 +1371,11 @@
           if(state.await === cfg) state.await = null;
           clearIdle(); stopListening();
           state.streak = 0;
+          recordZhMistake(s.subject, s.lesson,
+            {text:item.text || item.bigText || "朗读",
+             answer:item.bigText || item.helpSpeak || "",
+             trap:"朗读没读对，多跟Sunny读几遍"},
+            "没读对");
           setListen("done", "💡", "我们一起读");
           setFeedback("没关系，我们一起读一遍，下次就会啦！", "try");
           state.pendingNext = function(){
@@ -1434,6 +1489,11 @@
           if(state.await === cfg) state.await = null;
           clearIdle(); stopListening();
           state.streak = 0;
+          recordZhMistake(s.subject, s.lesson,
+            {text:item.text || "看图说话",
+             answer:item.model || "",
+             trap:"看图说话没说完整：谁在哪里做什么"},
+            "没说完整");
           setListen("done", "💡", "听Sunny说一遍");
           setFeedback("可以这样说：" + item.model, "try");
           state.pendingNext = function(){
@@ -1502,7 +1562,7 @@
       : ratio >= 0.7 ? "做得真棒！"
       : ratio >= 0.5 ? "不错，继续加油！" : "完成啦，慢慢来！";
     setBubble(celeb + " 🎉",
-      s.lesson.title + "完成！答对 " + s.correct + " / "
+      s.lesson.title + "完成！第一次答对 " + s.correct + " / "
       + s.items.length + "，得到 " + state.lessonStars + " 颗星星！");
     confetti(160);
     setTimeout(function(){ confetti(90); }, 650);
@@ -1520,9 +1580,12 @@
       + subjectRuby(s.subject, "完成！") + "</p>"
       + '<div class="star-line" aria-label="得到' + state.lessonStars
       + '颗星星">' + starLine + "</div>"
-      + '<p class="sub">' + subjectRuby(s.subject, "答对")
-      + " <b>" + s.correct + " / " + s.items.length
-      + "</b> · " + subjectRuby(s.subject, "得到")
+      + '<p class="sub">' + subjectRuby(s.subject, "第一次答对")
+      + " <b>" + s.correct + " / " + s.items.length + "</b>"
+      + (s.halfCorrect
+          ? " · " + subjectRuby(s.subject, "第二次答对")
+            + " <b>" + s.halfCorrect + "</b>" : "")
+      + " · " + subjectRuby(s.subject, "得到")
       + " <b>" + state.lessonStars + " "
       + subjectRuby(s.subject, "颗星星") + "</b> · ⏰ "
       + subjectRuby(s.subject, "学习") + " <b>"
@@ -1648,8 +1711,10 @@
 
   /* math + Chinese mistake books （错题本）: per account on this
      device, shown on the subject home screen for grown-ups.
-     Every twice-missed choice question lands here with its
-     易错点 so parents can see what to practise. */
+     Every missed question lands here at its first wrong
+     answer (choice, 连线， teach quiz, read/speak give-up)
+     with its 易错点 so parents can see what to practise;
+     answering it right later marks it 已订正. */
   var zhMistakeOpen = {math:false, chinese:false};
   zhMistakeKey = function zhMistakeKey(subject){
     return "sunny-" + subject + "-mistakes-v1:"
