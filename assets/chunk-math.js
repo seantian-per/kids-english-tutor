@@ -425,22 +425,29 @@
     return shuffle(out).map(String);
   };
 
+  /* fraction choices with NO two options equal in value:
+     1/2 and 2/4 side by side (or either equal to the answer)
+     is a two-answer question even when the strings differ */
+  function fracValueSeen(seenVals, n, d){
+    return seenVals.some(function(v){ return v[0] * d === n * v[1]; });
+  }
   fracChoices = function fracChoices(n, d){
     var cand = [[n + 1, d], [n - 1, d], [n, d + 1], [n, d - 1],
-      [d - n, d], [n + 2, d], [n, d + 2], [n - 1, d + 1], [n + 1, d + 1]];
-    var set = {}, out = [fracStr(n, d)];
-    set[out[0]] = 1;
+      [d - n, d], [n + 2, d], [n, d + 2], [n - 1, d + 1], [n + 1, d + 1],
+      [n + 1, d + 2], [n + 2, d + 1], [1, d], [n, d + 3]];
+    var out = [fracStr(n, d)], seenVals = [[n, d]];
     shuffle(cand).forEach(function(c){
       if(out.length >= 4) return;
-      var s = fracStr(c[0], c[1]);
-      if(c[0] > 0 && c[1] > 1 && c[0] < c[1] && !set[s]){
-        set[s] = 1; out.push(s);
+      if(c[0] > 0 && c[1] > 1 && c[0] < c[1]
+          && !fracValueSeen(seenVals, c[0], c[1])){
+        seenVals.push(c); out.push(fracStr(c[0], c[1]));
       }
     });
     var dd = d + 3;
     while(out.length < 4){
-      var s2 = fracStr(n, dd);
-      if(!set[s2]){ set[s2] = 1; out.push(s2); }
+      if(!fracValueSeen(seenVals, n, dd)){
+        seenVals.push([n, dd]); out.push(fracStr(n, dd));
+      }
       dd++;
     }
     return shuffle(out);
@@ -1209,7 +1216,7 @@
     if(type === "moreLess"){
       var a = ri(6, R + 10), b = a + ri(3, 9);
       var askMore = Math.random() < 0.5;
-      return mq({text:"一堆糖大约" + a + "颗，另一堆大约" + b
+      return mq({text:"一堆糖有" + a + "颗，另一堆有" + b
           + "颗，哪一堆" + (askMore ? "更多" : "更少") + "？",
         answer:askMore ? b + "颗那堆" : a + "颗那堆",
         choices:shuffle([a + "颗那堆", b + "颗那堆",
@@ -1258,8 +1265,14 @@
       ? ["recognize", "recognize", "count"]
       : ["recognize", "sides", "angles", "property", "count"]);
     if(type === "recognize"){
+      /* a square IS a rectangle/parallelogram/trapezoid and a
+         rectangle IS a parallelogram: those names can never be
+         distractors for those pictures (two correct answers) */
+      var overlap = {"正方形":["长方形", "平行四边形", "梯形"],
+        "长方形":["平行四边形", "梯形"], "平行四边形":["梯形"]};
+      var banned = overlap[shape.name] || [];
       var others = shuffle(pool.filter(function(s){
-        return s.name !== shape.name;
+        return s.name !== shape.name && banned.indexOf(s.name) < 0;
       })).slice(0, 3).map(function(s){ return s.name; });
       return mq({
         text:"这是什么图形？", pic:shapeSVG(shape), answer:shape.name,
@@ -1270,25 +1283,29 @@
           "这个图形叫" + shape.name]});
     }
     if(type === "sides" || type === "angles"){
-      var what = type === "sides" ? "边" : "角";
       var ans = type === "sides" ? shape.sides : shape.angles;
+      var qText = type === "sides"
+        ? shape.name + "有几条直边？" : shape.name + "有几个角？";
       return mq({
-        text:shape.name + "有几个" + what + "？",
+        text:qText,
         pic:shapeSVG(shape), value:ans,
-        explain:["看着图形，一个一个数" + what,
-          shape.name + "有" + ans + "个" + what]});
+        explain:[type === "sides" && !ans
+            ? "圆形是弯弯的边，没有直边"
+            : "看着图形，一个一个数",
+          qText.replace("？", "") + "：" + ans]});
     }
     if(type === "property"){
       var props = [
-        {q:"哪种图形的四条边都一样长？", a:"正方形",
-         why:"正方形的四条边都一样长"},
+        {q:"哪种图形的四条边都一样长，四个角都是直角？", a:"正方形",
+         no:["平行四边形"], why:"正方形的四条边都一样长，四个角都是直角"},
         {q:"哪种图形没有角？", a:"圆形", why:"圆形圆圆的，没有角"},
         {q:"哪种图形有三条边？", a:"三角形", why:"三角形有三条边"},
-        {q:"哪种图形像一个斜斜的长方形？", a:"平行四边形",
+        {q:"哪种图形对边平行，像一个斜斜的长方形？", a:"平行四边形",
+         no:["长方形", "梯形", "正方形"],
          why:"平行四边形对边平行，像斜斜的长方形"}];
       var p = pickOne(props);
       var others2 = shuffle(SHAPES.filter(function(s){
-        return s.name !== p.a;
+        return s.name !== p.a && (p.no || []).indexOf(s.name) < 0;
       })).slice(0, 3).map(function(s){ return s.name; });
       return mq({
         text:p.q, answer:p.a,
@@ -1531,7 +1548,8 @@
           : a + "往前数一个是" + ans];
       }else if(type === "countBack"){
         a = ri(5, R); b = ri(2, 4); ans = a - b + 1;
-        text = "从" + a + "往前数，第" + b + "个数是几？";
+        text = "从" + a + "开始往前数，" + a + "是第1个数，第"
+          + b + "个数是几？";
         var seq = [];
         for(var i = 0; i < b; i++) seq.push(a - i);
         hint = "一个一个往前数：" + a + "、" + (a - 1) + "……";
@@ -2607,6 +2625,16 @@
       {name:"球", ico:"⚽", ex:"皮球、乒乓球是球"}];
     var s = pickOne(solids);
     var type = pickOne(["recognize", "recognize", "property", "count"]);
+    /* a cube IS a special cuboid: 长方体 can never sit next to
+       a 正方体 answer/picture */
+    function solidChoices(ansName){
+      var names = solids.map(function(x){ return x.name; })
+        .filter(function(nm){
+          return !(ansName === "正方体" && nm === "长方体");
+        });
+      if(names.length < 4) names.push("圆锥");
+      return shuffle(names);
+    }
     if(type === "property"){
       var props = [
         {q:"哪种图形能向四面八方滚动？", a:"球",
@@ -2619,7 +2647,7 @@
          why:"长方体像长长的盒子"}];
       var p = pickOne(props);
       return mq({text:p.q, answer:p.a,
-        choices:shuffle(solids.map(function(x){ return x.name; })),
+        choices:solidChoices(p.a),
         speak:p.q + "点一个答案，或者说出它的名字！",
         explain:[p.why]});
     }
@@ -2631,7 +2659,7 @@
         explain:["用手指一个一个数", "一共有" + n + "个" + s.name]});
     }
     return mq({text:"这是什么图形？", pic:s.ico, answer:s.name,
-      choices:shuffle(solids.map(function(x){ return x.name; })),
+      choices:solidChoices(s.name),
       speak:"这是什么图形？点一个答案，或者说出它的名字！",
       explain:[s.ex, "这个图形叫" + s.name]});
   };
@@ -2872,8 +2900,8 @@
          why:"三角板上最大的角是直角"},
         {q:"比直角小的角叫什么？", a:"锐角",
          why:"比直角小的角叫锐角"},
-        {q:"比直角大的角叫什么？", a:"钝角",
-         why:"比直角大的角叫钝角"},
+        {q:"比直角大、比平角小的角叫什么？", a:"钝角",
+         why:"比直角大、比平角小的角叫钝角"},
         {q:"正方形有几个直角？", a:"4个",
          why:"正方形的四个角都是直角"}];
       var f = pickOne(facts);
@@ -3493,7 +3521,10 @@
           "分母不同，先通分！", "🍰");
       }
       if(type === "recip"){
-        var d = ri(3, 9), n = ri(2, d - 1);
+        var d = ri(3, 9), n = ri(2, d - 1), guardR = 0;
+        while(gcd36(n, d) > 1 && guardR++ < 20){
+          d = ri(3, 9); n = ri(2, d - 1);
+        }
         return trapMq(n + "/" + d + "的倒数是多少？", d + "/" + n,
           [n + "/" + d, "1/" + n, d + "/" + (n + 1)],
           ["倒数是分子分母交换位置", n + "/" + d + "的倒数是" + d + "/" + n],
@@ -4054,15 +4085,26 @@
 
 
   fracQ = function fracQ(text, n, d, cands, explain){
-    var seen = {}, out = [];
-    [n + "/" + d].concat(cands).forEach(function(c){
-      if(!seen[c]){ seen[c] = 1; out.push(c); }
+    /* drop any candidate equal in VALUE to the answer or to an
+       earlier candidate (4/24 next to answer 1/6, 4/8 next to
+       6/12): string dedupe alone left two-answer questions */
+    var seenVals = [[n, d]], out = [n + "/" + d];
+    cands.forEach(function(c){
+      var m = /^(\d+)\/(\d+)$/.exec(String(c));
+      if(!m) return;
+      var cn = Number(m[1]), cd = Number(m[2]);
+      if(cd > 0 && !fracValueSeen(seenVals, cn, cd)){
+        seenVals.push([cn, cd]); out.push(cn + "/" + cd);
+      }
     });
     var k = 1;
     while(out.length < 4){
-      var c1 = (n + k) + "/" + d, c2 = n + "/" + (d + k);
-      if(!seen[c1]){ seen[c1] = 1; out.push(c1); }
-      if(out.length < 4 && !seen[c2]){ seen[c2] = 1; out.push(c2); }
+      [[n + k, d], [n, d + k], [n + k, d + k]].forEach(function(c){
+        if(out.length < 4 && c[0] > 0 && c[1] > 0
+            && !fracValueSeen(seenVals, c[0], c[1])){
+          seenVals.push(c); out.push(c[0] + "/" + c[1]);
+        }
+      });
       k++;
     }
     return mq({text:text, big:true, frac:{n:n, d:d},
@@ -4174,7 +4216,10 @@
         explain:["平均分成" + d + "份，每份是1/" + d]});
     },
     fracPart:function(diff){
-      var d = ri(3, d36(diff, 8, 12, 20)), n = ri(2, d - 1);
+      var d = ri(3, d36(diff, 8, 12, 20)), n = ri(2, d - 1), gP = 0;
+      while(gcd36(n, d) > 1 && gP++ < 30){
+        d = ri(3, d36(diff, 8, 12, 20)); n = ri(2, d - 1);
+      }
       return mq({text:"把一条绳子平均分成" + d + "份，取其中" + n
           + "份，是这条绳子的几分之几？",
         frac:{n:n, d:d}, pic:"🪢",
@@ -4199,7 +4244,12 @@
     },
     fracAddSub:function(diff){
       var d = ri(4, d36(diff, 9, 12, 20));
-      var a = ri(1, d - 2), b = ri(1, d - a - 1);
+      var a = ri(1, d - 2), b = ri(1, d - a - 1), gA = 0;
+      while((gcd36(a, d) > 1 || gcd36(b, d) > 1
+          || gcd36(a + b, d) > 1) && gA++ < 40){
+        d = ri(4, d36(diff, 9, 12, 20));
+        a = ri(1, d - 2); b = ri(1, d - a - 1);
+      }
       if(Math.random() < 0.5)
         return mq({text:a + "/" + d + " + " + b + "/" + d + " = ?",
           big:true, frac:{n:a + b, d:d},
@@ -4428,21 +4478,21 @@
     parallel:function(diff){
       return poolQ([
         ["同一平面内，两条直线的位置关系有几种？", "相交或平行", ["只有相交", "只有平行", "三种"], ["同一平面内两条直线要么相交，要么平行"]],
-        ["两条直线相交成直角时，它们互相什么？", "垂直", ["平行", "重合", "相交"], ["相交成直角叫互相垂直"]],
+        ["两条直线相交成直角时，它们互相什么？", "垂直", ["平行", "重合", "相离"], ["相交成直角叫互相垂直"]],
         ["铁轨的两条钢轨互相什么？", "平行", ["垂直", "相交", "重合"], ["钢轨永不相交，互相平行"]],
         ["正方形的对边互相什么？", "平行", ["垂直", "相交", "重合"], ["正方形对边平行，邻边垂直"]],
-        ["正方形的邻边互相什么？", "垂直", ["平行", "相交", "重合"], ["正方形邻边相交成直角，互相垂直"]]
+        ["正方形的邻边互相什么？", "垂直", ["平行", "相离", "重合"], ["正方形邻边相交成直角，互相垂直"]]
       ]);
     },
     decMean:function(diff){
       var n = ri(1, 9);
       if(Math.random() < 0.5)
         return mqC(n + "/10用小数表示是？", "0." + n,
-          ["0.0" + n, String(n), n + ".0"],
+          ["0.0" + n, String(n), String(n * 10)],
           ["分母是10的分数写成一位小数", n + "/10=0." + n]);
       var m = ri(11, 99);
       return mqC(m + "/100用小数表示是？", "0." + m,
-        ["0.0" + m, String(m), m + ".0"],
+        ["0.0" + m, String(m), String(m * 10)],
         ["分母是100的分数写成两位小数", m + "/100=0." + m]);
     },
     decRead:function(diff){
@@ -4543,6 +4593,7 @@
     },
     position:function(diff){
       var col = ri(1, 8), row = ri(1, 8);
+      if(row === col) row = row % 8 + 1; /* (3,3) collapses options */
       if(Math.random() < 0.5)
         return mqC("小明坐在第" + col + "列第" + row + "行，用数对表示是？",
           "(" + col + "," + row + ")",
@@ -4560,7 +4611,7 @@
           ["一位小数表示十分之几", "0." + n + "=" + n + "/10"]);
       var m = ri(11, 99);
       return mqC(m + "/100写成小数是？", "0." + m,
-        ["0.0" + m, String(m), m + ".0"],
+        ["0.0" + m, String(m), String(m * 10)],
         ["分母是100的分数写成两位小数", m + "/100=0." + m]);
     },
     lawApp:function(diff){
@@ -4805,7 +4856,7 @@
       if(type === "unit"){
         var n = ri(2, 9);
         return mqC(n + "个0.1是？", "0." + n,
-          [String(n), "0.0" + n, n + ".0"],
+          [String(n), "0.0" + n, String(n * 10)],
           ["0.1是十分之一，计数单位是0.1", n + "个0.1是0." + n]);
       }
       if(type === "zero"){
@@ -4847,8 +4898,10 @@
             : "只有两条边相等、第三条边不一样长的三角形叫什么？",
           ans2,
           eq === 3
-            ? ["锐角三角形", "直角三角形", "钝角三角形"]
-            : ["等边三角形", "锐角三角形", "直角三角形"],
+            ? ["只有两条边相等的三角形", "三条边都不相等的三角形",
+               "有一个直角的三角形"]
+            : ["等边三角形", "三条边都不相等的三角形",
+               "每个角都是60度的三角形"],
           [eq === 3 ? "三条边都相等是等边三角形"
             : "只有两条边相等是等腰三角形"], "🔺");
       }
@@ -5122,7 +5175,10 @@
         ["找公倍数中最小的", a + "和" + b + "的最小公倍数是" + real]);
     },
     fracMul:function(diff){
-      var b = ri(2, 9), d = ri(2, 9), a = ri(1, b - 1), c = ri(1, d - 1);
+      var b = ri(2, 9), d = ri(2, 9), a = ri(1, b - 1), c = ri(1, d - 1), gM = 0;
+      while((gcd36(a, b) > 1 || gcd36(c, d) > 1) && gM++ < 30){
+        b = ri(2, 9); d = ri(2, 9); a = ri(1, b - 1); c = ri(1, d - 1);
+      }
       var n = a * c, den = b * d, g = gcd36(n, den);
       return fracQ(a + "/" + b + " × " + c + "/" + d + " = ?",
         n / g, den / g,
@@ -5132,7 +5188,10 @@
          a + "/" + b + "×" + c + "/" + d + "=" + (n / g) + "/" + (den / g)]);
     },
     fracDiv:function(diff){
-      var b = ri(2, 9), a = ri(1, b - 1), c = ri(1, 5), d = ri(2, 9);
+      var b = ri(2, 9), a = ri(1, b - 1), c = ri(1, 5), d = ri(2, 9), gD = 0;
+      while((gcd36(a, b) > 1 || gcd36(c, d) > 1) && gD++ < 30){
+        b = ri(2, 9); a = ri(1, b - 1); c = ri(1, 5); d = ri(2, 9);
+      }
       var n = a * d, den = b * c, g = gcd36(n, den);
       return fracQ(a + "/" + b + " ÷ " + c + "/" + d + " = ?",
         n / g, den / g,
@@ -5142,7 +5201,11 @@
          a + "/" + b + "×" + d + "/" + c + "=" + (n / g) + "/" + (den / g)]);
     },
     fracMixed:function(diff){
-      var d = ri(2, 6), a = ri(1, d - 1), k = ri(2, 5);
+      var d = ri(3, 9), a = ri(1, d - 1), k = ri(2, 5), gX = 0;
+      while((a + k >= d || gcd36(a, d) > 1 || gcd36(a + k, d) > 1)
+          && gX++ < 40){
+        d = ri(3, 9); a = ri(1, d - 1); k = ri(2, 5);
+      }
       return fracQ(a + "/" + d + " + 1/" + d + " × " + k + " = ?",
         a + k, d,
         [(a + 1) + "/" + d, (a * k) + "/" + d, (a + k) + "/" + (d * k)],
@@ -5151,10 +5214,13 @@
     },
     percent:function(diff){
       var p = pickOne([10, 20, 25, 40, 50, 60, 75, 80, 90]);
-      if(Math.random() < 0.5)
-        return mqC(p + "%写成分数是？", p + "/100",
+      if(Math.random() < 0.5){
+        var gPc = gcd36(p, 100);
+        return mqC(p + "%写成最简分数是？", (p / gPc) + "/" + (100 / gPc),
           [p + "/10", "100/" + p, p + "/1000"],
-          ["百分数表示百分之几", p + "%=" + p + "/100"], "💯");
+          ["百分数表示百分之几", p + "%=" + p + "/100="
+            + (p / gPc) + "/" + (100 / gPc)], "💯");
+      }
       return mqC(p + "/100写成百分数是？", p + "%",
         [p + "‰", (p / 10) + "%", (p * 10) + "%"],
         [p + "/100=" + p + "%"], "💯");
@@ -6390,7 +6456,7 @@
            teachSlide("📐", "认识角",
              "角有一个顶点和两条边。三角板上最大的角是直角。"),
            teachSlide("🔺", "锐角和钝角",
-             "比直角小的角叫锐角，比直角大的角叫钝角。"),
+             "比直角小的角叫锐角，比直角大、比平角小的角叫钝角。"),
            teachSlide("👀", "找一找",
              "书本的角是直角，红领巾上有锐角和钝角。"),
            teachSlide("⭐", "轮到你啦",
