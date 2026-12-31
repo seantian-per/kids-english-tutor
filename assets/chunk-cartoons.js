@@ -250,6 +250,7 @@
   };
 
   stopCartoonVideo = function stopCartoonVideo(){
+    document.body.classList.remove("cartoon-playing");
     var v = document.getElementById("cartoonVideo");
     if(v){
       try{ v.pause(); v.removeAttribute("src"); v.load(); }catch(e){}
@@ -463,6 +464,10 @@
       ? nextEntry.name.replace(/\.(mp4|webm|mkv)$/i, "") : "";
     setBubble(autoNext ? "下一集来啦！🍿" : "开始啦！🍿",
       autoNext ? title : "好好看，时间到会提醒你哦！");
+    /* freeze the animated scene behind the video (see CSS):
+       decoding video + full-screen filtered animation is what
+       weak tablet GPUs crash on */
+    document.body.classList.add("cartoon-playing");
     box.innerHTML =
       '<div class="cartoon-path">'
       + '<button type="button" class="btn" id="cartoonListBtn">'
@@ -490,11 +495,12 @@
             + "</span>")
       + "</div>"
       /* no src yet: startPlayback below picks direct vs the
-         Pi stream once (see deferStart), so the browser never
-         downloads the file twice. preload="auto": this is the
-         episode the child just chose, buffer it properly. */
+         Pi stream once, so the browser never downloads the
+         file twice. preload="metadata", not "auto": aggressive
+         buffering of a huge file over the tunnel competed with
+         playback itself on the tablet. */
       + '<video class="cartoon-video" id="cartoonVideo" controls '
-      + 'playsinline preload="auto"></video>'
+      + 'playsinline preload="metadata"></video>'
       + '<p class="cartoon-msg" id="cartoonBufferMsg" '
       + 'aria-live="polite">⏳ 正在缓冲…</p>'
       + '<p class="cartoon-msg" id="cartoonVideoMsg" hidden></p>';
@@ -518,10 +524,15 @@
     var currentTracks = [];  /* this file's audio tracks, if known */
     var switching = false;
     var switchAt = 0;        /* position when the switch began */
+    var srcGen = 0;          /* bumped on every src change */
+    function freshDirectUrl(){
+      return cartoonWithToken(cartoonURL(cartoonPath)
+        + encodeURIComponent(entry.name));
+    }
     function restorePosition(at, wasPaused){
-      var done = false;
+      var gen = srcGen, done = false;
       function seek(){
-        if(done) return;
+        if(done || gen !== srcGen || $("cartoonVideo") !== v) return;
         done = true;
         if(at > 1){
           try{ v.currentTime = at; }catch(e){}
@@ -549,7 +560,8 @@
        has played in 18 seconds. */
     var started = false, everPlayed = false, buffering = true;
     var bufferSince = Date.now(), watchdogTried = false;
-    var msgUntilPlay = false, nextPreloaded = false;
+    var msgUntilPlay = false, tracksRetried = false;
+    var recoveries = 0, lastRecoveryAt = 0;
     var bufMsg = $("cartoonBufferMsg");
     function trackIndex(t, i){
       return (t.index != null ? t.index
@@ -573,9 +585,15 @@
         + encodeURIComponent(relPath)
         + "&audio=" + encodeURIComponent(idx));
     }
+    var lastBufPaint = "";
     function paintBuffering(){
       if(!bufMsg) return;
-      if(!buffering){ bufMsg.hidden = true; return; }
+      if(!buffering){
+        if(lastBufPaint !== "off"){
+          lastBufPaint = "off"; bufMsg.hidden = true;
+        }
+        return;
+      }
       var secs = Math.max(0,
         Math.round((Date.now() - bufferSince) / 1000));
       var pct = "";
@@ -587,20 +605,65 @@
             Math.round(end / v.duration * 100)) + "%）";
         }
       }catch(e){}
-      bufMsg.hidden = false;
-      bufMsg.textContent = "⏳ 正在缓冲…" + pct
+      var text = "⏳ 正在缓冲…" + pct
         + (secs >= 3 ? "已经等了 " + secs + " 秒，马上就好" : "");
+      /* writing the DOM every second also woke the core
+         MutationObserver every second during playback */
+      if(text !== lastBufPaint){
+        lastBufPaint = text;
+        bufMsg.hidden = false;
+        bufMsg.textContent = text;
+      }
     }
     var bufferTimer = setInterval(function(){
       if($("cartoonVideo") !== v){
         clearInterval(bufferTimer); return;
       }
       paintBuffering();
+      /* mid-episode stall: 20s of waiting with no picture is a
+         dead connection (or an expired play token), not slow
+         buffering — reload the same episode at the same spot */
+      if(buffering && everPlayed && !v.paused && !v.ended
+          && Date.now() - bufferSince > 20000)
+        recoverPlayback();
     }, 1000);
     function setBuffering(on){
+      if(on && !buffering) bufferSince = Date.now();
       buffering = on;
-      if(on) bufferSince = Date.now();
       paintBuffering();
+    }
+    function recoverPlayback(){
+      if($("cartoonVideo") !== v || v.ended) return;
+      if(recoveries >= 3){
+        setBuffering(false);
+        msg.hidden = false;
+        msg.textContent = "😢 这一集加载不出来了，可能是家里的"
+          + "网络断了，返回列表再试一次吧。";
+        return;
+      }
+      recoveries++;
+      lastRecoveryAt = Date.now();
+      var at = v.currentTime || 0;
+      msg.hidden = false;
+      msgUntilPlay = true;
+      msg.textContent = "⏳ 网络有点慢，正在重新加载这一集…";
+      bufferSince = Date.now();
+      setBuffering(true);
+      function reload(){
+        if($("cartoonVideo") !== v) return;
+        directUrl = freshDirectUrl();
+        srcGen++;
+        v.src = activeAudio !== null
+          ? streamUrl(activeAudio) : directUrl;
+        restorePosition(at, false);
+      }
+      if(cartoonPlayTokenFresh()) reload();
+      else{
+        clearCartoonPlayToken();
+        ensureCartoonPlayToken().then(reload).catch(function(){
+          if($("cartoonVideo") === v) stopCartoonVideo();
+        });
+      }
     }
     function markTrack(pos){
       Array.prototype.forEach.call(
@@ -614,7 +677,9 @@
       if(started) return;
       started = true;
       activeAudio = audioIdx;
+      bufferSince = Date.now();
       setBuffering(true);
+      srcGen++;
       v.src = url;
       var p = v.play();
       if(p && p.catch) p.catch(function(){ /* tap play */ });
@@ -625,10 +690,9 @@
        track the direct file already plays. */
     function decideStart(tracks){
       var pick = prefPick(tracks);
-      if(tracks.length
-          && (/\.mkv$/i.test(entry.name) || pick > 0)){
+      if(/\.mkv$/i.test(entry.name) || (tracks.length && pick > 0)){
         var pos = pick >= 0 ? pick : 0;
-        var idx = trackIndex(tracks[pos], pos);
+        var idx = tracks.length ? trackIndex(tracks[pos], pos) : 0;
         switching = true; /* stream error -> direct fallback */
         startPlayback(streamUrl(idx), idx);
         markTrack(pos);
@@ -665,22 +729,10 @@
           + "声音，先播默认声音，可以在上面换。";
       }
     }
-    /* While this episode plays, warm the next one's metadata
-       (connection + moov) so 下一集 starts faster. */
-    function preloadNextOnce(){
-      if(nextPreloaded || !nextEntry) return;
-      nextPreloaded = true;
-      try{
-        var pre = document.createElement("video");
-        pre.preload = "metadata";
-        pre.muted = true;
-        pre.style.display = "none";
-        pre.setAttribute("aria-hidden", "true");
-        pre.src = cartoonWithToken(cartoonURL(cartoonPath)
-          + encodeURIComponent(nextEntry.name));
-        box.appendChild(pre);
-      }catch(e){}
-    }
+    /* No next-episode preload: a second hidden <video> meant a
+       second decoder plus a competing download of a huge file
+       (Range is ignored, so "metadata" could pull far more) —
+       on the tablet that read as 播放闪退. */
     function paintTrackButtons(tracks){
       var row = $("cartoonTracks");
       if(!row) return;
@@ -747,7 +799,9 @@
           ? "🔊 按上次选的" + cartoonLangName(cartoonAudioPref)
             + "声音播放，稍等一下…"
           : "⏳ 正在切换声音，稍等一下…");
+      bufferSince = Date.now();
       setBuffering(true);
+      srcGen++;
       v.src = streamUrl(idx);
       restorePosition(switchAt, wasPaused);
     }
@@ -807,26 +861,52 @@
             stopCartoonVideo();
             return;
           }
+          if(started) return;
+          if(/\.mkv$/i.test(entry.name)){
+            /* an .mkv direct is exactly what crashes some
+               tablet browsers: retry the tracks lookup once,
+               then say so plainly instead of hard-playing it */
+            if(!tracksRetried){
+              tracksRetried = true;
+              msg.hidden = false;
+              msgUntilPlay = true;
+              msg.textContent = "⏳ 这一集需要转换一下格式，"
+                + "正在准备…";
+              setTimeout(function(){
+                if($("cartoonVideo") === v && !started) loadTracks();
+              }, 1500);
+            }else{
+              setBuffering(false);
+              msg.hidden = false;
+              msg.textContent = "😢 这一集的格式在这个设备上"
+                + "播不了，返回列表换一集试试吧。";
+            }
+            return;
+          }
           /* Tracks lookup failed: direct playback it is. */
-          if(!started) startPlayback(directUrl, null);
+          startPlayback(directUrl, null);
         });
     }
     v.addEventListener("playing", function(){
+      if($("cartoonVideo") !== v) return;
       everPlayed = true;
+      if(Date.now() - lastRecoveryAt > 60000) recoveries = 0;
       setBuffering(false);
       if(switching || msgUntilPlay){
         switching = false; msgUntilPlay = false;
         msg.hidden = true;
       }
-      preloadNextOnce();
     });
     v.addEventListener("waiting", function(){
-      if(!v.paused && !v.ended) setBuffering(true);
+      if($("cartoonVideo") === v && !v.paused && !v.ended)
+        setBuffering(true);
     });
     v.addEventListener("stalled", function(){
-      if(!v.paused && !v.ended) setBuffering(true);
+      if($("cartoonVideo") === v && !v.paused && !v.ended)
+        setBuffering(true);
     });
     v.addEventListener("error", function(){
+      if($("cartoonVideo") !== v) return;
       if(activeAudio !== null && switching){
         /* Track stream failed to start: fall back to direct. */
         activeAudio = null;
@@ -839,9 +919,18 @@
         msg.hidden = false;
         msgUntilPlay = true;
         msg.textContent = "😢 这个声音播不了，已切回默认声音。";
+        bufferSince = Date.now();
         setBuffering(true);
+        directUrl = freshDirectUrl();
+        srcGen++;
         v.src = directUrl;
         restorePosition(switchAt, false);
+        return;
+      }
+      if(everPlayed && recoveries < 3){
+        /* died mid-episode (network drop / token expiry):
+           reload at the same spot instead of giving up */
+        recoverPlayback();
         return;
       }
       setBuffering(false);
@@ -875,7 +964,8 @@
     paintBuffering();
     if(cartoonAudioPref || /\.mkv$/i.test(entry.name)){
       setTimeout(function(){
-        if($("cartoonVideo") === v && !started)
+        if($("cartoonVideo") === v && !started
+            && !/\.mkv$/i.test(entry.name))
           startPlayback(directUrl, null);
       }, 3000);
     }else{
@@ -886,7 +976,7 @@
        file — try the Pi stream once instead of spinning
        forever; after 40s say so plainly either way. */
     setTimeout(function(){
-      if($("cartoonVideo") !== v || everPlayed) return;
+      if($("cartoonVideo") !== v || everPlayed || v.paused) return;
       if(activeAudio === null && currentTracks.length
           && !watchdogTried){
         watchdogTried = true;
