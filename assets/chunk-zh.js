@@ -1055,6 +1055,7 @@
       lang:"zh", fun:true, maxIdleRounds:3,
       listenText:"听完点“下一步”哦！👆",
       tapText:"听完点“下一步”哦！👆",
+      easyTapText:"听完啦，马上自动下一步，也可以点“下一步”哦！👆",
       easyAutoMs:2000,
       onEasyAuto:function(){ advanceTeach(); },
       promptSpeak:slide.speak,
@@ -1443,6 +1444,7 @@
       lang:"zh", fun:true, maxIdleRounds:3,
       listenText:"看完点“下一题”哦！👆",
       tapText:"看完点“下一题”哦！👆",
+      easyTapText:"看完啦，马上自动下一题，也可以点“下一题”哦！👆",
       easyAutoMs:3000,
       onEasyAuto:function(){ nextZhItem(); },
       promptSpeak:easy ? "看完啦！点下一题，或者等一等，Sunny带你继续！"
@@ -1550,6 +1552,7 @@
         : "我在听…大声读出来！",
       tapText:easy ? "听Sunny读，听完点“我听完啦”！👂"
         : "点 🎤 按钮开始读，Sunny认真听！",
+      easyTapText:"听Sunny读，听完马上自动继续，也可以点“我听完啦”！👂",
       easyAutoMs:3000,
       onEasyAuto:finishEasyRead,
       promptSpeak:item.speak,
@@ -1665,6 +1668,7 @@
         : "我在听…说一句话！",
       tapText:easy ? "听Sunny说，听完点“我听完啦”！👂"
         : "点 🎤 按钮说一句话！",
+      easyTapText:"听Sunny说，听完马上自动继续，也可以点“我听完啦”！👂",
       easyAutoMs:3000,
       onEasyAuto:finishSpeakTap,
       promptSpeak:easy
