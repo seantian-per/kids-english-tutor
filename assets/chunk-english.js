@@ -1364,7 +1364,7 @@
         {word:"pillow", ipa:"/ˈpɪl.əʊ/", pic:"🛏️", sentence:"Pillows are soft.", blend:"pillow…", hint:"Pillow pillow pillow!"},
         {word:"door", ipa:"/dɔːr/", pic:"🚪", sentence:"This is the door.", blend:"d… o… o… r…", hint:"Door door door!"},
         {word:"inside", ipa:"/ɪnˈsaɪd/", pic:"🏠", sentence:"We sit inside.", blend:"inside…", hint:"Inside inside inside!"},
-        {word:"book", ipa:"/bʊk/", pic:"📖", sentence:"We read in the fort.", blend:"b… o… o… k…", hint:"Book book book!"},
+        {word:"book", ipa:"/bʊk/", pic:"📖", sentence:"We read a book in the fort.", blend:"b… o… o… k…", hint:"Book book book!"},
         {word:"toy", ipa:"/tɔɪ/", pic:"🧸", sentence:"Toys live in the fort.", blend:"t… o… y…", hint:"Toy toy toy!"},
         {word:"friend", ipa:"/frend/", pic:"🧑‍🤝‍🧑", sentence:"Friends come in.", blend:"friend…", hint:"Friend friend friend!"},
         {word:"fun", ipa:"/fʌn/", pic:"😄", sentence:"Our fort is fun!", blend:"f… u… n…", hint:"Fun fun fun!"}
@@ -1452,7 +1452,7 @@
         {word:"book", ipa:"/bʊk/", pic:"📖", sentence:"We read books.", blend:"b… o… o… k…", hint:"Book book book!"},
         {word:"pencil", ipa:"/ˈpen.səl/", pic:"✏️", sentence:"We write with pencils.", blend:"pencil…", hint:"Pencil pencil pencil!"},
         {word:"song", ipa:"/sɒŋ/", pic:"🎵", sentence:"We sing songs.", blend:"s… o… n… g…", hint:"Song song song!"},
-        {word:"playground", ipa:"/ˈpleɪ.ɡraʊnd/", pic:"🛝", sentence:"We play outside.", blend:"playground…", hint:"Playground playground playground!"},
+        {word:"playground", ipa:"/ˈpleɪ.ɡraʊnd/", pic:"🛝", sentence:"We play outside on the playground.", blend:"playground…", hint:"Playground playground playground!"},
         {word:"lunch", ipa:"/lʌntʃ/", pic:"🍱", sentence:"We eat lunch.", blend:"lunch…", hint:"Lunch lunch lunch!"},
         {word:"bus", ipa:"/bʌs/", pic:"🚌", sentence:"The bus takes us home.", blend:"b… u… s…", hint:"Bus bus bus!"},
         {word:"learn", ipa:"/lɜːn/", pic:"🌟", sentence:"We learn every day.", blend:"learn…", hint:"Learn learn learn!"}
@@ -1472,7 +1472,7 @@
         {word:"car", ipa:"/kɑːr/", pic:"🚗", sentence:"Cars go by.", blend:"c… a… r…", hint:"Car car car!"},
         {word:"bus", ipa:"/bʌs/", pic:"🚌", sentence:"A bus stops here.", blend:"b… u… s…", hint:"Bus bus bus!"},
         {word:"bike", ipa:"/baɪk/", pic:"🚲", sentence:"I ride a bike.", blend:"b… i… k… e…", hint:"Bike bike bike!"},
-        {word:"light", ipa:"/laɪt/", pic:"🚦", sentence:"Red means stop.", blend:"light…", hint:"Light light light!"},
+        {word:"light", ipa:"/laɪt/", pic:"🚦", sentence:"The red light means stop.", blend:"light…", hint:"Light light light!"},
         {word:"green", ipa:"/ɡriːn/", pic:"🟢", sentence:"Green means go.", blend:"green…", hint:"Green green green!"},
         {word:"walk", ipa:"/wɔːk/", pic:"🚶", sentence:"We walk on the sidewalk.", blend:"w… a… l… k…", hint:"Walk walk walk!"},
         {word:"cross", ipa:"/krɒs/", pic:"🚸", sentence:"Cross with a grown-up.", blend:"cross…", hint:"Cross cross cross!"},
@@ -20121,7 +20121,7 @@
       gameTap:"the {word} picture",
       gameYes:"Yes! You said {word}!",
       words:[
-        {word:"inventor", ipa:"/ɪnˈven.tə/", pic:"💡", sentence:"Thomas Edison patented over a thousand inventions, transforming how societies communicate, work and relax.", blend:"in… ven… tor…", hint:"Inventor inventor inventor!"},
+        {word:"inventor", ipa:"/ɪnˈven.tə/", pic:"💡", sentence:"Thomas Edison, a great inventor, patented over a thousand inventions, transforming how societies communicate, work and relax.", blend:"in… ven… tor…", hint:"Inventor inventor inventor!"},
         {word:"bulb", ipa:"/bʌlb/", pic:"💡", sentence:"His practical light bulb burned for thirteen hours initially, using a carbonised bamboo filament.", blend:"bulb…", hint:"Bulb bulb bulb!"},
         {word:"laboratory", ipa:"/ləˈbɒr.ə.tər.i/", pic:"🧪", sentence:"Edison's Menlo Park laboratory employed teams systematically, inventing industrial research itself in the process.", blend:"la… bo… ra… to… ry…", hint:"Laboratory laboratory laboratory!"},
         {word:"phonograph", ipa:"/ˈfəʊ.nə.ɡrɑːf/", pic:"🎵", sentence:"The phonograph recorded sound on tinfoil cylinders, astonishing audiences who heard voices replayed mechanically.", blend:"pho… nog… raph…", hint:"Phonograph phonograph phonograph!"},
@@ -22788,7 +22788,7 @@
         {word:"continent", ipa:"/ˈkɒn.tɪ.nənt/", pic:"🗺️", sentence:"Long ago every continent joined into one supercontinent called Pangaea.", blend:"continent…", hint:"Continent continent continent!"},
         {word:"earthquake", ipa:"/ˈɜːθ.kweɪk/", pic:"📳", sentence:"An earthquake releases built-up stress when plates suddenly slip past each other.", blend:"earthquake…", hint:"Earthquake earthquake earthquake!"},
         {word:"volcano", ipa:"/vɒlˈkeɪ.nəʊ/", pic:"🌋", sentence:"Where one plate dives beneath another, volcano chains rise along the edge.", blend:"volcano…", hint:"Volcano volcano volcano!"},
-        {word:"mountain", ipa:"/ˈmaʊn.tɪn/", pic:"🏔️", sentence:"The Himalayas still grow as India's plate pushes slowly into Asia.", blend:"mountain…", hint:"Mountain mountain mountain!"},
+        {word:"mountain", ipa:"/ˈmaʊn.tɪn/", pic:"🏔️", sentence:"The Himalayas, the tallest mountains, still grow as India's plate pushes slowly into Asia.", blend:"mountain…", hint:"Mountain mountain mountain!"},
         {word:"ocean", ipa:"/ˈəʊ.ʃən/", pic:"🌊", sentence:"New ocean floor forms at mid-ocean ridges where plates pull apart.", blend:"ocean…", hint:"Ocean ocean ocean!"},
         {word:"fossil", ipa:"/ˈfɒs.əl/", pic:"🦴", sentence:"Matching fossil species on separate continents proved they were once connected.", blend:"fossil…", hint:"Fossil fossil fossil!"},
         {word:"drift", ipa:"/drɪft/", pic:"🧭", sentence:"Continental drift was doubted for decades before seafloor evidence convinced scientists.", blend:"drift…", hint:"Drift drift drift!"},
@@ -22919,7 +22919,7 @@
         {word:"billion", ipa:"/ˈbɪl.jən/", pic:"🔢", sentence:"One billion seconds is nearly thirty-two years of ticking clock time.", blend:"billion…", hint:"Billion billion billion!"},
         {word:"resource", ipa:"/rɪˈsɔːs/", pic:"💧", sentence:"Every resource, from water to farmland, must be shared among more neighbours.", blend:"resource…", hint:"Resource resource resource!"},
         {word:"city", ipa:"/ˈsɪt.i/", pic:"🏙️", sentence:"Megacities grow as families move seeking work, schools and hospitals.", blend:"c… i… t… y…", hint:"City city city!"},
-        {word:"food", ipa:"/fuːd/", pic:"🌾", sentence:"Feeding everyone requires smarter farming that wastes less and nourishes soil.", blend:"f… o… o… d…", hint:"Food food food!"},
+        {word:"food", ipa:"/fuːd/", pic:"🌾", sentence:"Food for everyone requires smarter farming that wastes less and nourishes soil.", blend:"f… o… o… d…", hint:"Food food food!"},
         {word:"energy", ipa:"/ˈen.ə.dʒi/", pic:"⚡", sentence:"Clean energy lets billions live well without overheating the planet.", blend:"energy…", hint:"Energy energy energy!"},
         {word:"education", ipa:"/ˌedʒ.ʊˈkeɪ.ʃən/", pic:"📚", sentence:"Education for girls is among the strongest tools for a healthier future.", blend:"education…", hint:"Education education education!"},
         {word:"crowded", ipa:"/ˈkraʊ.dɪd/", pic:"🚇", sentence:"A crowded train reminds us how closely our lives now touch each other.", blend:"crowded…", hint:"Crowded crowded crowded!"},
@@ -23165,7 +23165,7 @@
         {word:"pottery", ipa:"/ˈpɒt.ər.i/", pic:"🏺", sentence:"Learning pottery by trial and error, he baked clay pots in the sun.", blend:"pottery…", hint:"Pottery pottery pottery!"},
         {word:"loneliness", ipa:"/ˈləʊn.li.nəs/", pic:"🌅", sentence:"Loneliness taught him to value conversation he had once taken for granted.", blend:"loneliness…", hint:"Loneliness loneliness loneliness!"},
         {word:"footprint", ipa:"/ˈfʊt.prɪnt/", pic:"👣", sentence:"A single footprint in the sand shattered his belief that he was alone.", blend:"footprint…", hint:"Footprint footprint footprint!"},
-        {word:"friend", ipa:"/frend/", pic:"🤝", sentence:"He rescued and befriended Friday, whose loyalty transformed island life.", blend:"friend…", hint:"Friend friend friend!"},
+        {word:"friend", ipa:"/frend/", pic:"🤝", sentence:"He rescued Friday and became his friend, whose loyalty transformed island life.", blend:"friend…", hint:"Friend friend friend!"},
         {word:"rescue", ipa:"/ˈres.kjuː/", pic:"⛵", sentence:"Final rescue came aboard a ship whose captain Crusoe helped reclaim from mutineers.", blend:"rescue…", hint:"Rescue rescue rescue!"}
       ],
       talk:[{"q": "How did Crusoe count the years?", "pic": "🏝️", "answer": "notches", "prompt": "Look! How did Crusoe count the years?", "hint": "Think about the story…", "options": [{"pic": "🏝️", "text": "Notches on a wooden calendar.", "keys": ["notches"]}, {"pic": "💡", "text": "A pocket watch.", "keys": ["watch"]}, {"pic": "🎯", "text": "Counting goats.", "keys": ["goats"]}], "reply": "Yes! Notches on a wooden calendar."}, {"q": "What island skill would you learn?", "pic": "🏝️", "prompt": "Now you! What island skill would you learn?", "options": [{"pic": "🏝️", "text": "Baking clay pottery!", "keys": ["pottery"], "after": "Pots from earth."}, {"pic": "🏝️", "text": "Taming goats for cheese!", "keys": ["goats"], "after": "Milk through seasons."}, {"pic": "🏝️", "text": "Building a safe shelter!", "keys": ["shelter"], "after": "Ladder over stakes."}], "reply": "Good talking!"}]
@@ -23183,8 +23183,8 @@
         {word:"lawyer", ipa:"/ˈlɔɪ.ər/", pic:"⚖️", sentence:"Self-educated, he became a lawyer riding the Illinois circuit courts.", blend:"lawyer…", hint:"Lawyer lawyer lawyer!"},
         {word:"president", ipa:"/ˈprez.ɪ.dənt/", pic:"🏛️", sentence:"Elected president in 1860, he faced a nation splitting over slavery.", blend:"president…", hint:"President president president!"},
         {word:"union", ipa:"/ˈjuː.ni.ən/", pic:"🇺🇸", sentence:"Preserving the Union through civil war became his solemn, central duty.", blend:"union…", hint:"Union union union!"},
-        {word:"slavery", ipa:"/ˈsleɪ.vər.i/", pic:"⛓️", sentence:"The Emancipation Proclamation declared enslaved people in rebelling states free.", blend:"slavery…", hint:"Slavery slavery slavery!"},
-        {word:"speech", ipa:"/spiːtʃ/", pic:"🎤", sentence:"The Gettysburg Address, barely two minutes long, redefined American purpose.", blend:"speech…", hint:"Speech speech speech!"},
+        {word:"slavery", ipa:"/ˈsleɪ.vər.i/", pic:"⛓️", sentence:"The Emancipation Proclamation declared enslaved people in rebelling states free from slavery.", blend:"slavery…", hint:"Slavery slavery slavery!"},
+        {word:"speech", ipa:"/spiːtʃ/", pic:"🎤", sentence:"The Gettysburg Address, a speech barely two minutes long, redefined American purpose.", blend:"speech…", hint:"Speech speech speech!"},
         {word:"honest", ipa:"/ˈɒn.ɪst/", pic:"🌟", sentence:"'Honest Abe' earned trust through fairness in business and debate.", blend:"honest…", hint:"Honest honest honest!"},
         {word:"war", ipa:"/wɔːr/", pic:"⚔️", sentence:"The Civil War cost more American lives than any other conflict.", blend:"w… a… r…", hint:"War war war!"},
         {word:"amendment", ipa:"/əˈmend.mənt/", pic:"📜", sentence:"The Thirteenth Amendment abolished slavery throughout the United States forever.", blend:"amendment…", hint:"Amendment amendment amendment!"},
@@ -23254,7 +23254,7 @@
         {word:"flag", ipa:"/flæɡ/", pic:"🚩", sentence:"A national flag distils history and hope into colours everyone recognises.", blend:"f… l… a… g…", hint:"Flag flag flag!"},
         {word:"unity", ipa:"/ˈjuː.nə.ti/", pic:"🧩", sentence:"Unity grows when regions share language, trade and common purpose.", blend:"unity…", hint:"Unity unity unity!"},
         {word:"debate", ipa:"/dɪˈbeɪt/", pic:"💬", sentence:"Fierce debate in assemblies hammered raw ideas into workable laws.", blend:"debate…", hint:"Debate debate debate!"},
-        {word:"future", ipa:"/ˈfjuː.tʃər/", pic:"🌅", sentence:"Building a nation is never finished; each generation renews the project.", blend:"future…", hint:"Future future future!"}
+        {word:"future", ipa:"/ˈfjuː.tʃər/", pic:"🌅", sentence:"Building a nation is never finished; each generation renews the project for the future.", blend:"future…", hint:"Future future future!"}
       ],
       talk:[{"q": "What does a constitution do?", "pic": "🏛️", "answer": "rules", "prompt": "Look! What does a constitution do?", "hint": "Think about the story…", "options": [{"pic": "🏛️", "text": "Sets the rules of governing.", "keys": ["rules"]}, {"pic": "💡", "text": "Chooses the flag colours.", "keys": ["colours"]}, {"pic": "🎯", "text": "Builds the capital roads.", "keys": ["roads"]}], "reply": "Yes! Sets the rules of governing."}, {"q": "What holds a nation together?", "pic": "🏛️", "prompt": "Now you! What holds a nation together?", "options": [{"pic": "🏛️", "text": "Shared purpose and trade!", "keys": ["purpose"], "after": "Regions united."}, {"pic": "🏛️", "text": "Rule of law for leaders!", "keys": ["law"], "after": "Nobody above rules."}, {"pic": "🏛️", "text": "Peaceful elections!", "keys": ["elections"], "after": "Change without violence."}], "reply": "Good talking!"}]
     },
@@ -23267,7 +23267,7 @@
       gameTap:"the {word} picture",
       gameYes:"Yes! You said {word}!",
       words:[
-        {word:"voyage", ipa:"/ˈvɔɪ.ɪdʒ/", pic:"⛵", sentence:"Columbus sailed west in 1492 seeking a sea route to Asia's riches.", blend:"voyage…", hint:"Voyage voyage voyage!"},
+        {word:"voyage", ipa:"/ˈvɔɪ.ɪdʒ/", pic:"⛵", sentence:"Columbus sailed west on his voyage in 1492, seeking a sea route to Asia's riches.", blend:"voyage…", hint:"Voyage voyage voyage!"},
         {word:"ship", ipa:"/ʃɪp/", pic:"🚢", sentence:"Three small ships, Niña, Pinta and Santa María, crossed the unknown Atlantic.", blend:"s… h… i… p…", hint:"Ship ship ship!"},
         {word:"sailor", ipa:"/ˈseɪ.lər/", pic:"🧑‍✈️", sentence:"Frightened sailors demanded to turn back as weeks passed without land.", blend:"sailor…", hint:"Sailor sailor sailor!"},
         {word:"island", ipa:"/ˈaɪ.lənd/", pic:"🏝️", sentence:"Landfall came on a Bahamian island inhabited by the Taíno people.", blend:"island…", hint:"Island island island!"},
@@ -23275,7 +23275,7 @@
         {word:"exchange", ipa:"/ɪksˈtʃeɪndʒ/", pic:"🔄", sentence:"The Columbian exchange moved crops, animals and diseases between hemispheres.", blend:"exchange…", hint:"Exchange exchange exchange!"},
         {word:"conquest", ipa:"/ˈkɒŋ.kwest/", pic:"⚔️", sentence:"Spanish conquest that followed devastated Indigenous civilisations across the Americas.", blend:"conquest…", hint:"Conquest conquest conquest!"},
         {word:"legacy", ipa:"/ˈledʒ.ə.si/", pic:"📚", sentence:"His legacy is debated: bold sailor to some, harbinger of catastrophe to others.", blend:"legacy…", hint:"Legacy legacy legacy!"},
-        {word:"ocean", ipa:"/ˈəʊ.ʃən/", pic:"🌊", sentence:"Atlantic crossings afterwards linked continents permanently, for good and ill.", blend:"ocean…", hint:"Ocean ocean ocean!"},
+        {word:"ocean", ipa:"/ˈəʊ.ʃən/", pic:"🌊", sentence:"Atlantic ocean crossings afterwards linked continents permanently, for good and ill.", blend:"ocean…", hint:"Ocean ocean ocean!"},
         {word:"history", ipa:"/ˈhɪs.tər.i/", pic:"🌍", sentence:"Honest history holds both the seamanship and the suffering that followed.", blend:"history…", hint:"History history history!"}
       ],
       talk:[{"q": "What was Columbus seeking in 1492?", "pic": "⛵", "answer": "asia", "prompt": "Look! What was Columbus seeking in 1492?", "hint": "Think about the story…", "options": [{"pic": "⛵", "text": "A sea route to Asia.", "keys": ["asia"]}, {"pic": "💡", "text": "The North Pole.", "keys": ["pole"]}, {"pic": "🎯", "text": "A new fishing ground.", "keys": ["fishing"]}], "reply": "Yes! A sea route to Asia."}, {"q": "How should we remember the voyage?", "pic": "⛵", "prompt": "Now you! How should we remember the voyage?", "options": [{"pic": "⛵", "text": "Honestly, seamanship and suffering!", "keys": ["honestly"], "after": "Both sides of history."}, {"pic": "⛵", "text": "For linking continents!", "keys": ["linking"], "after": "For good and ill."}, {"pic": "⛵", "text": "For the Taíno people's story!", "keys": ["taino"], "after": "First to meet the ships."}], "reply": "Good talking!"}]
@@ -28752,7 +28752,7 @@
   });
   /* a different lesson word is evidence of a wrong answer, never a fuzzy match */
   var KNOWN_WORDS = {
-    acorn:1,again:1,alone:1,angry:1,ant:1,apple:1,apples:1,artist:1,
+    start:1,ready:1,acorn:1,again:1,alone:1,angry:1,ant:1,apple:1,apples:1,artist:1,
     baby:1,bag:1,ball:1,balloon:1,banana:1,bank:1,bark:1,bat:1,
     beach:1,bear:1,bed:1,bedding:1,bee:1,behind:1,between:1,big:1,
     bike:1,bird:1,birthday:1,black:1,blanket:1,block:1,blue:1,boat:1,
@@ -29553,7 +29553,19 @@
     }
   };
 
-  keysOf = function keysOf(w){ return w.keys || [w.word]; };
+  keysOf = function keysOf(w){
+    /* split phrase words/keys ("thank you", "ice cream",
+       "yo-yo") into single-word keys, so an old mistake-book
+       entry saved without split keys can still be passed by
+       reading it correctly (2026-12-31 Missed bug) */
+    var out = [];
+    (w.keys || [w.word]).forEach(function(k){
+      norm(k).split(" ").forEach(function(p){
+        if(p && out.indexOf(p) < 0) out.push(p);
+      });
+    });
+    return out.length ? out : [w.word];
+  };
 
   dispOf = function dispOf(w){ return w.disp || w.word; };
 
@@ -29681,7 +29693,7 @@
   var PHRASE_KEY_STOP = {the:1,a:1,an:1,is:1,are:1,am:1,was:1,were:1,be:1,
     can:1,will:1,to:1,of:1,at:1,on:1,in:1,by:1,for:1,with:1,from:1,
     into:1,like:1,my:1,your:1,her:1,his:1,its:1,this:1,that:1,these:1,
-    those:1,i:1,you:1,he:1,she:1,we:1,they:1,it:1,me:1,us:1,very:1,
+    those:1,i:1,you:1,he:1,she:1,we:1,they:1,it:1,me:1,us:1,very:1,not:1,
     too:1,so:1,much:1,please:1,and:1,or:1,up:1,down:1,out:1,over:1,
     under:1,have:1,has:1,had:1,do:1,does:1,every:1,each:1,about:1,
     above:1,below:1,after:1,before:1,near:1,among:1,through:1,
@@ -29701,7 +29713,7 @@
   };
 
   phraseHTML = function phraseHTML(w, phrase){
-    var keys = keysOf(w);
+    var keys = keysOf(w); /* already split into single words */
     return phrase.split(" ").map(function(tok){
       var bare = tokNorm(tok);
       var stem = bare.length > 3 && bare.charAt(bare.length-1) === "s"
@@ -29732,7 +29744,7 @@
   var HARD_STOP = {the:1,a:1,an:1,is:1,are:1,am:1,was:1,were:1,be:1,
     been:1,to:1,of:1,at:1,on:1,in:1,by:1,for:1,with:1,from:1,into:1,
     like:1,my:1,your:1,her:1,his:1,its:1,this:1,that:1,these:1,
-    those:1,i:1,you:1,he:1,she:1,we:1,they:1,it:1,me:1,us:1,very:1,
+    those:1,i:1,you:1,he:1,she:1,we:1,they:1,it:1,me:1,us:1,very:1,not:1,
     too:1,so:1,much:1,please:1,and:1,or:1,up:1,down:1,out:1,over:1,
     under:1,have:1,has:1,had:1,do:1,does:1,can:1,will:1};
   hardContentWords = function hardContentWords(sentence){
@@ -29768,6 +29780,13 @@
 
   hardSentenceHTML = function hardSentenceHTML(w, missed){
     var keys = keysOf(w);
+    if(missed){
+      var flat = [];
+      missed.forEach(function(k){
+        norm(k).split(" ").forEach(function(p){ if(p) flat.push(p); });
+      });
+      missed = flat;
+    }
     return w.sentence.split(" ").map(function(tok){
       var bare = norm(tok);
       var stem = bare.length > 3 && bare.charAt(bare.length-1) === "s"
