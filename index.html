@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-22";
+  var BUILD = "20261231-23";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -3165,7 +3165,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-22</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-23</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -7881,6 +7881,11 @@
      them correct across devices with no API change.
        __gift_stars__         one-time gifted stars (test account)
        __gift_done__          1 once that gift has been granted
+       __welcome_stars__      one-time 200 welcome stars, new
+                              registered users only (sean,
+                              2026-12-31: 只针对新注册用户，
+                              老用户不变，给200积分）
+       __welcome_done__       1 once the welcome gift is granted
        __redeemed_minutes__   cumulative relax minutes redeemed
        __relax_used_seconds__ cumulative relax seconds used
      Balance = (earned by date + gift) - redeemed_minutes * 10.
@@ -7893,9 +7898,13 @@
      ahead. Parents query the record on the home screen. */
   var STAR_GIFT_KEY = "__gift_stars__";
   var STAR_GIFT_DONE_KEY = "__gift_done__";
+  var STAR_WELCOME_KEY = "__welcome_stars__";
+  var STAR_WELCOME_DONE_KEY = "__welcome_done__";
+  var WELCOME_STARS = 200; /* new registered users only */
   var STAR_REDEEMED_MIN_KEY = "__redeemed_minutes__";
   var STAR_USED_SEC_KEY = "__relax_used_seconds__";
   var STAR_SPECIAL_KEYS = [STAR_GIFT_KEY, STAR_GIFT_DONE_KEY,
+    STAR_WELCOME_KEY, STAR_WELCOME_DONE_KEY,
     STAR_REDEEMED_MIN_KEY, STAR_USED_SEC_KEY];
   var STARS_PER_RELAX_MIN = 10;
   /* The "test" account is a regular account (sean,
@@ -8091,13 +8100,85 @@
     dbgLog("test initial stars granted: +" + Math.max(0, need)
       + " (balance " + starBalance() + ")");
   }
+  /* ---------- welcome stars: new registered users only ----------
+     sean, 2026-12-31: 新用户默认给 star 用于体验；只针对新
+     注册用户，老用户不变，给200积分. A brand-new account is
+     recognised two ways, checked ONLY after the cloud record
+     has merged in loadStarsFromCloud (never against an empty
+     local cache on a fresh device, which would re-grant):
+       1. this device just applied for the account (the flag
+          set when the application is submitted), or
+       2. the merged cloud+local record holds no star history
+          at all — no earned-star date keys, no subject-star
+          keys, no gift / redemption / relax-used keys (covers
+          a new user whose first login is on another device).
+          Pure time keys (__app_used__ / __lt__ / __bt__) do
+          not count against this: the usage timer writes one
+          within 250ms of ANY login, before the cloud record
+          returns, so counting them would lock out exactly
+          the new users this is for.
+     Any account with an existing record (every current user:
+     earned / redeemed / usage keys are all in there, and the
+     date keys never prune away) is an old user and gets
+     nothing — balance unchanged. The test account keeps its
+     own 10000 and does not also get the welcome 200.
+     The grant is a fixed cumulative key (set to 200, never
+     incremented), so two devices granting at once still total
+     exactly 200 under the server's per-key max-merge, and
+     __welcome_done__ makes it once-only forever: spending the
+     200 can never re-grant it. */
+  function welcomePendingKey(username){
+    return "sunny-welcome-pending:"
+      + String(username || "").trim().toLowerCase();
+  }
+  function markWelcomePending(username){
+    try{
+      window.localStorage.setItem(welcomePendingKey(username),
+        String(Date.now()));
+    }catch(e){}
+  }
+  function ensureWelcomeStars(){
+    if(!auth || isTestAccount()) return false;
+    if(starDays[STAR_WELCOME_DONE_KEY]) return false;
+    var pending = false;
+    try{
+      pending = !!window.localStorage.getItem(
+        welcomePendingKey(auth.username));
+    }catch(e){}
+    var brandNew = !Object.keys(starDays).some(function(k){
+      return /^\d{4}-\d{2}-\d{2}$/.test(k)
+        || /^__bs_(?:en|math|zh)_/.test(k)
+        || /^__wknd_gift_used_/.test(k)
+        || /^__fix_/.test(k)
+        || k === STAR_GIFT_KEY || k === STAR_GIFT_DONE_KEY
+        || k === STAR_REDEEMED_MIN_KEY
+        || k === STAR_USED_SEC_KEY;
+    });
+    if(!pending && !brandNew) return false; /* old user: unchanged */
+    starDays[STAR_WELCOME_KEY] =
+      Math.max(starDays[STAR_WELCOME_KEY] || 0, WELCOME_STARS);
+    starDays[STAR_WELCOME_DONE_KEY] = 1;
+    starsDirty = true;
+    writeStarCache();
+    try{
+      window.localStorage.removeItem(
+        welcomePendingKey(auth.username));
+    }catch(e){}
+    dbgLog("welcome stars granted for new user " + auth.username
+      + ": +" + WELCOME_STARS + " (balance " + starBalance() + ")");
+    return true;
+  }
   /* stars earned by learning, summed over the date keys only */
   function earnedStars(){
     return Object.keys(starDays).reduce(function(sum, k){
       return /^\d{4}-\d{2}-\d{2}$/.test(k) ? sum + dayStars(k) : sum;
     }, 0);
   }
-  function giftStars(){ return starDays[STAR_GIFT_KEY] || 0; }
+  function giftStars(){
+    return (starDays[STAR_GIFT_KEY] || 0)
+      + (starDays[STAR_WELCOME_KEY] || 0);
+  }
+  function welcomeStars(){ return starDays[STAR_WELCOME_KEY] || 0; }
   /* 累计获得： everything ever gained (learning + one-time gift) */
   function totalStars(){ return earnedStars() + giftStars(); }
   /* 已兑换时长： cumulative relax minutes bought with stars */
@@ -8667,6 +8748,7 @@
         starDays = merged;
         applyStarFix20261230();
         ensureTestInitialStars();
+        var welcomeGranted = ensureWelcomeStars();
         var ahead =
           JSON.stringify(merged) !== JSON.stringify(cloud);
         writeStarCache();
@@ -8678,6 +8760,15 @@
           starSyncState = "saved";
         }
         refreshStarSection();
+        if(welcomeGranted
+            && document.body.classList.contains("at-picker")){
+          confetti(90);
+          setBubble("Welcome! 🎁 欢迎新朋友！",
+            "Sunny 送你 " + WELCOME_STARS + " 颗星星体验一下，"
+            + "10 颗星星可以兑换 1 分钟放松时间哦！"
+            + " Here are " + WELCOME_STARS
+            + " welcome stars for you!");
+        }
         /* balance / bank may have just arrived while the relax
            page is open: repaint it without re-greeting */
         if(state.phase === "home" && state.subject === "relax"
@@ -9841,7 +9932,9 @@
       + '<div class="parent-card"><h3>🔑 账号审核与找回密码</h3>'
       + "<p><b>申请账号：</b>登录页点「Apply 申请账号」，填用户名和"
       + "密码提交后，要等老师审核开通才能登录；审核中登录会提示"
-      + "「账号还在审核中」。每个孩子一个账号，错词、星星和完成"
+      + "「账号还在审核中」。新注册用户开通后首次登录赠送 "
+      + WELCOME_STARS + " 颗星星用于体验（只发一次，老用户"
+      + "余额不变）。每个孩子一个账号，错词、星星和完成"
       + "记录互不混淆，换设备登录同一账号即可。</p>"
       + "<p><b>修改密码：</b>记得旧密码就能自己改，不用联系管理员。"
       + "点右上角「☰ 更多」里的「🔐 修改密码」（登录页下方也有入口），"
@@ -10293,8 +10386,12 @@
       + '<p class="login-sub">' + (isLogin
           ? "Log in so Sunny remembers your mistake words. 登录后错词本保存在云端。"
           : "Apply for an account for your child — the teacher will "
-            + "review and approve it before you can log in.<br>"
-            + "为孩子申请一个账号，老师审核开通后即可登录，错词本保存在云端。")
+            + "review and approve it before you can log in. "
+            + "New users get " + WELCOME_STARS
+            + " welcome stars to try things out! 🎁<br>"
+            + "为孩子申请一个账号，老师审核开通后即可登录，错词本保存在云端。"
+            + "新用户开通后赠送 " + WELCOME_STARS
+            + " 颗星星用于体验！🎁")
       + "</p>"
       + '<div class="login-tabs" role="group" aria-label="Log in or apply">'
       + '<button type="button" class="login-tab" id="tabLogin" aria-pressed="'
@@ -10398,6 +10495,10 @@
            body:{username: username, password: password}})
         .then(function(data){
           if(data && data.pending){
+            /* remember this device applied for a NEW account, so
+               its first login grants the welcome stars even if a
+               lesson is finished before the first cloud sync */
+            markWelcomePending(username);
             /* application sent: back to the login tab to wait for approval */
             loginMode = "login";
             loginDraft = {user: username, pass: ""};
@@ -10410,6 +10511,7 @@
             fail("Something went wrong. Please try again. 出了点问题，请重试。");
             return;
           }
+          if(loginMode === "register") markWelcomePending(username);
           /* logged in: straight to the first page (greeting +
              four tiles; no column loads until one is picked) */
           setAuth(data.token, data.username || username);
@@ -11648,7 +11750,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-22"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-23"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -16523,6 +16625,7 @@
     get emojiRows(){return emojiRows},set emojiRows(v){emojiRows=v},
     get encodeWavBase64(){return encodeWavBase64},set encodeWavBase64(v){encodeWavBase64=v},
     get ensureAudio(){return ensureAudio},set ensureAudio(v){ensureAudio=v},
+    get ensureWelcomeStars(){return ensureWelcomeStars},set ensureWelcomeStars(v){ensureWelcomeStars=v},
     get ensureMic(){return ensureMic},set ensureMic(v){ensureMic=v},
     get esc(){return esc},set esc(v){esc=v},
     get clearTbFoldState(){return clearTbFoldState},set clearTbFoldState(v){clearTbFoldState=v},
