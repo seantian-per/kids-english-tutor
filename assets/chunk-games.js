@@ -34,12 +34,12 @@
     {id:"hide", cat:"make", ico:"🌿", title:"Sunny躲猫猫", sub:"猜猜Sunny躲在哪里"},
     {id:"piano", cat:"make", ico:"🎹", title:"小钢琴", sub:"点琴键，弹小曲子"},
     {id:"sticker", cat:"make", ico:"🌈", title:"贴纸乐园", sub:"选贴纸，贴满画面"},
-    {id:"gomoku", cat:"board", ico:"⚫", title:"五子棋", sub:"双人对战，先连五子"},
-    {id:"reversi", cat:"board", ico:"🔘", title:"黑白棋", sub:"双人对战，翻转棋子"},
-    {id:"xiangqi", cat:"board", ico:"🐘", title:"中国象棋", sub:"双人对战，红黑对弈"},
-    {id:"go", cat:"board", ico:"⭕", title:"围棋", sub:"双人对战，围住地盘"},
-    {id:"tictactoe", cat:"board", ico:"❌", title:"井字棋", sub:"双人对战，三子连线"},
-    {id:"flight", cat:"board", ico:"✈️", title:"飞行棋", sub:"双人对战，掷骰子飞行"}
+    {id:"gomoku", cat:"board", ico:"⚫", title:"五子棋", sub:"人机/双人，先连五子"},
+    {id:"reversi", cat:"board", ico:"🔘", title:"黑白棋", sub:"人机/双人，翻转棋子"},
+    {id:"xiangqi", cat:"board", ico:"🐘", title:"中国象棋", sub:"人机/双人，红黑对弈"},
+    {id:"go", cat:"board", ico:"⭕", title:"围棋", sub:"人机/双人，围住地盘"},
+    {id:"tictactoe", cat:"board", ico:"❌", title:"井字棋", sub:"人机/双人，三子连线"},
+    {id:"flight", cat:"board", ico:"✈️", title:"飞行棋", sub:"人机/双人，掷骰子飞行"}
   ];
   openRelaxGame = function openRelaxGame(id){
     if(relaxRemainingSec() <= 0){ lockRelax(); return; }
@@ -1231,6 +1231,7 @@
       draw();
     }
     function setup(){
+      if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
       board = [];
       for(var y = 0; y < ROWS; y++)
         board.push(new Array(COLS).fill(null));
@@ -2885,17 +2886,90 @@
 
   /* ---------- 棋牌对战 (two players, same screen) ---------- */
 
-  /* 井字棋： tic-tac-toe, two players take turns */
+  /* 棋类对战模式 (sean, 2026-12-31): 每种棋都有人机对战
+     （孩子先手，Sunny 自动走棋）和双人对战（同一台设备
+     轮流下）两种模式，切换即重开一局。默认人机。 */
+  function boardModeHTML(mode){
+    return '<div class="board-mode-row" role="group"'
+      + ' aria-label="对战模式">'
+      + '<button type="button" class="board-mode-btn"'
+      + ' data-board-mode="ai" aria-pressed="'
+      + (mode === "ai") + '">🤖 人机对战（和Sunny下）</button>'
+      + '<button type="button" class="board-mode-btn"'
+      + ' data-board-mode="duo" aria-pressed="'
+      + (mode === "duo") + '">👥 双人对战</button></div>';
+  }
+  function bindBoardMode(box, setMode){
+    Array.prototype.forEach.call(
+      box.querySelectorAll("[data-board-mode]"), function(btn){
+        btn.addEventListener("click", function(){
+          ding();
+          setMode(btn.getAttribute("data-board-mode"));
+        });
+      });
+  }
+
+  /* 井字棋： tic-tac-toe, 人机 (Sunny minimax) or two players */
   initTicTacToeGame = function initTicTacToeGame(box){
-    var board, turn, over, starter = "❌";
+    var board, turn, over, starter = "❌", mode = "ai";
+    var aiTimer = null;
     var wins = {"❌":0, "⭕":0, draw:0};
     var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],
       [2,5,8],[0,4,8],[2,4,6]];
+    function winnerOf(b){
+      var w = null;
+      LINES.forEach(function(L){
+        if(b[L[0]] && b[L[0]] === b[L[1]]
+          && b[L[1]] === b[L[2]]) w = b[L[0]];
+      });
+      return w;
+    }
+    /* Sunny (⭕) minimax: win > draw > lose, random among best */
+    function aiBest(){
+      function score(b, t, depth){
+        var w = winnerOf(b);
+        if(w === "⭕") return 10 - depth;
+        if(w === "❌") return depth - 10;
+        if(b.every(function(c){ return c; })) return 0;
+        var best = t === "⭕" ? -99 : 99;
+        for(var i = 0; i < 9; i++){
+          if(b[i]) continue;
+          b[i] = t;
+          var v = score(b, t === "⭕" ? "❌" : "⭕", depth + 1);
+          b[i] = "";
+          best = t === "⭕" ? Math.max(best, v)
+            : Math.min(best, v);
+        }
+        return best;
+      }
+      var bestV = -99, cands = [];
+      for(var i = 0; i < 9; i++){
+        if(board[i]) continue;
+        board[i] = "⭕";
+        var v = score(board, "❌", 0);
+        board[i] = "";
+        if(v > bestV){ bestV = v; cands = [i]; }
+        else if(v === bestV) cands.push(i);
+      }
+      return cands.length
+        ? cands[Math.floor(Math.random() * cands.length)] : -1;
+    }
+    function maybeAi(){
+      if(mode !== "ai" || over || turn !== "⭕") return;
+      paint("🤖 Sunny 想一想…");
+      aiTimer = setTimeout(function(){
+        aiTimer = null;
+        if(mode !== "ai" || over || turn !== "⭕") return;
+        var i = aiBest();
+        if(i >= 0) tap(i, null, true);
+      }, 480);
+    }
     function setup(){
+      if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
       board = ["","","","","","","","",""];
       turn = starter; over = false;
-      box.innerHTML =
-        '<p class="game-status" id="tttStatus"></p>'
+      box.innerHTML = boardModeHTML(mode)
+        + '<p class="game-status" id="tttStatus"></p>'
         + '<div class="ttt-grid" role="group" aria-label="井字棋棋盘">'
         + board.map(function(_, i){
             return '<button type="button" class="ttt-cell"'
@@ -2904,11 +2978,20 @@
           }).join("")
         + '</div><div class="action-row">'
         + '<button type="button" class="btn big" id="tttAgain">'
-        + "🔁 再来一局</button></div>";
+        + "🔁 再来一局</button></div>"
+        + '<p class="game-rules">'
+        + (mode === "ai"
+            ? "你下 ❌，Sunny 下 ⭕，先连成一条线的人获胜。"
+            : "两个人轮流下，先连成一条线的人获胜。")
+        + "</p>";
+      bindBoardMode(box, function(m){
+        mode = m; starter = "❌"; setup();
+      });
       Array.prototype.forEach.call(
         box.querySelectorAll("[data-ttt]"), function(btn){
           btn.addEventListener("click", function(){
-            tap(parseInt(btn.getAttribute("data-ttt"), 10), btn);
+            tap(parseInt(btn.getAttribute("data-ttt"), 10),
+              btn, false);
           });
         });
       $("tttAgain").addEventListener("click", function(){
@@ -2916,6 +2999,7 @@
         ding(); setup();
       });
       paint();
+      maybeAi();
     }
     function paint(msg){
       var el = $("tttStatus");
@@ -2924,10 +3008,12 @@
         + "（❌ 赢 " + wins["❌"] + " 局 · ⭕ 赢 " + wins["⭕"]
         + " 局 · 平局 " + wins.draw + " 局）";
     }
-    function tap(i, btn){
+    function tap(i, btn, byAi){
       if(over || board[i]) return;
+      if(mode === "ai" && !byAi && turn === "⭕") return;
       board[i] = turn;
-      btn.textContent = turn;
+      btn = btn || box.querySelector('[data-ttt="' + i + '"]');
+      if(btn) btn.textContent = turn;
       ding();
       var line = null;
       LINES.forEach(function(L){
@@ -2942,7 +3028,10 @@
           if(c) c.classList.add("win");
         });
         confetti(90);
-        paint("🎉 " + turn + " 连成一条线，赢啦！");
+        paint("🎉 " + turn + " 连成一条线，赢啦！"
+          + (mode === "ai"
+              ? (turn === "❌" ? "你赢了 Sunny！" : "Sunny 赢啦，再来一局！")
+              : ""));
         speakZh(turn === "❌" ? "叉叉赢啦！" : "圈圈赢啦！", 0.95);
         return;
       }
@@ -2954,16 +3043,20 @@
       }
       turn = turn === "❌" ? "⭕" : "❌";
       paint();
+      maybeAi();
     }
     setup();
-    return function(){};
+    return function(){
+      if(aiTimer) clearTimeout(aiTimer);
+    };
   };
 
-  /* 五子棋： gomoku on a 15x15 board, two players */
+  /* 五子棋： gomoku 15x15, 人机 (Sunny 白棋) or two players */
   initGomokuGame = function initGomokuGame(box){
     var N = 15, board, turn, history, over, last;
-    box.innerHTML =
-      '<p class="game-status" id="gomokuStatus"></p>'
+    var mode = "ai", aiTimer = null;
+    box.innerHTML = boardModeHTML(mode)
+      + '<p class="game-status" id="gomokuStatus"></p>'
       + '<canvas id="gomokuCanvas" class="board-canvas"'
       + ' width="720" height="720" aria-label="五子棋棋盘"></canvas>'
       + '<div class="action-row">'
@@ -2971,23 +3064,29 @@
       + "↩️ 悔棋</button>"
       + '<button type="button" class="btn big" id="gomokuAgain">'
       + "🔁 重新开始</button></div>"
-      + '<p class="game-rules">两个人轮流下：⚫ 黑棋先下，'
-      + "先把五颗棋子连成一条线（横、竖、斜都可以）的人获胜。"
-      + "点棋盘的交叉点落子。</p>";
+      + '<p class="game-rules" id="gomokuRules"></p>';
     var canvas = $("gomokuCanvas"), ctx2 = canvas.getContext("2d");
     var M = 40, STEP = (720 - M * 2) / (N - 1);
     function setup(){
+      if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
       board = [];
       for(var i = 0; i < N * N; i++) board.push(0);
       turn = 1; history = []; over = false; last = -1;
+      var rules = $("gomokuRules");
+      if(rules) rules.textContent = mode === "ai"
+        ? "你下 ⚫ 黑棋先下，Sunny 下 ⚪ 白棋。先把五颗棋子连成一条线（横、竖、斜都可以）的人获胜。点棋盘的交叉点落子。"
+        : "两个人轮流下：⚫ 黑棋先下，先把五颗棋子连成一条线（横、竖、斜都可以）的人获胜。点棋盘的交叉点落子。";
       draw(); paint();
     }
+    bindBoardMode(box, function(m){ mode = m; setup(); });
     function paint(msg){
       var el = $("gomokuStatus");
       if(!el) return;
       el.textContent = msg || (over ? ""
-        : "轮到 " + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋")
-          + " 下啦！（已下 " + history.length + " 手）");
+        : mode === "ai" && turn === 2
+          ? "🤖 Sunny 想一想…（已下 " + history.length + " 手）"
+          : "轮到 " + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋")
+            + " 下啦！（已下 " + history.length + " 手）");
     }
     function draw(){
       ctx2.fillStyle = "#f3d9a4";
@@ -3050,19 +3149,71 @@
         return count >= 5;
       });
     }
-    canvas.addEventListener("click", function(ev){
-      if(over) return;
-      var r = canvas.getBoundingClientRect();
-      if(!r.width) return;
-      var px = (ev.clientX - r.left) * 720 / r.width;
-      var py = (ev.clientY - r.top) * 720 / r.height;
-      var x = Math.round((px - M) / STEP);
-      var y = Math.round((py - M) / STEP);
-      if(x < 0 || y < 0 || x >= N || y >= N) return;
-      if(Math.abs(px - (M + x * STEP)) > STEP / 2
-        || Math.abs(py - (M + y * STEP)) > STEP / 2) return;
-      var i = y * N + x;
-      if(board[i]){ sillySound(); return; }
+    /* Sunny 白棋: score every empty point near existing stones
+       by attack (own lines) + defence (block 黑棋 lines);
+       five / open-four / four / open-three dominate. */
+    function pointScore(i, v){
+      var x = i % N, y = Math.floor(i / N), total = 0;
+      [[1,0],[0,1],[1,1],[1,-1]].forEach(function(d){
+        var count = 1, open = 0, s2, nx, ny;
+        for(s2 = 1; s2 < 5; s2++){
+          nx = x + d[0] * s2; ny = y + d[1] * s2;
+          if(nx < 0 || ny < 0 || nx >= N || ny >= N) break;
+          if(board[ny * N + nx] === v) count++;
+          else{ if(!board[ny * N + nx]) open++; break; }
+        }
+        for(s2 = 1; s2 < 5; s2++){
+          nx = x - d[0] * s2; ny = y - d[1] * s2;
+          if(nx < 0 || ny < 0 || nx >= N || ny >= N) break;
+          if(board[ny * N + nx] === v) count++;
+          else{ if(!board[ny * N + nx]) open++; break; }
+        }
+        if(count >= 5) total += 1000000;
+        else if(count === 4) total += open === 2 ? 120000
+          : open === 1 ? 12000 : 0;
+        else if(count === 3) total += open === 2 ? 6000
+          : open === 1 ? 600 : 0;
+        else if(count === 2) total += open === 2 ? 300
+          : open === 1 ? 40 : 0;
+        else total += open * 6;
+      });
+      return total;
+    }
+    function aiMove(){
+      if(!history.length) return 7 * N + 7;
+      var near = {};
+      history.forEach(function(i){
+        var x = i % N, y = Math.floor(i / N);
+        for(var dx = -2; dx <= 2; dx++)
+          for(var dy = -2; dy <= 2; dy++){
+            var nx = x + dx, ny = y + dy;
+            if(nx >= 0 && ny >= 0 && nx < N && ny < N
+                && !board[ny * N + nx]) near[ny * N + nx] = 1;
+          }
+      });
+      var best = -1, bestScore = -1;
+      Object.keys(near).forEach(function(k){
+        var i = Number(k);
+        var sc = pointScore(i, 2) * 1.05
+          + pointScore(i, 1)
+          + (14 - Math.abs(i % N - 7)
+             - Math.abs(Math.floor(i / N) - 7))
+          + Math.random() * 8;
+        if(sc > bestScore){ bestScore = sc; best = i; }
+      });
+      return best;
+    }
+    function maybeAi(){
+      if(mode !== "ai" || over || turn !== 2) return;
+      paint();
+      aiTimer = setTimeout(function(){
+        aiTimer = null;
+        if(mode !== "ai" || over || turn !== 2) return;
+        var i = aiMove();
+        if(i >= 0 && !board[i]) place(i);
+      }, 520);
+    }
+    function place(i){
       board[i] = turn;
       history.push(i);
       last = i;
@@ -3071,7 +3222,10 @@
         over = true;
         draw();
         paint("🎉 " + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋")
-          + " 连成五子，赢啦！");
+          + " 连成五子，赢啦！"
+          + (mode === "ai"
+              ? (turn === 1 ? "你赢了 Sunny！" : "Sunny 赢啦，再来一局！")
+              : ""));
         confetti(110);
         speakZh(turn === 1 ? "黑棋赢啦！" : "白棋赢啦！", 0.95);
         return;
@@ -3084,11 +3238,34 @@
       }
       turn = turn === 1 ? 2 : 1;
       draw(); paint();
+      maybeAi();
+    }
+    canvas.addEventListener("click", function(ev){
+      if(over) return;
+      if(mode === "ai" && turn === 2) return;
+      var r = canvas.getBoundingClientRect();
+      if(!r.width) return;
+      var px = (ev.clientX - r.left) * 720 / r.width;
+      var py = (ev.clientY - r.top) * 720 / r.height;
+      var x = Math.round((px - M) / STEP);
+      var y = Math.round((py - M) / STEP);
+      if(x < 0 || y < 0 || x >= N || y >= N) return;
+      if(Math.abs(px - (M + x * STEP)) > STEP / 2
+        || Math.abs(py - (M + y * STEP)) > STEP / 2) return;
+      var i = y * N + x;
+      if(board[i]){ sillySound(); return; }
+      place(i);
     });
     $("gomokuUndo").addEventListener("click", function(){
-      var i = history.pop();
-      if(i === undefined) return;
-      board[i] = 0;
+      if(aiTimer) return; /* Sunny 正在想，先等它下完 */
+      /* 人机悔棋退一轮（Sunny + 你），双人退一手 */
+      var pops = mode === "ai" ? 2 : 1, i;
+      while(pops-- > 0){
+        i = history.pop();
+        if(i === undefined) break;
+        board[i] = 0;
+      }
+      if(i === undefined && !history.length) return;
       /* turn follows move parity (the winning move never
          switched the turn, so toggling would be wrong) */
       turn = history.length % 2 === 0 ? 1 : 2;
@@ -3100,12 +3277,15 @@
       ding(); setup();
     });
     setup();
-    return function(){};
+    return function(){
+      if(aiTimer) clearTimeout(aiTimer);
+    };
   };
 
-  /* 黑白棋： reversi, two players; legal moves are dotted */
+  /* 黑白棋： reversi, 人机 (Sunny 白棋) or two players */
   initReversiGame = function initReversiGame(box){
     var board, turn, over, history;
+    var mode = "ai", aiTimer = null;
     var DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
     function flipsFor(i, v, b){
       if(b[i]) return [];
@@ -3135,6 +3315,7 @@
       return c;
     }
     function setup(){
+      if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
       board = [];
       for(var i = 0; i < 64; i++) board.push(0);
       board[27] = 2; board[28] = 1; board[35] = 1; board[36] = 2;
@@ -3144,8 +3325,8 @@
     function render(msg){
       var c = counts();
       var moves = over ? [] : legal(turn, board);
-      box.innerHTML =
-        '<p class="game-status" id="reversiStatus">'
+      box.innerHTML = boardModeHTML(mode)
+        + '<p class="game-status" id="reversiStatus">'
         + (msg || ("轮到 " + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋")
           + " 下啦！点有小圆点的地方落子。"))
         + "<br>⚫ " + c[1] + " 子 · ⚪ " + c[2] + " 子</p>"
@@ -3167,9 +3348,13 @@
         + "↩️ 悔棋</button>"
         + '<button type="button" class="btn big" id="reversiAgain">'
         + "🔁 重新开始</button></div>"
-        + '<p class="game-rules">两个人轮流下：⚫ 黑棋先下。'
+        + '<p class="game-rules">'
+        + (mode === "ai"
+            ? "你下 ⚫ 黑棋先下，Sunny 下 ⚪ 白棋。"
+            : "两个人轮流下：⚫ 黑棋先下。")
         + "落子要夹住对方的棋子，被夹住的棋子会翻成你的颜色。"
         + "没地方下就跳过一轮；下满后棋子多的人获胜。</p>";
+      bindBoardMode(box, function(m){ mode = m; setup(); });
       Array.prototype.forEach.call(
         box.querySelectorAll("[data-reversi]"), function(btn){
           btn.addEventListener("click", function(){
@@ -3177,8 +3362,12 @@
           });
         });
       $("reversiUndo").addEventListener("click", function(){
+        if(aiTimer) return;
+        /* 人机悔棋退一轮（Sunny + 你） */
         var prev = history.pop();
         if(!prev) return;
+        if(mode === "ai" && history.length
+            && prev.turn === 2) prev = history.pop() || prev;
         board = prev.board; turn = prev.turn; over = false;
         ding(); render();
       });
@@ -3186,8 +3375,44 @@
         ding(); setup();
       });
     }
-    function tap(i){
+    /* Sunny 白棋: corners first, avoid giving corners away,
+       prefer mobility (few 黑棋 replies) + flips. */
+    function aiMove(){
+      var moves = legal(2, board);
+      if(!moves.length) return -1;
+      var W = [120,-25,20,5,5,20,-25,120,
+        -25,-40,-5,-5,-5,-5,-40,-25,
+        20,-5,15,3,3,15,-5,20,
+        5,-5,3,2,2,3,-5,5,
+        5,-5,3,2,2,3,-5,5,
+        20,-5,15,3,3,15,-5,20,
+        -25,-40,-5,-5,-5,-5,-40,-25,
+        120,-25,20,5,5,20,-25,120];
+      var best = moves[0], bestScore = -1e9;
+      moves.forEach(function(i){
+        var flips = flipsFor(i, 2, board);
+        var next = board.slice();
+        next[i] = 2;
+        flips.forEach(function(j){ next[j] = 2; });
+        var sc = W[i] + flips.length * 2
+          - legal(1, next).length * 3
+          + Math.random() * 2;
+        if(sc > bestScore){ bestScore = sc; best = i; }
+      });
+      return best;
+    }
+    function maybeAi(){
+      if(mode !== "ai" || over || turn !== 2) return;
+      aiTimer = setTimeout(function(){
+        aiTimer = null;
+        if(mode !== "ai" || over || turn !== 2) return;
+        var i = aiMove();
+        if(i >= 0) tap(i, true);
+      }, 560);
+    }
+    function tap(i, byAi){
       if(over) return;
+      if(mode === "ai" && !byAi && turn === 2) return;
       var flips = flipsFor(i, turn, board);
       if(!flips.length){ sillySound(); return; }
       history.push({board:board.slice(), turn:turn});
@@ -3214,17 +3439,22 @@
         speakZh(c[1] === c[2] ? "平局啦！"
           : (c[1] > c[2] ? "黑棋赢啦！" : "白棋赢啦！"), 0.95);
       }
+      maybeAi();
     }
     setup();
-    return function(){};
+    return function(){
+      if(aiTimer) clearTimeout(aiTimer);
+    };
   };
 
-  /* 围棋： 9x9 go, two players; captures, ko, pass, area scoring */
+  /* 围棋： 9x9 go, 人机 (Sunny 白棋) or two players;
+     captures, ko, pass, area scoring */
   initGoGame = function initGoGame(box){
     var N = 9, board, turn, over, history, positions, passes, last;
     var captured = {1:0, 2:0};
-    box.innerHTML =
-      '<p class="game-status" id="goStatus"></p>'
+    var mode = "ai", aiTimer = null;
+    box.innerHTML = boardModeHTML(mode)
+      + '<p class="game-status" id="goStatus"></p>'
       + '<canvas id="goCanvas" class="board-canvas"'
       + ' width="720" height="720" aria-label="围棋棋盘"></canvas>'
       + '<div class="action-row">'
@@ -3236,10 +3466,7 @@
       + "🏳️ 认输</button>"
       + '<button type="button" class="btn big" id="goAgain">'
       + "🔁 重新开始</button></div>"
-      + '<p class="game-rules">9 路棋盘，两个人轮流下：⚫ 黑棋先下。'
-      + "没有气的棋子会被提掉，不能下在没气的地方（禁着点），"
-      + "也不能马上回提（劫）。双方连续停一手就数子："
-      + "棋子加围住的空，白棋贴 3.5 目。</p>";
+      + '<p class="game-rules" id="goRules"></p>';
     var canvas = $("goCanvas"), ctx2 = canvas.getContext("2d");
     var M = 60, STEP = (720 - M * 2) / (N - 1);
     function neighbors(i){
@@ -3273,15 +3500,26 @@
       positions = [board.join("")];
       passes = 0; last = -1;
       captured = {1:0, 2:0};
+      var rules = $("goRules");
+      if(rules) rules.textContent = "9 路棋盘，"
+        + (mode === "ai"
+            ? "你下 ⚫ 黑棋先下，Sunny 下 ⚪ 白棋。"
+            : "两个人轮流下：⚫ 黑棋先下。")
+        + "没有气的棋子会被提掉，不能下在没气的地方（禁着点），"
+        + "也不能马上回提（劫）。双方连续停一手就数子："
+        + "棋子加围住的空，白棋贴 3.5 目。";
       draw(); paint();
     }
+    bindBoardMode(box, function(m){ mode = m; setup(); });
     function paint(msg){
       var el = $("goStatus");
       if(!el) return;
-      el.textContent = msg || ("轮到 "
-        + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋") + " 下啦！"
-        + "（⚫ 提子 " + captured[1] + " · ⚪ 提子 "
-        + captured[2] + "）");
+      el.textContent = msg || (mode === "ai" && turn === 2
+        ? "🤖 Sunny 想一想…（⚫ 提子 " + captured[1]
+          + " · ⚪ 提子 " + captured[2] + "）"
+        : "轮到 " + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋")
+          + " 下啦！（⚫ 提子 " + captured[1] + " · ⚪ 提子 "
+          + captured[2] + "）");
     }
     function draw(){
       ctx2.fillStyle = "#f3d9a4";
@@ -3363,20 +3601,13 @@
       speakZh(blackWin ? "黑棋赢啦！" : "白棋赢啦！", 0.95);
       draw();
     }
-    canvas.addEventListener("click", function(ev){
-      if(over) return;
-      var r = canvas.getBoundingClientRect();
-      if(!r.width) return;
-      var px = (ev.clientX - r.left) * 720 / r.width;
-      var py = (ev.clientY - r.top) * 720 / r.height;
-      var x = Math.round((px - M) / STEP);
-      var y = Math.round((py - M) / STEP);
-      if(x < 0 || y < 0 || x >= N || y >= N) return;
-      var i = y * N + x;
-      if(board[i]){ sillySound(); return; }
+    /* simulate a move for side v; null when illegal
+       （禁着点/劫/已有子） */
+    function tryMove(i, v){
+      if(board[i]) return null;
       var next = board.slice();
-      next[i] = turn;
-      var foe = turn === 1 ? 2 : 1, taken = 0;
+      next[i] = v;
+      var foe = v === 1 ? 2 : 1, taken = 0;
       neighbors(i).forEach(function(j){
         if(next[j] === foe){
           var g = groupAndLiberties(j, next);
@@ -3387,33 +3618,34 @@
           }
         }
       });
-      if(groupAndLiberties(i, next).liberties === 0){
-        sillySound();
-        paint("💡 这里是禁着点，下下去就没有气啦，换个地方吧！"
-          + "还是 " + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋") + " 下。");
-        return;
-      }
+      if(groupAndLiberties(i, next).liberties === 0) return null;
       if(positions.length >= 2
-        && next.join("") === positions[positions.length - 2]){
-        sillySound();
-        paint("💡 这是劫，不能马上回提，先在别处下一手吧！"
-          + "还是 " + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋") + " 下。");
-        return;
-      }
+          && next.join("") === positions[positions.length - 2])
+        return null;
+      return {next:next, taken:taken};
+    }
+    function place(i){
+      var r = tryMove(i, turn);
+      if(!r) return false;
       history.push(snapshot());
-      board = next;
-      captured[turn] += taken;
+      board = r.next;
+      captured[turn] += r.taken;
       positions.push(board.join(""));
       passes = 0;
       last = i;
-      turn = foe;
+      var who = turn;
+      turn = turn === 1 ? 2 : 1;
       ding(); draw();
-      paint(taken ? "🎉 提掉对方 " + taken + " 颗棋子！"
-        + "轮到 " + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋") + " 下啦！"
+      paint(r.taken ? "🎉 " + (who === 1 ? "⚫ 黑棋" : "⚪ 白棋")
+          + " 提掉对方 " + r.taken + " 颗棋子！"
+          + (mode === "ai" && turn === 2 ? "Sunny 想一想…"
+             : "轮到 " + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋")
+               + " 下啦！")
         : undefined);
-    });
-    $("goPass").addEventListener("click", function(){
-      if(over) return;
+      maybeAi();
+      return true;
+    }
+    function doPass(){
       history.push(snapshot());
       passes++;
       positions.push(board.join(""));
@@ -3422,12 +3654,92 @@
       turn = turn === 1 ? 2 : 1;
       ding(); draw();
       if(passes >= 2) finishByScore();
-      else paint("⏭️ " + who + " 停一手，轮到 "
-        + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋") + " 下啦！");
+      else{
+        paint("⏭️ " + who + " 停一手，"
+          + (mode === "ai" && turn === 2 ? "Sunny 想一想…"
+             : "轮到 " + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋")
+               + " 下啦！"));
+        maybeAi();
+      }
+    }
+    /* Sunny 白棋: 提子 > 救打吃的子 > 打吃对方 > 靠近已有子
+       占地；不填自己的眼；棋盘快满且无好点就停一手数子。 */
+    function aiChoose(){
+      var best = -1, bestScore = -1e9, stones = 0;
+      board.forEach(function(v){ if(v) stones++; });
+      for(var i = 0; i < N * N; i++){
+        if(board[i]) continue;
+        var r = tryMove(i, 2);
+        if(!r) continue;
+        var ns = neighbors(i);
+        var ownNear = 0, foeNear = 0, emptyNear = 0;
+        ns.forEach(function(j){
+          if(board[j] === 2) ownNear++;
+          else if(board[j] === 1) foeNear++;
+          else emptyNear++;
+        });
+        if(!r.taken && ownNear === ns.length) continue; /* own eye */
+        var sc = r.taken * 30 + Math.random() * 3;
+        ns.forEach(function(j){
+          if(board[j] === 2){
+            var g = groupAndLiberties(j, board);
+            if(g.liberties === 1) sc += 12 + g.group.length * 6;
+          }else if(board[j] === 1){
+            var g2 = groupAndLiberties(j, r.next);
+            if(g2.liberties === 1) sc += 8 + g2.group.length * 4;
+          }
+        });
+        sc += groupAndLiberties(i, r.next).liberties * 1.5;
+        sc += foeNear * 4 + ownNear * 2 + emptyNear;
+        var x = i % N, y = Math.floor(i / N);
+        if(x === 0 || y === 0 || x === N - 1 || y === N - 1)
+          sc -= stones < 20 ? 4 : 1;
+        if((x === 2 || x === 6) && (y === 2 || y === 6)) sc += 3;
+        if(sc > bestScore){ bestScore = sc; best = i; }
+      }
+      if(best < 0) return -1;
+      if(stones > 58 && bestScore < 14) return -1; /* pass, count */
+      return best;
+    }
+    function maybeAi(){
+      if(mode !== "ai" || over || turn !== 2) return;
+      aiTimer = setTimeout(function(){
+        aiTimer = null;
+        if(mode !== "ai" || over || turn !== 2) return;
+        var i = aiChoose();
+        if(i >= 0) place(i);
+        else doPass();
+      }, 560);
+    }
+    canvas.addEventListener("click", function(ev){
+      if(over) return;
+      if(mode === "ai" && turn === 2) return;
+      var r = canvas.getBoundingClientRect();
+      if(!r.width) return;
+      var px = (ev.clientX - r.left) * 720 / r.width;
+      var py = (ev.clientY - r.top) * 720 / r.height;
+      var x = Math.round((px - M) / STEP);
+      var y = Math.round((py - M) / STEP);
+      if(x < 0 || y < 0 || x >= N || y >= N) return;
+      var i = y * N + x;
+      if(board[i]){ sillySound(); return; }
+      if(!place(i)){
+        sillySound();
+        paint("💡 这里不能下（禁着点或劫），换个地方吧！"
+          + "还是 " + (turn === 1 ? "⚫ 黑棋" : "⚪ 白棋") + " 下。");
+      }
+    });
+    $("goPass").addEventListener("click", function(){
+      if(over) return;
+      if(mode === "ai" && turn === 2) return;
+      doPass();
     });
     $("goUndo").addEventListener("click", function(){
+      if(aiTimer) return;
       var prev = history.pop();
       if(!prev) return;
+      if(mode === "ai" && history.length && prev.turn === 2)
+        prev = history.pop() || prev;
       board = prev.board; turn = prev.turn; passes = prev.passes;
       last = prev.last; captured = prev.captured;
       positions = prev.positions;
@@ -3436,6 +3748,7 @@
     });
     $("goResign").addEventListener("click", function(){
       if(over) return;
+      if(mode === "ai" && turn === 2) return;
       over = true;
       var loser = turn === 1 ? "⚫ 黑棋" : "⚪ 白棋";
       var winner = turn === 1 ? "⚪ 白棋" : "⚫ 黑棋";
@@ -3447,18 +3760,22 @@
       ding(); setup();
     });
     setup();
-    return function(){};
+    return function(){
+      if(aiTimer) clearTimeout(aiTimer);
+    };
   };
 
-  /* 中国象棋： xiangqi, two players; legal moves are dotted,
-     moves that leave your general in check are not allowed */
+  /* 中国象棋： xiangqi, 人机 (Sunny 黑棋) or two players;
+     legal moves are dotted, moves that leave your general
+     in check are not allowed */
   initXiangqiGame = function initXiangqiGame(box){
     var pieces, turn, selected, over, history, lastFrom, lastTo;
+    var mode = "ai", aiTimer = null;
     var CHARS = {
       r:{R:"俥", N:"傌", B:"相", A:"仕", K:"帥", C:"炮", P:"兵"},
       b:{R:"車", N:"馬", B:"象", A:"士", K:"將", C:"炮", P:"卒"}};
-    box.innerHTML =
-      '<p class="game-status" id="xqStatus"></p>'
+    box.innerHTML = boardModeHTML(mode)
+      + '<p class="game-status" id="xqStatus"></p>'
       + '<canvas id="xqCanvas" class="board-canvas xq-canvas"'
       + ' width="720" height="795" aria-label="中国象棋棋盘"></canvas>'
       + '<div class="action-row">'
@@ -3468,9 +3785,7 @@
       + "🏳️ 认输</button>"
       + '<button type="button" class="btn big" id="xqAgain">'
       + "🔁 重新开始</button></div>"
-      + '<p class="game-rules">两个人轮流下：🔴 红棋先下。'
-      + "点自己的棋子，会显示能走的位置，再点位置走棋。"
-      + "把对方将（帥）困住、让对方无棋可走的人获胜。</p>";
+      + '<p class="game-rules" id="xqRules"></p>';
     var canvas = $("xqCanvas"), ctx2 = canvas.getContext("2d");
     var M = 60, STEP = 75;
     function px(x){ return M + x * STEP; }
@@ -3617,17 +3932,25 @@
       });
     }
     function setup(){
+      if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
       pieces = initial();
       turn = "r"; selected = null; over = false;
       history = []; lastFrom = null; lastTo = null;
+      var rules = $("xqRules");
+      if(rules) rules.textContent = mode === "ai"
+        ? "你下 🔴 红棋先下，Sunny 下 ⚫ 黑棋。点自己的棋子，会显示能走的位置，再点位置走棋。把对方将（帥）困住、让对方无棋可走的人获胜。"
+        : "两个人轮流下：🔴 红棋先下。点自己的棋子，会显示能走的位置，再点位置走棋。把对方将（帥）困住、让对方无棋可走的人获胜。";
       draw(); paint();
     }
+    bindBoardMode(box, function(m){ mode = m; setup(); });
     function paint(msg){
       var el = $("xqStatus");
       if(!el) return;
-      el.textContent = msg || ("轮到 "
-        + (turn === "r" ? "🔴 红棋" : "⚫ 黑棋") + " 下啦！"
-        + (selected ? "点有圆点的位置走棋。" : "点自己的棋子。"));
+      el.textContent = msg || (mode === "ai" && turn === "b"
+        ? "🤖 Sunny 想一想…"
+        : "轮到 " + (turn === "r" ? "🔴 红棋" : "⚫ 黑棋")
+          + " 下啦！"
+          + (selected ? "点有圆点的位置走棋。" : "点自己的棋子。"));
     }
     function draw(){
       ctx2.fillStyle = "#f3d9a4";
@@ -3701,8 +4024,122 @@
         ctx2.strokeRect(px(lastTo.x) - 38, py(lastTo.y) - 38, 76, 76);
       }
     }
+    function cloneList(list){
+      return list.map(function(p){
+        return {t:p.t, side:p.side, x:p.x, y:p.y};
+      });
+    }
+    function applyTo(list, piece, m){
+      var next = list.filter(function(q){
+        return q !== piece && !(q.x === m.x && q.y === m.y);
+      }).map(function(q){
+        return {t:q.t, side:q.side, x:q.x, y:q.y};
+      });
+      next.push({t:piece.t, side:piece.side, x:m.x, y:m.y});
+      return next;
+    }
+    /* Sunny 黑棋: material + pawn advance, 2-ply (own move,
+       then 红棋's best reply) over the 14 best first moves. */
+    function evalList(list){
+      var V = {R:600, N:270, C:300, B:120, A:120, K:100000,
+        P:60};
+      var sc = 0;
+      list.forEach(function(p){
+        var v = V[p.t];
+        if(p.t === "P"){
+          var crossed = p.side === "b" ? p.y >= 5 : p.y <= 4;
+          if(crossed) v += 70;
+          v += (p.side === "b" ? p.y : 9 - p.y) * 4;
+        }
+        if(p.t === "N" || p.t === "C")
+          v += (4 - Math.abs(p.x - 4)) * 3;
+        sc += p.side === "b" ? v : -v;
+      });
+      return sc;
+    }
+    function allMoves(side, list){
+      var out = [];
+      list.forEach(function(p){
+        if(p.side !== side) return;
+        legalMoves(p, list).forEach(function(m){
+          out.push({piece:p, m:m});
+        });
+      });
+      return out;
+    }
+    function aiChoose(){
+      var moves = allMoves("b", pieces);
+      if(!moves.length) return null;
+      moves.forEach(function(mv){
+        mv.next = applyTo(pieces, mv.piece, mv.m);
+        mv.score = evalList(mv.next)
+          + (inCheck("r", mv.next) ? 40 : 0)
+          + Math.random() * 6;
+      });
+      moves.sort(function(a, b){ return b.score - a.score; });
+      var best = moves[0], bestScore = -1e18;
+      moves.slice(0, 14).forEach(function(mv){
+        var replies = allMoves("r", mv.next);
+        var worst = mv.score;
+        if(!replies.length) worst = 1e9; /* 红棋无棋可走 */
+        replies.forEach(function(rp){
+          var v = evalList(applyTo(mv.next, rp.piece, rp.m));
+          if(v < worst) worst = v;
+        });
+        if(worst > bestScore){ bestScore = worst; best = mv; }
+      });
+      return best;
+    }
+    function doMove(piece, x, y){
+      var target = at(pieces, x, y);
+      history.push({pieces:cloneList(pieces), turn:turn,
+        lastFrom:lastFrom, lastTo:lastTo});
+      lastFrom = {x:piece.x, y:piece.y};
+      lastTo = {x:x, y:y};
+      pieces = pieces.filter(function(p){ return p !== target; });
+      piece.x = x; piece.y = y;
+      selected = null;
+      turn = turn === "r" ? "b" : "r";
+      ding();
+      draw();
+      if(!anyLegal(turn, pieces)){
+        over = true;
+        var winner = turn === "r" ? "⚫ 黑棋" : "🔴 红棋";
+        paint("🎉 " + (turn === "r" ? "🔴 红棋" : "⚫ 黑棋")
+          + " 无棋可走，" + winner + " 赢啦！"
+          + (mode === "ai"
+              ? (winner === "🔴 红棋" ? "你赢了 Sunny！"
+                 : "Sunny 赢啦，再来一局！") : ""));
+        confetti(120);
+        speakZh(turn === "r" ? "黑棋赢啦！" : "红棋赢啦！", 0.95);
+      }else if(inCheck(turn, pieces)){
+        paint("⚔️ 将军！" + (turn === "r" ? "🔴 红棋" : "⚫ 黑棋")
+          + " 快想办法应将！");
+        speakZh("将军！", 0.95);
+        maybeAi();
+      }else{
+        paint(target
+          ? "💥 吃掉对方的" + CHARS[target.side][target.t]
+            + "！" + (mode === "ai" && turn === "b"
+                ? "Sunny 想一想…"
+                : "轮到 " + (turn === "r" ? "🔴 红棋" : "⚫ 黑棋")
+                  + " 下啦！")
+          : undefined);
+        maybeAi();
+      }
+    }
+    function maybeAi(){
+      if(mode !== "ai" || over || turn !== "b") return;
+      aiTimer = setTimeout(function(){
+        aiTimer = null;
+        if(mode !== "ai" || over || turn !== "b") return;
+        var mv = aiChoose();
+        if(mv) doMove(mv.piece, mv.m.x, mv.m.y);
+      }, 560);
+    }
     canvas.addEventListener("click", function(ev){
       if(over) return;
+      if(mode === "ai" && turn === "b") return;
       var r = canvas.getBoundingClientRect();
       if(!r.width) return;
       var cx = (ev.clientX - r.left) * 720 / r.width;
@@ -3712,46 +4149,10 @@
       if(x < 0 || y < 0 || x > 8 || y > 9) return;
       var target = at(pieces, x, y);
       if(selected){
-        var moves = legalMoves(selected, pieces);
-        var ok = moves.some(function(m){
+        var ok = legalMoves(selected, pieces).some(function(m){
           return m.x === x && m.y === y;
         });
-        if(ok){
-          history.push({
-            pieces:pieces.map(function(p){
-              return {t:p.t, side:p.side, x:p.x, y:p.y};
-            }),
-            turn:turn,
-            lastFrom:lastFrom, lastTo:lastTo});
-          var captured = target;
-          lastFrom = {x:selected.x, y:selected.y};
-          lastTo = {x:x, y:y};
-          pieces = pieces.filter(function(p){ return p !== target; });
-          selected.x = x; selected.y = y;
-          selected = null;
-          turn = turn === "r" ? "b" : "r";
-          ding();
-          draw();
-          if(!anyLegal(turn, pieces)){
-            over = true;
-            var winner = turn === "r" ? "⚫ 黑棋" : "🔴 红棋";
-            paint("🎉 " + (turn === "r" ? "🔴 红棋" : "⚫ 黑棋")
-              + " 无棋可走，" + winner + " 赢啦！");
-            confetti(120);
-            speakZh(turn === "r" ? "黑棋赢啦！" : "红棋赢啦！", 0.95);
-          }else if(inCheck(turn, pieces)){
-            paint("⚔️ 将军！" + (turn === "r" ? "🔴 红棋" : "⚫ 黑棋")
-              + " 快想办法应将！");
-            speakZh("将军！", 0.95);
-          }else{
-            paint(captured
-              ? "💥 吃掉对方的" + CHARS[captured.side][captured.t]
-                + "！轮到 " + (turn === "r" ? "🔴 红棋" : "⚫ 黑棋")
-                + " 下啦！"
-              : undefined);
-          }
-          return;
-        }
+        if(ok){ doMove(selected, x, y); return; }
       }
       if(target && target.side === turn){
         selected = target;
@@ -3762,8 +4163,11 @@
       }
     });
     $("xqUndo").addEventListener("click", function(){
+      if(aiTimer) return;
       var prev = history.pop();
       if(!prev) return;
+      if(mode === "ai" && history.length && prev.turn === "b")
+        prev = history.pop() || prev;
       pieces = prev.pieces;
       turn = prev.turn;
       lastFrom = prev.lastFrom; lastTo = prev.lastTo;
@@ -3772,6 +4176,7 @@
     });
     $("xqResign").addEventListener("click", function(){
       if(over) return;
+      if(mode === "ai" && turn === "b") return;
       over = true;
       selected = null;
       paint("🏳️ " + (turn === "r" ? "🔴 红棋" : "⚫ 黑棋")
@@ -3785,19 +4190,32 @@
       ding(); setup();
     });
     setup();
-    return function(){};
+    return function(){
+      if(aiTimer) clearTimeout(aiTimer);
+    };
   };
 
-  /* 飞行棋： two-player dice race to the finish */
+  /* 飞行棋： dice race, 人机 (Sunny 蓝飞机自动掷骰)
+     or two players */
   initFlightGame = function initFlightGame(box){
     var FINISH = 30;
     var STAR = {5:3, 14:3, 23:3};
     var SWIRL = {9:-3, 19:-3};
     var pos, turn, over, dice;
+    var mode = "ai", aiTimer = null;
     var DICE_FACE = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
     function setup(){
+      if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
       pos = [0, 0]; turn = 0; over = false; dice = 0;
       render();
+    }
+    function maybeAi(){
+      if(mode !== "ai" || over || turn !== 1) return;
+      aiTimer = setTimeout(function(){
+        aiTimer = null;
+        if(mode !== "ai" || over || turn !== 1) return;
+        roll(true);
+      }, 750);
     }
     function cellHTML(n){
       var marks = "";
@@ -3823,8 +4241,8 @@
         }
         rows.push(cells.join(""));
       }
-      box.innerHTML =
-        '<p class="game-status" id="flightStatus">'
+      box.innerHTML = boardModeHTML(mode)
+        + '<p class="game-status" id="flightStatus">'
         + (msg || ("轮到 " + (turn === 0 ? "🔴 红飞机" : "🔵 蓝飞机")
           + " 掷骰子啦！"))
         + "<br>🔴 在第 " + pos[0] + " 格 · 🔵 在第 " + pos[1]
@@ -3838,18 +4256,25 @@
         + ">🎲 掷骰子</button>"
         + '<button type="button" class="btn big" id="flightAgain">'
         + "🔁 重新开始</button></div>"
-        + '<p class="game-rules">两个人轮流掷骰子：🔴 红飞机先飞。'
+        + '<p class="game-rules">'
+        + (mode === "ai"
+            ? "你开 🔴 红飞机先飞，Sunny 开 🔵 蓝飞机自动掷骰子。"
+            : "两个人轮流掷骰子：🔴 红飞机先飞。")
         + "踩到 ⭐ 前进 3 格，踩到 🌀 后退 3 格；"
         + "落到对方飞机上，对方要回到起点；"
         + "掷到 6 可以再掷一次；正好到达 🏁 第 30 格获胜，"
         + "走过头要往回退。</p>";
-      $("flightRoll").addEventListener("click", roll);
+      bindBoardMode(box, function(m){ mode = m; setup(); });
+      $("flightRoll").addEventListener("click", function(){
+        roll(false);
+      });
       $("flightAgain").addEventListener("click", function(){
         ding(); setup();
       });
     }
-    function roll(){
+    function roll(byAi){
       if(over) return;
+      if(mode === "ai" && !byAi && turn === 1) return;
       dice = ri(1, 6);
       var me = turn, foe = turn === 0 ? 1 : 0;
       var name = me === 0 ? "🔴 红飞机" : "🔵 蓝飞机";
@@ -3862,7 +4287,10 @@
         pos[me] = FINISH;
         over = true;
         ding();
-        render("🎉 " + note + "正好到达终点，" + name + " 赢啦！");
+        render("🎉 " + note + "正好到达终点，" + name + " 赢啦！"
+          + (mode === "ai"
+              ? (me === 0 ? "你赢了 Sunny！" : "Sunny 赢啦，再来一局！")
+              : ""));
         confetti(120);
         speakZh(me === 0 ? "红飞机赢啦！" : "蓝飞机赢啦！", 0.95);
         return;
@@ -3887,12 +4315,17 @@
         render(note + "掷到 6，" + name + " 再掷一次！");
       }else{
         turn = foe;
-        render(note + "轮到 "
-          + (turn === 0 ? "🔴 红飞机" : "🔵 蓝飞机") + "。");
+        render(note + (mode === "ai" && turn === 1
+          ? "Sunny 掷骰子…"
+          : "轮到 " + (turn === 0 ? "🔴 红飞机" : "🔵 蓝飞机")
+            + "。"));
       }
+      maybeAi();
     }
     setup();
-    return function(){};
+    return function(){
+      if(aiTimer) clearTimeout(aiTimer);
+    };
   };
 
   }
