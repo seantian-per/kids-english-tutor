@@ -30335,7 +30335,8 @@
 
   /* 开头描红： every new word of this lesson, letter by
      letter in its own upper/lower case, up to five letters
-     per board, before the first listening item. Sunny writes
+     per board (two on phones, so the board stays traceable),
+     before the first listening item. Sunny writes
      it once, the child traces it, a wrong stroke is corrected
      once. Not a question: no item count, no stars — the
      lesson's stars still pay on the listening items as
@@ -30347,9 +30348,14 @@
       var dispWord = (w.hl && w.hl.toLowerCase() === w.word
         && w.hl !== w.word) ? w.hl : w.word;
       var parts = String(dispWord).match(/[A-Za-z]+/g) || [];
+      /* 英语描红消失/卡住 (checklist 复跑, 移动端): hello 五个
+         字母一块板在手机上只有约70px高，根本描不准、检查后
+         反复纠正像消失卡住。窄屏每板最多2个字母，板足够大。 */
+      var perBoard = window.innerWidth < 640 ? 2
+        : window.innerWidth < 900 ? 3 : 5;
       parts.forEach(function(part){
-        for(var i = 0; i < part.length; i += 5){
-          var chunk = part.slice(i, i + 5);
+        for(var i = 0; i < part.length; i += perBoard){
+          var chunk = part.slice(i, i + perBoard);
           entries.push({w:w, dispWord:dispWord,
             glyph:traceWordGlyph(chunk,
               dispWord + " " + w.ipa,
