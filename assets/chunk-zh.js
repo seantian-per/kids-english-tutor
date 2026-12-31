@@ -1015,6 +1015,7 @@
                       {text:slide.quiz.q,
                        answer:slide.quiz.answer}))
                 s.fixed = (s.fixed || 0) + 1;
+              slide.quiz._done = true;
               ding();
               btn.classList.add("correct");
               Array.prototype.forEach.call(
@@ -1055,9 +1056,17 @@
       lang:"zh", fun:true, maxIdleRounds:3,
       listenText:"听完点“下一步”哦！👆",
       tapText:"听完点“下一步”哦！👆",
-      easyTapText:"听完啦，马上自动下一步，也可以点“下一步”哦！👆",
-      easyAutoMs:2000,
-      onEasyAuto:function(){ advanceTeach(); },
+      easyTapText:slide.quiz
+        ? "先答小互动，再点“下一步”哦！👆"
+        : "听完啦，想一想，也可以点“下一步”哦！👆",
+      /* 数学讲解跳步 (checklist 复跑): 有小互动的讲解页绝不
+         自动跳步，必须等孩子答题/点下一步；无互动页也留足
+         思考时间（讲完后6秒），不数秒连跳1→2→3。 */
+      easyAutoMs:slide.quiz ? 0 : 6000,
+      onEasyAuto:function(){
+        if(slide.quiz && !slide.quiz._done) return;
+        advanceTeach();
+      },
       promptSpeak:slide.speak,
       promptRate:0.92,
       check:function(alts){
@@ -1077,7 +1086,13 @@
       idleSpeak:function(){
         return "听完了吗？点下一步哦！";
       },
-      onIdleGiveUp:function(){ advanceTeach(); },
+      onIdleGiveUp:function(){
+        /* 小互动没答不许因闲置被跳过 */
+        if(slide.quiz && !slide.quiz._done){
+          renderTeachSlide(); return;
+        }
+        advanceTeach();
+      },
       onCorrect:function(matched){
         if(matched && matched.action === "again"){
           renderTeachSlide(); return;
