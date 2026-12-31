@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-23";
+  var BUILD = "20261231-24";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -327,7 +327,7 @@
   .bubble h1,.bubble p{overflow-wrap:break-word;}
   .bubble::before{content:"";position:absolute;left:-22px;bottom:34px;width:34px;height:34px;background:#fff;
     border-left:4px solid var(--ink);border-bottom:4px solid var(--ink);transform:rotate(45deg);border-bottom-left-radius:8px;}
-  .bubble h1{font-family:"Baloo 2",inherit;font-size:clamp(30px,5.4vw,46px);line-height:1.08;margin:0 0 6px;font-weight:800;}
+  .bubble h1{font-family:"Baloo 2",inherit;font-size:clamp(30px,5.4vw,46px);line-height:1.32;margin:0 0 6px;font-weight:800;text-wrap:balance;}
   .bubble p{margin:0;font-size:clamp(19px,3.2vw,25px);line-height:1.35;font-weight:800;}
   .bubble .hl{color:var(--coral);}
   .listen-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
@@ -573,6 +573,9 @@
   .dots>span{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--ink);}
   .dots>span.on{background:var(--sun);}
   .dots>span.done{background:var(--green);}
+  .dots.many{flex-wrap:nowrap;gap:3px;}
+  .dots.many>span{flex:1 1 0;min-width:0;max-width:13px;height:11px;
+    border-width:2px;}
   .action-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:20px;}
   .feedback{min-height:44px;text-align:center;font-size:24px;font-weight:900;margin-top:16px;}
   .feedback.good{color:#159947;}
@@ -647,7 +650,7 @@
     box-shadow:0 3px 0 rgba(37,48,77,.9);}
   .build-steps>span.done{background:#e4ffe9;border-color:var(--ink);color:var(--ink);}
 
-  #confetti{position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden;}
+  #confetti{position:fixed;inset:0;z-index:30;pointer-events:none;visibility:hidden;}
   .float-star{position:fixed;z-index:51;font-size:40px;pointer-events:none;animation:floatup 1.15s ease-out forwards;}
   @keyframes floatup{to{transform:translateY(-150px) rotate(30deg) scale(1.4);opacity:0;}}
 
@@ -657,7 +660,11 @@
     background:#f4f7fc;border:2px solid #d7e0ef;color:#43506e;
     text-align:left;max-height:240px;overflow:auto;
     font:11px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    white-space:pre-wrap;word-break:break-word;}
+    white-space:pre-wrap;word-break:break-word;
+    scrollbar-width:thin;overscroll-behavior:contain;}
+  .parent-debug::-webkit-scrollbar{width:10px;}
+  .parent-debug::-webkit-scrollbar-thumb{background:#b9c6de;
+    border-radius:999px;border:2px solid #f4f7fc;}
 
   /* collapsible home groups + compact lesson rows */
   [hidden]{display:none !important;}
@@ -793,7 +800,9 @@
   .unit-rows{display:none;flex-direction:column;gap:10px;margin-top:12px;}
   .unit.open .unit-rows{display:flex;}
   .extra-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-    margin:26px 4px 2px;}
+    margin:26px 4px 2px;background:rgba(255,255,255,.92);
+    border:3px solid var(--ink);border-radius:24px;padding:10px 18px;
+    box-shadow:0 5px 0 rgba(37,48,77,.45);}
   .extra-head .extra-name{font-family:"Baloo 2",inherit;
     font-size:clamp(24px,4vw,32px);font-weight:800;line-height:1.35;}
   .extra-head .extra-sub{font-weight:900;color:#54617f;font-size:16px;
@@ -1132,7 +1141,8 @@
      the character / word Sunny is reading right now (pinyin
      included). Nothing grows, moves or changes size, so the
      line never jumps around while it is being read. */
-  .read-tok{border-radius:.22em;
+  .read-tok{border-radius:.22em;padding:.1em .05em;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
     transition:background-color .18s ease;}
   .read-tok.now{background:#ffe066;}
   .book-page-text .read-tok{cursor:pointer;}
@@ -1277,7 +1287,8 @@
     stroke-linecap:round;stroke-linejoin:round;}
   .trace-done-stroke{fill:none;stroke:var(--ink);stroke-width:5.4;
     stroke-linecap:round;stroke-linejoin:round;}
-  .trace-current{fill:none;stroke:var(--coral);stroke-width:5.4;
+  .trace-current{fill:none;stroke:rgba(255,107,107,.5);stroke-width:5.4;
+    stroke-dasharray:3.2 2.6;stroke-linecap:round;
     stroke-linecap:round;stroke-linejoin:round;
     stroke-dasharray:2.5 4.5;opacity:.85;}
   .trace-anim{fill:none;stroke:var(--purple);stroke-width:5.8;
@@ -1440,7 +1451,12 @@
     background:#eef3fb;border:3px solid var(--ink);border-radius:999px;
     overflow:hidden;}
   .balance-zone{position:absolute;top:0;bottom:0;left:25%;width:15%;
-    background:rgba(61,190,110,.35);}
+    background:repeating-linear-gradient(45deg,
+      rgba(61,190,110,.45) 0 5px,rgba(61,190,110,.12) 5px 10px);
+    border-left:2px dashed rgba(20,122,61,.7);
+    border-right:2px dashed rgba(20,122,61,.7);}
+  .balance-legend{font-size:14px;font-weight:800;color:#54617f;
+    margin:2px 0 0;line-height:1.55;}
   .balance-fill{position:absolute;top:0;bottom:0;left:0;border-radius:999px;
     background:var(--sun);}
   .balance-fill.low{background:var(--coral);}
@@ -1551,9 +1567,9 @@
   body.in-lesson .teach-text{font-size:clamp(20px,4dvh,28px);}
 
   /* pinyin ruby annotation over Chinese characters （语文） */
-  ruby.py-ruby{ruby-position:over;ruby-align:center;}
+  ruby.py-ruby{ruby-position:over;ruby-align:center;margin:0 .045em;}
   ruby.py-ruby rt{font-size:max(10px,.4em);font-weight:800;
-    color:#7c4dff;line-height:1.15;letter-spacing:0;
+    color:#7c4dff;line-height:1.15;letter-spacing:.02em;padding:0 .08em;
     font-family:"Nunito",inherit;}
   .subject-btn .s-name{line-height:1.55;}
   body.subject-chinese .q-text{line-height:1.95;}
@@ -2453,7 +2469,8 @@
      on every screen including home. The frosted strip keeps the
      buttons readable over whatever scrolls underneath. */
   .topbar{position:sticky;top:10px;z-index:40;padding:6px;
-    border-radius:999px;background:rgba(255,255,255,.68);
+    border-radius:999px;background:rgba(255,255,255,.94);
+    border:3px solid rgba(37,48,77,.55);
     -webkit-backdrop-filter:blur(12px) saturate(1.25);
     backdrop-filter:blur(12px) saturate(1.25);
     box-shadow:0 8px 24px rgba(37,48,77,.14);}
@@ -2568,7 +2585,10 @@
     .sheet{border-bottom:4px solid var(--ink);border-radius:30px;
       padding-bottom:20px;}
   }
-  .sheet-head{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  .sheet-head{display:flex;align-items:center;gap:12px;
+    position:sticky;top:-18px;z-index:5;background:#fff;
+    margin:-18px -20px 6px;padding:18px 20px 10px;
+    border-bottom:3px solid #eef3fb;}
   .sheet-title{font-family:"Baloo 2",inherit;font-size:27px;font-weight:800;
     flex:1 1 auto;min-width:0;}
   .sheet-close{width:44px;height:44px;flex:none;border-radius:50%;
@@ -3165,7 +3185,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-23</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-24</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -3173,11 +3193,11 @@
         <span class="si-main">家长后台
           <span class="si-sub">进度、错词、时长和学习报告</span></span>
         <span class="si-go" aria-hidden="true">›</span></button>
-      <a class="sheet-item" href="assets/sunny-manual-20261231-1302.pdf"
-        download="Sunny完全使用说明-20261231-1302.pdf" target="_blank" rel="noopener">
+      <a class="sheet-item" href="assets/sunny-manual-20261231-1457.pdf"
+        download="Sunny完全使用说明-20261231-1457.pdf" target="_blank" rel="noopener">
         <span class="si-ico" aria-hidden="true">📖</span>
         <span class="si-main">完全使用说明 PDF（新生成）
-          <span class="si-sub">2026-12-31 13:02 重新生成 · 全部功能、check list 清单、昨天20:00后所有问题、本次测试账户检测结果与6个问题修复说明</span></span>
+          <span class="si-sub">2026-12-31 14:57 重新生成 · 全部功能、check list 清单（含本次新增12项）、历史问题全表、本次测试账户检测结果与12个问题修复说明</span></span>
         <span class="si-go" aria-hidden="true">›</span></a>
       <button type="button" class="sheet-item" id="sheetPasswordBtn">
         <span class="si-ico" aria-hidden="true">🔐</span>
@@ -3192,7 +3212,7 @@
       <button type="button" class="sheet-item" id="sheetTestSoundBtn">
         <span class="si-ico" aria-hidden="true">🔊</span>
         <span class="si-main">测试声音 Test sound
-          <span class="si-sub">听不清时点一下，再调高平板媒体音量</span></span>
+          <span class="si-sub" id="sheetTestSoundSub">听不清时点一下，再调高平板媒体音量</span></span>
         <span class="si-go" aria-hidden="true">›</span></button>
       <button type="button" class="sheet-item" id="sheetSoundBtn"
         aria-pressed="true">
@@ -3217,8 +3237,9 @@
       <button type="button" id="voiceUS" aria-pressed="false"
         title="Backup voice: American (only if the cloud voice is unavailable)">🇺🇸 American 美式</button>
     </div>
-    <p class="sheet-note">Sunny 平时用 Jennifer 云端语音；这里只选云端语音
-      加载不了时的备用语音。</p>
+    <p class="sheet-note" id="sheetVoiceNote">Sunny 英文优先用 Jennifer
+      云端语音，加载不了时自动切到下面的备用语音；中文用本机中文语音。
+      当前实际语音会在播放后显示在这里。</p>
     <div id="sheetInstall"></div>
     <p class="sheet-label">🛠️ 家长调试</p>
     <div class="sheet-menu">
@@ -4253,7 +4274,7 @@
   /* ---------- parent debug line (mic diagnostics, not child-facing) ---------- */
   var dbgEvents = [], dbgPerm = "checking…", dbgAsr = "idle",
       dbgHeard = "—", dbgError = "none yet",
-      dbgVoice = "cloud Jennifer (ready)";
+      dbgVoice = "not played yet（英文优先 Jennifer 云端，失败自动切备用语音）";
   function dbgRender(){
     var el = $("parentDebug"); if(!el) return;
     el.textContent =
@@ -5089,6 +5110,10 @@
   function setDbgVoice(v){
     if(dbgVoice === v) return;
     dbgVoice = v;
+    var vn = $("sheetVoiceNote");
+    if(vn) vn.textContent = "当前实际语音：" + v
+      + "。英文优先 Jennifer 云端语音，加载不了时自动切备用语音；"
+      + "中文用本机中文语音。";
     dbgLog("voice: " + v); /* parent debug notes cloud vs fallback */
   }
   /* Backup-voice choice, loudest/clearest first: the Google and
@@ -5933,8 +5958,10 @@
   }
   function learningSecOn(code, date){
     if(typeof starDays === "undefined" || !starDays) return 0;
-    return Number(starDays["__lt_" + code + "_"
-      + (date || todayKey()) + "__"]) || 0;
+    /* whole seconds, floored like every other duration on
+       screen, so 今日分科合计 = 今日总时长 exactly */
+    return Math.floor(Number(starDays["__lt_" + code + "_"
+      + (date || todayKey()) + "__"]) || 0);
   }
   function todayLearningSec(){
     return learningSecOn("en") + learningSecOn("math")
@@ -5984,9 +6011,9 @@
     var colors = ["#ff6b6b","#ffc93c","#12b5a5","#7c5cff","#ff8fab","#3ecf6f"];
     for(var i=0;i<(n||70);i++){
       pieces.push({
-        x: Math.random()*canvas.width, y: -30 - Math.random()*canvas.height*0.35,
+        x: Math.random()*canvas.width, y: -30 - Math.random()*canvas.height*0.18,
         w: 8+Math.random()*8, h: 12+Math.random()*10,
-        vy: 2.4+Math.random()*3.2, vx: -1.6+Math.random()*3.2,
+        vy: 4.2+Math.random()*3.6, vx: -1.6+Math.random()*3.2,
         rot: Math.random()*Math.PI, vr: -0.12+Math.random()*0.24,
         color: colors[i % colors.length]
       });
@@ -6548,7 +6575,8 @@
     window.scrollTo({top:0,behavior:"smooth"});
   }
   function dotsHTML(total, idx){
-    var out = '<div class="dots" aria-hidden="true">';
+    var out = '<div class="dots' + (total > 20 ? " many" : "")
+      + '" aria-hidden="true">';
     for(var i=0;i<total;i++){
       out += '<span class="'+(i<idx?"done":(i===idx?"on":""))+'"></span>';
     }
@@ -7196,7 +7224,8 @@
            silence/attention clock, and auto-advance if this step
            asked for it — the microphone is never opened and no
            pronunciation or spoken answer is ever checked. */
-        setListen("listening", "👆", cfg.tapText || cfg.listenText);
+        setListen("listening", "👆",
+          cfg.easyTapText || cfg.tapText || cfg.listenText);
         var easyDelay = cfg.nextIdleDelay || 6000;
         cfg.nextIdleDelay = 6000;
         if(cfg.easyAutoMs && cfg.onEasyAuto){
@@ -7624,7 +7653,7 @@
   function syncText(){
     if(syncState === "loading") return "☁️ Loading mistake words… 正在同步";
     if(syncState === "saving") return "☁️ Saving… 正在保存";
-    if(syncState === "saved") return "☁️ Saved to the cloud 已同步";
+    if(syncState === "saved") return "☁️ 英语错词已同步到云端";
     if(syncState === "offline") return "⚠️ Offline — will sync later 网络不佳，稍后自动同步";
     if(syncState === "expired") return "⚠️ Please log in again 请重新登录";
     return "";
@@ -7714,6 +7743,7 @@
         var cloud = (data && data.mistakes) || [];
         if(cloud.length){
           if(!mistakesDirty){ mistakeBook = bookFromList(cloud); writeCache(); }
+          lastMistakeSyncAt = Date.now();
           if(mistakesDirty) pushMistakes(); else setSync("saved");
         }else{
           var local = readBookJSON(cacheKey());
@@ -7727,7 +7757,8 @@
             dbgLog("uploading " + Object.keys(candidate).length
               + " local mistake words to the cloud");
           }else{
-            mistakeBook = {}; writeCache(); setSync("saved");
+            mistakeBook = {}; writeCache();
+            lastMistakeSyncAt = Date.now(); setSync("saved");
           }
         }
         refreshMistakeSection();
@@ -8273,7 +8304,7 @@
            percentage disagree with each other (58秒+还差59分1秒
            ≠ 1小时; 58/25/3秒 showed 66/29/5%)
            (checklist 2026-12-31: 占比取整) */
-        sec: Math.round(starDays[balanceKey("t", s.code)] || 0)};
+        sec: Math.floor(starDays[balanceKey("t", s.code)] || 0)};
     });
     var total = 0, totalSec = 0;
     rows.forEach(function(r){ total += r.stars; totalSec += r.sec; });
@@ -8374,7 +8405,9 @@
         + " · ⭐ <b>" + r.stars + "</b>（" + r.shareText + "%）"
         + (r.low ? " · 时间偏少" : r.high ? " · 时间偏多" : "")
         + "</span></div>";
-    }).join("");
+    }).join("")
+      + '<p class="balance-legend">斜纹带 = 目标占比 25%–40%；'
+      + '彩色条 = 本周真实学习时长占比，0% 时没有彩色条。</p>';
   }
   function balancePanelHTML(){
     var info = balanceInfo();
@@ -8592,7 +8625,7 @@
   function starSyncText(){
     if(starSyncState === "loading") return "☁️ Loading stars… 正在同步星星";
     if(starSyncState === "saving") return "☁️ Saving… 正在保存";
-    if(starSyncState === "saved") return "☁️ Saved to the cloud 已同步";
+    if(starSyncState === "saved") return "☁️ 星星已同步到云端";
     if(starSyncState === "offline")
       return "⚠️ Offline — saved on this device, will sync later 网络不佳，已存在本机，稍后自动同步";
     if(starSyncState === "expired") return "⚠️ Please log in again 请重新登录";
@@ -8771,7 +8804,13 @@
         }
         /* balance / bank may have just arrived while the relax
            page is open: repaint it without re-greeting */
+        /* only repaint when the relax page itself is open:
+           on the start page (at-picker) the remembered column
+           is still "relax", and repainting there dumped the
+           child onto a chunk-less relax page showing
+           0个小游戏 after every refresh (checklist 2026-12-31) */
         if(state.phase === "home" && state.subject === "relax"
+            && !document.body.classList.contains("at-picker")
             && !relaxActivityOpen())
           renderRelaxHome(true);
         dbgLog("stars loaded for " + forUser
@@ -9068,6 +9107,7 @@
           pushDone();
         }else{
           doneSyncState = "saved";
+          lastDoneSyncAt = Date.now();
         }
         dbgLog("done lessons loaded for " + forUser
           + " (" + doneLessonCount() + " lessons)");
@@ -9851,8 +9891,9 @@
       + progRowHTML("🌈 绘本", booksRead, booksVisible.length)
       + progRowHTML("✍️ 笔顺描红（英语+数学+语文）",
           traceT.done, traceT.total)
-      + "<p>近7天完成 <b>" + fin7 + "</b> 节（次），近30天 <b>"
-      + fin30 + "</b> 节（次）；近30天难度分布：简单 " + diffMix.easy
+      + "<p>近7天完成课程 <b>" + fin7 + "</b> 节（次），近30天 <b>"
+      + fin30 + "</b> 节（次）（课程完成不含描红；笔顺描红已完成 <b>"
+      + traceT.done + "</b> 个）；近30天难度分布：简单 " + diffMix.easy
       + " · 默认 " + diffMix.default + " · 挑战 " + diffMix.hard
       + "。绿色✓和难度徽章会随账号同步到云端。</p>"
       + "<p>教材目录说明：一年级上册已按课本目录对齐；其余学期"
@@ -9953,7 +9994,9 @@
       + "</section>";
     bindSubjectSwitcher(main);
     $("parentBackBtn").addEventListener("click", function(){
-      ding(); parentPageOpen = false; renderHome();
+      /* back to the first page, not the remembered column
+         (checklist 2026-12-31: 回到学习 landed on 语文) */
+      ding(); parentPageOpen = false; renderStartPage();
     });
     $("parentSyncBtn").addEventListener("click", function(){
       ding();
@@ -11750,7 +11793,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-23"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-24"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -12790,6 +12833,9 @@
       if(hear) hear.disabled = animating;
       if(clear) clear.disabled = animating;
       if(check){
+        /* finished: the big 下一个/继续 button below is the
+           only next step — no duplicate 下一个 here */
+        check.style.display = finished ? "none" : "";
         check.disabled = animating
           || mode === "demo" || mode === "correct";
         check.innerHTML = subjectRuby(subject, finished
@@ -13286,7 +13332,13 @@
     /* every glyph starts with the system writing it once */
     autoTimer = setTimeout(watchStrokes, 350);
   }
+  function clearConfetti(){
+    pieces = [];
+    if(ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.style.visibility = "hidden";
+  }
   function renderHome(){
+    clearConfetti(); /* celebration never follows the child home */
     accrueLearningTime(); accrueAppUsage();
     parentPageOpen = false;
     flushDoneNow(); /* quit point: cap syncs now */
@@ -13333,6 +13385,7 @@
      the app opens, where login lands, and where the pinned
      Home button returns to from anywhere. */
   function renderStartPage(){
+    clearConfetti();
     accrueLearningTime(); accrueAppUsage();
     parentPageOpen = false;
     flushDoneNow(); /* quit point: cap syncs now */
@@ -14016,6 +14069,80 @@
     "撮合":"cuō hé","薄纸":"báo zhǐ","薄薄":"báo báo","薄弱":"bó ruò",
     "了不起":"liǎo bù qǐ","知道了":"zhī dào le","来了":"lái le","儿子":"ér zi",
     "桌子":"zhuō zi","椅子":"yǐ zi","时长":"shí cháng","这么长":"zhè me cháng","那么长":"nà me cháng","行行出状元":"háng háng chū zhuàng yuán","重开":"chóng kāi","重试":"chóng shì"});
+  /* checklist 2026-12-31: characters that appeared on screen
+     with no pinyin at all （娱乐缺 yú、均衡缺 héng 等） — every
+     CJK character used anywhere in the shell/chunks now has
+     a reading; context polyphones stay in PINYIN_PHRASES */
+  Object.assign(CHAR_PINYIN, {
+    "丈":"zhàng","丑":"chǒu","且":"qiě","丙":"bǐng","乎":"hū","乒":"pīng",
+    "乓":"pāng","乖":"guāi","乾":"qián","予":"yǔ","亏":"kuī","亩":"mǔ","亿":"yì",
+    "仓":"cāng","仕":"shì","估":"gū","侣":"lǚ","俄":"é","俥":"chē","俩":"liǎ",
+    "俯":"fǔ","倦":"juàn","偶":"ǒu","傌":"mà","僵":"jiāng","兄":"xiōng",
+    "兵":"bīng","况":"kuàng","凝":"níng","凤":"fèng","凳":"dèng","刊":"kān",
+    "删":"shān","剑":"jiàn","副":"fù","劣":"liè","劫":"jié","势":"shì","勃":"bó",
+    "勉":"miǎn","勺":"sháo","匝":"zā","协":"xié","卒":"zú","卓":"zhuó","卧":"wò",
+    "厌":"yàn","厚":"hòu","厨":"chú","叉":"chā","叙":"xù","叠":"dié","吒":"zhā",
+    "吕":"lǚ","吞":"tūn","否":"fǒu","吨":"dūn","呆":"dāi","呈":"chéng","呕":"ǒu",
+    "呜":"wū","咒":"zhòu","咣":"guāng","咪":"mī","咳":"ké","哆":"duō","哇":"wa",
+    "哗":"huā","哧":"chī","哺":"bǔ","哼":"hēng","唬":"hǔ","商":"shāng","啧":"zé",
+    "喂":"wèi","喘":"chuǎn","喧":"xuān","嗓":"sǎng","嗡":"wēng","嗽":"sòu",
+    "嘎":"gā","嘱":"zhǔ","嘶":"sī","噪":"zào","嚏":"tì","圣":"shèng","址":"zhǐ",
+    "坊":"fāng","坤":"kūn","塌":"tā","墓":"mù","夺":"duó","套":"tào","妇":"fù",
+    "妒":"dù","妻":"qī","姐":"jiě","娥":"é","娱":"yú","婚":"hūn","嫉":"jí",
+    "嫌":"xián","嫦":"cháng","嫩":"nèn","嬴":"yíng","孝":"xiào","孵":"fū",
+    "宜":"yí","宰":"zǎi","寂":"jì","导":"dǎo","寿":"shòu","將":"jiāng",
+    "尚":"shàng","属":"shǔ","岑":"cén","岔":"chà","崩":"bēng","巩":"gǒng",
+    "巳":"sì","帚":"zhǒu","帥":"shuài","幼":"yòu","庆":"qìng","庞":"páng",
+    "延":"yán","廷":"tíng","异":"yì","弧":"hú","弱":"ruò","彼":"bǐ","徒":"tú",
+    "循":"xún","徽":"huī","怨":"yuàn","怯":"qiè","恋":"liàn","恒":"héng","悉":"xī",
+    "悦":"yuè","惕":"tì","愈":"yù","愣":"lèng","愧":"kuì","慌":"huāng","慕":"mù",
+    "慰":"wèi","扣":"kòu","执":"zhí","扩":"kuò","扰":"rǎo","扶":"fú","抄":"chāo",
+    "抒":"shū","抚":"fǔ","抛":"pāo","抬":"tái","抵":"dǐ","押":"yā","拆":"chāi",
+    "拇":"mǔ","拎":"līn","拖":"tuō","招":"zhāo","拟":"nǐ","拢":"lǒng","拦":"lán",
+    "拱":"gǒng","挠":"náo","振":"zhèn","挺":"tǐng","捆":"kǔn","捣":"dǎo",
+    "捧":"pěng","捺":"nà","掀":"xiān","掏":"tāo","掠":"lüè","掷":"zhì","握":"wò",
+    "揣":"chuāi","搅":"jiǎo","搓":"cuō","携":"xié","摊":"tān","摔":"shuāi",
+    "撒":"sā","撤":"chè","攻":"gōng","斑":"bān","斤":"jīn","旱":"hàn","旺":"wàng",
+    "昔":"xī","昨":"zuó","晰":"xī","暴":"bào","曼":"màn","替":"tì","朽":"xiǔ",
+    "杖":"zhàng","析":"xī","枕":"zhěn","某":"mǒu","柜":"guì","柱":"zhù","栏":"lán",
+    "档":"dàng","梁":"liáng","梢":"shāo","棱":"léng","棺":"guān","椭":"tuǒ",
+    "欠":"qiàn","欣":"xīn","止":"zhǐ","歪":"wāi","殳":"shū","毒":"dú","毫":"háo",
+    "汇":"huì","沮":"jǔ","沾":"zhān","泪":"lèi","涡":"wō","涩":"sè","液":"yè",
+    "淆":"xiáo","淡":"dàn","渗":"shèn","渡":"dù","港":"gǎng","湘":"xiāng",
+    "湿":"shī","溅":"jiàn","漩":"xuán","灾":"zāi","炎":"yán","炫":"xuàn",
+    "烙":"lào","烦":"fán","煌":"huáng","煮":"zhǔ","熔":"róng","燥":"zào",
+    "爽":"shuǎng","犭":"quǎn","狂":"kuáng","狠":"hěn","猛":"měng","猬":"wèi",
+    "甘":"gān","疲":"pí","疵":"cī","痰":"tán","癌":"ái","盏":"zhǎn","盐":"yán",
+    "盗":"dào","盯":"dīng","眉":"méi","睁":"zhēng","督":"dū","瞟":"piǎo",
+    "瞬":"shùn","瞭":"liǎo","矮":"ǎi","矿":"kuàng","砌":"qì","砍":"kǎn","研":"yán",
+    "砖":"zhuān","砝":"fá","砸":"zá","祈":"qí","祥":"xiáng","禅":"chán","秩":"zhì",
+    "稼":"jià","窄":"zhǎi","窍":"qiào","笋":"sǔn","笠":"lì","笨":"bèn","筏":"fá",
+    "筒":"tǒng","箱":"xiāng","簧":"huáng","簪":"zān","糊":"hú","素":"sù",
+    "纠":"jiū","纵":"zòng","纽":"niǔ","绑":"bǎng","绕":"rào","绘":"huì",
+    "绞":"jiǎo","绫":"líng","缎":"duàn","缓":"huǎn","缩":"suō","缺":"quē",
+    "罪":"zuì","羞":"xiū","羡":"xiàn","羸":"léi","耐":"nài","耗":"hào","联":"lián",
+    "聚":"jù","肖":"xiào","肤":"fū","肺":"fèi","胀":"zhàng","脖":"bó","脾":"pí",
+    "腐":"fǔ","腰":"yāo","腾":"téng","臂":"bì","臧":"zāng","舅":"jiù","舔":"tiǎn",
+    "般":"bān","艘":"sōu","艾":"ài","芝":"zhī","芯":"xīn","茧":"jiǎn","荆":"jīng",
+    "荡":"dàng","荫":"yīn","菱":"líng","著":"zhù","葵":"kuí","蓄":"xù","藓":"xiǎn",
+    "藤":"téng","蛮":"mán","螃":"páng","蟠":"pán","蟹":"xiè","衡":"héng",
+    "袁":"yuán","袄":"ǎo","袍":"páo","裂":"liè","裳":"shang","订":"dìng",
+    "训":"xùn","议":"yì","讶":"yà","询":"xún","详":"xiáng","诲":"huì","诺":"nuò",
+    "谎":"huǎng","贡":"gòng","货":"huò","贯":"guàn","赏":"shǎng","赣":"gàn",
+    "趋":"qū","趴":"pā","践":"jiàn","跺":"duò","躁":"zào","車":"chē","轨":"guǐ",
+    "辈":"bèi","辉":"huī","辑":"jí","辨":"biàn","辫":"biàn","迎":"yíng","逆":"nì",
+    "逐":"zhú","逞":"chěng","逻":"luó","逼":"bī","遭":"zāo","避":"bì","郎":"láng",
+    "酥":"sū","酱":"jiàng","钗":"chāi","钝":"dùn","钥":"yào","钳":"qián",
+    "锅":"guō","锐":"ruì","锥":"zhuī","键":"jiàn","镇":"zhèn","闯":"chuǎng",
+    "阱":"jǐng","防":"fáng","阵":"zhèn","阶":"jiē","阻":"zǔ","附":"fù","陇":"lǒng",
+    "陌":"mò","陷":"xiàn","隔":"gé","隙":"xì","隼":"sǔn","雍":"yōng","雕":"diāo",
+    "霞":"xiá","霸":"bà","顿":"dùn","颉":"jié","额":"é","饰":"shì","馅":"xiàn",
+    "馬":"mǎ","驮":"tuó","驴":"lǘ","驼":"tuó","骰":"tóu","鬃":"zōng","魄":"pò",
+    "鲤":"lǐ","鲸":"jīng","鸠":"jiū"});
+  Object.assign(PINYIN_PHRASES, {
+    "娱乐":"yú lè","均衡":"jūn héng","本周":"běn zhōu",
+    "掌握":"zhǎng wò","马上":"mǎ shàng","太棒了":"tài bàng le",
+    "音乐":"yīn yuè","快乐":"kuài lè","平衡":"píng héng"});
   var PINYIN_PHRASE_HEADS = null;
   function rubyHTML(s){
     s = String(s === null || s === undefined ? "" : s);
@@ -14031,8 +14158,11 @@
     }
     var out = "", i = 0;
     function rubyChar(ch, py){
+      /* rt/rp hidden from screen readers: otherwise the pinyin
+         is read interleaved into the characters */
       return '<ruby class="py-ruby">' + esc(ch)
-        + "<rp>(</rp><rt>" + py + "</rt><rp>)</rp></ruby>";
+        + '<rp aria-hidden="true">(</rp><rt aria-hidden="true">'
+        + py + '</rt><rp aria-hidden="true">)</rp></ruby>';
     }
     while(i < s.length){
       var ch = s.charAt(i), matched = null;
@@ -14063,14 +14193,19 @@
      ruby over the stem/choices would give the answer away
      (sean, 2026-12-31: 考拼音的话就不要把拼音标注上去了).
      Set/cleared by the zh chunk; cleared on clearFlow. */
+  /* Chinese text carries pinyin in every column (bubble,
+     praise, math/relax instructions included) — annotating
+     only in 语文 made bubble pinyin come and go with the
+     remembered column (checklist 2026-12-31). English text
+     is untouched: rubyHTML only annotates CJK characters.
+     The one exception stays: a pinyin-test question being
+     answered shows no annotation anywhere. */
   function maybeRuby(s){
     return !state.suppressRuby
-      && (state.subject === "chinese" || state.subject === "books")
       ? rubyHTML(s) : esc(String(s));
   }
   function subjectRuby(subject, s){
     return !state.suppressRuby
-      && (subject === "chinese" || subject === "books")
       ? rubyHTML(s) : esc(String(s));
   }
 
@@ -15163,7 +15298,9 @@
     /* once a 项目 is picked the four tiles fold back to this slim
        bar (current 项目 + ▾); tapping it re-expands the tiles.
        On the first page the bar hides and the tiles stay big. */
-    var meta = {
+    var meta = picking
+      ? ["🦉", "选项目", "Pick one"]
+      : {
       english:["🔤", "英语", "English"],
       math:["🧮", "数学", "Math"],
       chinese:["📖", "语文", "Chinese"],
@@ -15175,7 +15312,8 @@
       + '<button type="button" class="fold-bar subject-bar '
       + state.subject + '" data-subject-toggle aria-expanded="'
       + (picking || subjectFoldOpen)
-      + '" aria-label="当前项目：' + meta[1] + " " + meta[2]
+      + '" aria-label="' + (picking ? "选择项目"
+          : "当前项目：" + meta[1] + " " + meta[2])
       + '。点一下展开或收起四个项目">'
       + '<span class="fb-ico" aria-hidden="true">' + meta[0]
       + '</span><span class="fb-main"><span class="fb-name">'
@@ -15973,6 +16111,19 @@
       + "明天重新计时。</p></div>";
   }
   function renderRelaxHome(quiet){
+    /* games/cartoons data lives in lazy chunks: never paint
+       the relax page before they arrive (it showed
+       0个小游戏 and never recovered) */
+    if(!chunksReady(SUBJECT_CHUNKS.relax)){
+      renderChunkLoading("娱乐 Relax");
+      loadChunks(SUBJECT_CHUNKS.relax, function(){
+        if(state.subject === "relax") renderRelaxHome(quiet);
+      }, function(){
+        renderChunkError("娱乐 Relax", function(){
+          renderRelaxHome(quiet); });
+      });
+      return;
+    }
     if(!auth || authExpired){
       renderLogin(authExpired ? "Please log in again. 请重新登录。" : "");
       return;
@@ -16209,7 +16360,8 @@
         + "</b> · 已兑换 <b>" + redeemedMinutes() + " 分钟</b>"
         + " · 本周 <b>" + weekStars() + "</b> · 今日 <b>"
         + todayStars() + "</b><br>"
-        + esc([syncText(), starSyncText()].filter(Boolean).join(" · "))
+        + esc([starSyncText(), syncText()].filter(function(t, i, a){
+            return t && a.indexOf(t) === i; }).join(" · "))
       : "登录后这里会显示星星、家长后台和账号设置。";
     $("sheetMic").innerHTML = micBoxHTML("home");
     $("sheetInstall").innerHTML = pwaInstallHTML();
@@ -16294,15 +16446,23 @@
       sb.setAttribute("aria-label", "Turn sound off");
     }
     chime();
+    var sub = $("sheetTestSoundSub");
+    if(sub) sub.textContent = "🔊 正在播放测试声音…";
+    function testDone(){
+      if(sub) sub.textContent = "✅ 播放完啦，听清了吗？"
+        + "当前实际语音：" + dbgVoice
+        + "。听不清请调高平板媒体音量。";
+    }
     if(state.subject === "english"){
       ttsRetryAt = 0; /* test button always retries the cloud voice */
       setTimeout(function(){
         speak("Hello! I'm Sunny! Can you hear me clearly? "
-          + "Let's learn English together!", INTRO_RATE);
+          + "Let's learn English together!", INTRO_RATE, testDone);
       }, 480);
     }else{
       setTimeout(function(){
-        speakZh("你好！我是Sunny！能听清我说话吗？我们一起学习吧！", 0.95);
+        speakZh("你好！我是Sunny！能听清我说话吗？我们一起学习吧！",
+          0.95, testDone);
       }, 480);
     }
   });
