@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-17";
+  var BUILD = "20261231-18";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -3144,7 +3144,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-17</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-18</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -3282,12 +3282,11 @@
     return (typeof auth !== "undefined" && auth && auth.username)
       ? auth.username : null;
   }
-  /* The visible Skip pill is only for the "test" account (debugging);
-     every other account has no Skip button anywhere — grown-ups
-     there use the long-press ••• override, which stays for all. */
+  /* No account has a visible Skip pill (sean, 2026-12-31:
+     test 账户权限和其他用户一样） — grown-ups use the
+     long-press ••• override, which stays for all. */
   function canSkip(){
-    var user = currentUser();
-    return !!user && String(user).trim().toLowerCase() === "test";
+    return false;
   }
   function skipHint(){
     return canSkip() ? "tap Skip ⏭ to move on"
@@ -5644,8 +5643,7 @@
        __bt_<en|math|zh>_<monday>__  this week's learning sec
        __lt_<en|math|zh>_<date>__    that day's learning sec
      so daily / weekly real learning time can be read back
-     per subject (the test account times its own finish screen
-     only and stays out of the statistics). */
+     per subject, for every account including test. */
   function fmtStudyDuration(sec){
     sec = Math.floor(Math.max(0, Number(sec) || 0));
     var h = Math.floor(sec / 3600);
@@ -5698,7 +5696,7 @@
         }else{
           if(state.lessonKey === seg.key)
             state.lessonSec += credited;
-          if(seg.user && seg.user !== "test" && auth
+          if(seg.user && auth
               && String(auth.username).toLowerCase() === seg.user
               && typeof starDays !== "undefined" && starDays){
             var wk = balanceKey("t", seg.mode);
@@ -5706,10 +5704,8 @@
             var dk = "__lt_" + seg.mode + "_" + todayKey() + "__";
             starDays[dk] = (starDays[dk] || 0) + credited;
           }
-          if(seg.user !== "test"){
-            contLearnSec = (contLearnSec || 0) + credited;
-            contRestSec = 0;
-          }
+          contLearnSec = (contLearnSec || 0) + credited;
+          contRestSec = 0;
         }
       }else if(elapsed > 5 * 60 * 1000){
         /* away / asleep for over five minutes: the continuous
@@ -6303,7 +6299,7 @@
        the cache/cloud now, instead of waiting for the usage
        timer's next 30-second save — closing the page right
        after finishing must not lose the last seconds */
-    if(wasInLesson && !inLesson && auth && !isTestAccount())
+    if(wasInLesson && !inLesson && auth)
       saveStars();
     /* compact one-screen layout while a lesson, its start page
        （选完课程后的介绍页： intro folded small, difficulty +
@@ -6326,7 +6322,7 @@
     document.body.classList.toggle("at-home", phase === "home");
     document.body.classList.remove("at-picker", "at-greeting");
     $("parentBtn").style.display = inLesson ? "block" : "none";
-    refreshSkipBtn(); /* Skip pill: test account only */
+    refreshSkipBtn(); /* no Skip pill for any account */
     window.scrollTo({top:0,behavior:"smooth"});
   }
   function dotsHTML(total, idx){
@@ -7518,7 +7514,7 @@
     doneDirty = false; doneSyncState = "loading";
     loadDifficulty(); /* this account's remembered difficulty */
     loadSubject(); /* and remembered subject */
-    refreshSkipBtn(); /* Skip pill follows the account (test only) */
+    refreshSkipBtn(); /* no Skip pill for any account */
     /* daily cap + continuous-learning rest are per account:
        a fresh login never inherits the previous account's
        lock, warnings or continuous count on this device
@@ -7593,10 +7589,15 @@
   var STAR_SPECIAL_KEYS = [STAR_GIFT_KEY, STAR_GIFT_DONE_KEY,
     STAR_REDEEMED_MIN_KEY, STAR_USED_SEC_KEY];
   var STARS_PER_RELAX_MIN = 10;
-  /* The "test" (debugging) account is hard-coded as unlocked:
-     relax is unlimited and the displayed balance is always
-     10000, regardless of whether any gifted stars ever landed
-     in its cloud record. Every other account is untouched. */
+  /* The "test" account is a regular account (sean,
+     2026-12-31: test 账户权限改成和其他用户一样，只是
+     test 账户初始 star 就有 10000，其他 star 奖励、可用
+     时长都和常规账户一样）: same star rewards, redemption,
+     relax countdown, weekend gift and daily app cap as
+     everyone else, no Skip pill. Its only difference is a
+     one-time initial balance of 10000 stars, granted once
+     into the gift keys below (see ensureTestInitialStars)
+     and then spent/earned exactly like any balance. */
   var TEST_STAR_BALANCE = 10000;
   function isTestAccount(){
     return !!auth
@@ -7758,6 +7759,29 @@
         + auth.username + ": -" + fix.total + " stars");
     }
   }
+  /* one-time initial 10000 stars for the test account: top
+     its balance up to 10000 exactly once (__gift_done__
+     marks it, max-merge carries both keys to the cloud and
+     other devices, so spending can never re-grant it).
+     Called only after the cloud record has merged in
+     loadStarsFromCloud, so a fresh device cannot re-grant
+     against an empty cache; the caller uploads the grant
+     with the rest of the merged record. */
+  function ensureTestInitialStars(){
+    if(!isTestAccount()) return;
+    if(starDays[STAR_GIFT_DONE_KEY]) return;
+    var balance = totalStars()
+      - redeemedMinutes() * STARS_PER_RELAX_MIN;
+    var need = TEST_STAR_BALANCE - balance;
+    if(need > 0)
+      starDays[STAR_GIFT_KEY] = (starDays[STAR_GIFT_KEY] || 0)
+        + need;
+    starDays[STAR_GIFT_DONE_KEY] = 1;
+    starsDirty = true;
+    writeStarCache();
+    dbgLog("test initial stars granted: +" + Math.max(0, need)
+      + " (balance " + starBalance() + ")");
+  }
   /* stars earned by learning, summed over the date keys only */
   function earnedStars(){
     return Object.keys(starDays).reduce(function(sum, k){
@@ -7771,10 +7795,9 @@
   function redeemedMinutes(){
     return starDays[STAR_REDEEMED_MIN_KEY] || 0;
   }
-  /* 现有余额： long-lived, drops only when redeeming relax time.
-     Test account: hard-coded display balance of 10000. */
+  /* 现有余额： long-lived, drops only when redeeming relax
+     time. Same formula for every account, test included. */
   function starBalance(){
-    if(isTestAccount()) return TEST_STAR_BALANCE;
     return Math.max(0,
       totalStars() - redeemedMinutes() * STARS_PER_RELAX_MIN);
   }
@@ -8008,8 +8031,8 @@
      account on a tablet and a phone shares one daily total,
      and a different account on the same device starts from
      its own total. At the cap the app locks with a rest
-     prompt until the next day. The test account is exempt
-     from both. The cloud star record merges by per-key max,
+     prompt until the next day, for every account including
+     test. The cloud star record merges by per-key max,
      so one shared __app_used_<date>__ key could only ever
      hold the largest single device's total — that made the
      cap effectively per-device. Instead each device writes
@@ -8059,7 +8082,7 @@
     var stars = weekdayStars();
     var qualified = stars >= WEEKDAY_STAR_GOAL;
     var used = weekendGiftUsedSec();
-    var active = qualified && isWeekendToday() && !isTestAccount();
+    var active = qualified && isWeekendToday();
     return {stars:stars, goal:WEEKDAY_STAR_GOAL,
       qualified:qualified, weekend:isWeekendToday(),
       active:active, totalSec:WEEKEND_GIFT_SEC, usedSec:used,
@@ -8113,7 +8136,7 @@
     return (isWeekendToday() ? 4 : 3) * 60 * 60;
   }
   function appLimitReached(){
-    return !!auth && !authExpired && !isTestAccount()
+    return !!auth && !authExpired
       && appUsedSecToday() >= appLimitSecToday();
   }
   function fmtHoursMin(sec){
@@ -8135,7 +8158,7 @@
      and will auto-retry). */
   function redeemRelaxMinutes(minutes){
     minutes = Math.floor(Number(minutes));
-    if(!auth || isTestAccount() || !isFinite(minutes)
+    if(!auth || !isFinite(minutes)
         || minutes <= 0) return false;
     if(minutes * STARS_PER_RELAX_MIN > starBalance()) return false;
     starDays[STAR_REDEEMED_MIN_KEY] = redeemedMinutes() + minutes;
@@ -8149,10 +8172,9 @@
     syncStarsNow();
     return true;
   }
-  /* (No gifted-star top-up for the test account: its unlock and
-     10000-star display balance are hard-coded in isTestAccount /
-     starBalance / relaxRemainingSec, so nothing has to persist
-     to the cloud record for relax to open.) */
+  /* (The test account's initial 10000 stars are a one-time
+     gift in its own record — ensureTestInitialStars — after
+     which it redeems and earns like everyone else.) */
   function paintStarPill(){
     state.stars = starBalance();
     var el = $("starCount");
@@ -8326,6 +8348,7 @@
         var merged = mergeDays(cloud, starDays);
         starDays = merged;
         applyStarFix20261230();
+        ensureTestInitialStars();
         var ahead =
           JSON.stringify(merged) !== JSON.stringify(cloud);
         writeStarCache();
@@ -9439,7 +9462,7 @@
       + "，按账户累计、所有设备合计，含选课和娱乐；"
       + "这是使用上限，不是学习时长），"
       + "到时锁定提示休息，次日重新计时"
-      + (isTestAccount() ? "（test 账户不限时）" : "") + "。</p></div>"
+      + "。</p></div>"
       + '<div class="parent-card"><h3>⚖️ 均衡发展（本周）</h3>'
       + balanceRowsHTML(balanceInfo())
       + "<p>" + esc(balanceInfo().recText) + "</p>"
@@ -10639,10 +10662,20 @@
           zhBasicKeys.push(tbDoneKey("chinese", L.id)); });
       });
       var zhBasicCount = countLessonKeys(zhBasicKeys, {}, {}).total;
+      /* 二年级及以上不要拼音描红，只描生字笔顺
+         (sean, 2026-12-31); the grade is the one picked in
+         教材学习 (remembered per account), default 一年级 */
+      var zhTraceGrade = (tbFlow.grade || selectedGrade("chinese"));
       return [
-        {id:"trace", ico:"✍️", name:"生字拼音笔顺",
-         sub:"先看Sunny写 · 再描红 · 生字和汉语拼音",
-         aria:"生字拼音笔顺，放在最前面，先看Sunny写一遍，再跟着描红，写错了Sunny再纠正一遍，生字和汉语拼音描红，拼音带发音"},
+        zhTraceGrade >= 2
+        ? {id:"trace", ico:"✍️", name:"生字笔顺",
+           sub:"先看Sunny写 · 再描红 · " + GRADE_NAMES[zhTraceGrade - 1]
+             + "生字",
+           aria:"生字笔顺，放在最前面，先看Sunny写一遍，再跟着描红，写错了Sunny再纠正一遍，"
+             + GRADE_NAMES[zhTraceGrade - 1] + "生字笔顺描红"}
+        : {id:"trace", ico:"✍️", name:"生字拼音笔顺",
+           sub:"先看Sunny写 · 再描红 · 生字和汉语拼音",
+           aria:"生字拼音笔顺，放在最前面，先看Sunny写一遍，再跟着描红，写错了Sunny再纠正一遍，生字和汉语拼音描红，拼音带发音"},
         {id:"book", ico:"📚", name:"教材学习",
          sub:"人教版（统编）· 一至六年级",
          aria:"教材学习，人教版统编语文，一至六年级"},
@@ -11288,7 +11321,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-17"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-18"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -11884,7 +11917,7 @@
   /* 语文描红栏目加拼音组，英语描红栏目加单词组（大小写
      都在单词里：Cat / Apple / Sun…） */
   PINYIN_TRACE_GROUPS.forEach(function(G){
-    TRACE_SETS.chinese.groups.push({name:G.name,
+    TRACE_SETS.chinese.groups.push({name:G.name, kind:"pinyin",
       glyphs:G.items.map(function(it){
         return tracePinyinGlyph(it[0]);
       })});
@@ -11907,6 +11940,34 @@
     });
     return out;
   }
+  /* 语文描红按年级 (sean, 2026-12-31: 二年级及以上就不要
+     出现拼音描红，增加生字笔顺描红): from grade 2 up the
+     拼音 groups disappear and the 生字 groups registered by
+     the Chinese chunk （二年级生字 … 六年级生字） appear up
+     to the picked grade; in grade 1 the 拼音 groups stay
+     and the grade 2+ 生字 groups stay hidden. The grade is
+     the one picked in 教材学习 (remembered per account),
+     default 一年级. traceGlyphs above stays the full
+     library (parent totals, lesson opening lookup). */
+  function chineseTraceGrade(){
+    return tbFlow.grade || selectedGrade("chinese") || 1;
+  }
+  function traceVisibleGroups(subject){
+    if(subject !== "chinese") return TRACE_SETS[subject].groups;
+    var grade = chineseTraceGrade();
+    return TRACE_SETS.chinese.groups.filter(function(G){
+      if(G.kind === "pinyin") return grade < 2;
+      if(G.grade) return grade >= 2 && G.grade <= grade;
+      return true;
+    });
+  }
+  function traceVisibleGlyphs(subject){
+    var out = [];
+    traceVisibleGroups(subject).forEach(function(G){
+      G.glyphs.forEach(function(x){ out.push(x); });
+    });
+    return out;
+  }
   /* tracing completion persists per account in the done
      record ("trace:<subject>:<glyph>", cloud union sync like
      lesson keys) — it used to live only in memory, so the ✓
@@ -11917,18 +11978,18 @@
     return !!((doneMap || readDone())["trace:" + subject + ":" + g]
       || (traceDone[subject] && traceDone[subject][g]));
   }
-  function traceDoneCount(subject){
+  function traceDoneCount(subject, list){
     var doneMap = readDone(), seen = {}, n = 0;
-    traceGlyphs(subject).forEach(function(x){
+    (list || traceGlyphs(subject)).forEach(function(x){
       if(seen[x.g]) return;
       seen[x.g] = 1;
       if(traceIsDone(subject, x.g, doneMap)) n++;
     });
     return n;
   }
-  function traceGlyphTotal(subject){
+  function traceGlyphTotal(subject, list){
     var seen = {}, n = 0;
-    traceGlyphs(subject).forEach(function(x){
+    (list || traceGlyphs(subject)).forEach(function(x){
       if(!seen[x.g]){ seen[x.g] = 1; n++; }
     });
     return n;
@@ -11975,7 +12036,10 @@
     }
     var idx = 0, html = "";
     var traceDoneMap = readDone();
-    set.groups.forEach(function(G){
+    var zhGrade2Up = subject === "chinese"
+      && chineseTraceGrade() >= 2;
+    var setTitle = zhGrade2Up ? "生字笔顺" : set.title;
+    traceVisibleGroups(subject).forEach(function(G){
       html += '<div class="textbook-unit">'
         + '<h3 class="tb-unit-title">'
         + subjectRuby(subject, esc(G.name)) + "</h3>"
@@ -11986,7 +12050,7 @@
           + (x.g.length > 3 ? 'style="font-size:25px" '
               : x.g.length > 2 ? 'style="font-size:32px" ' : "")
           + 'data-trace-glyph="' + idx + '" aria-label="'
-          + esc(set.title + " " + x.g + " " + x.sub) + '">'
+          + esc(setTitle + " " + x.g + " " + x.sub) + '">'
           + (done ? '<span class="trace-done">✓</span>' : "")
           + esc(x.g)
           + '<span class="trace-cell-sub">'
@@ -11996,7 +12060,9 @@
       html += "</div></div>";
     });
     var source = subject === "chinese"
-      ? "笔顺依据：生字按《通用规范汉字笔顺规范》；拼音按人教版一年级汉语拼音笔顺和四线三格占格，点拼音先听发音。"
+      ? (zhGrade2Up
+          ? "笔顺依据：生字按《通用规范汉字笔顺规范》笔顺描红，二年级及以上不描拼音。"
+          : "笔顺依据：生字按《通用规范汉字笔顺规范》；拼音按人教版一年级汉语拼音笔顺和四线三格占格，点拼音先听发音。")
       : subject === "english"
       ? "笔顺依据：中国小学英语字母书写规则，大小写分一笔、两笔、三笔；单词按字母顺序逐个描。"
       : "笔顺依据：一年级数学数字书写，4 和 5 两笔（5 先竖弯钩、再横），其余一笔写成。";
@@ -12080,12 +12146,14 @@
     var embedded = !!opts.embedded;
     accrueLearningTime(); /* cut the previous segment first */
     var set = TRACE_SETS[subject];
-    var glyphs = embedded ? [opts.glyph] : traceGlyphs(subject);
+    var glyphs = embedded ? [opts.glyph]
+      : traceVisibleGlyphs(subject);
     idx = embedded ? 0
       : Math.max(0, Math.min(glyphs.length - 1, idx || 0));
     var glyph = glyphs[idx];
     var boardW = glyph.boardW || 100;
-    var title = opts.title || set.title;
+    var title = opts.title || (subject === "chinese"
+      && chineseTraceGrade() >= 2 ? "生字笔顺" : set.title);
     if(!embedded){
       /* tracing is Easy-only, always: entering pins the lesson
          difficulty to easy so stars and time count as 简单 */
@@ -12134,8 +12202,8 @@
       }
       state.lessonKey = key;
       state.funStep = 0;
-      state.unitsTotal = traceGlyphTotal(subject);
-      state.unitsDone = traceDoneCount(subject);
+      state.unitsTotal = traceGlyphTotal(subject, glyphs);
+      state.unitsDone = traceDoneCount(subject, glyphs);
     }
     relaxCleanup();
     clearFlow();
@@ -12463,7 +12531,8 @@
       var first = !traceDone[subject][glyph.g];
       traceDone[subject][glyph.g] = true;
       markTraceDone(subject, glyph.g);
-      state.unitsDone = traceDoneCount(subject);
+      state.unitsDone = traceDoneCount(subject,
+        embedded ? null : glyphs);
       updateProgress();
       confetti(46);
       var praise = pickZhPraise(subject);
@@ -12907,7 +12976,7 @@
     });
     btn.addEventListener("keyup", holdCancel);
   })();
-  /* Skip pill clicks only count for the test account; the
+  /* The Skip pill never shows for any account; the
      long-press ••• override above calls skipCurrent directly
      and stays available to every account. */
   $("skipBtn").addEventListener("click", function(){
@@ -14897,7 +14966,7 @@
      30 minutes; at the cap everything stops and a rest lock
      screen shows until the next day (switching account is
      still possible, and the other account has its own
-     total). The test account is unlimited. */
+     total). Every account counts the same, test included. */
   var usageTimer = null, usageWarned5 = false, usageLocked = false;
   /* continuous-learning rest prompt （连续学习1小时提示休息）:
      real learning seconds only (the same口径 as the balance
@@ -14907,8 +14976,8 @@
      heads-up banner, 60 minutes a rest card with 休息一下 /
      再学15分钟. Five minutes of rest (or away / asleep for
      over five minutes) resets the continuous count. It is a
-     prompt, not a lock — the daily App cap still locks. The
-     test account is exempt, like the daily cap. */
+     prompt, not a lock — the daily App cap still locks.
+     Every account counts the same, test included. */
   var contLearnSec = 0, contRestSec = 0, restPromptAt = 60 * 60;
   var restWarned = false, restBannerTimer = null;
   function hideRestCard(){
@@ -14969,7 +15038,7 @@
   }
   function paintUsageBanner(){
     var el = document.getElementById("usageBanner");
-    var show = !!auth && !authExpired && !isTestAccount()
+    var show = !!auth && !authExpired
       && !usageLocked
       && appLimitSecToday() - appUsedSecToday() <= 30 * 60
       && appLimitSecToday() - appUsedSecToday() > 0;
@@ -15036,7 +15105,7 @@
     if(seg.at && seg.active){
       var elapsed = now - seg.at;
       if(elapsed > 0 && elapsed <= 10000 && seg.user
-          && seg.user !== "test" && auth
+          && auth
           && String(auth.username).toLowerCase() === seg.user
           && typeof starDays !== "undefined" && starDays){
         credited = elapsed / 1000;
@@ -15049,7 +15118,7 @@
     }
     appClock = {at:now,
       active:!!auth && !authExpired && !document.hidden
-        && !isTestAccount() && !usageLocked,
+        && !usageLocked,
       user:auth ? String(auth.username).toLowerCase() : "",
       date:todayKey()};
     return credited;
@@ -15080,7 +15149,7 @@
       /* continuous real learning time: 55-minute heads-up,
          60-minute rest card; rest / relax / browsing for five
          minutes resets it (in accrueLearningTime) */
-      if(!isTestAccount()){
+      {
         if(contLearnSec >= 55 * 60 && !restWarned){
           restWarned = true;
           paintRestBanner("🌳 已经连续学习55分钟啦，"
@@ -15138,13 +15207,11 @@
     return Math.max(0, redeemedMinutes() * 60 - relaxUsedSec());
   }
   function relaxRemainingSec(){
-    /* test account: hard-coded unlimited relax, no bank needed */
-    if(isTestAccount()) return Infinity;
-    /* redeemed bank + this weekend's gift (when active) */
+    /* redeemed bank + this weekend's gift (when active),
+       same for every account including test */
     return relaxBankSec() + weekendGiftInfo().leftSec;
   }
   function relaxTickUsed(){
-    if(isTestAccount()) return; /* unlimited: never draw down */
     /* the weekend gift expires Sunday night, so spend it first;
        the redeemed bank keeps for later */
     var gift = weekendGiftInfo();
@@ -15197,7 +15264,6 @@
     if(relaxTimer) clearInterval(relaxTimer);
     relaxTimer = null;
     paintRelaxClocks();
-    if(isTestAccount()) return; /* unlimited: no countdown at all */
     relaxWarned = relaxRemainingSec() <= 60;
     relaxTimer = setInterval(function(){
       if(document.hidden) return; /* tab away: time pauses */
@@ -15212,7 +15278,6 @@
     }, 1000);
   }
   function lockRelax(){
-    if(isTestAccount()){ renderRelaxHome(true); return; }
     relaxCleanup();
     cancelSpeech();
     setPhase("home");
@@ -15271,7 +15336,6 @@
   }
   /* batch redemption picker: preset chips + any custom minutes */
   function redeemBoxHTML(){
-    if(isTestAccount()) return ""; /* already unlocked, unlimited */
     var balance = starBalance();
     var maxMin = Math.floor(balance / STARS_PER_RELAX_MIN);
     if(maxMin > 0 && relaxRedeemMin > maxMin) relaxRedeemMin = maxMin;
@@ -15466,11 +15530,7 @@
       ? "选一个游戏玩吧！" : "选一集动画片看吧！";
     var left = relaxRemainingSec();
     var balance = starBalance();
-    var unlimited = isTestAccount();
-    if(!quiet && unlimited) sayZh(zoneTitle,
-      "test 账户已解锁，不限时！余额 " + balance + " ⭐，" + zonePick,
-      zoneTitle + "test账户已经解锁啦，不限时，" + zonePick);
-    else if(!quiet) sayZh(zoneTitle,
+    if(!quiet) sayZh(zoneTitle,
       left > 0
         ? "你还有 " + fmtClock(left) + " 放松时间，" + zonePick
         : balance >= STARS_PER_RELAX_MIN
@@ -15545,7 +15605,7 @@
       + (left > 0 ? "🏠" : "🔒") + "</span>"
       + '<span class="row-title">家里动画'
       + '<span class="cartoon-desc">树莓派里的动画，在这里直接看'
-      + (unlimited ? "，不限时" : "，倒计时会走") + "</span></span>"
+      + "，倒计时会走</span></span>"
       + '<span class="group-count">页内播放</span>'
       + '<span class="row-go" aria-hidden="true">▶</span>';
     var homeCartoonRow = left > 0
@@ -15564,13 +15624,9 @@
       + '" aria-label="' + (zone === "games" ? "游戏" : "动画片") + '">'
       + "<h2>" + (zone === "games" ? "🎮 游戏时间" : "📺 动画片时间")
       + "</h2>"
-      + (unlimited
-          ? '<p class="sub">test 账户已直接解锁：<b>不限时</b>，'
-            + "余额 <b>" + balance + " ⭐</b>，不用兑换，"
-            + "游戏和动画可以直接玩。</p>"
-          : '<p class="sub">星星余额长期有效：<b>10 颗星星</b>兑换 '
-            + "<b>1 分钟</b>放松时间，可批量兑换。游戏和动画片"
-            + "共用同一放松银行与倒计时。放松不赚星星哦。</p>")
+      + '<p class="sub">星星余额长期有效：<b>10 颗星星</b>兑换 '
+      + "<b>1 分钟</b>放松时间，可批量兑换。游戏和动画片"
+      + "共用同一放松银行与倒计时。放松不赚星星哦。</p>"
       + '<div class="relax-stats">'
       + '<div class="relax-stat"><span class="rs-num">⭐ '
       + balance + '</span><span class="rs-label">现有余额</span></div>'
@@ -15584,9 +15640,7 @@
       + "</div>"
       + '<p class="sub relax-note">本周获得 <b>' + weekStars()
       + " ⭐</b> · 今日获得 <b>" + todayStars() + " ⭐</b>。"
-      + (unlimited
-          ? "🔓 test 账户放松已解锁、不限时，不会倒计时锁定。"
-          : left > 0
+      + (left > 0
           ? (zone === "games"
               ? "玩游戏时倒计时会走，时间用完游戏会自动锁定；"
               : "看家里动画时倒计时会走，时间用完会自动锁定；")
@@ -15596,7 +15650,7 @@
             : "🔒 还没有放松时间。去英语、数学或语文赚星星吧，"
               + "星星不会过期，攒满10颗就能兑换1分钟！")
       + "</p>"
-      + (unlimited ? "" : weekendGiftBoxHTML())
+      + weekendGiftBoxHTML()
       + redeemBoxHTML()
       + (left > 0 ? ""
           : '<div class="action-row">'
@@ -15611,7 +15665,7 @@
           + '<span class="group-titles"><span class="group-name">游戏</span>'
           + '<span class="group-sub">' + (RELAX_GAMES || []).length
           + ' 个小游戏，在页面里直接玩'
-          + (unlimited ? "，不限时" : "，倒计时会走") + "</span></span></div>"
+          + "，倒计时会走</span></span></div>"
           + gameCards + "</div></section>"
         : '<section class="panel zh-group tone2" aria-label="动画片">'
           + '<div class="group-head"><span class="group-ico" aria-hidden="true">📺</span>'
@@ -15620,7 +15674,7 @@
           + '也可以去官方平台</span></span></div>'
       + '<h3 class="relax-subhead">🏠 家里动画'
       + '<span class="rs-count">页内播放'
-      + (unlimited ? " · 不限时" : " · 倒计时会走") + "</span></h3>"
+      + " · 倒计时会走</span></h3>"
       + '<div class="lesson-rows" style="display:flex">' + homeCartoonRow
       + "</div>"
       + '<h3 class="relax-subhead">🌐 官方动画'
@@ -15632,7 +15686,7 @@
       + "用余额兑换放松时长（10星=1分钟，可批量选分钟数），"
       + "兑换后余额相应减少，时长存入放松银行、没用完长期保留。"
       + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（两天共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用）；娱乐页有工作日星星进度条。"
-      + "使用时长限制：整个App前台使用时间按账户累计（同一账号所有设备合计，换账号各算各的），工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时（test账户不限时）；今日已用时长显示在娱乐页。"
+      + "使用时长限制：整个App前台使用时间按账户累计（同一账号所有设备合计，换账号各算各的），工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时；今日已用时长显示在娱乐页。"
       + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–25共300节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学先有🌱零基础起步6节：数一数、认识0、分与合、认识符号、认识10、看图说故事，再接数与运算、应用题、图形与单位、二年级，每课都从小白先修讲起、讲解页有小互动答题，起步课练习只练本课内容不跳题），语文教材、基础教学与绘本阅读并列（语文基础教学17节：🌱零基础起步认识汉字与拼音、单韵母、声母、声调、拼读，识字起步天地人到小动物，词语和句子起步量词反义词标点，每课从零详细讲解带小互动）（绘本逐句播放、高亮跟随声音），娱乐里游戏（30个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有30个，分五组每组6个排版：动脑想一想、手快眼快、边玩边学、轻松玩一玩、棋牌对战；新增找规律、字母找一找、形状配对、口算小火箭、时钟小达人、小钢琴、贴纸乐园，以及双人对战的五子棋、黑白棋、中国象棋、围棋（9路）、井字棋、飞行棋（同一台设备两个人轮流下，棋类带悔棋）。"
       + "累计获得、已兑换时长与已用秒数都随账号同步到云端，换设备不丢失。"
       + "玩内置游戏、看家里动画时倒计时运行，切到后台暂停，"
