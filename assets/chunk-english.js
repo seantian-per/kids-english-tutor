@@ -29611,8 +29611,9 @@
   /* Short phrase for the middle step: linking items already carry
      their phrase in disp; every other item's phrase is the most
      natural 2-4 word chunk of its sentence containing the target
-     word (never the whole sentence, never ending on a little
-     function word like "the" / "is" / "every"). */
+     word (a sentence of 4 words or fewer is shown whole, and a
+     chunk never ends on a little function word like "the" /
+     "is" / "every" or on an adjective waiting for its noun). */
   var PHRASE_END_BAD = {the:1,a:1,an:1,is:1,are:1,am:1,was:1,were:1,to:1,
     on:1,in:1,at:1,of:1,and:1,or:1,with:1,for:1,my:1,your:1,her:1,his:1,
     its:1,this:1,that:1,these:1,those:1,very:1,too:1,can:1,will:1,
@@ -29656,7 +29657,13 @@
     if(idx < 0 && w.keys){
       for(i=0;i<w.keys.length && idx < 0;i++) idx = toks.indexOf(w.keys[i]);
     }
-    if(idx < 0) return "the " + w.word;
+    /* multi-word items ("thank you", "ice cream") never match
+       a single token: anchor on their first word, or the
+       fallback below showed the nonsense phrase
+       "the thank you" (例句截断复跑全量扫描发现） */
+    if(idx < 0 && w.word.indexOf(" ") > 0)
+      idx = toks.indexOf(w.word.split(" ")[0]);
+    if(idx < 0) return w.sentence;
     if(n <= 2) return raw.join(" ");
     /* a one-word exclamation opening the example ("Splash!
        The fish jumped…") is already a complete phrase; any
@@ -29669,28 +29676,49 @@
     /* "Point to the red apple." -> "Point to the apple" */
     if(n === 5 && idx === 0 && PHRASE_DET[toks[2]] && PHRASE_ADJ[toks[3]])
       return raw.slice(0,3).concat(raw[4]).join(" ");
-    var ideal = n <= 3 ? 2 : (n <= 6 ? 3 : 4);
+    /* 例句截断复跑 (checklist 2026-12-31, 沪教版一年级上
+       Unit 2 hello): the sentence "Hello, new friend!" is
+       only 3 words, so the only 2-word window containing
+       hello was "Hello, new" — a fragment ending on the
+       adjective, shown on the tracing page as a truncated
+       example glued to the stroke count. A sentence this
+       short IS the phrase: show it whole, never cut it. */
+    if(n <= 4) return w.sentence;
+    var ideal = n <= 6 ? 3 : 4;
     var best = null, bestScore = Infinity, len, s, j;
     for(len=2; len<=Math.min(4, n-1); len++){
       for(s=Math.max(0, idx-len+1); s<=Math.min(idx, n-len); s++){
         var win = toks.slice(s, s+len), score = Math.abs(len-ideal)*2;
-        if(PHRASE_END_BAD[win[len-1]]) score += 12;
-        if(PHRASE_START_BAD[win[0]]) score += 6;
-        if(PHRASE_ADJ[win[len-1]]
-            && !win.some(function(t){ return t==="is"||t==="are"||t==="am"; }))
-          score += 8;
+        /* 例句截断 (checklist 2026-12-31 两次复跑): a window
+           that reads as a cut-off fragment is not a phrase at
+           all, however well it scores otherwise — "Hello,
+           Sunny! Nice" crossed a sentence boundary, "Hello,
+           new" stopped on an adjective waiting for its noun.
+           Such windows are excluded outright, not just
+           penalised (a penalty still wins when it is the only
+           window): never cross . ! ? ; : (ending exactly at
+           the boundary is complete), never end on a comma, a
+           determiner, a joining/linking word, or an adjective
+           with no copula, never start on a joining word. If
+           every window is a fragment, the whole sentence is
+           shown instead (below). */
+        /* ending exactly at a sentence boundary is complete
+           even when the last word is in the adjective list
+           ("Hello, Sunny!" — Sunny is a name here) */
+        var atBoundary = /[.!?]["')\]]?$/.test(raw[s+len-1]);
+        var fragment = PHRASE_START_BAD[win[0]]
+          || /,$/.test(raw[s+len-1])
+          || (!atBoundary && (PHRASE_END_BAD[win[len-1]]
+            || PHRASE_DET[win[len-1]]
+            || (PHRASE_ADJ[win[len-1]]
+              && !win.some(function(t){
+                return t==="is"||t==="are"||t==="am"; }))));
+        for(j=s;j<s+len-1 && !fragment;j++)
+          if(/[.!?;:]["')\]]?$/.test(raw[j])) fragment = true;
+        if(fragment) continue;
         if(PHRASE_DET[win[0]]) score -= 1;
         if(s === idx) score -= 1;
         for(j=s;j<s+len-1;j++) if(/,$/.test(raw[j])) score += 10;
-        /* 例句截断 (checklist 2026-12-31 复跑): "Hello, Sunny!
-           Nice to meet you." gave the phrase "Hello, Sunny!
-           Nice" — a window crossing a sentence boundary and
-           stopping mid-sentence, shown on the hello tracing
-           page as a truncated example. A window may end at a
-           boundary (that is a complete phrase) but must never
-           cross one. */
-        for(j=s;j<s+len-1;j++)
-          if(/[.!?;:]["')\]]?$/.test(raw[j])) score += 30;
         if(/[.!?]["')\]]?$/.test(raw[s+len-1])) score -= 4;
         if(win.indexOf("and") > 0 && win.indexOf("and") < len-1) score += 5;
         if(win.indexOf("every") > 0 || win.indexOf("each") > 0) score += 4;
@@ -29700,7 +29728,8 @@
         }
       }
     }
-    return best;
+    /* no complete window exists: the full sentence, whole */
+    return best || w.sentence;
   };
 
   /* phrase step gating: the target word plus its nearest other
