@@ -4775,6 +4775,13 @@
     }
     function legalMoves(p, list){
       return pseudoMoves(p, list, false).filter(function(m){
+        /* the general is never captured in xiangqi: the game
+           ends when a side has no legal move （将死/困毙）.
+           Allowing K captures let the AI "eat the 帥" from a
+           restored/edge position instead of checkmating
+           （象棋AI违规， checklist 2026-12-31) */
+        var dest = at(list, m.x, m.y);
+        if(dest && dest.t === "K") return false;
         var next = list.filter(function(q){
           return q !== p && !(q.x === m.x && q.y === m.y);
         }).map(function(q){
@@ -4789,16 +4796,68 @@
         return p.side === side && legalMoves(p, list).length > 0;
       });
     }
+    /* a restored record must be a position reachable in a
+       real game; anything else (duplicate squares, missing
+       or doubled generals, pieces where they can never
+       stand, the side that just moved leaving the opponent
+       general capturable) is discarded for a fresh game
+       instead of letting the AI move illegally from it */
+    function validPosition(list, sideToMove){
+      if(!list || !list.length || list.length > 32) return false;
+      if(sideToMove !== "r" && sideToMove !== "b") return false;
+      var cap = {R:2, N:2, B:2, A:2, K:1, C:2, P:5};
+      var seenSq = {}, counts = {};
+      for(var i = 0; i < list.length; i++){
+        var q = list[i];
+        if(!q || !cap[q.t]) return false;
+        if(q.side !== "r" && q.side !== "b") return false;
+        if(q.x % 1 || q.y % 1 || q.x < 0 || q.x > 8
+            || q.y < 0 || q.y > 9) return false;
+        var sq = q.x + "," + q.y;
+        if(seenSq[sq]) return false;
+        seenSq[sq] = 1;
+        var ck = q.side + q.t;
+        counts[ck] = (counts[ck] || 0) + 1;
+        if(counts[ck] > cap[q.t]) return false;
+        if((q.t === "K" || q.t === "A")
+            && !inPalace(q.side, q.x, q.y)) return false;
+        if(q.t === "B" && (q.side === "b" ? q.y > 4 : q.y < 5))
+          return false;
+        if(q.t === "P" && (q.side === "b" ? q.y < 3 : q.y > 6))
+          return false;
+      }
+      if(counts.rK !== 1 || counts.bK !== 1) return false;
+      /* the side NOT to move just moved, and a legal move
+         never leaves your own general en prise (including
+         generals facing on an open file): if the mover is
+         in check here, this position was never reached by
+         legal play */
+      var mover = sideToMove === "r" ? "b" : "r";
+      if(inCheck(mover, list)) return false;
+      return true;
+    }
+    function validMark(mk){
+      return mk && mk.x % 1 === 0 && mk.y % 1 === 0
+        && mk.x >= 0 && mk.x <= 8 && mk.y >= 0 && mk.y <= 9
+        ? {x:mk.x, y:mk.y} : null;
+    }
     function setup(){
       if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
-      if(pending && pending.pieces && pending.pieces.length){
-        pieces = pending.pieces;
+      if(pending && validPosition(pending.pieces,
+          pending.turn || "r")){
+        pieces = cloneList(pending.pieces);
         turn = pending.turn || "r";
         selected = null;
-        over = !!pending.over;
-        history = pending.history || [];
-        lastFrom = pending.lastFrom || null;
-        lastTo = pending.lastTo || null;
+        over = !!pending.over || !anyLegal(turn, pieces);
+        history = (pending.history || []).filter(function(h){
+          return h && validPosition(h.pieces, h.turn);
+        }).map(function(h){
+          return {pieces:cloneList(h.pieces), turn:h.turn,
+            lastFrom:validMark(h.lastFrom),
+            lastTo:validMark(h.lastTo)};
+        });
+        lastFrom = validMark(pending.lastFrom);
+        lastTo = validMark(pending.lastTo);
         pending = null;
       }else{
         pending = null;
@@ -4969,7 +5028,18 @@
       return best;
     }
     function doMove(piece, x, y){
+      /* last line of defence （象棋AI违规）: no caller -- human
+         tap, AI timer, restored record -- may move a piece
+         that is not on the board, move out of turn, capture
+         the general, or play a move legalMoves rejects */
+      if(over || !piece || pieces.indexOf(piece) < 0
+          || piece.side !== turn) return false;
+      var destOk = legalMoves(piece, pieces).some(function(m){
+        return m.x === x && m.y === y;
+      });
+      if(!destOk) return false;
       var target = at(pieces, x, y);
+      if(target && target.t === "K") return false;
       history.push({pieces:cloneList(pieces), turn:turn,
         lastFrom:lastFrom, lastTo:lastTo});
       lastFrom = {x:piece.x, y:piece.y};
@@ -5007,12 +5077,25 @@
       }
     }
     function maybeAi(){
-      if(mode !== "ai" || over || turn !== "b") return;
+      if(mode !== "ai" || over || turn !== "b" || aiTimer) return;
       aiTimer = setTimeout(function(){
         aiTimer = null;
         if(mode !== "ai" || over || turn !== "b") return;
         var mv = aiChoose();
-        if(mv) doMove(mv.piece, mv.m.x, mv.m.y);
+        /* re-validate against the live board before playing:
+           if the chosen move is somehow no longer legal,
+           choose again once; never play an illegal move and
+           never stall with black to move */
+        if(mv && !doMove(mv.piece, mv.m.x, mv.m.y)){
+          mv = aiChoose();
+          if(mv) doMove(mv.piece, mv.m.x, mv.m.y);
+        }
+        if(!over && turn === "b"){
+          if(!anyLegal("b", pieces)){
+            over = true; selected = null; draw();
+            paint("🎉 ⚫ 黑棋 无棋可走，🔴 红棋 赢啦！你赢了 Sunny！");
+          }else paint();
+        }
       }, 560);
     }
     canvas.addEventListener("click", function(ev){
@@ -5041,16 +5124,24 @@
       }
     });
     $("xqUndo").addEventListener("click", function(){
-      if(aiTimer) return;
+      /* undoing while Sunny is thinking cancels its move
+         instead of being silently ignored; in 人机 mode one
+         undo takes back a full round （人+机） and always
+         lands on red to move -- landing on black with no AI
+         timer used to stall the game （象棋AI违规/卡住） */
+      if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
       var prev = history.pop();
       if(!prev) return;
-      if(mode === "ai" && history.length && prev.turn === "b")
-        prev = history.pop() || prev;
+      if(mode === "ai"){
+        while(prev.turn === "b" && history.length)
+          prev = history.pop();
+      }
       pieces = prev.pieces;
       turn = prev.turn;
       lastFrom = prev.lastFrom; lastTo = prev.lastTo;
       selected = null; over = false;
       ding(); draw(); paint();
+      maybeAi();
     });
     $("xqResign").addEventListener("click", function(){
       if(over) return;
