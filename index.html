@@ -44,7 +44,7 @@
    refresh / reopen with no parameters reaches the newest
    build on its own and can never reload-loop. */
 (function(){
-  var BUILD = "20261231-33";
+  var BUILD = "20270101-1";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -3354,7 +3354,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-32</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20270101-1</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -8734,15 +8734,26 @@
     return new Date(Date.UTC(+ymd[0], +ymd[1] - 1, +ymd[2]))
       .getUTCDay(); /* 0 Sun .. 6 Sat, Asia/Shanghai date */
   }
+  /* holiday rest days （休息日） that fall on a weekday count
+     as weekend everywhere: 4-hour daily cap, the weekend gift
+     is usable that day, and stars earned that day do not
+     count as weekday stars. sean, 2027-01-01: 今天是休息日
+     (New Year's Day, a Friday). Add future holidays here. */
+  var REST_DAYS = {"2027-01-01":true};
+  function isRestDay(dateKey){ return !!REST_DAYS[dateKey]; }
+  function isRestDayToday(){ return isRestDay(todayKey()); }
   function isWeekendToday(){
     var dow = todayDow();
-    return dow === 0 || dow === 6;
+    return dow === 0 || dow === 6 || isRestDayToday();
   }
-  /* stars earned Monday..Friday of this week */
+  /* stars earned Monday..Friday of this week, excluding any
+     holiday rest day among them */
   function weekdayStars(){
     var monday = mondayBaseOfToday(), sum = 0;
-    for(var i = 0; i < 5; i++)
-      sum += dayStars(dateKeyOf(monday + i * 86400000));
+    for(var i = 0; i < 5; i++){
+      var key = dateKeyOf(monday + i * 86400000);
+      if(!isRestDay(key)) sum += dayStars(key);
+    }
     return sum;
   }
   function weekendGiftUsedSec(){
@@ -12046,7 +12057,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-32"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20270101-1"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -16474,22 +16485,28 @@
       Math.round(gift.stars / gift.goal * 100));
     var line;
     if(gift.active && gift.leftSec > 0)
-      line = "🎉 本周工作日星星已达标！周末赠送的 <b>2 小时</b>"
-        + "放松时间正在使用，还剩 <b>"
+      line = "🎉 本周工作日星星已达标！"
+        + (isRestDayToday()
+          ? "今天是休息日，赠送的 <b>2 小时</b>放松时间"
+            + "今天就可以用，还剩 <b>"
+          : "周末赠送的 <b>2 小时</b>放松时间正在使用，还剩 <b>")
         + fmtStudyDuration(gift.leftSec)
-        + "</b>（周六+周日共2小时，周日晚过期，不累计到下周；"
+        + "</b>（"
+        + (isRestDayToday() ? "今天+周六+周日" : "周六+周日")
+        + "共2小时，周日晚过期，不累计到下周；"
         + "先用赠送时长，再用兑换的）。";
     else if(gift.active)
-      line = "🎁 本周周末赠送的 2 小时已经用完啦，"
+      line = "🎁 本周赠送的 2 小时已经用完啦，"
         + "下周工作日再攒满 150 颗星星，周末还有赠送哦！";
     else if(gift.qualified)
       line = "🎉 本周工作日星星已达标（" + gift.stars + " / "
         + gift.goal + "）！这个周六+周日赠送 <b>2 小时</b>"
         + "放松时间，周末来玩吧（只在本周末有效）。";
     else if(gift.weekend)
-      line = "本周工作日星星 " + gift.stars + " / " + gift.goal
+      line = (isRestDayToday() ? "今天是休息日。" : "")
+        + "本周工作日星星 " + gift.stars + " / " + gift.goal
         + "，还差 " + (gift.goal - gift.stars)
-        + " 颗，这个周末没有赠送时长。下周一到周五攒满 150 颗，"
+        + " 颗，这次休息没有赠送时长。下周一到周五攒满 150 颗，"
         + "周末就赠送 2 小时放松时间！";
     else
       line = "周一到周五星星累计满 <b>150</b> 颗，这个周六+周日"
@@ -16704,8 +16721,8 @@
       + '<p class="grownups">家长看这里：星星余额长期有效、不会过期，'
       + "用余额兑换放松时长（10星=1分钟，可批量选分钟数），"
       + "兑换后余额相应减少，时长存入放松银行、没用完长期保留。"
-      + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（两天共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用）；娱乐页有工作日星星进度条。"
-      + "使用时长限制：整个App前台使用时间按账户累计（同一账号所有设备合计，换账号各算各的），工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时；今日已用时长显示在娱乐页。"
+      + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用；节假日休息日落在周五时当天就能用，当天星星不算工作日星星）；娱乐页有工作日星星进度条。"
+      + "使用时长限制：整个App前台使用时间按账户累计（同一账号所有设备合计，换账号各算各的），工作日每天最多3小时、周六周日和节假日休息日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时；今日已用时长显示在娱乐页。"
       + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–25共300节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学先有🌱零基础起步6节：数一数、认识0、分与合、认识符号、认识10、看图说故事，再接数与运算、应用题、图形与单位、二年级，每课都从小白先修讲起、讲解页有小互动答题，起步课练习只练本课内容不跳题），语文教材、基础教学与绘本阅读并列（语文基础教学17节：🌱零基础起步认识汉字与拼音、单韵母、声母、声调、拼读，识字起步天地人到小动物，词语和句子起步量词反义词标点，每课从零详细讲解带小互动）（绘本逐句播放、高亮跟随声音），娱乐里游戏（30个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有30个，分五组每组6个排版：动脑想一想、手快眼快、边玩边学、轻松玩一玩、棋牌对战；新增找规律、字母找一找、形状配对、口算小火箭、时钟小达人、小钢琴、贴纸乐园，以及棋类对战的五子棋、黑白棋、中国象棋、围棋（9路）、井字棋、飞行棋（每种都有人机对战和双人对战两种模式：人机是和Sunny下、Sunny自动走棋，双人是同一台设备两个人轮流下，棋类带悔棋）。"
       + "累计获得、已兑换时长与已用秒数都随账号同步到云端，换设备不丢失。"
       + "玩内置游戏、看家里动画时倒计时运行，切到后台暂停，"
@@ -16864,7 +16881,7 @@
       + "语文（教材/基础教学/绘本）、娱乐（30个游戏/动画片）。"
       + "星星长期有效，10星兑换1分钟放松时间，兑换后立即同步云端；"
       + "新注册用户赠200星，老用户不变。英语/数学/语文按实际学习时长均衡（每科25%–40%），"
-      + "连续学习1小时提示休息，工作日每天最多3小时、周末4小时（按账户）。"
+      + "连续学习1小时提示休息，工作日每天最多3小时、周末和节假日休息日4小时（按账户）。"
       + "简单模式只听和点、不录音；描红先看Sunny写一遍再描，写错纠正；"
       + "棋类游戏可选人机对战（和Sunny下）或双人对战（同一台设备轮流下），"
       + "两种模式分别存档，切换模式不丢棋盘，切回来接着下。"
