@@ -16,6 +16,116 @@
 <meta name="apple-mobile-web-app-title" content="Sunny 学习乐园" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
 <title>Kids English AI Tutor</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<script>
+/* ---- force-update self-heal （强制清缓存自愈） ----
+   A stale service worker / Cache Storage entry used to keep
+   serving an old shell (and old chunks) forever: 数学/语文
+   stuck on 加载中 and the star cap never took effect, even
+   though the live site was already the new build. This boot
+   guard runs before everything else:
+   - build marker differs from the last run -> purge every
+     Cache Storage entry, unregister every service worker,
+     then reload once with a cache-busting query so the shell
+     and every chunk come from the network;
+   - marker matches -> still unregister service workers and
+     clear Cache Storage (nothing in the app uses them; the
+     old cache-first worker is what trapped tablets), and at
+     most every 30 minutes probe the shell with a no-store
+     HEAD: if the server copy changed, purge + reload busted.
+   Loop guards: the marker is written before reloading, the
+   busted URL carries the build, and a session flag stops a
+   second automatic reload for the same build. */
+(function(){
+  var BUILD = "20261231-7";
+  window.SUNNY_BUILD = BUILD;
+  function purge(){
+    var jobs = [];
+    try{
+      if("serviceWorker" in navigator
+          && navigator.serviceWorker.getRegistrations)
+        jobs.push(navigator.serviceWorker.getRegistrations()
+          .then(function(regs){
+            return Promise.all(regs.map(function(r){
+              return r.unregister();
+            }));
+          }));
+    }catch(e){}
+    try{
+      if(window.caches && caches.keys)
+        jobs.push(caches.keys().then(function(keys){
+          return Promise.all(keys.map(function(k){
+            return caches.delete(k);
+          }));
+        }));
+    }catch(e){}
+    return Promise.all(jobs).catch(function(){});
+  }
+  window.sunnyPurgeCaches = purge;
+  function bustedReload(){
+    try{
+      var u = new URL(window.location.href);
+      u.searchParams.set("sunnyv", BUILD + "-" + Date.now());
+      window.location.replace(u.toString());
+    }catch(e){ window.location.reload(); }
+  }
+  window.sunnyForceUpdate = function(){
+    try{ window.localStorage.removeItem("sunny-build"); }catch(e){}
+    try{ window.localStorage.removeItem("sunny-shell-tag"); }catch(e){}
+    purge().then(bustedReload, bustedReload);
+  };
+  var seen = null, tried = null;
+  try{ seen = window.localStorage.getItem("sunny-build"); }catch(e){}
+  try{ tried = window.sessionStorage.getItem("sunny-heal"); }catch(e){}
+  if(seen !== BUILD){
+    try{ window.localStorage.setItem("sunny-build", BUILD); }catch(e){}
+    purge();
+    if(tried !== BUILD
+        && window.location.search.indexOf("sunnyv=" + BUILD) < 0){
+      try{ window.sessionStorage.setItem("sunny-heal", BUILD); }catch(e){}
+      /* let the purge land, then one busted reload; if the
+         purge hangs, reload anyway after 1.2s */
+      var done = false;
+      var go = function(){ if(!done){ done = true; bustedReload(); } };
+      purge().then(go, go);
+      setTimeout(go, 1200);
+      return;
+    }
+    return;
+  }
+  /* same build: keep the trap from re-forming */
+  purge();
+  /* throttled shell probe: catches a shell held by the HTTP
+     cache after a newer build is published */
+  try{
+    var now = Date.now();
+    var last = Number(window.localStorage.getItem(
+      "sunny-shell-probe") || 0);
+    if(window.fetch && /^https?:$/.test(window.location.protocol)
+        && now - last > 30 * 60 * 1000){
+      window.localStorage.setItem("sunny-shell-probe", String(now));
+      fetch(window.location.pathname, {method:"HEAD",
+          cache:"no-store", credentials:"same-origin"})
+        .then(function(r){
+          if(!r || !r.ok) return;
+          var tag = r.headers.get("etag")
+            || r.headers.get("last-modified") || "";
+          if(!tag) return;
+          var old = window.localStorage.getItem("sunny-shell-tag");
+          window.localStorage.setItem("sunny-shell-tag", tag);
+          if(old && old !== tag && tried !== BUILD){
+            try{ window.sessionStorage.setItem(
+              "sunny-heal", BUILD); }catch(e){}
+            try{ window.localStorage.removeItem(
+              "sunny-build"); }catch(e){}
+            purge().then(bustedReload, bustedReload);
+          }
+        }).catch(function(){});
+    }
+  }catch(e){}
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -3003,6 +3113,14 @@
         <span class="si-go" aria-hidden="true">›</span></button>
     </div>
     <div class="parent-debug" id="parentDebug" hidden></div>
+    <div class="sheet-menu">
+      <button type="button" class="sheet-item" id="sheetForceUpdateBtn">
+        <span class="si-ico" aria-hidden="true">🔄</span>
+        <span class="si-main">强制更新到最新版
+          <span class="si-sub">清缓存并重新加载；数学/语文卡加载时点这里</span></span>
+        <span class="si-go" aria-hidden="true">›</span></button>
+    </div>
+    <p class="sheet-note" id="sheetBuildNote"></p>
   </section>
 </div>
 
@@ -3319,7 +3437,7 @@
            capped resume. epochClosed also stops a finish-screen
            top-up star from reopening the epoch. */
         state.epochClosed = true;
-        writePaidEpoch(key, state.repeatDiff, 0, 1);
+        closePaidEpochs(key); /* every difficulty, not just this one */
       }
       if(state.lessonKey === key && state.repeatRecorded){
         saveDone(); /* debounced cloud push; caches already saved */
@@ -3537,8 +3655,10 @@
      difficulty will pay reduced stars; names the difficulty
      (stepping up to a fresh difficulty pays full again) */
   function repeatNoticeInnerHTML(key, diff){
-    var epoch = readPaidEpoch(key, diff);
-    if(epoch)
+    /* cap base across difficulties: quitting at Default and
+       switching to Hard still shows (and enforces) the cap */
+    var epoch = epochBaseFor(key, diff);
+    if(epoch && epoch.paid > 0)
       return '<p class="sub"><span class="repeat-note">⏸️ '
         + maybeRuby("上次做到一半")
         + maybeRuby("：已经得到") + epoch.paid
@@ -3607,13 +3727,26 @@
      synced history record as "<key>@<diff>#paid<N>#<denom>"
      keys (latest timestamp wins), so it follows the account
      across devices through the existing /done union merge
-     with no backend change. Picture books (paid only at the
-     finish) and tracing (first-time-per-glyph) are exempt. */
+     with no backend change.
+     The cap is NOT per-difficulty any more: quitting Default
+     at 10 stars and re-entering the same lesson at Hard used
+     to pay the same first items again at double rate (and
+     Easy likewise). Epochs are converted to difficulty-free
+     progress units (paid / (difficulty rate x repeat mult))
+     and the largest open progress caps every difficulty, so
+     switching difficulty cannot re-pay the same progress.
+     Nothing is exempt: picture books pay only at the finish
+     (which closes the epoch first) and tracing re-traced
+     after a reload is capped like any lesson. */
   function paidEpochExempt(key){
-    return !key || key.indexOf("books:") === 0
-      || /:trace$/.test(key);
+    return !key;
   }
-  function readPaidEpoch(key, diff){
+  function diffRate(diff){
+    return diff === "easy" ? 1 / 3 : diff === "hard" ? 2 : 1;
+  }
+  /* latest epoch record for one lesson+difficulty, including
+     a paid=0 "closed" record; null when none exists */
+  function latestPaidEpoch(key, diff){
     if(paidEpochExempt(key)) return null;
     var base = repeatKey(key, diff);
     var hist = readHistory(), best = null;
@@ -3631,9 +3764,50 @@
         best = {paid:paid, denom:Math.max(1, parseInt(m[2], 10)),
                 ts:ts};
     });
+    return best;
+  }
+  function readPaidEpoch(key, diff){
+    var best = latestPaidEpoch(key, diff);
     if(!best || best.paid <= 0) return null;
     if(Date.now() - best.ts > REPEAT_WINDOW_MS) return null;
     return best;
+  }
+  /* largest open progress across difficulties, in
+     difficulty-free units; a paid=0 close record newer than
+     an open epoch vetoes it (finished since) */
+  function paidEpochProgress(key){
+    if(paidEpochExempt(key)) return 0;
+    var now = Date.now(), closedTs = 0, epochs = [];
+    DIFF_ORDER.forEach(function(d){
+      var e = latestPaidEpoch(key, d);
+      if(!e) return;
+      if(e.paid <= 0){ if(e.ts > closedTs) closedTs = e.ts; }
+      else epochs.push({diff:d, paid:e.paid,
+        denom:e.denom, ts:e.ts});
+    });
+    var progress = 0;
+    epochs.forEach(function(e){
+      if(e.ts <= closedTs) return;
+      if(now - e.ts > REPEAT_WINDOW_MS) return;
+      var p = e.paid * e.denom / diffRate(e.diff);
+      if(p > progress) progress = p;
+    });
+    return progress;
+  }
+  /* cap base for a run at diff paying at repeat mult: how
+     many stars this run must re-earn before paying again.
+     Same-difficulty resume keeps the epoch's own multiplier;
+     a difficulty switch uses that difficulty's repeat mult,
+     converted so the same progress is never paid twice. */
+  function epochBaseFor(key, diff){
+    var progress = paidEpochProgress(key);
+    if(progress <= 0) return null;
+    var own = readPaidEpoch(key, diff);
+    var mult = own ? 1 / own.denom : repeatInfo(key, diff).mult;
+    var base = Math.floor(
+      progress * diffRate(diff) * mult + 1e-9);
+    return {paid:base, denom:Math.round(1 / mult),
+            mult:mult, own:!!own, progress:progress};
   }
   function writePaidEpoch(key, diff, paid, denom){
     if(paidEpochExempt(key)) return;
@@ -3647,6 +3821,22 @@
     writeHistoryCache(cleanHistory(hist));
     saveDone(); /* debounced /done push, union-merged */
   }
+  /* finishing closes every difficulty's epoch at once, so an
+     old quit-at-Easy epoch cannot cap the next run after a
+     Default finish (and vice versa) */
+  function closePaidEpochs(key){
+    if(paidEpochExempt(key)) return;
+    var hist = readHistory(), now = Date.now();
+    DIFF_ORDER.forEach(function(d){
+      var base = repeatKey(key, d);
+      Object.keys(hist).forEach(function(k){
+        if(k.indexOf(base + "#paid") === 0) delete hist[k];
+      });
+      hist[base + "#paid0#1"] = [now];
+    });
+    writeHistoryCache(cleanHistory(hist));
+    saveDone();
+  }
   /* lock in this run's multiplier from the history before it,
      counting finishes at this run's difficulty or higher.
      Resuming an unfinished epoch keeps the epoch's original
@@ -3656,26 +3846,32 @@
      again. */
   function beginRepeatRun(key, diff){
     var info = repeatInfo(key, diff);
-    var epoch = readPaidEpoch(key, diff);
+    /* cap base across ALL difficulties (see epochBaseFor):
+       quitting at one difficulty and re-entering at another
+       must not re-pay the same progress */
+    var epoch = epochBaseFor(key, diff);
     /* a fresh run starts its actual-duration clock at zero;
        the seconds only feed the balance statistics */
     state.lessonSec = 0;
     state.lessonKey = key;
     state.repeatDiff = validDiff(diff) ? diff : "default";
-    state.repeatCount = epoch
+    state.repeatCount = epoch && epoch.own
       ? Math.round(Math.log(epoch.denom) / Math.LN2)
       : info.count;
-    state.repeatMult = epoch ? 1 / epoch.denom : info.mult;
+    state.repeatMult = epoch ? epoch.mult : info.mult;
     state.repeatCredit = 0;
-    state.repeatRecorded = !!epoch;
+    /* only a same-difficulty epoch already recorded this
+       difficulty's history entry; a switched difficulty
+       records its own at its first newly-paid star */
+    state.repeatRecorded = !!(epoch && epoch.own);
     state.paidBase = epoch ? epoch.paid : 0;
     state.runEarned = 0;
     state.runPaid = 0;
     state.epochClosed = false;
     if(epoch)
       dbgLog("resuming paid epoch " + repeatKey(key, diff)
-        + ": " + epoch.paid + " stars already paid, redoing "
-        + "that progress earns nothing");
+        + ": cap base " + epoch.paid + " stars already paid "
+        + "for this progress, redoing it earns nothing");
     if(info.count > 0)
       dbgLog("repeat practice " + repeatKey(key, diff) + ": finish #"
         + (info.count + 1) + " in 7 days, stars x" + info.mult);
@@ -4854,6 +5050,10 @@
      record and the current subject's weekly star total. */
   function grantStars(n, x, y){
     if(n <= 0) return 0;
+    /* stars only ever pay inside a begun lesson run: a late
+       async callback after going Home (lessonKey cleared,
+       multiplier reset to 1) must not pay uncapped stars */
+    if(!state.lessonKey) return 0;
     /* repeat practice within 7 days: every star this run pays
        out is scaled by the repeat multiplier (x1/2, x1/4, ...),
        fractional stars accumulate and pay whole stars only, so
@@ -4871,6 +5071,16 @@
        re-enter: the same first items pay 0, only progress
        beyond 10 pays). See readPaidEpoch. */
     var capped = !paidEpochExempt(state.lessonKey);
+    if(capped && !state.epochClosed){
+      /* re-read the epoch before paying: a cloud merge may
+         have landed after this run began (another device quit
+         mid-lesson, or this device's history arrived late),
+         and the cap must reflect it, not the stale base */
+      var fresh = epochBaseFor(state.lessonKey, state.repeatDiff);
+      if(fresh && fresh.paid > (state.paidBase || 0)
+          + (state.runPaid || 0))
+        state.paidBase = fresh.paid - (state.runPaid || 0);
+    }
     if(capped){
       state.runEarned = (state.runEarned || 0) + n;
       var allowed = state.runEarned - (state.paidBase || 0)
@@ -7628,6 +7838,15 @@
     if(doneSyncTimer) clearTimeout(doneSyncTimer);
     doneSyncTimer = setTimeout(pushDone, 800); /* debounce bursts */
   }
+  /* quit point: push the paid epoch / history to the cloud now
+     instead of waiting out the debounce, so re-entering on
+     another device (or after a reload) is capped at once */
+  function flushDoneNow(){
+    if(!auth || !doneDirty) return;
+    if(doneSyncTimer){ clearTimeout(doneSyncTimer);
+      doneSyncTimer = null; }
+    pushDone();
+  }
   function pushDone(){
     if(!auth || !doneDirty) return;
     var sentFor = auth.username;
@@ -8210,24 +8429,15 @@
       promptEvent.userChoice.then(paintPwaInstall, paintPwaInstall);
     else paintPwaInstall();
   });
-  /* service worker only on the live GitHub Pages origin; the Muse
-     preview and local copies never try to register sw.js */
+  /* No service worker any more: the old cache-first worker kept
+     serving a stale shell/chunks after new builds were live
+     （数学/语文卡加载、刷星封顶不生效）. The boot guard in <head>
+     unregisters it and clears Cache Storage on every load;
+     chunks cache-bust by CHUNK_VERSION and the shell is probed
+     for updates, so tablets always run the live build. Login,
+     voice and sync already need the network. */
   try{
-    if("serviceWorker" in navigator
-        && window.location.protocol === "https:"
-        && /(^|\.)github\.io$/.test(window.location.hostname)){
-      window.addEventListener("load", function(){
-        /* registration is fire-and-forget: the mic request never
-           waits for the service worker */
-        navigator.serviceWorker.register("sw.js").then(function(reg){
-          if(reg && reg.update) reg.update();
-          dbgLog("service worker registered (mic does not depend on it)");
-        }).catch(function(e){
-          dbgLog("service worker register failed: "
-            + ((e && e.name) || "error") + " (mic unaffected)");
-        });
-      });
-    }
+    if(window.sunnyPurgeCaches) window.sunnyPurgeCaches();
   }catch(e){}
 
 
@@ -10249,7 +10459,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-6";
+  var CHUNK_VERSION = "20261231-7"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -10309,39 +10519,20 @@
     var deps = (CHUNK_DEFS[name].deps || []).slice();
     var attempt = 0;
     function fail(){
-      /* last resort, once per page load: a stale service
-         worker / Cache Storage entry can keep serving an old
-         or broken chunk no matter how the URL is cache-busted
-         (ignoreSearch matching), which left 数学/语文 on the
-         加载失败 panel forever. Drop the SW + caches and try
-         the network once more before giving up. */
-      if(!window.__sunnyChunkPurged
-          && (("serviceWorker" in navigator
-                && navigator.serviceWorker.getRegistrations)
-              || window.caches)){
-        window.__sunnyChunkPurged = true;
+      /* last resort, once per chunk per page load (not once
+         globally: 数学 purging must not leave 语文 without its
+         own heal): a stale service worker / Cache Storage
+         entry can keep serving an old or broken chunk no
+         matter how the URL is cache-busted (ignoreSearch
+         matching), which left 数学/语文 stuck loading. Drop
+         the SW + caches and try the network twice more. */
+      window.__sunnyChunkPurged = window.__sunnyChunkPurged || {};
+      if(!window.__sunnyChunkPurged[name]
+          && window.sunnyPurgeCaches){
+        window.__sunnyChunkPurged[name] = true;
         dbgLog("chunk " + name + " failed; purging SW/caches");
-        var jobs = [];
-        try{
-          if("serviceWorker" in navigator
-              && navigator.serviceWorker.getRegistrations)
-            jobs.push(navigator.serviceWorker.getRegistrations()
-              .then(function(regs){
-                return Promise.all(regs.map(function(r){
-                  return r.unregister();
-                }));
-              }));
-        }catch(e){}
-        try{
-          if(window.caches && caches.keys)
-            jobs.push(caches.keys().then(function(keys){
-              return Promise.all(keys.map(function(k){
-                return caches.delete(k);
-              }));
-            }));
-        }catch(e){}
-        Promise.all(jobs).then(function(){
-          attempt = 1; /* next loadSelf is the cache-busted one */
+        window.sunnyPurgeCaches().then(function(){
+          attempt = 0; /* two fresh network attempts */
           loadSelf();
         }, function(){ failNow(); });
         return;
@@ -10366,7 +10557,7 @@
         settled = true;
         if(s.parentNode) s.parentNode.removeChild(s);
         if(attempt < 2) loadSelf(); else fail();
-      }, 20000);
+      }, name === "english" ? 20000 : 10000);
       s.onload = function(){
         if(settled) return;
         settled = true;
@@ -10440,7 +10631,15 @@
       + 'id="chunkRetryBtn">🔄 再试一次</button></div></section>';
     bindSubjectSwitcher(main);
     var btn = $("chunkRetryBtn");
-    if(btn) btn.addEventListener("click", function(){ ding(); retry(); });
+    if(btn) btn.addEventListener("click", function(){
+      ding();
+      /* retry means heal first: purge SW/caches and allow the
+         chunk its purge-heal again, then reload the column */
+      window.__sunnyChunkPurged = {};
+      if(window.sunnyPurgeCaches)
+        window.sunnyPurgeCaches().then(retry, retry);
+      else retry();
+    });
   }
   var homeRenderSeq = 0;
   function renderSubjectHome(subject){
@@ -11019,6 +11218,7 @@
   }
   function renderHome(){
     parentPageOpen = false;
+    flushDoneNow(); /* quit point: cap syncs now */
     state.repeatMult = 1; state.repeatCount = 0;
     state.repeatCredit = 0; state.lessonKey = "";
     state.repeatDiff = "default"; state.repeatRecorded = false;
@@ -11035,6 +11235,15 @@
     var seq = ++homeRenderSeq;
     var label = CHUNK_DEFS[need[0]].label;
     renderChunkLoading(label);
+    /* watchdog: never sit on 加载中 forever — if the column
+       has not opened in 25s, show the heal-and-retry panel */
+    setTimeout(function(){
+      if(seq !== homeRenderSeq || state.subject !== subject) return;
+      if(chunksReady(need)) return;
+      if(!document.querySelector(".chunk-loading")) return;
+      dbgLog("chunk watchdog: " + subject + " still loading");
+      renderChunkError(label, function(){ renderHome(); });
+    }, 25000);
     loadChunks(need, function(){
       if(seq !== homeRenderSeq || state.subject !== subject) return;
       if(!auth || authExpired) return;
@@ -11053,6 +11262,7 @@
      Home button returns to from anywhere. */
   function renderStartPage(){
     parentPageOpen = false;
+    flushDoneNow(); /* quit point: cap syncs now */
     /* first page: four tiles expanded; the fold bars only appear
        after the child picks a 项目， and no 版本 / 年级 is
        carried over as a default */
@@ -13974,6 +14184,13 @@
   $("sheetSoundBtn").addEventListener("click", function(){
     $("soundBtn").click();
     paintSheet();
+  });
+  $("sheetBuildNote").textContent =
+    "当前版本 Build " + (window.SUNNY_BUILD || "?");
+  $("sheetForceUpdateBtn").addEventListener("click", function(){
+    ding();
+    if(window.sunnyForceUpdate) window.sunnyForceUpdate();
+    else window.location.reload();
   });
   $("sheetDebugBtn").addEventListener("click", function(){
     ding();
