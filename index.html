@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-16";
+  var BUILD = "20261231-17";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -3144,7 +3144,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-16</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-17</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -3504,6 +3504,12 @@
   function maybeRecordRepeatProgress(){
     if(!state.lessonKey || state.repeatRecorded) return;
     if(state.lessonKey.indexOf("books:") === 0) return;
+    /* 英语/数学描红栏目反复描红星星不降低 (sean, 2026-12-31):
+       no repeat history is recorded for those two columns, so
+       re-tracing can never diminish later payouts. 语文描红
+       keeps the usual repeat rules. */
+    if(state.lessonKey === "english:trace"
+        || state.lessonKey === "math:trace") return;
     if(state.lessonStars < 1) return;
     state.repeatRecorded = true;
     state.repeatStamp = recordRepeatHistory(
@@ -3940,7 +3946,11 @@
      (which closes the epoch first) and tracing re-traced
      after a reload is capped like any lesson. */
   function paidEpochExempt(key){
-    return !key;
+    /* 英语/数学描红反复描星星不降低： no paid-progress cap
+       either — quitting and re-entering those two tracing
+       columns re-pays at the same rate, never less */
+    return !key || key === "english:trace"
+      || key === "math:trace";
   }
   function diffRate(diff){
     return diff === "easy" ? 1 / 3 : diff === "hard" ? 2 : 1;
@@ -7084,6 +7094,7 @@
   function clearFlow(){
     if(state.await) state.await.done = true;
     state.await = null; state.pendingNext = null;
+    state.traceSkipFn = null;
     state.suppressRuby = false;
     clearIdle(); stopListening(); releaseMic();
     /* Easy auto-advance timers belong to the screen that set them */
@@ -11277,7 +11288,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-16"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-17"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -12015,12 +12026,15 @@
       + '<line class="trace-gridline" x1="50" y1="5" x2="50" y2="95"/>'
       + '<line class="trace-gridline" x1="5" y1="50" x2="95" y2="50"/>';
   }
-  /* embedded tracing inside an Easy lesson （英语指读单词
-     描红 / 语文生字、拼音描红）: same board, same demo ->
-     trace -> correct flow, but the caller keeps the lesson's
-     stars, progress and phase, and onDone continues it.
-     The child must finish tracing to move on (test-account
-     Skip still works through the caller's phase). */
+  /* embedded tracing at the START of an Easy lesson (sean,
+     2026-12-31: 语文和英语简单模式下开头就要把对应的新单词/
+     生字描红，不要以题目的形式出现）: same board, same
+     demo -> trace -> correct flow, but it is not a question —
+     no 第X题, no question count, no stars of its own; the
+     caller keeps the lesson's stars, progress and phase, and
+     onDone continues into the lesson proper. The child must
+     finish tracing to move on (test-account Skip / long-press
+     skip one glyph at a time via state.traceSkipFn). */
   function renderTraceEmbedded(subject, glyph, opts){
     opts = opts || {};
     opts.embedded = true;
@@ -12031,13 +12045,33 @@
     opts = opts || {};
     var i = 0;
     function next(){
-      if(i >= glyphs.length){ if(onDone) onDone(); return; }
+      if(i >= glyphs.length){
+        state.traceSkipFn = null;
+        if(onDone) onDone();
+        return;
+      }
       var o = {};
       Object.keys(opts).forEach(function(k){ o[k] = opts[k]; });
+      /* per-glyph title/name/sub/hearFn for a sequence of
+         different words/characters (opening tracing) */
+      if(opts.perGlyph){
+        var extra = opts.perGlyph(glyphs[i], i, glyphs.length)
+          || {};
+        Object.keys(extra).forEach(function(k){
+          o[k] = extra[k];
+        });
+      }
       o.nextLabel = i >= glyphs.length - 1
         ? (opts.nextLabel || "继续 ➡") : "继续描 ➡";
       o.onDone = function(){ i++; next(); };
       renderTraceEmbedded(subject, glyphs[i], o);
+      /* set after rendering (renderTrace -> clearFlow clears
+         it): Skip / long-press moves past this one glyph */
+      state.traceSkipFn = function(){
+        state.traceSkipFn = null;
+        cancelSpeech();
+        i++; next();
+      };
     }
     next();
   }
@@ -12064,10 +12098,39 @@
         state.starCreditRaw = 0;
         state.starCreditAwarded = 0;
         state.sectionStarStart = 0;
-        /* tracing follows the same repeat diminishing as a
-           lesson (and never inherits the previous lesson's
-           multiplier): re-tracing after a reload cannot farm */
-        beginRepeatRun(key, "easy");
+        if(subject === "english" || subject === "math"){
+          /* 英语/数学反复描红星星不降低 (sean, 2026-12-31):
+             always the full Easy rate — no 7-day repeat
+             diminishing, no paid-progress cap, however often
+             the same letter/number is traced again */
+          state.lessonSec = 0;
+          state.repeatDiff = "easy";
+          state.repeatCount = 0;
+          state.repeatMult = 1;
+          state.repeatCredit = 0;
+          state.repeatRecorded = true;
+          state.repeatStamp = 0;
+          state.paidBase = 0;
+          state.runEarned = 0;
+          state.runPaid = 0;
+          state.epochClosed = false;
+        }else{
+          /* 语文描红 follows the same repeat diminishing as a
+             lesson (and never inherits the previous lesson's
+             multiplier): re-tracing after a reload cannot farm */
+          beginRepeatRun(key, "easy");
+        }
+      }
+      if(subject === "english" || subject === "math"){
+        /* re-asserted on every entry, not just a new session:
+           a diminished multiplier from another lesson must
+           never leak into 英语/数学描红 */
+        state.repeatDiff = "easy";
+        state.repeatCount = 0;
+        state.repeatMult = 1;
+        state.repeatCredit = 0;
+        state.repeatRecorded = true;
+        state.paidBase = 0;
       }
       state.lessonKey = key;
       state.funStep = 0;
@@ -12408,10 +12471,13 @@
       setBubble("🎉 " + praise,
         name + "，笔顺全对！点“下一个”继续描。");
       speakZh(praise + "！" + name + "写好啦！");
-      /* 1 raw star per glyph first time this session; Easy
-         scaling pays 1 star every 3 glyphs. Re-tracing the
-         same glyph is practice, not farming. */
-      if(first) awardStars(1);
+      /* 1 raw star per finished glyph; Easy scaling pays
+         1 star every 3 glyphs. 英语/数学反复描红星星不降低
+         (sean, 2026-12-31): every tracing pays, repeats of
+         the same glyph included, at the same rate. 语文描红
+         pays first time this session only. */
+      if(first || subject === "english" || subject === "math")
+        awardStars(1);
     }
     function advanceStroke(){
       if(finished || cur >= glyph.strokes.length) return;
@@ -12800,6 +12866,7 @@
   var holdTimer = null;
   function parentAdvance(){
     if(navigator.vibrate) navigator.vibrate(60);
+    if(state.traceSkipFn){ state.traceSkipFn(); return; }
     if(state.await && !state.await.done){ succeedFlow(state.await, {parent:true}); }
     else if(state.pendingNext){
       var f = state.pendingNext; state.pendingNext = null;
