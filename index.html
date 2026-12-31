@@ -44,7 +44,7 @@
    refresh / reopen with no parameters reaches the newest
    build on its own and can never reload-loop. */
 (function(){
-  var BUILD = "20261231-28";
+  var BUILD = "20261231-29";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -1344,6 +1344,7 @@
   .trace-glyph-sub{font-size:20px;font-weight:900;color:#54617f;
     line-height:1.65;margin:0 0 10px;max-width:100%;
     overflow-wrap:break-word;}
+  .trace-count{display:block;font-size:16px;margin-top:2px;}
   .trace-strokes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
     margin:8px 0 12px;}
   .trace-stroke-chip{background:#fff;border:3px solid var(--ink);
@@ -3212,6 +3213,43 @@
       .q-choices:not(.cols-4):has(> .q-choice:nth-child(4):last-child)
       > .q-choice{font-size:clamp(21px,2.9vw,42px);}
   }
+
+  /* 拼音行距 (checklist 2026-12-31 复跑: 首页和数学页多行
+     拼音与上一行汉字贴叠，数学难度说明最明显). Root cause:
+     the earlier line-height fixes were gated on
+     body.subject-chinese, but pinyin is annotated in EVERY
+     column （首页/数学/英语/娱乐的中文都带拼音）, so home
+     and math kept compact line-heights (difficulty desc
+     1.4, grownups 1.5, sheet sub 1.4…) that cannot fit the
+     pinyin+character unit (≈1.6em at large sizes, ≈2em at
+     14–16px where the 10px pinyin floor kicks in), and the
+     pinyin spilled into the line above. These rules are
+     deliberately last and !important: no compact in-lesson
+     rule may squeeze a pinyin unit again. Small text gets
+     2.1, large display text 1.85 (the unit ratio shrinks
+     as the font grows). */
+  .py-ruby{padding-top:.12em;}
+  p:has(.py-ruby),li:has(.py-ruby),
+  .grownups:has(.py-ruby),.sub:has(.py-ruby),.d-desc:has(.py-ruby),.si-sub:has(.py-ruby),.sheet-account:has(.py-ruby),.user-bar:has(.py-ruby),
+  .star-note:has(.py-ruby),.s-week:has(.py-ruby),.how div:has(.py-ruby),.group-sub:has(.py-ruby),.extra-sub:has(.py-ruby),
+  .fb-sub:has(.py-ruby),.e-sub:has(.py-ruby),.row-words:has(.py-ruby),.book-card-sub:has(.py-ruby),.redeem-sub:has(.py-ruby),
+  .redeem-line:has(.py-ruby),.balance-rec:has(.py-ruby),.game-rules:has(.py-ruby),.relax-note:has(.py-ruby),.r-sub:has(.py-ruby),
+  .login-sub:has(.py-ruby),.login-hint:has(.py-ruby),.login-note:has(.py-ruby),.mic-status:has(.py-ruby),.mic-guide:has(.py-ruby),
+  .mic-privacy:has(.py-ruby),.manual-body:has(.py-ruby),.q-sub:has(.py-ruby),.q-steps:has(.py-ruby),.feedback:has(.py-ruby),
+  .heard-text:has(.py-ruby),.word-chip:has(.py-ruby),.stage-tag:has(.py-ruby),.q-count:has(.py-ruby),.diff-badge:has(.py-ruby),
+  .trace-glyph-sub:has(.py-ruby),.trace-stroke-chip:has(.py-ruby),.mistake-row .m-meta:has(.py-ruby),
+  .sheet-version:has(.py-ruby),.parent-note:has(.py-ruby),.badge-legend:has(.py-ruby){
+    line-height:2.1 !important;}
+  h1:has(.py-ruby),h2:has(.py-ruby),h3:has(.py-ruby),
+  .bubble h1:has(.py-ruby),.group-name:has(.py-ruby),.fb-name:has(.py-ruby),.e-name:has(.py-ruby),.row-title:has(.py-ruby),
+  .d-name:has(.py-ruby),.s-name:has(.py-ruby),.si-main:has(.py-ruby),.panel h2:has(.py-ruby),.teach-title:has(.py-ruby),
+  .q-text:has(.py-ruby),.q-choice:has(.py-ruby),.choice-btn:has(.py-ruby),
+  .btn:has(.py-ruby),.big-btn:has(.py-ruby),
+  .ghost-btn:has(.py-ruby),
+  .subject-btn .s-name:has(.py-ruby),.trace-glyph-name:has(.py-ruby),.game-status:has(.py-ruby),
+  .teach-text:has(.py-ruby),.listen-bar:has(.py-ruby),.q-explain-title:has(.py-ruby),.q-explain-answer:has(.py-ruby){
+    line-height:1.85 !important;}
+  .bubble p:has(.py-ruby){line-height:2 !important;}
 </style>
 </head>
 <body class="at-home">
@@ -3298,7 +3336,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-28</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-29</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -3310,7 +3348,7 @@
         download="Sunny完全使用说明.pdf" target="_blank" rel="noopener">
         <span class="si-ico" aria-hidden="true">📖</span>
         <span class="si-main">完全使用说明 PDF（新生成）
-          <span class="si-sub">全部功能、check list 清单（棋类人机对战、游戏记录保存、无参数旧版、象棋AI违规、棋盘裁切、拼音重叠、模式高亮、例句截断等历史问题全表与修复说明）；每次check list后重新生成，PDF打不开时自动打开站内版说明，永不404</span></span>
+          <span class="si-sub">全部功能、check list 清单（棋类人机对战、游戏记录保存、无参数旧版、象棋AI违规、棋盘裁切、拼音重叠/行距、模式高亮、例句截断、围棋白子等历史问题全表与修复说明）；每次check list后重新生成，PDF打不开时自动打开站内版说明，永不404</span></span>
         <span class="si-go" aria-hidden="true">›</span></a>
       <button type="button" class="sheet-item" id="sheetPasswordBtn">
         <span class="si-ico" aria-hidden="true">🔐</span>
@@ -11926,7 +11964,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-28"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-29"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -12878,9 +12916,14 @@
       + '<div class="trace-side">'
       + '<div class="trace-glyph-name">'
       + subjectRuby(subject, esc(glyph.g)) + "</div>"
+      /* 例句截断复跑： the stroke count goes on its own line,
+         never glued to the example sentence ("Hello, new ·
+         共5笔" read as one truncated line) */
       + '<p class="trace-glyph-sub">'
-      + subjectRuby(subject, esc(opts.sub || glyph.sub || "")
-          + " · 共 " + glyph.strokes.length + " 笔") + "</p>"
+      + subjectRuby(subject, esc(opts.sub || glyph.sub || ""))
+      + '<span class="trace-count">'
+      + subjectRuby(subject, "共 " + glyph.strokes.length + " 笔")
+      + "</span></p>"
       + '<div class="trace-strokes">' + strokeChips + "</div>"
       + '<div class="feedback" id="traceFeedback" aria-live="polite"></div>'
       + '<div class="choice-grid" style="grid-template-columns:1fr 1fr">'
@@ -16603,7 +16646,7 @@
      manual below instead of a GitHub Pages 404. The in-page
      manual carries the same check list additions. */
   var MANUAL_CHECKLIST_ADDITIONS = [
-    "说明书 PDF：点 ☰ 说明书必须打开新版 PDF 或站内版说明，绝不能 404；直接打开/分享 assets/sunny-manual.pdf 直链也必须返回 200 打开 PDF（只验菜单点开不算，站内兜底会掩盖文件没发布）；发布时 assets 下 PDF 与 chunk-*.js 必须一并发布，发布后逐个核对稳定名 sunny-manual.pdf 与各时间戳旧名直链，内容一致且为新版。",
+    "说明书 PDF：点 ☰ 说明书必须打开新版 PDF 或站内版说明，绝不能 404；直接打开/分享 assets/sunny-manual.pdf 直链也必须返回 200 打开 PDF（只验菜单点开不算，站内兜底会掩盖文件没发布）；发布时 assets 下全部文件（PDF、chunk-*.js、拼图图片、图标）必须一并发布——2026-12-31 复跑直链仍 404 的根因就是发布只拷了 chunk-*.js、漏了 PDF；发布后逐个核对稳定名 sunny-manual.pdf 与各时间戳旧名直链返回 200，内容一致且为新版，只看构建目录里有文件不算。",
     "缓存旧版：普通刷新/重开必须自动到最新版本号，不许停留在旧版等手动强制更新；旧 service worker 控制页面时自动清缓存重载。",
     "英语描红：移动端宽度下描 hello 等单词，点检查后画板、反馈和继续入口必须都在，不能消失卡住；同一笔纠正两次后放行进下一笔，不无限卡住。",
     "数学讲解：讲解步骤不许在小互动答题前自动跳步；移动端苹果图不被卡片顶部裁切，下一步按钮首屏可见。",
@@ -16613,9 +16656,10 @@
     "无参数旧版：用不带任何参数的原始链接打开/普通刷新/重开 App，必须自动到最新版本号（☰ 里核对），不许停在旧版、更不许要手动加 ?sunnyv= 参数或点强制更新才更新；旧 service worker 控制页面、缓存里是旧壳时也要自动清缓存重载到新版，且不能无限重载循环。",
     "象棋AI违规：中国象棋人机对战里 Sunny（黑棋）每一步都必须是合法棋——车/炮（炮吃子隔一子）/马（别马腿）/象（塞象眼、不过河）/士/将（不出九宫、将帅不照面）/卒（过河前只向前）全按规则，不能吃掉红帅、不能走出让自己被将军的棋、不能连走两步或替红棋走；恢复上次记录、悔棋（包括 Sunny 思考时悔棋）、切换人机/双人、重新开始之后 AI 也不能违规或卡住不走，损坏/不合法的旧记录要自动开新局而不是接着下出非法局面。开局第一步重点看：Sunny 不许一上来就炮打底线马换子（隔红炮一子虽合法，但看起来像炮跳过整条线违规），应走炮二平五等正常开局；炮任何时候吃子，状态栏要说明炮吃子隔一子。",
     "棋盘裁切：中国象棋、五子棋、围棋棋盘在手机/平板竖屏和横屏下必须完整显示在面板内，左右边缘和最下排棋子不被裁切、不横向溢出，点棋盘边缘格子位置准确；涂色画板同理不裁切。",
-    "拼音重叠：语文及各栏目汉字上的拼音不能和左右相邻汉字的拼音重叠（zhuāng/chuáng 这类长拼音、小字号标题/选项/课程列表里重点看），也不能和上一行文字重叠；绘本跟读高亮、题目选项、连线题按钮里的拼音同样不重叠、不把行高撑乱。复跑重点位置：☰ 更多菜单、教材目录折叠条（版本/年级条的标题与副标题）、Grapeseed/RAZ 副标题、气泡标题与正文——小字号副标题行高必须装得下拼音+汉字整单元，不许被裁切或压到上一行。",
+    "拼音重叠：语文及各栏目汉字上的拼音不能和左右相邻汉字的拼音重叠（zhuāng/chuáng 这类长拼音、小字号标题/选项/课程列表里重点看），也不能和上一行文字重叠；绘本跟读高亮、题目选项、连线题按钮里的拼音同样不重叠、不把行高撑乱。复跑重点位置：☰ 更多菜单、教材目录折叠条（版本/年级条的标题与副标题）、Grapeseed/RAZ 副标题、气泡标题与正文——小字号副标题行高必须装得下拼音+汉字整单元，不许被裁切或压到上一行。拼音行距（2026-12-31 复跑：首页和数学页多行拼音与上一行汉字贴叠，数学难度说明最明显）：拼音在所有栏目都标注，行高规则不许只对语文栏目生效；首页（气泡、家长说明、星星条）、数学页（难度说明、课程列表、讲解/题目/反馈）与语文页同等检查，多行小字（14–16px）行距必须装得下拼音+汉字整单元、拼音不贴上一行。",
     "模式高亮：棋类点「双人对战」后高亮和 aria-pressed 必须立刻切到双人，点回「人机对战」立刻切回；五子棋、围棋、中国象棋（画布棋盘）重点看，黑白棋、井字棋、飞行棋同样核对；切换模式、重新开始、恢复上次记录后高亮都必须和实际模式一致，规则文字也要跟着变。",
-    "例句截断：英语描红页和 Easy 短语步的短语/例句必须完整，不能跨句截取半句（如 hello 不能显示 Hello, Sunny! Nice，必须是 Hello, Sunny!）；短语不跨 . ! ? 句子边界、不以 the/is/nice 这类词半截结尾，描红页副标题长例句要完整换行显示，不许截断或溢出。"
+    "例句截断：英语描红页和 Easy 短语步的短语/例句必须完整，不能跨句截取半句（如 hello 不能显示 Hello, Sunny! Nice，必须是 Hello, Sunny!）；短语不跨 . ! ? 句子边界、不以 the/is/nice 这类词半截结尾，描红页副标题长例句要完整换行显示，不许截断或溢出。短句整句显示（2026-12-31 复跑：沪教版一年级上 Unit 2 hello 例句 Hello, new friend! 只有3个词，被截成 Hello, new 还和共5笔粘连）：4个词以内的例句整句显示不截取；短语不许以形容词半截结尾（new/nice 后面等名词的不算完整短语）、不许以逗号结尾；多词词组（thank you）不许显示 the thank you 这类错短语；描红页笔画数（共X笔）单独一行，不与例句粘连。重点复查：一年级上 Unit 2 hello 描红页和 Easy 短语步必须是 Hello, new friend!。",
+    "围棋白子：围棋（9路）白子必须是实心白色棋子、深色描边清楚，在浅色棋盘上一眼能认出是白子；最后一手标记只能是棋子中心的小圆点，不许用大粉色空心圈盖住白子、让白子看起来像粉色空心圈（2026-12-31 复跑发现）；黑子、白子、最后一手在人机/双人、恢复记录后都同样清楚，五子棋最后一手小圆点同理核对。"
   ];
   function renderManualPage(note){
     clearFlow(); cancelSpeech(); relaxCleanup();
