@@ -397,6 +397,78 @@
           items[pos] = mk;
       });
     }
+    /* 简单模式描红 (sean, 2026-12-31): 语文简单模式增加
+       生字描红，汉语拼音增加发音和描红。Up to four trace
+       items replace evenly spaced choice items (same item
+       count, same stars): pinyin lessons trace the pinyin
+       they teach (with pronunciation), other lessons trace
+       生字 from the lesson — only characters whose stroke
+       order is verified in TRACE_SETS are ever traced,
+       never invented. Default/Hard get no tracing. */
+    if(subject === "chinese" && diff === "easy"
+        && typeof traceHasChar === "function"){
+      var pinyinLesson = /py-|initials|finals|whole|tones|blend|pinyin/
+        .test(L.id || "")
+        || /拼音|声母|韵母|声调|拼读/.test(L.title || "");
+      var cand = [], candSeen = {};
+      function addCand(type, value){
+        var k = type + ":" + value;
+        if(candSeen[k] || cand.length >= 4) return;
+        candSeen[k] = 1;
+        cand.push({type:type, value:value});
+      }
+      items.forEach(function(item){
+        if(cand.length >= 4 || !item) return;
+        [item.answer, item.bigText].forEach(function(v){
+          if(typeof v !== "string") return;
+          v = v.trim();
+          if(pinyinLesson){
+            if(tracePinyinKnown(v)) addCand("pinyin", v);
+            else if(/^[a-züāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]+$/.test(v)
+                && /[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]/.test(v))
+              addCand("syllable", v);
+          }else if(v.length === 1 && traceHasChar(v)){
+            addCand("char", v);
+          }
+        });
+      });
+      if(!pinyinLesson && !cand.length){
+        /* text/poem lessons: trace a verified 生字 that
+           actually appears in the lesson's own items */
+        items.forEach(function(item){
+          if(cand.length >= 4 || !item) return;
+          var text = String(item.text || "")
+            + String(item.bigText || "");
+          for(var ci = 0; ci < text.length; ci++){
+            if(traceHasChar(text.charAt(ci))){
+              addCand("char", text.charAt(ci));
+              break;
+            }
+          }
+        });
+      }
+      if(cand.length && items.length > cand.length + 4){
+        var tStep = Math.floor(items.length / (cand.length + 1));
+        cand.forEach(function(c, i){
+          var pos = Math.min(items.length - 1, tStep * (i + 1));
+          var tries = 0;
+          while(pos < items.length - 1
+              && items[pos].kind !== "choice"
+              && items[pos].kind !== undefined
+              && tries++ < items.length) pos++;
+          if(items[pos].kind === "choice"
+              || items[pos].kind === undefined)
+            items[pos] = {kind:"trace",
+              text:(c.type === "char" ? "生字描红：" : "拼音描红：")
+                + c.value,
+              speak:c.type === "char"
+                ? "生字描红，先看Sunny写，再跟着描！"
+                : "拼音描红，先听发音，再跟着描！",
+              traceType:c.type, traceValue:c.value,
+              answer:c.value};
+        });
+      }
+    }
     return items;
   };
 
@@ -922,10 +994,50 @@
     state.unitsDone = s.idx;
     state.unitsTotal = s.items.length;
     setPhase("zh");
-    if(item.kind === "read") renderZhReadItem(item);
+    if(item.kind === "trace") renderZhTraceItem(item);
+    else if(item.kind === "read") renderZhReadItem(item);
     else if(item.kind === "speak") renderZhSpeakItem(item);
     else if(item.kind === "match") renderZhMatchItem(item);
     else renderZhChoiceItem(item);
+  };
+
+  /* 简单模式描红题：生字按核对过的笔顺描，拼音先听发音
+     再描。Sunny先写一遍，孩子跟着描，写错纠正一遍，
+     描完才得星、才下一题。 */
+  renderZhTraceItem = function renderZhTraceItem(item){
+    var s = zhSession;
+    var isChar = item.traceType === "char";
+    var glyph = isChar ? traceCharGlyph(item.traceValue)
+      : item.traceType === "syllable"
+        ? tracePinyinSyllableGlyph(item.traceValue)
+        : tracePinyinGlyph(item.traceValue);
+    if(!glyph){ nextZhItem(); return; }
+    setBubble(isChar ? "生字描红" : "拼音描红",
+      isChar ? "先看Sunny写一遍，再跟着描红！✍️"
+        : "先听拼音的发音，再跟着描红！🔊✍️");
+    renderTraceEmbedded("chinese", glyph, {
+      title:isChar ? "生字描红" : "拼音描红",
+      name:glyph.say || item.traceValue,
+      sub:glyph.sub || "",
+      phase:"zh",
+      quietFinish:true,
+      nextLabel:"继续 ➡",
+      hearFn:function(){
+        speakZh((glyph.say || item.traceValue)
+          + "。一共" + glyph.strokes.length + "笔："
+          + glyph.strokes.map(function(st){
+              return st[0];
+            }).join("、"));
+      },
+      onDone:function(){
+        if(s.answered) return;
+        s.answered = true;
+        state.streak++;
+        zhPraiseAdvance(pickZhPraise(),
+          (isChar ? "生字" : "拼音") + item.traceValue
+            + "描得真好，笔顺全对！");
+      }
+    });
   };
 
   nextZhItem = function nextZhItem(){
