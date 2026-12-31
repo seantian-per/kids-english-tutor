@@ -29,7 +29,7 @@
             + " 星星 " + d.stars.replace("⭐ ", "")
             + (lessonKey
                 ? (st[d.id] ? "，已完成" : "，未完成") : "") + '">'
-            + '<span class="d-check" aria-hidden="true">✓</span>'
+            + '<span class="d-check" aria-hidden="true">选</span>'
             + '<span class="d-ico" aria-hidden="true">' + d.ico + "</span>"
             + '<span class="d-main"><span class="d-name">'
             + maybeRuby(d.zh)
