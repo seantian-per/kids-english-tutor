@@ -3626,7 +3626,17 @@
 
   /* 棋类对战模式 (sean, 2026-12-31): 每种棋都有人机对战
      （孩子先手，Sunny 自动走棋）和双人对战（同一台设备
-     轮流下）两种模式，切换即重开一局。默认人机。 */
+     轮流下）两种模式。默认人机。
+     切换模式清盘 (checklist 2026-12-31 复跑): switching
+     used to setup() a fresh board and autosave overwrote
+     the single save slot, so an in-progress AI game was
+     silently lost (and the list still said 有上次记录).
+     Modes now keep separate slots: switching snapshots the
+     current board into slots[currentMode] (persisted inside
+     the game's save state as state.slots), restores the
+     other mode's slot if it has one, and clicking the
+     already-selected mode does nothing instead of clearing
+     the board. 重置记录 still clears both modes. */
   function boardModeHTML(mode){
     return '<div class="board-mode-row" role="group"'
       + ' aria-label="对战模式">'
@@ -3664,6 +3674,29 @@
         });
       });
   }
+  function boardModeSlots(saved){
+    return (saved && saved.slots
+      && typeof saved.slots === "object") ? saved.slots : {};
+  }
+  /* apply(newMode, slotOrNull) sets mode/pending and setup()s */
+  function switchBoardMode(box, curMode, slots, m, apply){
+    if(m === curMode) return; /* 已选中: 不清盘 */
+    try{
+      var snap = box.__sunnySave ? box.__sunnySave() : null;
+      if(snap){
+        snap = JSON.parse(JSON.stringify(snap));
+        delete snap.slots; /* slots live on the outer state */
+        slots[curMode] = snap;
+      }
+    }catch(e){}
+    var slot = slots[m] || null;
+    apply(m, slot);
+    paintGameSaveStatus(slot
+      ? "▶ 已切到" + (m === "ai" ? "人机" : "双人")
+        + "对战，恢复上次局面；另一模式的棋盘已保存"
+      : "💾 已切到" + (m === "ai" ? "人机" : "双人")
+        + "对战开新局；另一模式的棋盘已保存，切回来接着下");
+  }
 
   /* 井字棋： tic-tac-toe, 人机 (Sunny minimax) or two players */
   initTicTacToeGame = function initTicTacToeGame(box, saved){
@@ -3671,6 +3704,7 @@
     var aiTimer = null;
     var wins = {"❌":0, "⭕":0, draw:0};
     var pending = saved || null;
+    var modeSlots = boardModeSlots(saved);
     if(pending){
       if(pending.mode === "duo") mode = "duo";
       if(pending.starter) starter = pending.starter;
@@ -3755,7 +3789,12 @@
             : "两个人轮流下，先连成一条线的人获胜。")
         + "</p>";
       bindBoardMode(box, function(m){
-        mode = m; starter = "❌"; setup();
+        switchBoardMode(box, mode, modeSlots, m,
+          function(nm, slot){
+            mode = nm;
+            starter = (slot && slot.starter) || "❌";
+            pending = slot; setup();
+          });
       });
       Array.prototype.forEach.call(
         box.querySelectorAll("[data-ttt]"), function(btn){
@@ -3790,7 +3829,7 @@
     }
     box.__sunnySave = function(){
       return {board:board, turn:turn, over:over,
-        starter:starter, mode:mode, wins:wins};
+        starter:starter, mode:mode, wins:wins, slots:modeSlots};
     };
     function paint(msg){
       var el = $("tttStatus");
@@ -3848,6 +3887,7 @@
     var mode = (saved && saved.mode === "duo") ? "duo" : "ai";
     var aiTimer = null;
     var pending = saved || null;
+    var modeSlots = boardModeSlots(saved);
     box.innerHTML = boardModeHTML(mode)
       + '<p class="game-status" id="gomokuStatus"></p>'
       + '<canvas id="gomokuCanvas" class="board-canvas"'
@@ -3892,9 +3932,12 @@
     }
     box.__sunnySave = function(){
       return {board:board, turn:turn, history:history,
-        over:over, last:last, mode:mode};
+        over:over, last:last, mode:mode, slots:modeSlots};
     };
-    bindBoardMode(box, function(m){ mode = m; setup(); });
+    bindBoardMode(box, function(m){
+      switchBoardMode(box, mode, modeSlots, m,
+        function(nm, slot){ mode = nm; pending = slot; setup(); });
+    });
     function paint(msg){
       var el = $("gomokuStatus");
       if(!el) return;
@@ -4104,6 +4147,7 @@
     var mode = (saved && saved.mode === "duo") ? "duo" : "ai";
     var aiTimer = null;
     var pending = saved || null;
+    var modeSlots = boardModeSlots(saved);
     var DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
     function flipsFor(i, v, b){
       if(b[i]) return [];
@@ -4159,7 +4203,7 @@
     }
     box.__sunnySave = function(){
       return {board:board, turn:turn, over:over,
-        history:history, mode:mode};
+        history:history, mode:mode, slots:modeSlots};
     };
     function render(msg){
       var c = counts();
@@ -4193,7 +4237,10 @@
             : "两个人轮流下：⚫ 黑棋先下。")
         + "落子要夹住对方的棋子，被夹住的棋子会翻成你的颜色。"
         + "没地方下就跳过一轮；下满后棋子多的人获胜。</p>";
-      bindBoardMode(box, function(m){ mode = m; setup(); });
+      bindBoardMode(box, function(m){
+      switchBoardMode(box, mode, modeSlots, m,
+        function(nm, slot){ mode = nm; pending = slot; setup(); });
+    });
       Array.prototype.forEach.call(
         box.querySelectorAll("[data-reversi]"), function(btn){
           btn.addEventListener("click", function(){
@@ -4294,6 +4341,7 @@
     var mode = (saved && saved.mode === "duo") ? "duo" : "ai";
     var aiTimer = null;
     var pending = saved || null;
+    var modeSlots = boardModeSlots(saved);
     box.innerHTML = boardModeHTML(mode)
       + '<p class="game-status" id="goStatus"></p>'
       + '<canvas id="goCanvas" class="board-canvas"'
@@ -4380,13 +4428,16 @@
     box.__sunnySave = function(){
       return {board:board, turn:turn, over:over,
         positions:positions, passes:passes, last:last,
-        captured:captured, mode:mode,
+        captured:captured, mode:mode, slots:modeSlots,
         history:history.map(function(h){
           return {board:h.board, turn:h.turn, passes:h.passes,
             last:h.last, captured:h.captured};
         })};
     };
-    bindBoardMode(box, function(m){ mode = m; setup(); });
+    bindBoardMode(box, function(m){
+      switchBoardMode(box, mode, modeSlots, m,
+        function(nm, slot){ mode = nm; pending = slot; setup(); });
+    });
     function paint(msg){
       var el = $("goStatus");
       if(!el) return;
@@ -4678,6 +4729,7 @@
     var mode = (saved && saved.mode === "duo") ? "duo" : "ai";
     var aiTimer = null;
     var pending = saved || null;
+    var modeSlots = boardModeSlots(saved);
     var CHARS = {
       r:{R:"俥", N:"傌", B:"相", A:"仕", K:"帥", C:"炮", P:"兵"},
       b:{R:"車", N:"馬", B:"象", A:"士", K:"將", C:"炮", P:"卒"}};
@@ -4927,9 +4979,12 @@
     box.__sunnySave = function(){
       return {pieces:pieces, turn:turn, over:over,
         history:history, lastFrom:lastFrom, lastTo:lastTo,
-        mode:mode};
+        mode:mode, slots:modeSlots};
     };
-    bindBoardMode(box, function(m){ mode = m; setup(); });
+    bindBoardMode(box, function(m){
+      switchBoardMode(box, mode, modeSlots, m,
+        function(nm, slot){ mode = nm; pending = slot; setup(); });
+    });
     function paint(msg){
       var el = $("xqStatus");
       if(!el) return;
@@ -5277,6 +5332,7 @@
     var mode = (saved && saved.mode === "duo") ? "duo" : "ai";
     var aiTimer = null;
     var pending = saved || null;
+    var modeSlots = boardModeSlots(saved);
     var DICE_FACE = ["", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
     function setup(){
       if(aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
@@ -5299,7 +5355,7 @@
     }
     box.__sunnySave = function(){
       return {pos:pos, turn:turn, over:over, dice:dice,
-        mode:mode};
+        mode:mode, slots:modeSlots};
     };
     function maybeAi(){
       if(mode !== "ai" || over || turn !== 1) return;
@@ -5356,7 +5412,10 @@
         + "落到对方飞机上，对方要回到起点；"
         + "掷到 6 可以再掷一次；正好到达 🏁 第 30 格获胜，"
         + "走过头要往回退。</p>";
-      bindBoardMode(box, function(m){ mode = m; setup(); });
+      bindBoardMode(box, function(m){
+      switchBoardMode(box, mode, modeSlots, m,
+        function(nm, slot){ mode = nm; pending = slot; setup(); });
+    });
       $("flightRoll").addEventListener("click", function(){
         roll(false);
       });
