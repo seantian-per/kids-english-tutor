@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-7";
+  var BUILD = "20261231-8";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -2567,6 +2567,10 @@
     flex-wrap:wrap;}
   .sheet-note{font-weight:800;color:#54617f;font-size:14px;
     line-height:1.55;margin:8px 2px 0;}
+  .sheet-version{display:inline-flex;align-items:center;gap:6px;
+    font-weight:900;color:#25304d;font-size:15px;line-height:1.4;
+    background:#eef3fb;border:3px solid var(--ink);border-radius:999px;
+    padding:5px 14px;margin:2px 0 10px;}
   @media (max-width:760px){
     .subject-switch{gap:10px;}
     .subject-btn{padding:14px 4px 11px;border-radius:24px;}
@@ -3055,6 +3059,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-8</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -3120,7 +3125,6 @@
           <span class="si-sub">清缓存并重新加载；数学/语文卡加载时点这里</span></span>
         <span class="si-go" aria-hidden="true">›</span></button>
     </div>
-    <p class="sheet-note" id="sheetBuildNote"></p>
   </section>
 </div>
 
@@ -3377,14 +3381,25 @@
         ? v : {};
     }catch(e){ return {}; }
   }
-  /* one timestamped history entry for a lesson run, pushed to
-     the cloud with the done record (debounced) */
-  function recordRepeatHistory(key, diff){
+  /* One timestamped history entry for a lesson run, pushed to
+     the cloud with the done record (debounced). A run that has
+     only earned its first star is PARTIAL: it is recorded under
+     "<key>@<diff>#partial", never under the plain finish key
+     "<key>@<diff>", so answering a few questions and quitting
+     cannot mark the lesson 已学完 (the finish key is what the
+     done badges and the parent finish statistics read). The
+     partial entry still counts for the 7-day repeat diminishing
+     (see repeatInfo), and finishing the run later writes the
+     finish entry with the SAME timestamp, so the run counts
+     once, not twice. Returns the timestamp written. */
+  function recordRepeatHistory(key, diff, partial, stamp){
     var hist = readHistory();
-    var hkey = repeatKey(key, diff);
-    (hist[hkey] = hist[hkey] || []).push(Date.now());
+    var hkey = repeatKey(key, diff) + (partial ? "#partial" : "");
+    var ts = stamp || Date.now();
+    (hist[hkey] = hist[hkey] || []).push(ts);
     writeHistoryCache(cleanHistory(hist));
     saveDone();
+    return ts;
   }
   /* Quit-before-finish guard: stars are paid per item during
      a lesson, but the repeat history used to be written only at
@@ -3394,8 +3409,10 @@
      7-day diminishing never engaged. Now the FIRST star a run
      pays out records the run for diminishing purposes, so
      quitting mid-lesson and re-entering pays the diminished
-     rate, never full stars again; finishing afterwards does
-     not add a second entry (see markLessonDone). A run that
+     rate, never full stars again; the entry is a #partial one,
+     so it never marks the lesson done, and finishing afterwards
+     promotes it to a finish entry with the same timestamp
+     (see markLessonDone). A run that
      earned no stars (only listened to the teach slides)
      records nothing. Picture books pay only at the finish,
      so they need no guard. */
@@ -3404,7 +3421,8 @@
     if(state.lessonKey.indexOf("books:") === 0) return;
     if(state.lessonStars < 1) return;
     state.repeatRecorded = true;
-    recordRepeatHistory(state.lessonKey, state.repeatDiff);
+    state.repeatStamp = recordRepeatHistory(
+      state.lessonKey, state.repeatDiff, true);
     dbgLog("repeat history recorded mid-lesson for "
       + state.lessonKey + " (" + state.lessonStars
       + " stars earned this run)");
@@ -3440,7 +3458,14 @@
         closePaidEpochs(key); /* every difficulty, not just this one */
       }
       if(state.lessonKey === key && state.repeatRecorded){
-        saveDone(); /* debounced cloud push; caches already saved */
+        /* the run was recorded as #partial at its first star;
+           now that it really finished, write the finish entry
+           with that same timestamp (repeatInfo dedupes the pair,
+           so the run still counts once for diminishing) */
+        if(state.repeatStamp)
+          recordRepeatHistory(key, lessonDiff(), false,
+            state.repeatStamp);
+        else saveDone(); /* debounced cloud push; caches saved */
         return;
       }
       recordRepeatHistory(key, lessonDiff());
@@ -3493,6 +3518,74 @@
         window.localStorage.setItem(doneKeyFor(currentUser()),
           JSON.stringify(done));
       return gained;
+    }catch(e){ return false; }
+  }
+  /* One-time repair for lessons marked 已学完 by the old
+     quit-before-finish guard, which wrote the FINISH history
+     key at a run's first star: answering a few questions and
+     quitting painted the lesson done, and backfillDoneFromHistory
+     then copied that into the durable done record (and the
+     cloud union kept it). A false mark is recognised only when
+     the evidence is unambiguous: the done record's timestamp is
+     exactly the history stamp backfill would have copied (or a
+     #partial entry already carries that stamp, from an earlier
+     repair on another device), the paid epoch is still open
+     (stars paid, never finished), and no finish closed an epoch
+     at or after that stamp. The stamps move to the #partial key
+     (repeat diminishing unchanged, deduped by timestamp) and
+     the copied done entries are removed; a real finish at any
+     difficulty — epoch closed — is never touched. Runs on the
+     local cache at startup and after every cloud merge, because
+     the cloud union re-adds the old ids until every device has
+     the #partial entry; finishing the lesson for real closes
+     the epoch and the badge legitimately returns. */
+  function prunePartialDoneMarks(){
+    try{
+      var done = readDone(), hist = readHistory(), cand = [];
+      Object.keys(hist).forEach(function(k){
+        var m = /^(.*)@(easy|default|hard)$/.exec(k);
+        if(!m || !hist[k].length) return;
+        var base = m[1];
+        if(base.indexOf("books:") === 0) return; /* finish-only */
+        var stamp0 = hist[k][0];
+        var knownPartial = (hist[k + "#partial"] || [])
+          .indexOf(stamp0) >= 0;
+        if(!knownPartial && done[k] !== stamp0
+            && done[base] !== stamp0) return;
+        var open = false, closed = false;
+        DIFF_ORDER.forEach(function(d){
+          var e = latestPaidEpoch(base, d);
+          if(!e || e.ts < stamp0) return;
+          if(e.paid > 0) open = true; else closed = true;
+        });
+        if(open && !closed)
+          cand.push({k:k, base:base, stamps:hist[k].slice()});
+      });
+      if(!cand.length) return false;
+      cand.forEach(function(c){
+        var pk = c.k + "#partial";
+        var merged = (hist[pk] || []).concat(c.stamps);
+        hist[pk] = merged.filter(function(t, i){
+          return merged.indexOf(t) === i;
+        }).sort(function(a, b){ return a - b; });
+        delete hist[c.k];
+        delete done[c.k];
+      });
+      cand.forEach(function(c){
+        if(!done[c.base]) return;
+        var remains = DIFF_ORDER.some(function(d){
+          var dk = c.base + "@" + d;
+          return done[dk] || (hist[dk] && hist[dk].length);
+        });
+        if(!remains) delete done[c.base];
+      });
+      window.localStorage.setItem(doneKeyFor(currentUser()),
+        JSON.stringify(done));
+      writeHistoryCache(cleanHistory(hist));
+      dbgLog("pruned " + cand.length
+        + " partial-run done mark(s): "
+        + cand.map(function(c){ return c.k; }).join(", "));
+      return true;
     }catch(e){ return false; }
   }
   function lessonDone(key, doneMap, histMap){
@@ -3635,8 +3728,12 @@
     };
     var rank = DIFF_ORDER.indexOf(
       validDiff(diff) ? diff : "default");
-    for(var i = rank; i < DIFF_ORDER.length; i++)
+    for(var i = rank; i < DIFF_ORDER.length; i++){
       collect(hist[repeatKey(key, DIFF_ORDER[i])]);
+      /* a quit-mid-lesson run counts as a repeat too, even
+         though it never marked the lesson done */
+      collect(hist[repeatKey(key, DIFF_ORDER[i]) + "#partial"]);
+    }
     if(rank <= 1) collect(hist[key]); /* legacy = Default */
     return {count: list.length, mult: Math.pow(0.5, list.length)};
   }
@@ -3672,7 +3769,7 @@
     return '<p class="sub"><span class="repeat-note">🔁 '
       + maybeRuby("重复练习") + "（"
       + dm.name + " " + maybeRuby(dm.zh) + "）"
-      + maybeRuby("：7天内同等或更高难度已完成")
+      + maybeRuby("：7天内同等或更高难度已做过")
       + info.count + maybeRuby("次，星星")
       + maybeRuby(repeatFracName(info.mult)) + "（"
       + repeatLabel(info.mult) + "）· Repeat practice (" + dm.name
@@ -3703,7 +3800,7 @@
     return '<p class="sub"><span class="repeat-note">🔁 '
       + maybeRuby("重复练习") + "（"
       + dm.name + " " + maybeRuby(dm.zh)
-      + maybeRuby("，7天内同等或更高难度已完成")
+      + maybeRuby("，7天内同等或更高难度已做过")
       + state.repeatCount + maybeRuby("次）：星星")
       + maybeRuby(repeatFracName(state.repeatMult)) + "（"
       + repeatLabel(state.repeatMult)
@@ -3864,6 +3961,17 @@
        difficulty's history entry; a switched difficulty
        records its own at its first newly-paid star */
     state.repeatRecorded = !!(epoch && epoch.own);
+    /* resuming an open epoch: the run's #partial stamp (or, from
+       before the #partial split, its finish-key stamp) is kept
+       so finishing promotes that same stamp, counting once */
+    state.repeatStamp = 0;
+    if(epoch && epoch.own){
+      var hist0 = readHistory();
+      var stamps0 = (hist0[repeatKey(key, diff)] || [])
+        .concat(hist0[repeatKey(key, diff) + "#partial"] || []);
+      if(stamps0.length)
+        state.repeatStamp = Math.max.apply(null, stamps0);
+    }
     state.paidBase = epoch ? epoch.paid : 0;
     state.runEarned = 0;
     state.runPaid = 0;
@@ -3957,7 +4065,7 @@
        start, fractional diminished stars accumulate in credit */
     lessonKey:"", repeatDiff:"default",
     repeatCount:0, repeatMult:1, repeatCredit:0,
-    repeatRecorded:false,
+    repeatRecorded:false, repeatStamp:0,
     /* paid-progress cap (quit-and-re-enter guard): stars
        already paid for this lesson+difficulty in the open
        epoch, this run's would-be earnings and actual payout */
@@ -7868,6 +7976,7 @@
           mergeDoneIds(data.lessons);
         if(data && data.history) mergeHistory(data.history);
         lastDoneSyncAt = Date.now();
+        prunePartialDoneMarks();
         backfillDoneFromHistory();
         repaintDoneRows();
         var unchanged = doneIds().every(function(id){
@@ -7908,10 +8017,11 @@
         if(!auth || auth.username !== forUser) return;
         var merged = mergeDoneIds((data && data.lessons) || []);
         var histMerged = mergeHistory((data && data.history) || {});
+        var pruned = prunePartialDoneMarks();
         var backfilled = backfillDoneFromHistory();
         repaintDoneRows();
         if(merged.localOnly || histMerged.localOnly
-            || backfilled || doneDirty){
+            || pruned || backfilled || doneDirty){
           /* this device has finishes the cloud has not seen
              (offline, or from before cloud sync): upload them */
           doneDirty = true;
@@ -10459,7 +10569,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-7"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-8"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -11222,6 +11332,7 @@
     state.repeatMult = 1; state.repeatCount = 0;
     state.repeatCredit = 0; state.lessonKey = "";
     state.repeatDiff = "default"; state.repeatRecorded = false;
+    state.repeatStamp = 0;
     state.paidBase = 0; state.runEarned = 0; state.runPaid = 0;
     state.epochClosed = false;
     if(!auth || authExpired){
@@ -11271,6 +11382,7 @@
     state.repeatMult = 1; state.repeatCount = 0;
     state.repeatCredit = 0; state.lessonKey = "";
     state.repeatDiff = "default"; state.repeatRecorded = false;
+    state.repeatStamp = 0;
     state.paidBase = 0; state.runEarned = 0; state.runPaid = 0;
     state.epochClosed = false;
     if(!auth || authExpired){
@@ -14186,7 +14298,7 @@
     paintSheet();
   });
   $("sheetBuildNote").textContent =
-    "当前版本 Build " + (window.SUNNY_BUILD || "?");
+    "🏷️ 版本号 Version：" + (window.SUNNY_BUILD || "?");
   $("sheetForceUpdateBtn").addEventListener("click", function(){
     ding();
     if(window.sunnyForceUpdate) window.sunnyForceUpdate();
@@ -14276,6 +14388,8 @@
   /* open on the first page only: greeting + six tiles, no column
      chunk loads until the child picks one; logged out, the
      login screen shows instead */
+  if(prunePartialDoneMarks() || backfillDoneFromHistory())
+    saveDone(); /* upload the repair / backfilled badges */
   loadDifficulty(); /* remembered difficulty for this account/device */
   loadSubject(); /* remembered column: 英语/数学/语文/绘本/游戏/动画片 */
   pickZhVoice();
