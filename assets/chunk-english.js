@@ -29538,7 +29538,10 @@
       if(state.inWarmup)
         dbgLog("mistake warm-up: " + state.warmupItems.map(function(w){
           return w.word; }).join(", "));
-      if(state.lessonDifficulty === "easy") renderEasyItem(true);
+      /* 英语简单模式开头先描红本课新单词，不是题目，描完才
+         开始听读 (sean, 2026-12-31) */
+      if(state.lessonDifficulty === "easy")
+        startEasyOpeningTrace();
       else renderItem(true);
     };
     if(effDiff === "easy"){
@@ -30293,14 +30296,13 @@
      against the IPA (c/k/ a/æ/ t/t/ -> cat; tap any chip to hear
      that sound again), then plays the phrase model, and moves
      on by itself — no speaking, no microphone, no checking.
-     Then the word Sunny just pointed to and read （指读单词）
-     must be traced letter by letter in its own case
-     (sean, 2026-12-31: 简单模式增加指读单词的描红需求）:
-     Sunny writes it once, the child traces it, a wrong
-     stroke is corrected once — only then does the item end.
-     Tap Next to move on sooner (to the tracing), tap the
-     picture (or
-     Again) to hear it once more. Then the words are
+     The lesson's new words are traced first, at the very
+     start, before any listening item (sean, 2026-12-31:
+     开头就要把对应的新单词描红，不要以题目的形式出现） —
+     see startEasyOpeningTrace; tracing is not a question and
+     pays no stars of its own. Tap Next to move on sooner,
+     tap the picture (or Again) to hear it once more.
+     Then the words are
      heard once more in a recap, and the lesson ends with a
      tap-only chat and listen-and-tap rounds. Stars pay out at
      1/3 of Default (see awardStars), at least 1 per section. */
@@ -30311,6 +30313,50 @@
       if(gen === state.easyGen) fn();
     }, ms);
   };
+
+  /* 开头描红： every new word of this lesson, letter by
+     letter in its own upper/lower case, up to five letters
+     per board, before the first listening item. Sunny writes
+     it once, the child traces it, a wrong stroke is corrected
+     once. Not a question: no item count, no stars — the
+     lesson's stars still pay on the listening items as
+     before. Finishing the last word (or Skip, test account)
+     starts the lesson proper. */
+  function startEasyOpeningTrace(){
+    var L = state.lesson, entries = [];
+    L.words.forEach(function(w){
+      var dispWord = (w.hl && w.hl.toLowerCase() === w.word
+        && w.hl !== w.word) ? w.hl : w.word;
+      var parts = String(dispWord).match(/[A-Za-z]+/g) || [];
+      parts.forEach(function(part){
+        for(var i = 0; i < part.length; i += 5){
+          var chunk = part.slice(i, i + 5);
+          entries.push({w:w, dispWord:dispWord,
+            glyph:traceWordGlyph(chunk,
+              dispWord + " " + w.ipa,
+              "单词 " + dispWord)});
+        }
+      });
+    });
+    if(!entries.length){ renderEasyItem(true); return; }
+    renderTraceSequence("english",
+      entries.map(function(e){ return e.glyph; }), {
+      title:"单词描红 Trace",
+      phase:"learn",
+      nextLabel:"开始上课 Start ➡",
+      perGlyph:function(glyph, i, total){
+        var e = entries[i], w = e.w;
+        return {
+          title:"单词描红 Trace " + (i + 1) + " / " + total,
+          name:"单词 " + e.dispWord,
+          sub:e.dispWord + " " + w.ipa + " · " + phraseOf(w),
+          hearFn:function(){
+            speak(w.word + "! " + w.word + "!", WORD_RATE);
+          }
+        };
+      }
+    }, function(){ renderEasyItem(true); });
+  }
 
   renderEasyItem = function renderEasyItem(first){
     var L = state.lesson, idx = state.itemIdx, w = L.words[idx];
@@ -30338,9 +30384,7 @@
       + '<span id="easyStepWord" class="now">1 · Word</span>'
       + (chips ? '<span id="easyStepSound">2 · Sound out 拼读</span>'
                + '<span id="easyStepPhrase">3 · Phrase</span>'
-               + '<span id="easyStepTrace">4 · Trace 描红</span>'
-               : '<span id="easyStepPhrase">2 · Phrase</span>'
-               + '<span id="easyStepTrace">3 · Trace 描红</span>')
+               : '<span id="easyStepPhrase">2 · Phrase</span>')
       + "</div>"
       + dotsHTML(L.words.length, idx)
       + '<div class="focus-card">'
@@ -30396,10 +30440,10 @@
         + (part === "phrase" ? "" : " now");
       if(pb) pb.className = "easy-part"
         + (part === "phrase" ? " now" : "");
-      var order = chips ? ["word", "sound", "phrase", "trace"]
-        : ["word", "phrase", "trace"];
+      var order = chips ? ["word", "sound", "phrase"]
+        : ["word", "phrase"];
       var ids = {word:"easyStepWord", sound:"easyStepSound",
-        phrase:"easyStepPhrase", trace:"easyStepTrace"};
+        phrase:"easyStepPhrase"};
       order.forEach(function(name, i){
         var el = $(ids[name]);
         if(el) el.className = name === part ? "now"
@@ -30440,41 +30484,6 @@
         startEasyRecap();
       }
     }
-    var traceStarted = false;
-    /* 指读单词描红： trace the very word just pointed to and
-       read, in its own upper/lower case, up to five letters
-       per board. Finishing the tracing ends the item (and
-       pays its stars); there is no tap-through past it. */
-    function traceStep(){
-      if(finished || traceStarted) return;
-      var parts = String(dispWord).match(/[A-Za-z]+/g) || [];
-      if(!parts.length){ finishItem(); return; }
-      traceStarted = true;
-      token++;
-      cancelSpeech();
-      if(state.easyTimer){
-        clearTimeout(state.easyTimer); state.easyTimer = null;
-      }
-      var glyphs = [];
-      parts.forEach(function(part){
-        for(var i = 0; i < part.length; i += 5){
-          var chunk = part.slice(i, i + 5);
-          glyphs.push(traceWordGlyph(chunk,
-            dispWord + " " + w.ipa,
-            "单词 " + dispWord));
-        }
-      });
-      renderTraceSequence("english", glyphs, {
-        title:"单词描红 Trace",
-        name:"单词 " + dispWord,
-        sub:dispWord + " " + w.ipa + " · " + phrase,
-        phase:"learn",
-        nextLabel:"继续 Next ➡",
-        hearFn:function(){
-          speak(w.word + "! " + w.word + "!", WORD_RATE);
-        }
-      }, function(){ finishItem(); });
-    }
     function phraseStep(tok){
       if(!alive(tok)) return;
       setPart("phrase");
@@ -30484,11 +30493,10 @@
         if(!alive(tok)) return;
         phraseDone = true;
         setListen("done", "👂", "Lovely listening!");
-        setFeedback("👂 Lovely listening! Now trace the word! ✍️",
-          "good");
+        setFeedback("👂 Lovely listening! 🎉", "good");
         sunnyReact();
         easyLater(gen, 850, function(){
-          if(alive(tok)) traceStep();
+          if(alive(tok)) finishItem();
         });
       });
     }
@@ -30580,7 +30588,7 @@
           if(!alive(tok)) return;
           if(!soundDone) soundOut(tok, false);
           else if(!phraseDone) phraseStep(tok);
-          else traceStep();
+          else finishItem();
         });
       }
       if(ch.silent){
@@ -30601,9 +30609,7 @@
     });
     $("easyNextBtn").addEventListener("click", function(){
       ding();
-      /* Next moves on to the tracing, never past it */
-      if(!traceStarted) traceStep();
-      else finishItem();
+      finishItem();
     });
     function again(){
       if(finished) return;
@@ -31557,6 +31563,7 @@
      During the praise pause it just moves on immediately. The
      long-press ••• override still advances one small step. */
   skipItem = function skipItem(){
+    if(state.traceSkipFn){ state.traceSkipFn(); return; }
     noteMiss(); /* skipping breaks the streak (no star either) */
     if(state.pendingNext){
       var f = state.pendingNext; state.pendingNext = null;
@@ -31625,6 +31632,7 @@
   };
 
   skipCurrent = function skipCurrent(){
+    if(state.traceSkipFn){ state.traceSkipFn(); return; }
     if(state.phase === "zh"){
       if(typeof zhSkip === "function") zhSkip();
       return;
