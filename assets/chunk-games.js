@@ -3637,12 +3637,30 @@
       + ' data-board-mode="duo" aria-pressed="'
       + (mode === "duo") + '">👥 双人对战</button></div>';
   }
+  /* 模式高亮 (checklist 2026-12-31 复跑): the canvas games
+     （五子棋/围棋/中国象棋）render the mode row once and
+     setup() only redraws the board, so clicking 双人对战
+     switched the mode but the highlight/aria-pressed stayed
+     on 人机对战. Paint the pressed state here, in the one
+     place every board game binds through, before setMode
+     runs — and syncBoardMode re-asserts it from setup() so
+     restore/restart can never leave it stale either. */
+  function syncBoardMode(box, mode){
+    Array.prototype.forEach.call(
+      box.querySelectorAll("[data-board-mode]"), function(btn){
+        btn.setAttribute("aria-pressed",
+          btn.getAttribute("data-board-mode") === mode
+            ? "true" : "false");
+      });
+  }
   function bindBoardMode(box, setMode){
     Array.prototype.forEach.call(
       box.querySelectorAll("[data-board-mode]"), function(btn){
         btn.addEventListener("click", function(){
           ding();
-          setMode(btn.getAttribute("data-board-mode"));
+          var m = btn.getAttribute("data-board-mode");
+          syncBoardMode(box, m);
+          setMode(m);
         });
       });
   }
@@ -3859,6 +3877,7 @@
         for(var i = 0; i < N * N; i++) board.push(0);
         turn = 1; history = []; over = false; last = -1;
       }
+      syncBoardMode(box, mode);
       var rules = $("gomokuRules");
       if(rules) rules.textContent = mode === "ai"
         ? "你下 ⚫ 黑棋先下，Sunny 下 ⚪ 白棋。先把五颗棋子连成一条线（横、竖、斜都可以）的人获胜。点棋盘的交叉点落子。"
@@ -4344,6 +4363,7 @@
         passes = 0; last = -1;
         captured = {1:0, 2:0};
       }
+      syncBoardMode(box, mode);
       var rules = $("goRules");
       if(rules) rules.textContent = "9 路棋盘，"
         + (mode === "ai"
@@ -4865,6 +4885,7 @@
         turn = "r"; selected = null; over = false;
         history = []; lastFrom = null; lastTo = null;
       }
+      syncBoardMode(box, mode);
       var rules = $("xqRules");
       if(rules) rules.textContent = mode === "ai"
         ? "你下 🔴 红棋先下，Sunny 下 ⚫ 黑棋。点自己的棋子，会显示能走的位置，再点位置走棋。把对方将（帥）困住、让对方无棋可走的人获胜。"
@@ -5013,6 +5034,35 @@
           + (inCheck("r", mv.next) ? 40 : 0)
           + Math.random() * 6;
       });
+      /* 象棋AI炮违规 (checklist 2026-12-31 复跑, twice): on
+         move one Sunny's cannon captured the red horse on
+         the back rank. That capture is in fact legal — the
+         red cannon is exactly one screen （炮架子） between
+         them, which is how a cannon captures — but it trades
+         cannon for horse into the rook recapture, and to a
+         child (and a checklist tester) it reads as the cannon
+         jumping a whole file illegally. Sunny no longer makes
+         a losing defended capture like that (attacker worth
+         more than the victim, destination defended) when any
+         other move exists; the status line also explains the
+         one-screen rule whenever a cannon does capture. */
+      if(!inCheck("b", pieces)){
+        var VAL = {R:600, N:270, C:300, B:120, A:120, K:100000,
+          P:60};
+        var kept = moves.filter(function(mv){
+          var victim = at(pieces, mv.m.x, mv.m.y);
+          if(!victim || VAL[mv.piece.t] <= VAL[victim.t])
+            return true;
+          var defended = mv.next.some(function(q){
+            return q.side === "r" && q.t !== "K"
+              && pseudoMoves(q, mv.next, true).some(function(m){
+                return m.x === mv.m.x && m.y === mv.m.y;
+              });
+          });
+          return !defended;
+        });
+        if(kept.length) moves = kept;
+      }
       moves.sort(function(a, b){ return b.score - a.score; });
       var best = moves[0], bestScore = -1e18;
       moves.slice(0, 14).forEach(function(mv){
@@ -5040,6 +5090,26 @@
       if(!destOk) return false;
       var target = at(pieces, x, y);
       if(target && target.t === "K") return false;
+      /* independent cannon/rook path check （象棋AI炮违规）,
+         counted from scratch here rather than trusting
+         pseudoMoves: a cannon captures over exactly one
+         screen and moves over none; a rook's path is clear.
+         Even if move generation regresses, an illegal cannon
+         capture can never be played. */
+      if(piece.t === "C" || piece.t === "R"){
+        if(piece.x !== x && piece.y !== y) return false;
+        var sx = Math.sign(x - piece.x),
+          sy = Math.sign(y - piece.y), screens = 0,
+          cx = piece.x + sx, cy = piece.y + sy;
+        while(cx !== x || cy !== y){
+          if(at(pieces, cx, cy)) screens++;
+          cx += sx; cy += sy;
+        }
+        if(piece.t === "C"
+            && screens !== (target ? 1 : 0)) return false;
+        if(piece.t === "R" && screens !== 0) return false;
+      }
+      var moverT = piece.t;
       history.push({pieces:cloneList(pieces), turn:turn,
         lastFrom:lastFrom, lastTo:lastTo});
       lastFrom = {x:piece.x, y:piece.y};
@@ -5068,13 +5138,17 @@
       }else{
         paint(target
           ? "💥 吃掉对方的" + CHARS[target.side][target.t]
-            + "！" + (mode === "ai" && turn === "b"
+            + "！" + (moverT === "C"
+                ? "炮吃子要隔一个棋子（炮架子），刚才正好隔一子。"
+                : "")
+            + (mode === "ai" && turn === "b"
                 ? "Sunny 想一想…"
                 : "轮到 " + (turn === "r" ? "🔴 红棋" : "⚫ 黑棋")
                   + " 下啦！")
           : undefined);
         maybeAi();
       }
+      return true;
     }
     function maybeAi(){
       if(mode !== "ai" || over || turn !== "b" || aiTimer) return;
