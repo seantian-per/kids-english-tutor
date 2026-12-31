@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-15";
+  var BUILD = "20261231-16";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -3144,7 +3144,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-15</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-16</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -7084,6 +7084,7 @@
   function clearFlow(){
     if(state.await) state.await.done = true;
     state.await = null; state.pendingNext = null;
+    state.suppressRuby = false;
     clearIdle(); stopListening(); releaseMic();
     /* Easy auto-advance timers belong to the screen that set them */
     state.easyGen++;
@@ -11276,7 +11277,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-15"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-16"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -13460,13 +13461,20 @@
     }
     return out;
   }
-  /* annotate only while the Chinese module is on screen */
+  /* annotate only while the Chinese module is on screen.
+     state.suppressRuby: while a pinyin-test question is being
+     answered, no pinyin annotation anywhere on screen — the
+     ruby over the stem/choices would give the answer away
+     (sean, 2026-12-31: 考拼音的话就不要把拼音标注上去了).
+     Set/cleared by the zh chunk; cleared on clearFlow. */
   function maybeRuby(s){
-    return (state.subject === "chinese" || state.subject === "books")
+    return !state.suppressRuby
+      && (state.subject === "chinese" || state.subject === "books")
       ? rubyHTML(s) : esc(String(s));
   }
   function subjectRuby(subject, s){
-    return (subject === "chinese" || subject === "books")
+    return !state.suppressRuby
+      && (subject === "chinese" || subject === "books")
       ? rubyHTML(s) : esc(String(s));
   }
 
