@@ -1006,6 +1006,8 @@
       return;
     }
     s.finished = true;
+    /* finish screen: real reading time stops here */
+    setPhase("done");
     /* finished: the intro unfolds again for the celebration */
     document.body.classList.remove("book-reading");
     cancelSpeech();
@@ -1040,7 +1042,7 @@
             + "</div>"
           : "")
       + '<p class="sub">⏰ ' + rubyHTML("阅读") + " <b>"
-      + lessonMinutes() + " " + rubyHTML("分钟") + "</b> · "
+      + rubyHTML(lessonDurationText()) + "</b> · "
       + rubyHTML("今日") + " <b>"
       + todayStars() + "</b> · " + rubyHTML("余额") + " <b>"
       + starBalance() + "</b> · " + rubyHTML("累计获得")
