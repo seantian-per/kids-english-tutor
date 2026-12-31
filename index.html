@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-20";
+  var BUILD = "20261231-21";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -136,13 +136,14 @@
     --teal:#12b5a5; --purple:#7c5cff; --pink:#ff8fab; --green:#3ecf6f; --card:#ffffff;
     --shadow:0 6px 0 rgba(37,48,77,.16), 0 18px 34px rgba(37,48,77,.14);
   }
-  html,body{margin:0;padding:0;overflow-x:clip;}
+  html,body{margin:0;padding:0;overflow-x:clip;background:#7ed6ff;}
   body{
     font-family:"Nunito","Baloo 2",system-ui,-apple-system,"Segoe UI",sans-serif;
     color:var(--ink); min-height:100dvh; overflow-x:hidden;
     /* clip (where supported) keeps the sticky top bar working,
        unlike overflow-x:hidden on body */
     overflow-x:clip;
+    background-color:#7ed6ff;
     background:
       radial-gradient(220px 220px at 88% -40px, #fff3b0 0 38%, rgba(255,243,176,0) 70%),
       linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 46%,#eaffef 78%,#c9f7c0 100%);
@@ -152,13 +153,20 @@
      matching its theme (ocean, farm, space, ...); home is a rainbow
      meadow, login a soft sunrise. Two layers crossfade on change.
      Scenery hugs the edges so cards and buttons stay readable. */
-  #scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+  /* the scene always carries the light home gradient as its
+     base: a layer that has not painted yet (or a GPU that drops
+     the crossfade) must show sky blue, never black
+     (checklist 2026-12-31: background went pure black after
+     tracing and stayed black across refresh/relogin) */
+  #scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+    background:linear-gradient(180deg,#7ed6ff 0%,#d9f6ff 46%,#eaffef 78%,#c9f7c0 100%);}
   /* while a 家里动画 episode is open the animated emoji scene is
      hidden: full-screen filtered animation behind a decoding
      video is what weak tablet GPUs choke on （动画片闪退） */
   body.cartoon-playing #scene{display:none;}
   .scene-layer{position:absolute;inset:0;overflow:hidden;opacity:0;
-    transition:opacity .9s ease;}
+    transition:opacity .9s ease;
+    background:linear-gradient(180deg,#7ed6ff 0%,#d9f6ff 46%,#eaffef 78%,#c9f7c0 100%);}
   .scene-layer.on{opacity:1;}
   .scene-ground{position:absolute;left:0;right:0;bottom:0;width:100%;
     height:19vh;min-height:104px;}
@@ -355,7 +363,7 @@
 
   /* panels & cards */
   .panel{background:rgba(255,255,255,.92);border:4px solid var(--ink);border-radius:34px;
-    padding:24px;box-shadow:var(--shadow);margin-top:18px;backdrop-filter:blur(3px);}
+    padding:24px;box-shadow:var(--shadow);margin-top:18px;}
   .panel h2{font-family:"Baloo 2",inherit;font-size:clamp(26px,4.4vw,36px);margin:0 0 4px;line-height:1.12;}
   .panel .sub{font-size:19px;font-weight:800;color:#54617f;margin:0 0 18px;}
   .lesson-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
@@ -639,7 +647,7 @@
     box-shadow:0 3px 0 rgba(37,48,77,.9);}
   .build-steps span.done{background:#e4ffe9;border-color:var(--ink);color:var(--ink);}
 
-  #confetti{position:fixed;inset:0;z-index:50;pointer-events:none;}
+  #confetti{position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden;}
   .float-star{position:fixed;z-index:51;font-size:40px;pointer-events:none;animation:floatup 1.15s ease-out forwards;}
   @keyframes floatup{to{transform:translateY(-150px) rotate(30deg) scale(1.4);opacity:0;}}
 
@@ -997,7 +1005,7 @@
   }
   .diff-card .d-check{position:absolute;top:-14px;right:-8px;width:42px;height:42px;
     border-radius:50%;background:var(--green);border:3px solid var(--ink);color:#fff;
-    font-size:23px;font-weight:900;display:none;place-items:center;transform:rotate(10deg);}
+    font-size:19px;font-weight:900;display:none;place-items:center;transform:rotate(10deg);}
   .diff-card[aria-pressed="true"]{box-shadow:0 6px 0 rgba(37,48,77,.9),
     0 0 0 6px rgba(255,201,60,.65);}
   .diff-card[aria-pressed="true"] .d-check{display:grid;}
@@ -1244,10 +1252,14 @@
     width:34px;height:34px;display:grid;place-items:center;
     font-size:19px;line-height:1;}
   .trace-wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;
-    align-items:flex-start;margin:10px auto 4px;max-width:1180px;}
-  .trace-board{position:relative;width:min(560px,92vw,68dvh);aspect-ratio:1;
-  }
-  .trace-board.wide{width:min(980px,96vw);}
+    align-items:flex-start;margin:10px auto 4px;max-width:1180px;width:100%;}
+  /* board width is capped by the panel it sits in, never by
+     vw alone: 96vw + panel/wrap padding pushed the last letter
+     of hello (and the side buttons) off the right edge
+     (checklist 2026-12-31) */
+  .trace-board{position:relative;width:min(560px,100%,68dvh);aspect-ratio:1;
+    max-width:100%;}
+  .trace-board.wide{width:min(980px,100%);}
   .trace-source{font-size:15px;font-weight:800;color:#54617f;
     text-align:center;line-height:1.6;margin:14px auto 2px;max-width:720px;}
   .trace-board{
@@ -1275,7 +1287,7 @@
   .trace-start-num{font-size:9px;font-weight:900;fill:#10331b;
     text-anchor:middle;dominant-baseline:central;
     font-family:"Nunito",inherit;}
-  .trace-side{flex:1 1 240px;min-width:min(300px,88vw);max-width:380px;
+  .trace-side{flex:1 1 240px;min-width:min(300px,100%);max-width:380px;
     text-align:center;}
   .trace-glyph-name{font-family:"Baloo 2",inherit;font-weight:800;
     font-size:clamp(30px,6vw,42px);line-height:1.3;margin:2px 0 4px;}
@@ -3153,7 +3165,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-18</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-21</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -3161,11 +3173,11 @@
         <span class="si-main">家长后台
           <span class="si-sub">进度、错词、时长和学习报告</span></span>
         <span class="si-go" aria-hidden="true">›</span></button>
-      <a class="sheet-item" href="assets/sunny-manual-20261231.pdf"
-        download="Sunny完全使用说明-20261231.pdf" target="_blank" rel="noopener">
+      <a class="sheet-item" href="assets/sunny-manual-20261231-1302.pdf"
+        download="Sunny完全使用说明-20261231-1302.pdf" target="_blank" rel="noopener">
         <span class="si-ico" aria-hidden="true">📖</span>
-        <span class="si-main">完全使用说明 PDF
-          <span class="si-sub">全部功能、check list 检查清单与本次测试账户检测记录（2026-12-31）</span></span>
+        <span class="si-main">完全使用说明 PDF（新生成）
+          <span class="si-sub">2026-12-31 13:02 重新生成 · 全部功能、check list 清单、昨天20:00后所有问题、本次测试账户检测结果与6个问题修复说明</span></span>
         <span class="si-go" aria-hidden="true">›</span></a>
       <button type="button" class="sheet-item" id="sheetPasswordBtn">
         <span class="si-ico" aria-hidden="true">🔐</span>
@@ -3427,7 +3439,7 @@
                 ? (st[d.id] ? ", completed 已完成"
                             : ", not completed yet 未完成")
                 : "")+'">'
-            + '<span class="d-check" aria-hidden="true">✓</span>'
+            + '<span class="d-check" aria-hidden="true">选</span>'
             + '<span class="d-ico" aria-hidden="true">'+d.ico+"</span>"
             + '<span class="d-main"><span class="d-name">'+d.name
             + '<span class="d-zh">'+d.zh+"</span></span>"
@@ -3734,10 +3746,18 @@
   }
   /* one-line legend above each home lesson list */
   function badgeLegendHTML(zh){
-    var sample = DIFFICULTIES.map(function(d){
-      return '<span class="diff-badge ' + d.id + ' done">'
-        + d.ico + (zh ? maybeRuby(d.zh) : d.zh) + "✓</span>";
-    }).join("");
+    /* one done sample + one not-yet sample only: showing all
+       three difficulties coloured with ✓ read as "all three
+       already finished" on a fresh account
+       (checklist 2026-12-31: 难度标记矛盾) */
+    var sample = '<span class="diff-badge easy done">'
+        + DIFFICULTIES[0].ico
+        + (zh ? maybeRuby(DIFFICULTIES[0].zh) : DIFFICULTIES[0].zh)
+        + "✓</span>"
+      + '<span class="diff-badge default todo">'
+        + DIFFICULTIES[1].ico
+        + (zh ? maybeRuby(DIFFICULTIES[1].zh) : DIFFICULTIES[1].zh)
+        + "</span>";
     return '<p class="badge-legend"><span class="diff-badges">'
       + sample + "</span><span>"
       + (zh ? maybeRuby("彩色✓ = 这个难度已完成，灰色 = 还没完成")
@@ -5794,6 +5814,7 @@
         color: colors[i % colors.length]
       });
     }
+    canvas.style.visibility = "visible";
     if(!confettiRunning){ confettiRunning = true; requestAnimationFrame(confettiTick); }
   }
   function confettiTick(){
@@ -5806,7 +5827,8 @@
       ctx.restore();
     });
     if(pieces.length){ requestAnimationFrame(confettiTick); }
-    else { confettiRunning = false; ctx.clearRect(0,0,canvas.width,canvas.height); }
+    else { confettiRunning = false; ctx.clearRect(0,0,canvas.width,canvas.height);
+      canvas.style.visibility = "hidden"; }
   }
   /* ---------- praise: big rotating British-style pools ----------
      A different pool per level — word, phrase, sentence, the big
@@ -6265,7 +6287,8 @@
        of whatever lesson ran before */
     var isBooks = state.subject === "chinese"
       && chineseTrack === "books";
-    var isTrace = /:trace$/.test(state.lessonKey || "");
+    var isTrace = /:trace$/.test(state.lessonKey || "")
+      || !!state.inTraceBoard;
     var pct = state.phase==="done" ? 100
       : isBooks && typeof bookSession !== "undefined" && bookSession
         ? Math.round(Object.keys(bookSession.heard).length
@@ -6304,6 +6327,7 @@
           + m.ico+" "+m.name+" "+maybeRuby(m.zh)+" · "+m.stars+"</span>");
   }
   function setPhase(phase){
+    state.inTraceBoard = false; /* renderTrace re-sets it */
     accrueLearningTime(); /* real learning time: cut segment */
     var wasInLesson = ["learn","talk","game","chat","fun","zh"]
       .indexOf(state.phase) > -1;
@@ -6335,6 +6359,8 @@
        loading (those renders re-add at-greeting after setPhase)
        and on start / lesson / book screens */
     document.body.classList.toggle("at-home", phase === "home");
+    if(phase === "home")
+      document.body.classList.remove("cartoon-playing");
     document.body.classList.remove("at-picker", "at-greeting");
     $("parentBtn").style.display = inLesson ? "block" : "none";
     refreshSkipBtn(); /* no Skip pill for any account */
@@ -7893,7 +7919,12 @@
           - (dateKeyOf(mondayBaseOfToday()) === "2026-12-28"
             ? (starDays["__fix_" + s.code + "_20261228__"] || 0)
             : 0)),
-        sec: starDays[balanceKey("t", s.code)] || 0};
+        /* whole seconds only: fractional accrual made the
+           displayed 时长 (floored), the 还差 remainder and the
+           percentage disagree with each other (58秒+还差59分1秒
+           ≠ 1小时; 58/25/3秒 showed 66/29/5%)
+           (checklist 2026-12-31: 占比取整) */
+        sec: Math.round(starDays[balanceKey("t", s.code)] || 0)};
     });
     var total = 0, totalSec = 0;
     rows.forEach(function(r){ total += r.stars; totalSec += r.sec; });
@@ -7922,6 +7953,10 @@
     allocShares("stars", total, "share");
     rows.forEach(function(r){
       r.timeShareExact = totalSec ? r.sec / totalSec * 100 : 0;
+      /* one decimal, from the same whole seconds on screen:
+         58/25/3秒 reads 67.4% / 29.1% / 3.5%, adding to 100 */
+      r.timeShareText = r.timeShareExact.toFixed(1);
+      r.shareText = (total ? r.stars / total * 100 : 0).toFixed(1);
       /* real learning time, shown to the second exactly as
          accrued — never rounded up to whole minutes */
       r.mins = studyMins(r.sec);
@@ -7947,7 +7982,7 @@
       var high = rows.filter(function(r){ return r.high; })[0];
       recText = "⚖️ " + (high
           ? high.name + "本周真实学习 " + high.durText + "（占 "
-            + high.timeShare + "%），"
+            + high.timeShareText + "%），"
           : "")
         + rec.name + "学得偏少（真实学习 " + rec.durText + "，占 "
         + rec.timeShare + "%，目标 25%~40%），下一节做"
@@ -7985,9 +8020,9 @@
         + '%"></span>'
         + "</span>"
         + '<span class="balance-meta">⏰ <b>' + r.durText
-        + "</b>（" + r.timeShare + "%）/ 1小时"
+        + "</b>（" + r.timeShareText + "%）/ 1小时"
         + (r.timeDone ? " ✓" : "，还差 " + r.timeLeftText)
-        + " · ⭐ <b>" + r.stars + "</b>（" + r.share + "%）"
+        + " · ⭐ <b>" + r.stars + "</b>（" + r.shareText + "%）"
         + (r.low ? " · 时间偏少" : r.high ? " · 时间偏多" : "")
         + "</span></div>";
     }).join("");
@@ -9124,6 +9159,15 @@
     void next.offsetWidth; /* let the fade transition run */
     next.classList.add("on");
     prev.classList.remove("on");
+    /* once the crossfade is done, empty the old layer: a stale
+       dark scene (space/halloween) left painted under a
+       transparent new layer read as a black background */
+    setTimeout(function(){
+      if(!prev.classList.contains("on")){
+        prev.innerHTML = "";
+        prev.style.background = "";
+      }
+    }, 1000);
   }
   /* ==== end themed scenes ==== */
 
@@ -11336,7 +11380,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-20"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-21"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -12243,6 +12287,8 @@
     traceLearningActive = true;
     setPhase(opts.phase
       || (subject === "english" ? "fun" : "zh"));
+    state.inTraceBoard = true;
+    updateProgress(); /* step bar says 笔顺描红, not Listen */
     var name = opts.name || set.speakName(glyph);
     setBubble("✍️ " + title,
       name + "，一共 " + glyph.strokes.length
@@ -12570,13 +12616,27 @@
       setBubble("🎉 " + praise,
         name + "，笔顺全对！点“下一个”继续描。");
       speakZh(praise + "！" + name + "写好啦！");
-      /* 1 raw star per finished glyph; Easy scaling pays
-         1 star every 3 glyphs. 英语/数学反复描红星星不降低
+      /* one whole star per finished glyph, paid at once:
+         tracing is Easy-only, so 3 raw credit = exactly 1 star
+         under the Easy x1/3 scaling. (1 raw used to pay nothing
+         until 3 glyphs were done — checklist 2026-12-31:
+         描红完成无星星.) 英语/数学反复描红星星不降低
          (sean, 2026-12-31): every tracing pays, repeats of
          the same glyph included, at the same rate. 语文描红
-         pays first time this session only. */
-      if(first || subject === "english" || subject === "math")
-        awardStars(1);
+         pays first time this session only, and still follows
+         the 7-day repeat diminishing. */
+      if(first || subject === "english" || subject === "math"){
+        var earned = awardStars(3);
+        if(earned > 0)
+          feedback("🎉 " + praise + " " + name
+            + "写好啦！+1⭐");
+        else if(subject === "chinese")
+          feedback("🎉 " + praise + " " + name
+            + "写好啦！（重复练习星星递减，攒满1颗再发）");
+      }else{
+        feedback("🎉 " + praise + " " + name
+          + "写好啦！（这个字这次已经得过星啦）");
+      }
     }
     function advanceStroke(){
       if(finished || cur >= glyph.strokes.length) return;
