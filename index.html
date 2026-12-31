@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-13";
+  var BUILD = "20261231-14";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -153,6 +153,10 @@
      meadow, login a soft sunrise. Two layers crossfade on change.
      Scenery hugs the edges so cards and buttons stay readable. */
   #scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
+  /* while a 家里动画 episode is open the animated emoji scene is
+     hidden: full-screen filtered animation behind a decoding
+     video is what weak tablet GPUs choke on （动画片闪退） */
+  body.cartoon-playing #scene{display:none;}
   .scene-layer{position:absolute;inset:0;overflow:hidden;opacity:0;
     transition:opacity .9s ease;}
   .scene-layer.on{opacity:1;}
@@ -1240,10 +1244,10 @@
     width:34px;height:34px;display:grid;place-items:center;
     font-size:19px;line-height:1;}
   .trace-wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;
-    align-items:flex-start;margin:10px auto 4px;max-width:860px;}
-  .trace-board{position:relative;width:min(420px,88vw);aspect-ratio:1;
+    align-items:flex-start;margin:10px auto 4px;max-width:1180px;}
+  .trace-board{position:relative;width:min(560px,92vw,68dvh);aspect-ratio:1;
   }
-  .trace-board.wide{width:min(760px,94vw);}
+  .trace-board.wide{width:min(980px,96vw);}
   .trace-source{font-size:15px;font-weight:800;color:#54617f;
     text-align:center;line-height:1.6;margin:14px auto 2px;max-width:720px;}
   .trace-board{
@@ -1271,7 +1275,7 @@
   .trace-start-num{font-size:9px;font-weight:900;fill:#10331b;
     text-anchor:middle;dominant-baseline:central;
     font-family:"Nunito",inherit;}
-  .trace-side{flex:1 1 260px;min-width:min(320px,88vw);max-width:420px;
+  .trace-side{flex:1 1 240px;min-width:min(300px,88vw);max-width:380px;
     text-align:center;}
   .trace-glyph-name{font-family:"Baloo 2",inherit;font-weight:800;
     font-size:clamp(30px,6vw,42px);line-height:1.3;margin:2px 0 4px;}
@@ -2733,8 +2737,16 @@
      top with the picture visible and scrolls normally. */
     body.in-lesson main > .panel{display:flex;flex-direction:column;}
     body.in-lesson main > .panel > *{flex:none;min-width:0;}
-    body.in-lesson main > .panel > :first-child{margin-top:auto;}
-    body.in-lesson main > .panel > :last-child{margin-bottom:auto;}
+    /* centring spacers: equal flex space above and below the
+       content. Auto margins on first/last child failed when the
+       last child was [hidden] (the 下一题 row): its margin-bottom
+       left the layout, so margin-top:auto swallowed all the free
+       space and the question sank to the bottom of the screen
+       （题目太靠下）. Spacers shrink to zero when content is taller
+       than the panel, so overflow still starts at the top. */
+    body.in-lesson main > .panel::before,
+    body.in-lesson main > .panel::after{content:"";flex:1 1 0;
+      min-height:0;}
     /* capped-width blocks keep their full capped width in the
        flex column (auto margins centre them as before) */
     body.in-lesson main > .panel > .book-progress,
@@ -3066,7 +3078,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-13</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-14</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -7107,7 +7119,7 @@
         if(!auth || auth.username !== forUser) return;
         if(err && err.status === 401){
           authExpired = true; setSync("expired");
-          if(state.phase === "home")
+          if(state.phase === "home" && !relaxActivityOpen())
             renderLogin("Please log in again. 请重新登录。");
           return;
         }
@@ -7821,9 +7833,22 @@
         /* unchanged = exactly what we sent, special keys included
            (comparing against totalStars() never matched once any
            minutes were redeemed, so saving re-pushed forever) */
-        var currentKeys = Object.keys(cleanDays(starDays));
-        var unchanged = currentKeys.length
-            === Object.keys(sentDays).length
+        /* volatile per-second keys (relax/app/learning seconds)
+           tick every second while a cartoon or game runs; counting
+           them here made every save look "changed during flight"
+           and re-push 800ms later, forever, competing with the
+           video stream. They still ride in every save and are
+           flushed by the periodic/exit syncs. */
+        function volatileKey(k){
+          return k === STAR_USED_SEC_KEY
+            || /^__(?:lt|bt)_(?:en|math|zh)_/.test(k)
+            || /^__(?:app_used|wknd_gift_used)_/.test(k);
+        }
+        var currentKeys = Object.keys(cleanDays(starDays))
+          .filter(function(k){ return !volatileKey(k); });
+        var sentKeys = Object.keys(sentDays)
+          .filter(function(k){ return !volatileKey(k); });
+        var unchanged = currentKeys.length === sentKeys.length
           && currentKeys.every(function(k){
             return starDays[k] === sentDays[k];
           });
@@ -7898,6 +7923,13 @@
       return !starsDirty;
     });
   }
+  /* a game or cartoon (browser or player) is open inside 娱乐：
+     background sync must never repaint over it — the 5-minute
+     auto sync used to renderRelaxHome() over a playing cartoon,
+     which looked exactly like 动画片播放闪退 */
+  function relaxActivityOpen(){
+    return !!($("cartoonBox") || $("relaxGameBox"));
+  }
   function loadStarsFromCloud(){
     if(!auth) return Promise.resolve(false);
     var forUser = auth.username;
@@ -7923,7 +7955,8 @@
         refreshStarSection();
         /* balance / bank may have just arrived while the relax
            page is open: repaint it without re-greeting */
-        if(state.phase === "home" && state.subject === "relax")
+        if(state.phase === "home" && state.subject === "relax"
+            && !relaxActivityOpen())
           renderRelaxHome(true);
         dbgLog("stars loaded for " + forUser
           + " (balance " + starBalance() + ", cumulative "
@@ -7937,7 +7970,7 @@
         if(err && err.status === 401){
           authExpired = true; starSyncState = "expired";
           refreshStarSection();
-          if(state.phase === "home")
+          if(state.phase === "home" && !relaxActivityOpen())
             renderLogin("Please log in again. 请重新登录。");
           return false;
         }
@@ -8192,7 +8225,7 @@
         if(!auth || auth.username !== forUser) return;
         if(err && err.status === 401){
           authExpired = true; doneSyncState = "expired";
-          if(state.phase === "home")
+          if(state.phase === "home" && !relaxActivityOpen())
             renderLogin("Please log in again. 请重新登录。");
           return;
         }
@@ -10759,7 +10792,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-13"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-14"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
