@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-24";
+  var BUILD = "20261231-25";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -94,33 +94,50 @@
     }
     return;
   }
-  /* same build: keep the trap from re-forming */
+  /* same build marker: keep the trap from re-forming. But a
+     stale shell carries its own old BUILD and its marker
+     matches it, so the branch above never fires and ordinary
+     refresh stayed on the old version until 强制更新
+     (checklist 2026-12-31 复跑: 首开 -24 链接仍显示 -23).
+     Two unconditional guards, every load:
+     1. an old service worker still controlling this page ->
+        purge + one busted reload (session-guarded);
+     2. fetch the shell no-store and compare the BUILD inside
+        the server copy with this page's BUILD -> purge + one
+        busted reload when they differ. No 30-minute throttle:
+        the probe is one small request and stale shells are
+        exactly what it exists to catch. */
   purge();
-  /* throttled shell probe: catches a shell held by the HTTP
-     cache after a newer build is published */
   try{
-    var now = Date.now();
-    var last = Number(window.localStorage.getItem(
-      "sunny-shell-probe") || 0);
-    if(window.fetch && /^https?:$/.test(window.location.protocol)
-        && now - last > 30 * 60 * 1000){
-      window.localStorage.setItem("sunny-shell-probe", String(now));
-      fetch(window.location.pathname, {method:"HEAD",
+    if("serviceWorker" in navigator
+        && navigator.serviceWorker.controller
+        && window.sessionStorage.getItem("sunny-sw-heal")
+          !== BUILD){
+      window.sessionStorage.setItem("sunny-sw-heal", BUILD);
+      purge().then(bustedReload, bustedReload);
+      return;
+    }
+  }catch(e){}
+  try{
+    if(window.fetch && /^https?:$/.test(window.location.protocol)){
+      fetch(window.location.pathname, {method:"GET",
           cache:"no-store", credentials:"same-origin"})
         .then(function(r){
-          if(!r || !r.ok) return;
-          var tag = r.headers.get("etag")
-            || r.headers.get("last-modified") || "";
-          if(!tag) return;
-          var old = window.localStorage.getItem("sunny-shell-tag");
-          window.localStorage.setItem("sunny-shell-tag", tag);
-          if(old && old !== tag && tried !== BUILD){
-            try{ window.sessionStorage.setItem(
-              "sunny-heal", BUILD); }catch(e){}
-            try{ window.localStorage.removeItem(
-              "sunny-build"); }catch(e){}
-            purge().then(bustedReload, bustedReload);
-          }
+          if(!r || !r.ok) return null;
+          return r.text();
+        })
+        .then(function(html){
+          if(!html) return;
+          var m = html.match(/var BUILD = "([^"]+)"/);
+          if(!m || m[1] === BUILD) return;
+          var healKey = "shell-" + m[1];
+          try{
+            if(window.sessionStorage.getItem("sunny-heal")
+                === healKey) return;
+            window.sessionStorage.setItem("sunny-heal", healKey);
+            window.localStorage.removeItem("sunny-build");
+          }catch(e){}
+          purge().then(bustedReload, bustedReload);
         }).catch(function(){});
     }
   }catch(e){}
@@ -1300,6 +1317,14 @@
     font-family:"Nunito",inherit;}
   .trace-side{flex:1 1 240px;min-width:min(300px,100%);max-width:380px;
     text-align:center;}
+  /* 英语描红消失 (checklist 复跑, 移动端): 宽单词板在上、按钮在下，
+     点检查时画板滚出首屏像消失了一样。窄屏画板吸顶，
+     检查/反馈时画板始终可见。 */
+  @media (max-width:820px){
+    .trace-board{position:sticky;top:6px;z-index:3;
+      background:#fff;}
+    .trace-board.wide{width:min(980px,100%);}
+  }
   .trace-glyph-name{font-family:"Baloo 2",inherit;font-weight:800;
     font-size:clamp(30px,6vw,42px);line-height:1.3;margin:2px 0 4px;}
   .trace-glyph-sub{font-size:20px;font-weight:900;color:#54617f;
@@ -1545,7 +1570,20 @@
   .q-steps{margin:0;padding-left:30px;font-size:21px;font-weight:800;
     line-height:1.55;color:#43506e;}
   .q-explain-answer{font-size:22px;font-weight:900;margin:10px 0 0;}
-  .teach-pic{font-size:clamp(64px,16vw,112px);}
+  .teach-pic{font-size:clamp(64px,16vw,112px);line-height:1.35;
+    padding-top:.12em;overflow:visible;}
+  /* 数学讲解裁切 (checklist 复跑): emoji 苹果顶部被行高裁掉、
+     下一步在首屏外。讲解图给足行高/上内边距，按钮行吸底，
+     首屏永远看得到下一步。 */
+  body.in-lesson .panel.teach .action-row{position:sticky;
+    bottom:0;background:rgba(255,255,255,.96);padding:8px 0 4px;
+    z-index:3;}
+  @media (max-width:640px){
+    body.in-lesson .panel.zh-q.teach .q-pic{
+      font-size:clamp(34px,min(6.5dvh,12vw),52px);line-height:1.35;}
+    body.in-lesson .panel.zh-q.teach .teach-title{font-size:23px;}
+    body.in-lesson .panel.zh-q.teach .teach-text{font-size:19px;}
+  }
   .teach-pic .q-shape{width:min(190px,44vw);}
   .teach-title{text-align:center;font-size:clamp(30px,6vw,44px);
     margin:8px 0 4px;}
@@ -1913,6 +1951,16 @@
     padding:0;line-height:1;}
   .ttt-cell:active{transform:scale(.95);}
   .ttt-cell.win{background:#e4ffe9;animation:happyhop .55s ease;}
+  /* 棋类人机/双人模式切换 */
+  .manual-body{text-align:left;line-height:1.9;font-weight:700;
+    color:#43506e;font-size:16px;}
+  .manual-body ol{padding-left:24px;}
+  .board-mode-row{display:flex;flex-wrap:wrap;gap:10px;
+    justify-content:center;margin:6px 0 10px;}
+  .board-mode-btn{background:#fff;border:3px solid var(--ink);
+    border-radius:999px;padding:8px 20px;font-size:18px;
+    font-weight:900;min-height:48px;}
+  .board-mode-btn[aria-pressed="true"]{background:var(--sun);}
   .reversi-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));
     gap:5px;max-width:520px;margin:0 auto;padding:10px;
     background:#1e7a46;border:4px solid var(--ink);border-radius:24px;
@@ -3185,7 +3233,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-24</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-25</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -3193,11 +3241,11 @@
         <span class="si-main">家长后台
           <span class="si-sub">进度、错词、时长和学习报告</span></span>
         <span class="si-go" aria-hidden="true">›</span></button>
-      <a class="sheet-item" href="assets/sunny-manual-20261231-1457.pdf"
-        download="Sunny完全使用说明-20261231-1457.pdf" target="_blank" rel="noopener">
+      <a class="sheet-item" id="sheetManualBtn" href="assets/sunny-manual.pdf"
+        download="Sunny完全使用说明.pdf" target="_blank" rel="noopener">
         <span class="si-ico" aria-hidden="true">📖</span>
         <span class="si-main">完全使用说明 PDF（新生成）
-          <span class="si-sub">2026-12-31 14:57 重新生成 · 全部功能、check list 清单（含本次新增12项）、历史问题全表、本次测试账户检测结果与12个问题修复说明</span></span>
+          <span class="si-sub">2026-12-31 重新生成 · 全部功能、check list 清单（含本次新增5项与棋类人机对战）、历史问题全表与修复说明；PDF打不开时自动打开站内版说明，永不404</span></span>
         <span class="si-go" aria-hidden="true">›</span></a>
       <button type="button" class="sheet-item" id="sheetPasswordBtn">
         <span class="si-ico" aria-hidden="true">🔐</span>
@@ -4466,9 +4514,11 @@
     var bookText = main.querySelector(".book-page-text");
     if(bookText) return bookText;
     if(document.body.classList.contains("in-lesson")){
-      /* teach / reading text: centre it; question panels keep
-         question + options together (CSS centres the block,
-         the highlight scrolls while reading) */
+      /* 讲解页不滚动居中 teach-text: 内容超高时居中滚动会把
+         讲解图顶出卡片顶部裁切、下一步推出首屏 (checklist
+         复跑)。CSS flex spacers 已负责能装下时居中、装不下
+         从顶部开始。 */
+      if(main.querySelector(".panel.teach")) return null;
       return main.querySelector(".teach-text");
     }
     var gameBox = main.querySelector("#relaxGameBox");
@@ -4556,6 +4606,8 @@
     {sel:".option-card", cap:0, minHCap:196, primary:true},
     {sel:".option-card .pic", cap:86, minHCap:124, primary:true},
     {sel:".option-card .label", cap:38, primary:true},
+    {sel:".teach-title", cap:44, primary:true},
+    {sel:".teach-text", cap:31, primary:true},
     {sel:".teach-quiz-q", cap:48, primary:true},
     {sel:".teach-quiz-btn", cap:54, minHCap:118, primary:true},
     {sel:".choice-btn", cap:40, minHCap:118, primary:true},
@@ -4635,7 +4687,7 @@
     var blocks = panel.querySelectorAll(
       ".q-text,.q-big,.q-pic,.q-sub,.focus-card,.focus-word,"
       + ".focus-sentence,.q-choices,.options,.choice-grid,"
-      + ".teach-quiz,.match-board");
+      + ".teach-quiz,.match-board,.teach-title,.teach-text");
     var seen = [];
     for(i = 0; i < blocks.length; i++){
       var nested = false;
@@ -4665,8 +4717,11 @@
     var qText = panel.querySelector(".q-text,.q-big");
     var shortQ = !qText
       || qText.textContent.trim().length <= 16;
-    var maxScale = shortQ ? 1.8 : 1.58;
-    var minScale = explain ? 0.82 : 0.72;
+    var isTeach = panel.classList.contains("teach");
+    /* 讲解页只缩小不放大: 放大讲解图/小互动会把下一步推出
+       首屏并裁切图片 (checklist 复跑) */
+    var maxScale = isTeach ? 1 : shortQ ? 1.8 : 1.58;
+    var minScale = isTeach ? 0.58 : explain ? 0.82 : 0.72;
     var scale = overflow
       ? Math.max(minScale, 1 - (baseH - (panelH - 8)) / scalableH)
       : Math.min(maxScale, 1 + spare / scalableH);
@@ -11793,7 +11848,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-24"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-25"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -12782,6 +12837,7 @@
     /* mode: demo （系统先写一遍） -> trace （用户描红） ->
        correct （写错时系统纠正这一笔） -> trace ... -> done */
     var cur = 0, drawing = false, finished = false;
+    var traceFails = 0; /* 同一笔纠正次数，防无限卡住 */
     var animating = false, animTimer = null, autoTimer = null;
     var mode = "demo";
     /* ink segments are kept per stroke: earlier correct strokes
@@ -13056,6 +13112,7 @@
     }
     function advanceStroke(){
       if(finished || cur >= glyph.strokes.length) return;
+      traceFails = 0;
       cur++;
       attemptSegs = []; /* ink stays until the glyph is done */
       if(cur >= glyph.strokes.length){ finishGlyph(); return; }
@@ -13119,6 +13176,17 @@
        once, then hand the board back for the same stroke */
     function correctCurrentStroke(){
       if(mode !== "trace" || finished) return;
+      traceFails++;
+      if(traceFails >= 3){
+        /* 英语描红卡住 (checklist 复跑): 同一笔已纠正两次还
+           不过就鼓励放行进下一笔，画板/反馈/继续入口都在，
+           绝不无限循环卡在同一笔。 */
+        clearAttemptInk();
+        ding();
+        feedback("💪 这一笔有点难，Sunny 带你过啦！接着描下一笔。");
+        advanceStroke();
+        return;
+      }
       mode = "correct";
       animating = true;
       drawing = false;
@@ -13174,6 +13242,7 @@
       animating = true;
       finished = false;
       cur = 0;
+      traceFails = 0;
       ink = []; attemptSegs = []; activeSegment = null;
       drawing = false;
       traceLearningActive = true;
@@ -16038,12 +16107,19 @@
           renderRelaxHome(true);
           return;
         }
-        /* redeemRelaxMinutes already started an immediate cloud
-           sync; wait for the cloud to confirm before reporting
-           success, so 兑换数据 is never left only on this
-           device while the page claims it is done. */
+        /* 兑换不一致 (checklist 复跑): 顶部余额已变、娱乐卡片/
+           时间银行/锁定数秒后才一致。兑换成功同一瞬间就重绘
+           娱乐页，余额/银行/解锁全部一致；云端同步在后台继续，
+           完成后再更新提示文案。 */
         var redeemedFor = auth && auth.username;
-        confirmBtn.textContent = "☁️ 已兑换，正在立即同步到云端…";
+        relaxRedeemMsg = "✅ 已兑换 " + minutes
+          + " 分钟放松时间（-" + (minutes * STARS_PER_RELAX_MIN)
+          + " ⭐），现有余额 " + starBalance()
+          + " ⭐，放松银行 " + fmtClock(relaxRemainingSec())
+          + "，正在立即同步到云端 ☁️…";
+        ding();
+        renderRelaxHome(true);
+        confetti(70);
         syncStarsNow().then(function(synced){
           if(!auth || auth.username !== redeemedFor) return;
           relaxRedeemMsg = synced
@@ -16298,7 +16374,7 @@
       + "兑换后余额相应减少，时长存入放松银行、没用完长期保留。"
       + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（两天共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用）；娱乐页有工作日星星进度条。"
       + "使用时长限制：整个App前台使用时间按账户累计（同一账号所有设备合计，换账号各算各的），工作日每天最多3小时、周六周日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时；今日已用时长显示在娱乐页。"
-      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–25共300节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学先有🌱零基础起步6节：数一数、认识0、分与合、认识符号、认识10、看图说故事，再接数与运算、应用题、图形与单位、二年级，每课都从小白先修讲起、讲解页有小互动答题，起步课练习只练本课内容不跳题），语文教材、基础教学与绘本阅读并列（语文基础教学17节：🌱零基础起步认识汉字与拼音、单韵母、声母、声调、拼读，识字起步天地人到小动物，词语和句子起步量词反义词标点，每课从零详细讲解带小互动）（绘本逐句播放、高亮跟随声音），娱乐里游戏（30个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有30个，分五组每组6个排版：动脑想一想、手快眼快、边玩边学、轻松玩一玩、棋牌对战；新增找规律、字母找一找、形状配对、口算小火箭、时钟小达人、小钢琴、贴纸乐园，以及双人对战的五子棋、黑白棋、中国象棋、围棋（9路）、井字棋、飞行棋（同一台设备两个人轮流下，棋类带悔棋）。"
+      + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–25共300节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学先有🌱零基础起步6节：数一数、认识0、分与合、认识符号、认识10、看图说故事，再接数与运算、应用题、图形与单位、二年级，每课都从小白先修讲起、讲解页有小互动答题，起步课练习只练本课内容不跳题），语文教材、基础教学与绘本阅读并列（语文基础教学17节：🌱零基础起步认识汉字与拼音、单韵母、声母、声调、拼读，识字起步天地人到小动物，词语和句子起步量词反义词标点，每课从零详细讲解带小互动）（绘本逐句播放、高亮跟随声音），娱乐里游戏（30个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有30个，分五组每组6个排版：动脑想一想、手快眼快、边玩边学、轻松玩一玩、棋牌对战；新增找规律、字母找一找、形状配对、口算小火箭、时钟小达人、小钢琴、贴纸乐园，以及棋类对战的五子棋、黑白棋、中国象棋、围棋（9路）、井字棋、飞行棋（每种都有人机对战和双人对战两种模式：人机是和Sunny下、Sunny自动走棋，双人是同一台设备两个人轮流下，棋类带悔棋）。"
       + "累计获得、已兑换时长与已用秒数都随账号同步到云端，换设备不丢失。"
       + "玩内置游戏、看家里动画时倒计时运行，切到后台暂停，"
       + "时间用完自动暂停并锁定，可再兑换或去学习。「家里动画」来自家里的"
@@ -16403,6 +16479,77 @@
   });
   $("sheetParentBtn").addEventListener("click", function(){
     ding(); closeSheet(); openParentPage();
+  });
+  /* 说明书 PDF 404 兜底 (checklist 2026-12-31 复跑: PDF 两次
+     404): the manual link no longer blindly opens a file that
+     may not have been published. It preflights the stable
+     name assets/sunny-manual.pdf (every regeneration is saved
+     under this name plus its timestamped name, and every old
+     timestamped name is kept with the newest content, so a
+     stale cached shell's link also lands on the new manual);
+     if the PDF is missing on the server it opens the in-page
+     manual below instead of a GitHub Pages 404. The in-page
+     manual carries the same check list additions. */
+  var MANUAL_CHECKLIST_ADDITIONS = [
+    "说明书 PDF：点 ☰ 说明书必须打开新版 PDF 或站内版说明，绝不能 404；发布时 assets 下 PDF 与 chunk-*.js 必须一并发布，稳定名 sunny-manual.pdf 与各时间戳旧名内容一致。",
+    "缓存旧版：普通刷新/重开必须自动到最新版本号，不许停留在旧版等手动强制更新；旧 service worker 控制页面时自动清缓存重载。",
+    "英语描红：移动端宽度下描 hello 等单词，点检查后画板、反馈和继续入口必须都在，不能消失卡住；同一笔纠正两次后放行进下一笔，不无限卡住。",
+    "数学讲解：讲解步骤不许在小互动答题前自动跳步；移动端苹果图不被卡片顶部裁切，下一步按钮首屏可见。",
+    "兑换一致：确认兑换的同一瞬间，顶部余额、娱乐卡片余额、时间银行和游戏锁定状态必须一致，不许数秒后才同步一致（云端同步在后台继续，失败如实提示）。",
+    "棋类人机对战：五子棋、黑白棋、中国象棋、围棋（9路）、井字棋、飞行棋都有人机对战（Sunny 自动下）和双人对战两种模式，可切换；人机模式悔棋一次退回一轮（人+机），AI 不能下非法棋、不能卡住不走。"
+  ];
+  function renderManualPage(note){
+    clearFlow(); cancelSpeech(); relaxCleanup();
+    parentPageOpen = false;
+    setPhase("home"); setScene("home"); paintSubjectChrome();
+    var items = MANUAL_CHECKLIST_ADDITIONS.map(function(t){
+      return "<li>" + esc(t) + "</li>";
+    }).join("");
+    main.innerHTML =
+      '<section class="panel" aria-label="完全使用说明（站内版）">'
+      + '<h2>📖 Sunny 完全使用说明（站内版）</h2>'
+      + '<p class="sub">版本号 Version：' + esc(window.SUNNY_BUILD || "?")
+      + (note ? " · " + esc(note) : "") + "</p>"
+      + '<div class="manual-body">'
+      + "<p><b>四个栏目：</b>英语（教材/RAZ/Grapeseed）、数学（教材/基础教学）、"
+      + "语文（教材/基础教学/绘本）、娱乐（30个游戏/动画片）。"
+      + "星星长期有效，10星兑换1分钟放松时间，兑换后立即同步云端；"
+      + "新注册用户赠200星，老用户不变。英语/数学/语文按实际学习时长均衡（每科25%–40%），"
+      + "连续学习1小时提示休息，工作日每天最多3小时、周末4小时（按账户）。"
+      + "简单模式只听和点、不录音；描红先看Sunny写一遍再描，写错纠正；"
+      + "棋类游戏可选人机对战（和Sunny下）或双人对战（同一台设备轮流下）。</p>"
+      + "<p><b>check list 本次新增检查项（发现新问题就加入清单，防复发）：</b></p>"
+      + "<ol>" + items + "</ol>"
+      + "<p>完整版说明 PDF 在 ☰ 菜单里；每次跑完 check list、每次修完 bug 复查后都重新生成带时间戳的 PDF，"
+      + "check list 有问题就继续修、复查，确认没问题才输出新版 PDF。</p></div>"
+      + '<div class="action-row"><button type="button" class="btn green big"'
+      + ' id="manualBackBtn">🏠 回主页</button></div></section>';
+    $("manualBackBtn").addEventListener("click", function(){
+      ding(); renderStartPage();
+    });
+    window.scrollTo({top:0});
+  }
+  var manualBtn = $("sheetManualBtn");
+  if(manualBtn) manualBtn.addEventListener("click", function(ev){
+    ev.preventDefault(); ding(); closeSheet();
+    var href = manualBtn.getAttribute("href");
+    var done = false;
+    function fallback(){
+      if(done) return; done = true;
+      renderManualPage("PDF 暂时打不开，先看站内版，内容一样");
+    }
+    if(!window.fetch || !/^https?:$/.test(window.location.protocol)){
+      fallback(); return;
+    }
+    fetch(href, {method:"HEAD", cache:"no-store"})
+      .then(function(r){
+        if(done) return;
+        if(r && r.ok){
+          done = true;
+          window.open(href, "_blank", "noopener");
+        }else fallback();
+      }).catch(fallback);
+    setTimeout(fallback, 6000);
   });
   $("sheetPasswordBtn").addEventListener("click", function(){
     ding(); closeSheet(); openChangePassword("menu", "");
