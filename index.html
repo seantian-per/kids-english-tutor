@@ -38,7 +38,7 @@
    busted URL carries the build, and a session flag stops a
    second automatic reload for the same build. */
 (function(){
-  var BUILD = "20261231-12";
+  var BUILD = "20261231-13";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -1242,6 +1242,11 @@
   .trace-wrap{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;
     align-items:flex-start;margin:10px auto 4px;max-width:860px;}
   .trace-board{position:relative;width:min(420px,88vw);aspect-ratio:1;
+  }
+  .trace-board.wide{width:min(760px,94vw);}
+  .trace-source{font-size:15px;font-weight:800;color:#54617f;
+    text-align:center;line-height:1.6;margin:14px auto 2px;max-width:720px;}
+  .trace-board{
     background:#fff;border:5px solid var(--ink);border-radius:28px;
     box-shadow:0 8px 0 rgba(37,48,77,.9);overflow:hidden;flex:none;}
   .trace-board svg.trace-svg{position:absolute;inset:0;width:100%;
@@ -3061,7 +3066,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-12</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-13</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -3141,7 +3146,7 @@
 
   /* column chunk bindings: declared here, filled in when the
      column chunk loads (see SunnyScope below) */
-  var ACTIONS, BLEND_SYLLABLES, BOOKS, BSD_MATH, CARTOON_BASE, CHALLENGE_PLAY_ROUNDS, CHAR_LESSONS, CHATS, CHAT_ANY_REPLIES, CHINESE_GROUPS, CLASSIFY_SETS, CLOCK_HALF, CLOCK_HOUR, COUNT_WORDS, ECHO_PATTERNS, EN_NUM_WORDS, GEN36, GRAPHEME_SOUNDS, GROUPS, HARD_STOP, KNOWN_WORDS, LESSONS, MATH36, MATH_GROUPS, MATH_NAMES, MATH_TRAPS, MINI_KINDS, OX36, OX_G1A, PHONEME_SAY, PHON_MULTI, PHON_SINGLE, PHRASE_ADJ, PHRASE_DET, PHRASE_END_BAD, PHRASE_KEY_STOP, PHRASE_START_BAD, PINYIN_FINALS, PINYIN_INITIALS, PINYIN_SIMILAR, PINYIN_WHOLE, POEMS, POS_ANIMALS, RELAX_CARTOONS, RELAX_GAMES, RHYMES, SILENT_COST, TALK_LESSONS, TEXTBOOK, TEXT_LESSONS, TONE_MARKS, TONE_NAMES, TONE_SETS, TONE_VOWELS, WORD_ALIASES, ZH36_POEMS, ZH36_TALK, ZH36_TEXT, ZH_RETRY_HINTS, ZH_SUBJECTS, ZH_TRAPS, ZH_WORD, addTrapLessons, advanceAfterPlay, advanceChallenge, advanceTeach, advanceZhExplain, alignOne, alignPhonemes, answerZhChoice, beginZhChoiceAwait, beginZhNextListen, bindCartoonUp, bindSubjectDifficulty, bindZhMistakeSection, blendChips, bookById, bookCardHTML, bookIsRead, bookSession, visibleBooks, breakdownHTML, buildBlendItems, buildCharItems, buildFunPlan, buildMath36Items, buildMathItems, buildMathTrapItems, buildPinyinItems, buildPoemItems, buildStepsHTML, buildTalkItems, buildTextItems, buildToneItems, buildZhTrapItems, capWord, cartoonAudioPref, cartoonCrumb, cartoonEntries, cartoonLangKey, cartoonLangName, cartoonPath, cartoonPathBarHTML, cartoonReq, cartoonTrackLabel, cartoonURL, challengeTotal, charTeachSlides, checkZhVoice, d36, dec2, decFmt, dispOf, distinctNums, easyLater, emojiRows, explainAdd, explainSub, finishBook, fmtSize, fracChoices, fracQ, fracStr, funPanelHTML, funStep, funWordPool, gcd36, gen20SenseQ, genAddQ, genAngleQ, genBigNumQ, genChainQ, genClassifyQ, genClockQ, genCompareQ, genDivQ, genDivWordQ, genEquationQ, genEstimateQ, genFourEqQ, genHundredQ, genHundredSenseQ, genKoujueQ, genLength2Q, genMakeTenQ, genMathTrapQ, genMissingQ, genMixedOralQ, genMoneyQ, genOddEvenQ, genMulIntroQ, genNumberSenseQ, genOrderQ, genPatternQ, genPerimAreaQ, genPositionQ, genRemainderQ, genReview1Q, genReview2Q, genShapeCountQ, genShapeQ, genSkipCountQ, genSolidQ, genSortQ, genSplitQ, genStatsQ, genSub20Q, genSubQ, genSymmetryQ, genTimeQ, genTimesQ, genUnitQ, genViewQ, genWeightQ, genWord20Q, genWordQ, genZeroQ, genZhTrapQ, graphemeCost, hardCfg, hardCheck, hardContentWords, hardPanelHTML, hardSentenceHTML, init2048Game, initBlocksGame, initBubbleGame, initCatchGame, initClockGame, initColorGame, initCountGame, initDrawGame, initFishGame, initFlightGame, initGoGame, initGomokuGame, initHideGame, initLetterGame, initListenPickGame, initMathRaceGame, initMazeGame, initMemoryGame, initPatternGame, initPianoGame, initPuzzleGame, initReversiGame, initRhythmGame, initShapeGame, initSnakeGame, initSpotGame, initStickerGame, initTicTacToeGame, initWhackGame, initXiangqiGame, isPhraseDisp, isPrime36, itemCfg, keysOf, koujue, lastActionIdx, lastChatIdx, loadCartoonFolder, mathMixQ, mathRange, mathTrapPool, missedKeys, mq, mqC, mqN, name0, negMq, nextZhItem, numChoices, openBook, openCartoonBrowser, openParentPage, openRelaxGame, paintCartoonError, paintCartoonList, parseEnNumbers, parseSpokenFraction, parseSpokenNumber, parseZhNumeral, phonCache, phonChipsHTML, phonemeSayText, phonemeTokens, phonemesFor, phraseHTML, phraseKeys, phraseOf, pickFunWord, pickMiniGameKind, pinyinChoices, playCartoon, poemFillItem, poemReciteItem, poemTeachSlides, poolQ, pyLesson, pySubset, r2, readBookPage, readZhMistakes, recordZhMistake, rectSVG, renderAction, renderBookPage, renderBooksHome, renderChat, renderChineseHome, renderChoose, renderCount, renderEasyChoose, renderEasyItem, renderEasyRecap, renderEcho, renderEnglishHome, renderFinish, renderGame, renderHardItem, renderHardReview, renderHome, renderItem, renderLessonStart, renderMathHome, renderMiniGame, renderReview, renderReviewSummary, renderRhyme, renderTalk, renderTeach, renderTeachSlide, renderZhChoiceItem, renderZhFinish, renderZhHome, renderZhItem, renderZhReadItem, renderZhSpeakItem, renderZhStart, reviewCfg, reviewStepsHTML, runChallengeStep, runFunSeq, shapeSVG, showBreakdown, showModelOffer, skipCurrent, skipItem, skipTeach, skipZhItem, slowSentence, speakify, startEasyChallenge, startEasyRecap, startGame, startLesson, startReview, startZhLesson, stopBookReading, stopCartoonVideo, stopZhAwait, stripPunct, subjectDifficultyHTML, symbolItem, talkTeachSlides, teachSlide, textTeachSlides, tokNorm, toneVariants, trapChoices, trapMq, wireModelButton, wordStripHTML, zhGradeOf, zhHeadHTML, zhLessonById, zhLessonList, zhMistakeKey, zhMistakeOpen, zhMistakeSectionHTML, zhNum, zhPraiseAdvance, zhSession, zhSkip, zhTextHTML, zhTrapBand, buildChineseMatchItem, buildMathMatchItem, expandZhItems, gradeOfLesson, renderZhMatchItem, zhItemKey, matchPairsFor, renderEasyMatch, renderMatchGame, creditZhMistake;
+  var ACTIONS, BLEND_SYLLABLES, BOOKS, BSD_MATH, CARTOON_BASE, CHALLENGE_PLAY_ROUNDS, CHAR_LESSONS, CHATS, CHAT_ANY_REPLIES, CHINESE_GROUPS, CLASSIFY_SETS, CLOCK_HALF, CLOCK_HOUR, COUNT_WORDS, ECHO_PATTERNS, EN_NUM_WORDS, GEN36, GRAPHEME_SOUNDS, GROUPS, HARD_STOP, KNOWN_WORDS, LESSONS, MATH36, MATH_GROUPS, MATH_NAMES, MATH_TRAPS, MINI_KINDS, OX36, OX_G1A, PHONEME_SAY, PHON_MULTI, PHON_SINGLE, PHRASE_ADJ, PHRASE_DET, PHRASE_END_BAD, PHRASE_KEY_STOP, PHRASE_START_BAD, PINYIN_FINALS, PINYIN_INITIALS, PINYIN_SIMILAR, PINYIN_WHOLE, POEMS, POS_ANIMALS, RELAX_CARTOONS, RELAX_GAMES, RHYMES, SILENT_COST, TALK_LESSONS, TEXTBOOK, TEXT_LESSONS, TONE_MARKS, TONE_NAMES, TONE_SETS, TONE_VOWELS, WORD_ALIASES, ZH36_POEMS, ZH36_TALK, ZH36_TEXT, ZH_RETRY_HINTS, ZH_SUBJECTS, ZH_TRAPS, ZH_WORD, addTrapLessons, advanceAfterPlay, advanceChallenge, advanceTeach, advanceZhExplain, alignOne, alignPhonemes, answerZhChoice, beginZhChoiceAwait, beginZhNextListen, bindCartoonUp, bindSubjectDifficulty, bindZhMistakeSection, blendChips, bookById, bookCardHTML, bookIsRead, bookSession, visibleBooks, breakdownHTML, buildBlendItems, buildCharItems, buildFunPlan, buildMath36Items, buildMathItems, buildMathTrapItems, buildPinyinItems, buildPoemItems, buildStepsHTML, buildTalkItems, buildTextItems, buildToneItems, buildZhTrapItems, capWord, cartoonAudioPref, cartoonCrumb, cartoonEntries, cartoonLangKey, cartoonLangName, cartoonPath, cartoonPathBarHTML, cartoonReq, cartoonTrackLabel, cartoonURL, challengeTotal, charTeachSlides, checkZhVoice, d36, dec2, decFmt, dispOf, distinctNums, easyLater, emojiRows, explainAdd, explainSub, finishBook, fmtSize, fracChoices, fracQ, fracStr, funPanelHTML, funStep, funWordPool, gcd36, gen20SenseQ, genAddQ, genAngleQ, genBigNumQ, genChainQ, genClassifyQ, genClockQ, genCompareQ, genDivQ, genDivWordQ, genEquationQ, genEstimateQ, genFourEqQ, genHundredQ, genHundredSenseQ, genKoujueQ, genLength2Q, genMakeTenQ, genMathTrapQ, genMissingQ, genMixedOralQ, genMoneyQ, genOddEvenQ, genMulIntroQ, genNumberSenseQ, genOrderQ, genPatternQ, genPerimAreaQ, genPositionQ, genRemainderQ, genReview1Q, genReview2Q, genShapeCountQ, genShapeQ, genSkipCountQ, genSolidQ, genSortQ, genSplitQ, genStatsQ, genSub20Q, genSubQ, genSymmetryQ, genTimeQ, genTimesQ, genUnitQ, genViewQ, genWeightQ, genWord20Q, genWordQ, genZeroQ, genZhTrapQ, graphemeCost, hardCfg, hardCheck, hardContentWords, hardPanelHTML, hardSentenceHTML, init2048Game, initBlocksGame, initBubbleGame, initCatchGame, initClockGame, initColorGame, initCountGame, initDrawGame, initFishGame, initFlightGame, initGoGame, initGomokuGame, initHideGame, initLetterGame, initListenPickGame, initMathRaceGame, initMazeGame, initMemoryGame, initPatternGame, initPianoGame, initPuzzleGame, initReversiGame, initRhythmGame, initShapeGame, initSnakeGame, initSpotGame, initStickerGame, initTicTacToeGame, initWhackGame, initXiangqiGame, isPhraseDisp, isPrime36, itemCfg, keysOf, koujue, lastActionIdx, lastChatIdx, loadCartoonFolder, mathMixQ, mathRange, mathTrapPool, missedKeys, mq, mqC, mqN, name0, negMq, nextZhItem, numChoices, openBook, openCartoonBrowser, openParentPage, openRelaxGame, paintCartoonError, paintCartoonList, parseEnNumbers, parseSpokenFraction, parseSpokenNumber, parseZhNumeral, phonCache, phonChipsHTML, phonemeSayText, phonemeTokens, phonemesFor, phraseHTML, phraseKeys, phraseOf, pickFunWord, pickMiniGameKind, pinyinChoices, playCartoon, poemFillItem, poemReciteItem, poemTeachSlides, poolQ, pyLesson, pySubset, r2, readBookPage, readZhMistakes, recordZhMistake, rectSVG, renderAction, renderBookPage, renderBooksHome, renderChat, renderChineseHome, renderChoose, renderCount, renderEasyChoose, renderEasyItem, renderEasyRecap, renderEcho, renderEnglishHome, renderFinish, renderGame, renderHardItem, renderHardReview, renderHome, renderItem, renderLessonStart, renderMathHome, renderMiniGame, renderReview, renderReviewSummary, renderRhyme, renderTalk, renderTeach, renderTeachSlide, renderZhChoiceItem, renderZhFinish, renderZhHome, renderZhItem, renderZhReadItem, renderZhSpeakItem, renderZhStart, reviewCfg, reviewStepsHTML, runChallengeStep, runFunSeq, shapeSVG, showBreakdown, showModelOffer, skipCurrent, skipItem, skipTeach, skipZhItem, slowSentence, speakify, startEasyChallenge, startEasyRecap, startGame, startLesson, startReview, startZhLesson, stopBookReading, stopCartoonVideo, stopZhAwait, stripPunct, subjectDifficultyHTML, symbolItem, talkTeachSlides, teachSlide, textTeachSlides, tokNorm, toneVariants, trapChoices, trapMq, wireModelButton, wordStripHTML, zhGradeOf, zhHeadHTML, zhLessonById, zhLessonList, zhMistakeKey, zhMistakeOpen, zhMistakeSectionHTML, zhNum, zhPraiseAdvance, zhSession, zhSkip, zhTextHTML, zhTrapBand, buildChineseMatchItem, buildMathMatchItem, expandZhItems, gradeOfLesson, renderZhMatchItem, zhItemKey, matchPairsFor, renderEasyMatch, renderMatchGame, creditZhMistake, renderZhTraceItem;
 
 
   /* praise pools live with the rewards code further down */
@@ -10090,9 +10095,9 @@
         return L.group.indexOf("gs-") === 0;
       }).length;
       return [
-        {id:"trace", ico:"✍️", name:"字母笔顺",
-         sub:"先看Sunny写 · 再描红 · A–Z a–z",
-         aria:"字母笔顺，放在最前面，先看Sunny写一遍，再跟着描红，写错了Sunny再纠正一遍，大小写字母A到Z"},
+        {id:"trace", ico:"✍️", name:"字母单词笔顺",
+         sub:"先看Sunny写 · 再描红 · A–Z a–z 和单词",
+         aria:"字母单词笔顺，放在最前面，先看Sunny写一遍，再跟着描红，写错了Sunny再纠正一遍，大小写字母A到Z和单词描红"},
         {id:"book", ico:"📚", name:"教材学习",
          sub:"沪教版牛津 · 一至六年级",
          aria:"教材学习，沪教版牛津英语，一至六年级"},
@@ -10112,9 +10117,9 @@
         return n + G.lessons.length;
       }, 0);
       return [
-        {id:"trace", ico:"✍️", name:"生字笔顺",
-         sub:"先看Sunny写 · 再描红 · 写错再纠正",
-         aria:"生字笔顺，放在最前面，先看Sunny写一遍，再跟着描红，写错了Sunny再纠正一遍"},
+        {id:"trace", ico:"✍️", name:"生字拼音笔顺",
+         sub:"先看Sunny写 · 再描红 · 生字和汉语拼音",
+         aria:"生字拼音笔顺，放在最前面，先看Sunny写一遍，再跟着描红，写错了Sunny再纠正一遍，生字和汉语拼音描红，拼音带发音"},
         {id:"book", ico:"📚", name:"教材学习",
          sub:"人教版（统编）· 一至六年级",
          aria:"教材学习，人教版统编语文，一至六年级"},
@@ -10754,7 +10759,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-12"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-13"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -10983,8 +10988,8 @@
      王/生底横最后写。整字写完之前前面描的笔不清除
      (sean, 2026-12-31)，写完保留整字到点下一个。 */
   var TRACE_SETS = {
-    chinese:{title:"生字笔顺", ico:"✍️", grid:"field",
-      speakName:function(x){ return "生字" + x.g + "，" + x.sub; },
+    chinese:{title:"生字拼音笔顺", ico:"✍️", grid:"field",
+      speakName:function(x){ return x.say || ("生字" + x.g + "，" + x.sub); },
       groups:[
       {name:"数字字", glyphs:[
         {g:"一", sub:"yī · 一个", strokes:[["横","M16.4 49.6 L22.6 51.4 L77.1 46 L85.1 48.9"]]},
@@ -11010,7 +11015,7 @@
         {g:"云", sub:"yún · 白云", strokes:[["横","M35.4 28.3 L66.1 24.6"],["横","M18.3 49.1 L72.6 42.8 L82.5 44.2"],["撇折","M50.8 49.1 L46.8 51.2 L33.9 72.9 L66.2 68.2"],["点","M61.2 59.2 L72.7 71.7 L75.1 78.1"]]},
         {g:"风", sub:"fēng · 大风", strokes:[["撇","M27 25.5 L30.6 29.9 L29.2 54 L25.1 67.3 L17.8 79.6"],["横折弯钩","M34.1 28.9 L44.6 25.2 L66.5 22.2 L67.9 24 L65.5 50.1 L70.1 68.1 L76.6 76.3 L83.3 79 L86.6 63.3"],["撇","M52.1 32.9 L54.3 37.2 L48.3 54.1 L41.3 65 L33.2 72.3"],["点","M37.5 42.4 L54.6 61.1 L59 69.6"]]},
         {g:"花", sub:"huā · 小花", strokes:[["横","M20.3 28.3 L70.2 23.5 L78.9 25.3"],["竖","M34.4 16.8 L38.1 19.2 L41.1 35.5"],["竖","M57.7 11.7 L61 15.3 L54 36.7"],["撇","M36.4 39.4 L38.8 43.8 L35.1 49.1 L14.3 69.2"],["竖提","M33.7 55 L33.9 83.5 L42.5 76.5"],["撇","M71.8 43 L73.2 46.6 L71.7 48.1 L41.4 70.2"],["竖弯钩","M51.5 40.3 L54.2 44.4 L53.7 71.2 L57.8 78.8 L67.5 81.3 L79.5 78.9 L82.3 76.5 L83 63.8"]]},
-        {g:"光", sub:"guāng · 阳光", strokes:[["竖","M45.6 14.3 L49.9 18 L48.8 41.2 L47 44.8"],["点","M31.2 31.3 L38.8 38.9"],["撇","M65.8 22.6 L68.2 26.5 L55.7 36.9"],["横","M20.4 49.9 L71.1 44 L78.8 45.5"],["竖提","M39.1 52.5 L40.9 56 L34.7 68 L27.2 75.8 L15.7 82.7"],["竖弯钩","M50.2 49 L54.5 53.3 L53.8 77.5 L58.7 82.1 L71.2 83.2 L83.5 80.5 L84.6 64"]]}]},
+        {g:"光", sub:"guāng · 阳光", strokes:[["竖","M45.6 14.3 L49.9 18 L48.8 41.2 L47 44.8"],["点","M31.2 31.3 L38.8 38.9"],["撇","M65.8 22.6 L68.2 26.5 L55.7 36.9"],["横","M20.4 49.9 L71.1 44 L78.8 45.5"],["撇","M39.1 52.5 L40.9 56 L34.7 68 L27.2 75.8 L15.7 82.7"],["竖弯钩","M50.2 49 L54.5 53.3 L53.8 77.5 L58.7 82.1 L71.2 83.2 L83.5 80.5 L84.6 64"]]}]},
       {name:"人体和家人", glyphs:[
         {g:"人", sub:"rén · 大人", strokes:[["撇","M47.5 20.1 L49.9 25.1 L41.1 47.6 L29.3 62.4 L12.2 75.2"],["捺","M46.7 42.4 L55.1 54.7 L70.7 70.9 L90.7 75.6"]]},
         {g:"口", sub:"kǒu · 口渴", strokes:[["竖","M25.7 33.2 L30.7 38.9 L35.9 70.3"],["横折","M32.1 34.4 L34.6 35.9 L63 31.1 L67.9 32 L71.1 35.9 L65.6 58 L62.8 59.9"],["横","M37.7 67.4 L61.9 62.9 L69.9 64.1"]]},
@@ -11018,7 +11023,7 @@
         {g:"耳", sub:"ěr · 耳朵", strokes:[["横","M25.2 18.3 L74.4 15.3"],["竖","M34.5 21.4 L37.2 26.3 L37.1 50.8 L35.4 51.9"],["竖","M54.9 19 L58.9 21.1 L59.2 24 L58.5 86.4"],["横","M40.1 31.2 L52 29.3"],["横","M39.9 41.8 L53.2 40"],["横","M15.2 56 L76.7 50.7 L85.4 52.8"]]},
         {g:"目", sub:"mù · 目光", strokes:[["竖","M30.1 21.2 L33.6 27.9 L32.5 76.8"],["横折","M35 22.2 L39.1 23.2 L60.7 19.1 L65 22.7 L65.9 70.3 L64.7 73.9 L58 72"],["横","M35.9 40.5 L55.7 37.6"],["横","M35.7 54 L55.9 51.6"],["横","M34.8 72.9 L47.5 70.3 L59.8 70.5"]]},
         {g:"头", sub:"tóu · 头发", strokes:[["点","M34.3 23.2 L43.5 29.7"],["点","M28.5 35.6 L39.3 44.2"],["横","M16.7 55.7 L75.2 50.2 L83.2 52.1"],["撇","M50.2 17.2 L55.3 22.8 L51.9 48.1 L47.9 61.3 L37.5 74 L21 81"],["点","M58.2 63.2 L71.7 74.7 L75.4 81.7"]]},
-        {g:"子", sub:"zǐ · 儿子", strokes:[["弯钩","M31.3 22.2 L36.5 24.4 L62.5 18.7 L64.5 22.5 L52.1 34"],["竖钩","M46.6 32.8 L50.3 36.2 L51.5 42.3 L53.3 60.7 L52.1 74.8 L48.1 80.4 L36.3 75.4"],["横","M16.2 48.5 L22 50.2 L77 43.9 L86.5 47.1"]]},
+        {g:"子", sub:"zǐ · 儿子", strokes:[["横撇","M31.3 22.2 L36.5 24.4 L62.5 18.7 L64.5 22.5 L52.1 34"],["竖钩","M46.6 32.8 L50.3 36.2 L51.5 42.3 L53.3 60.7 L52.1 74.8 L48.1 80.4 L36.3 75.4"],["横","M16.2 48.5 L22 50.2 L77 43.9 L86.5 47.1"]]},
         {g:"女", sub:"nǚ · 女儿", strokes:[["撇点","M44 13.7 L48.8 19.2 L37.4 56.8 L64 72 L73.6 82.4"],["撇","M60 38.1 L61.9 43.6 L50.7 65 L39 74.3 L26.5 78.4"],["横","M12 47.2 L17.9 48.8 L79.6 41.5 L87.6 44"]]},
         {g:"妈", sub:"mā · 妈妈", strokes:[["撇点","M28.9 16.5 L32.9 21 L24.6 60 L40 71.9 L42.1 76.1"],["撇","M37 39.2 L40.2 42.4 L34.5 64.2 L28.9 71.5 L18.8 78"],["横","M11.2 48.2 L15.5 49.9 L36.5 43.4"],["横折","M46.6 22 L66.2 18.6 L71.7 21.7 L66.4 47.2"],["竖折折钩","M50.8 27.5 L53.4 30.4 L52.5 51.5 L74.6 48.4 L80 51.3 L73.3 78.4 L70.9 80.2 L62.4 75.9"],["横","M42.2 65.3 L71.1 61.8"]]},
         {g:"心", sub:"xīn · 开心", strokes:[["点","M21.9 43.6 L17.4 63.1"],["卧钩","M32.3 42.7 L40.4 59.8 L52.2 66.8 L65.6 67.3 L73.4 63.2 L65.4 49.6"],["点","M42.5 26 L52.6 37.5"],["点","M71.4 31.2 L82.1 38.8 L84.6 44.1"]]}]},
@@ -11034,7 +11039,7 @@
         {g:"本", sub:"běn · 本子", strokes:[["横","M24.2 34 L73.9 29.9"],["竖","M44.8 12.4 L49.5 17.3 L47.8 87.8"],["撇","M46.6 35 L32.6 57 L12.7 73.4"],["捺","M51.5 36.9 L74.1 62.8 L91.5 66.3"],["横","M32.4 67.6 L61.8 66.5"]]},
         {g:"门", sub:"mén · 大门", strokes:[["点","M32.1 17.2 L39.8 25.9"],["竖","M22.1 23.6 L25.9 29.1 L22.4 79.6"],["横折钩","M50.2 19.7 L69.5 17.9 L74.4 21.4 L74.8 76 L73 80.5 L62.5 76.6"]]},
         {g:"白", sub:"bái · 白色", strokes:[["撇","M44.6 13.8 L47.9 17.9 L32.8 37.3"],["竖","M21.8 37.5 L26.3 42.9 L31.1 75.8"],["横折","M26.2 38 L34.9 38.9 L67.8 33.7 L71.8 35.5 L73.4 37.3 L71.1 54.6 L65.7 79.3"],["横","M30.7 54.6 L59.3 52.8"],["横","M32.7 70.5 L62.3 69.5"]]},
-        {g:"红", sub:"hóng · 红色", strokes:[["撇折","M31.3 16.4 L34.1 21.4 L21.2 45.9 L34.6 44.5"],["撇提","M41 33.1 L42.5 36.7 L25.9 61.5 L42.6 57.1"],["横","M17.1 76.1 L22.8 76.6 L45.4 63.6"],["竖","M50.9 42.5 L80.1 38.8"],["横","M62.4 44.4 L65.4 47.8 L63.8 63.1 L61.8 65"],["横","M45.4 68.5 L81.4 65.5 L88.4 67.1"]]},
+        {g:"红", sub:"hóng · 红色", strokes:[["撇折","M31.3 16.4 L34.1 21.4 L21.2 45.9 L34.6 44.5"],["撇提","M41 33.1 L42.5 36.7 L25.9 61.5 L42.6 57.1"],["提","M17.1 76.1 L22.8 76.6 L45.4 63.6"],["横","M50.9 42.5 L80.1 38.8"],["竖","M62.4 44.4 L65.4 47.8 L63.8 63.1 L61.8 65"],["横","M45.4 68.5 L81.4 65.5 L88.4 67.1"]]},
         {g:"力", sub:"lì · 力气", strokes:[["横折钩","M25.6 38.6 L32 39.9 L66.9 33.8 L71.1 36.4 L67.9 57 L62.2 74 L57.9 77.2 L48.8 71.5"],["撇","M47.1 15 L51 19.6 L48.1 39.3 L43.5 52.8 L33.4 67.5 L16.9 78.8"]]},
         {g:"车", sub:"chē · 汽车", strokes:[["横","M29.7 28.5 L35.7 29.6 L69.7 25.6"],["撇折","M46.7 11.9 L49.1 16.6 L33.3 50 L70 47.5"],["横","M15.7 65.3 L21.6 67 L74.4 61.2 L84.3 64.4"],["竖","M47.5 38.8 L50.2 42.1 L50.9 87.6"]]},
         {g:"米", sub:"mǐ · 大米", strokes:[["点","M29.1 26.4 L38.5 34.9"],["撇","M65.6 18.8 L68.1 22.5 L56.7 33.2"],["横","M20.1 46 L25.2 47.1 L70.9 40.5 L76.7 41.7"],["竖","M44.9 12.1 L49.6 17.2 L47.5 87.2"],["撇","M46.5 46.8 L31.2 66 L16.5 76.6"],["捺","M51 46.3 L55.9 54.2 L70.5 69.1 L74.4 71.5 L88 73.3"]]},
@@ -11046,95 +11051,324 @@
         {g:"右", sub:"yòu · 右边", strokes:[["横","M18.3 39.9 L75.8 32.9 L85.2 34.5"],["撇","M46.1 15.3 L50.1 19.6 L48.9 27.7 L40.3 48.9 L28.9 64.6 L11.6 77.9"],["竖","M38.7 57.5 L42.4 82.3"],["横折","M41.7 59.9 L66.4 54.7 L69.2 57.6 L66.1 69.9 L63.7 71.7"],["横","M44.3 78.9 L62.9 74.5 L70.1 75"]]},
         {g:"见", sub:"jiàn · 看见", strokes:[["撇","M32 19.4 L35.5 23.9 L34.1 56.4"],["横撇","M37.1 20.5 L40.3 21.6 L58.9 17.8 L63 20.1 L62.9 55.4"],["撇","M44 29.3 L48.5 33.6 L43 64.3 L32.8 77.3 L19.1 83.7"],["竖弯钩","M50.9 51.8 L54.2 56.4 L53.5 76.7 L57.9 81.3 L72.9 82.5 L85.1 79.6 L85.1 62.9"]]},
         {g:"贝", sub:"bèi · 宝贝", strokes:[["竖","M33.4 18.5 L36.4 24.8 L35.6 63.5"],["横折","M38.6 19.8 L60.9 17.3 L65.5 20.4 L65 63.1"],["撇","M45.9 27.1 L50.9 31.2 L49.3 55.9 L46.4 66.8 L40.1 75.3 L23.7 83.1"],["点","M56 66.7 L69.5 77.3 L73.2 84.4"]]}]}]},
-    /* 字母笔顺核对 (sean, 2026-12-31: "w 明明是一笔，你这边分了
-       四笔。核对所有字母笔顺。")。原则：一笔 = 不抬笔的一条
-       连续运笔，折点处不拆笔（W/V/Z/M/N/L/G 等都是一笔连写）；
-       只有真正抬笔的地方才分笔（横线、点、交叉的第二斜线），
-       以及印刷体里要回到竖线顶端再起笔的部位（a/d/g/q 的圆与
-       竖、b/h/m/n/p/r/u 的竖与拱/圆）按学校印刷体分笔。
-       核对后笔画数 — 大写: A3 B2 C1 D2 E4 F3 G1 H3 I3 J2 K2
-       L1 M1 N1 O1 P2 Q2 R2 S1 T2 U1 V1 W1 X2 Y2 Z1;
-       小写: a2 b2 c1 d2 e1 f2 g2 h2 i2 j2 k2 l1 m3 n2 o1 p2
-       q2 r2 s1 t2 u2 v1 w1 x2 y2 z1。竖线一律自上而下
-       (M/N 一笔连写从左下起笔向上，是连写本身的走法)。 */
-    english:{title:"字母笔顺", ico:"✍️", grid:"ruled",
-      speakName:function(x){ return "字母 " + x.g + "，" + x.sub; },
+    /* 字母笔顺依据 (sean, 2026-12-31: "书写顺序不要自创，
+       要有根据。检查所有的笔顺，英语要包含大小写")。
+       按中国小学英语字母书写通行规则核对全部大小写：
+       一笔大写 C G J L O S V W Z；两笔 B D K M P Q R T U
+       X Y；三笔 A E F H I N。一笔小写 a b c d e g h k l
+       m n o q r s u v w y z；两笔 f i j p t x。先左后右、
+       先上后下，中横（A E F H f t 的"腰带"）最后写，
+       i j 的点最后写，e 从左边中间起笔，a d g o q 和
+       O Q 从右上起笔向左画圆。占格：大写占上中两格；
+       小写 a c e m n o r s u v w x z 只占中格，b d h i
+       k l t 占上中格，g q y 占中下格，f j p 占上中下
+       三格。此前自创拆分已改正：E 改三笔（竖加下横、
+       上横、中横）、J 一笔、M 两笔、N 三笔、U 两笔，
+       小写 a b d g h k m n q r u y 改回一笔连写，
+       O Q o 改右上起笔逆时针，f 下端抵第四线。 */
+    english:{title:"字母单词笔顺", ico:"✍️", grid:"ruled",
+      speakName:function(x){ return x.say || ("字母 " + x.g + "，" + x.sub); },
       groups:[
       {name:"大写字母 A–Z", glyphs:[
         {g:"A", sub:"apple 🍎", strokes:[["左斜线","M50 16 L25 84"],["右斜线","M50 16 L75 84"],["横线","M36 59 H64"]]},
         {g:"B", sub:"ball ⚽", strokes:[["竖线","M34 16 V84"],["上下两个半圆","M34 16 H54 Q72 16 72 33 Q72 50 54 50 H34 H57 Q76 50 76 67 Q76 84 57 84 H34"]]},
         {g:"C", sub:"cat 🐱", strokes:[["弧线","M74 30 Q62 15 48 15 Q26 15 26 50 Q26 85 48 85 Q63 85 75 69"]]},
         {g:"D", sub:"dog 🐶", strokes:[["竖线","M33 16 V84"],["大弧线","M33 16 H49 Q76 16 76 50 Q76 84 49 84 H33"]]},
-        {g:"E", sub:"egg 🥚", strokes:[["竖线","M36 16 V84"],["上横线","M36 16 H72"],["中横线","M36 50 H64"],["下横线","M36 84 H74"]]},
+        {g:"E", sub:"egg 🥚", strokes:[["竖线加下横线","M36 16 V84 H74"],["上横线","M36 16 H72"],["中横线","M36 50 H64"]]},
         {g:"F", sub:"fish 🐠", strokes:[["竖线","M36 16 V84"],["上横线","M36 16 H72"],["中横线","M36 50 H62"]]},
-        {g:"G", sub:"goat 🐐", strokes:[["弧线加横线","M74 30 Q62 15 48 15 Q26 15 26 50 Q26 85 48 85 Q74 85 74 60 H54"]]},
+        {g:"G", sub:"goat 🐐", strokes:[["弧线加横线","M74 30 Q62 15 48 15 Q26 15 26 50 Q26 85 48 85 Q74 85 74 58 H54"]]},
         {g:"H", sub:"hat 🎩", strokes:[["左竖线","M30 16 V84"],["右竖线","M70 16 V84"],["横线","M30 50 H70"]]},
         {g:"I", sub:"ice 🧊", strokes:[["上横线","M34 16 H66"],["竖线","M50 16 V84"],["下横线","M34 84 H66"]]},
-        {g:"J", sub:"juice 🧃", strokes:[["上横线","M38 16 H74"],["弯钩","M62 16 V68 Q62 86 44 86 Q30 86 28 72"]]},
+        {g:"J", sub:"juice 🧃", strokes:[["弯钩","M64 16 V68 Q64 86 45 86 Q30 86 28 70"]]},
         {g:"K", sub:"kite 🪁", strokes:[["竖线","M32 16 V84"],["斜线折","M70 16 L38 50 L72 84"]]},
         {g:"L", sub:"lion 🦁", strokes:[["竖线加下横线","M36 16 V84 H72"]]},
-        {g:"M", sub:"moon 🌙", strokes:[["折线","M24 84 V16 L50 56 L76 16 V84"]]},
-        {g:"N", sub:"nose 👃", strokes:[["折线","M28 84 V16 L72 84 V16"]]},
-        {g:"O", sub:"orange 🍊", strokes:[["圆圈","M50 15 Q76 15 76 50 Q76 85 50 85 Q24 85 24 50 Q24 15 50 15"]]},
+        {g:"M", sub:"moon 🌙", strokes:[["左竖线","M24 16 V84"],["斜线加右竖线","M24 16 L50 56 L76 16 V84"]]},
+        {g:"N", sub:"nose 👃", strokes:[["左竖线","M28 16 V84"],["斜线","M28 16 L72 84"],["右竖线","M72 16 V84"]]},
+        {g:"O", sub:"orange 🍊", strokes:[["圆圈","M62 24 Q50 14 38 22 Q24 32 24 50 Q24 76 42 84 Q62 90 72 72 Q80 54 72 34 Q68 26 62 24"]]},
         {g:"P", sub:"pig 🐷", strokes:[["竖线","M34 16 V84"],["半圆","M34 16 H55 Q74 16 74 34 Q74 52 55 52 H34"]]},
-        {g:"Q", sub:"queen 👑", strokes:[["圆圈","M48 15 Q74 15 74 50 Q74 85 48 85 Q22 85 22 50 Q22 15 48 15"],["小斜线","M58 66 L78 88"]]},
+        {g:"Q", sub:"queen 👑", strokes:[["圆圈","M60 24 Q48 14 36 22 Q22 32 22 50 Q22 76 40 84 Q60 90 70 72 Q78 54 70 34 Q66 26 60 24"],["小斜线","M58 66 L78 88"]]},
         {g:"R", sub:"rabbit 🐰", strokes:[["竖线","M34 16 V84"],["半圆加斜腿","M34 16 H55 Q74 16 74 34 Q74 52 52 52 L74 84"]]},
         {g:"S", sub:"sun ☀️", strokes:[["弧线","M70 28 Q60 14 47 15 Q30 16 31 32 Q32 46 50 50 Q70 54 70 68 Q70 85 50 85 Q34 85 27 71"]]},
         {g:"T", sub:"tree 🌳", strokes:[["上横线","M24 16 H76"],["竖线","M50 16 V84"]]},
-        {g:"U", sub:"umbrella ☂️", strokes:[["弯线","M28 16 V62 Q28 85 50 85 Q72 85 72 62 V16"]]},
+        {g:"U", sub:"umbrella ☂️", strokes:[["左竖弯上","M28 16 V62 Q28 85 50 85 Q72 85 72 62 V16"],["右竖线","M72 16 V84"]]},
         {g:"V", sub:"van 🚐", strokes:[["折线","M26 16 L50 84 L74 16"]]},
         {g:"W", sub:"water 💧", strokes:[["连续折线","M16 16 L30 84 L44 34 L58 84 L72 16"]]},
         {g:"X", sub:"box 📦", strokes:[["斜线","M28 16 L72 84"],["斜线","M72 16 L28 84"]]},
         {g:"Y", sub:"yellow 💛", strokes:[["斜线","M26 16 L50 48"],["斜线加竖线","M74 16 L50 48 V84"]]},
         {g:"Z", sub:"zebra 🦓", strokes:[["横斜横","M28 16 H72 L28 84 H74"]]}]},
       {name:"小写字母 a–z", glyphs:[
-        {g:"a", sub:"apple 🍎", strokes:[["圆圈","M56 44 Q34 42 32 63 Q30 84 51 84 Q68 84 68 63 Q68 44 56 44"],["竖线","M68 44 V84"]]},
-        {g:"b", sub:"ball ⚽", strokes:[["竖线","M34 16 V84"],["圆圈","M34 52 Q58 42 66 58 Q74 76 56 84 Q40 88 34 76"]]},
+        {g:"a", sub:"apple 🍎", strokes:[["左半圆加竖右弯","M66 50 Q60 42 48 42 Q30 43 30 63 Q30 84 49 84 Q63 84 66 70 V44 V84"]]},
+        {g:"b", sub:"ball ⚽", strokes:[["竖线加右半圆","M34 16 V84 V54 Q40 42 54 43 Q70 45 70 63 Q70 82 54 84 Q40 85 34 74"]]},
         {g:"c", sub:"cat 🐱", strokes:[["弧线","M68 52 Q58 41 48 42 Q30 44 30 64 Q30 84 49 84 Q60 84 69 74"]]},
-        {g:"d", sub:"dog 🐶", strokes:[["圆圈","M56 44 Q34 42 32 63 Q30 84 51 84 Q68 84 68 63 Q68 44 56 44"],["竖线","M68 16 V84"]]},
+        {g:"d", sub:"dog 🐶", strokes:[["左半圆加竖线","M66 50 Q60 42 48 42 Q30 43 30 63 Q30 84 49 84 Q63 84 66 70 V16 V84"]]},
         {g:"e", sub:"egg 🥚", strokes:[["横线加弧线","M32 62 H66 Q68 44 50 43 Q31 44 31 64 Q31 84 50 84 Q62 84 68 74"]]},
-        {g:"f", sub:"fish 🐠", strokes:[["弯竖线","M62 24 Q58 14 48 16 Q38 18 38 34 V84"],["横线","M28 46 H56"]]},
-        {g:"g", sub:"goat 🐐", strokes:[["圆圈","M56 44 Q34 42 32 63 Q30 84 51 84 Q68 84 68 63 Q68 44 56 44"],["弯钩","M68 44 V82 Q68 97 48 96 Q34 95 33 84"]]},
-        {g:"h", sub:"hat 🎩", strokes:[["竖线","M32 16 V84"],["拱线","M32 58 Q34 42 50 42 Q67 42 67 60 V84"]]},
+        {g:"f", sub:"fish 🐠", strokes:[["弯竖线","M62 24 Q58 13 48 15 Q38 17 38 34 V96"],["横线","M28 46 H56"]]},
+        {g:"g", sub:"goat 🐐", strokes:[["左半圆加弯钩","M66 50 Q60 42 48 42 Q30 43 30 63 Q30 84 49 84 Q63 84 66 70 V44 V82 Q66 97 47 96 Q34 95 33 84"]]},
+        {g:"h", sub:"hat 🎩", strokes:[["竖线加拱线","M32 16 V84 V58 Q34 42 50 42 Q67 42 67 60 V84"]]},
         {g:"i", sub:"ice 🧊", strokes:[["竖线","M50 44 V84"],["点","M50 26 L50 31"]]},
         {g:"j", sub:"juice 🧃", strokes:[["弯钩","M58 44 V82 Q58 97 42 96 Q30 95 29 84"],["点","M58 26 L58 31"]]},
-        {g:"k", sub:"kite 🪁", strokes:[["竖线","M32 16 V84"],["斜线折","M64 44 L38 64 L66 84"]]},
+        {g:"k", sub:"kite 🪁", strokes:[["竖线加斜线折","M32 16 V84 V62 L62 44 L40 64 L66 84"]]},
         {g:"l", sub:"lion 🦁", strokes:[["竖线","M50 16 V84"]]},
-        {g:"m", sub:"moon 🌙", strokes:[["竖线","M24 44 V84"],["拱线","M24 58 Q26 42 39 42 Q51 42 51 58 V84"],["拱线","M51 58 Q53 42 65 42 Q77 42 77 58 V84"]]},
-        {g:"n", sub:"nose 👃", strokes:[["竖线","M32 44 V84"],["拱线","M32 58 Q34 42 50 42 Q67 42 67 60 V84"]]},
-        {g:"o", sub:"orange 🍊", strokes:[["圆圈","M50 42 Q72 42 72 63 Q72 84 50 84 Q28 84 28 63 Q28 42 50 42"]]},
+        {g:"m", sub:"moon 🌙", strokes:[["竖线加两个拱线","M24 44 V84 V58 Q26 42 39 42 Q51 42 51 58 V84 V58 Q53 42 65 42 Q77 42 77 58 V84"]]},
+        {g:"n", sub:"nose 👃", strokes:[["竖线加拱线","M32 44 V84 V58 Q34 42 50 42 Q67 42 67 60 V84"]]},
+        {g:"o", sub:"orange 🍊", strokes:[["圆圈","M62 50 Q54 41 44 43 Q28 46 28 63 Q28 82 46 84 Q64 86 70 70 Q74 56 62 50"]]},
         {g:"p", sub:"pig 🐷", strokes:[["竖线","M34 44 V96"],["圆圈","M34 52 Q58 42 66 58 Q74 76 56 84 Q40 88 34 76"]]},
-        {g:"q", sub:"queen 👑", strokes:[["圆圈","M56 44 Q34 42 32 63 Q30 84 51 84 Q68 84 68 63 Q68 44 56 44"],["弯钩","M68 44 V90 Q68 97 76 94"]]},
-        {g:"r", sub:"rabbit 🐰", strokes:[["竖线","M34 44 V84"],["小拱线","M34 58 Q36 43 50 43 Q60 43 64 52"]]},
+        {g:"q", sub:"queen 👑", strokes:[["左半圆加弯钩","M66 50 Q60 42 48 42 Q30 43 30 63 Q30 84 49 84 Q63 84 66 70 V44 V90 Q66 97 75 94"]]},
+        {g:"r", sub:"rabbit 🐰", strokes:[["竖线加小拱线","M34 44 V84 V58 Q36 43 50 43 Q60 43 64 52"]]},
         {g:"s", sub:"sun ☀️", strokes:[["弧线","M65 52 Q57 41 47 42 Q33 43 34 55 Q35 65 50 67 Q66 69 65 76 Q64 85 48 84 Q37 83 32 75"]]},
         {g:"t", sub:"tree 🌳", strokes:[["弯竖线","M50 26 V74 Q50 85 62 82"],["横线","M34 46 H66"]]},
-        {g:"u", sub:"umbrella ☂️", strokes:[["弯线","M32 44 V68 Q32 84 49 84 Q66 84 68 68 V44"],["竖线","M68 44 V84"]]},
+        {g:"u", sub:"umbrella ☂️", strokes:[["弯线加竖线","M32 44 V68 Q32 84 49 84 Q66 84 68 68 V44 V84"]]},
         {g:"v", sub:"van 🚐", strokes:[["折线","M28 44 L50 84 L72 44"]]},
         {g:"w", sub:"water 💧", strokes:[["连续折线","M16 44 L27 84 L38 54 L49 84 L62 44"]]},
         {g:"x", sub:"box 📦", strokes:[["斜线","M30 44 L68 84"],["斜线","M68 44 L30 84"]]},
-        {g:"y", sub:"yellow 💛", strokes:[["斜线","M28 44 L50 70"],["斜线加弯尾巴","M72 44 L50 70 L38 94 Q34 99 27 95"]]},
+        {g:"y", sub:"yellow 💛", strokes:[["斜线加弯尾巴","M28 44 L50 70 L72 44 L50 70 L38 94 Q34 99 27 95"]]},
         {g:"z", sub:"zebra 🦓", strokes:[["横斜横","M32 44 H68 L32 84 H70"]]}]}]},
+    /* 数字笔顺依据：一年级数学通行教法。0 1 2 3 6 7 8 9
+       一笔写成，4 5 两笔写成。5 先写竖弯钩、再写横
+       (sean, 2026-12-31 指出原先先横后竖是错的)；4 先斜
+       线加横、再竖；1 斜线加竖一笔连写；2 弧线斜线下横
+       一笔；3 上下弧一笔；7 横加斜一笔；8 从右上起笔
+       上下圆一笔连写，不拆成两个圆；0 从右上起笔顺时针。
+       符号：+ 先横后竖，÷ 先横再上下点，= 先上横后下横。 */
     math:{title:"数字笔顺", ico:"✍️", grid:"field",
       speakName:function(x){ return x.say || ("数字 " + x.g); },
       groups:[
       {name:"数字 0–9", glyphs:[
-        {g:"0", sub:"零", strokes:[["圆圈","M50 15 Q74 15 74 50 Q74 85 50 85 Q26 85 26 50 Q26 15 50 15"]]},
-        {g:"1", sub:"一", strokes:[["斜线","M38 32 L52 18"],["竖线","M52 18 V84"]]},
-        {g:"2", sub:"二", strokes:[["弧线加斜线","M32 32 Q34 15 51 15 Q69 15 68 33 Q67 47 32 82"],["下横线","M32 82 H72"]]},
-        {g:"3", sub:"三", strokes:[["上弧线","M34 28 Q44 14 55 16 Q71 18 68 34 Q65 48 48 50"],["下弧线","M48 50 Q68 50 69 66 Q70 84 51 84 Q38 84 31 73"]]},
+        {g:"0", sub:"零", strokes:[["圆圈","M60 17 Q74 24 74 50 Q74 85 50 85 Q26 85 26 50 Q26 20 44 15 Q53 14 60 17"]]},
+        {g:"1", sub:"一", strokes:[["斜线加竖线","M38 32 L52 18 V84"]]},
+        {g:"2", sub:"二", strokes:[["弧线加斜线加下横线","M32 32 Q34 15 51 15 Q69 15 68 33 Q67 47 32 82 H72"]]},
+        {g:"3", sub:"三", strokes:[["上下弧线","M34 28 Q44 14 55 16 Q71 18 68 34 Q65 48 48 50 Q68 50 69 66 Q70 84 51 84 Q38 84 31 73"]]},
         {g:"4", sub:"四", strokes:[["斜线加横线","M58 16 L28 62 H76"],["竖线","M58 16 V84"]]},
-        {g:"5", sub:"五", strokes:[["上横线","M68 16 H38"],["竖线加弧线","M38 16 V46 Q56 38 66 50 Q76 63 66 76 Q55 88 36 79"]]},
+        {g:"5", sub:"五", strokes:[["竖弯钩","M38 16 V46 Q56 38 66 50 Q76 63 66 76 Q55 88 36 79"],["横线","M38 16 H70"]]},
         {g:"6", sub:"六", strokes:[["弧线加圆圈","M64 24 Q44 30 36 52 Q29 72 42 82 Q56 90 67 78 Q76 66 65 55 Q53 45 38 56"]]},
-        {g:"7", sub:"七", strokes:[["上横线","M28 16 H74"],["斜线","M74 16 L44 84"]]},
-        {g:"8", sub:"八", strokes:[["上圆圈","M50 15 Q67 15 66 32 Q65 47 50 48 Q35 47 34 32 Q33 15 50 15"],["下圆圈","M50 48 Q70 48 70 66 Q70 85 50 85 Q30 85 30 66 Q30 48 50 48"]]},
+        {g:"7", sub:"七", strokes:[["横线加斜线","M28 16 H74 L44 84"]]},
+        {g:"8", sub:"八", strokes:[["上下圆圈","M50 15 Q34 16 34 32 Q34 44 50 48 Q68 53 70 66 Q72 85 50 85 Q30 85 30 66 Q30 52 50 48 Q66 44 66 32 Q66 16 50 15"]]},
         {g:"9", sub:"九", strokes:[["圆圈加弧线","M62 45 Q47 55 36 44 Q26 33 34 21 Q43 11 56 17 Q69 23 67 44 Q65 66 42 82"]]}]},
       {name:"运算符号", glyphs:[
         {g:"+", sub:"加号", say:"加号", strokes:[["横线","M26 50 H74"],["竖线","M50 26 V74"]]},
         {g:"−", sub:"减号", say:"减号", strokes:[["横线","M24 50 H76"]]},
         {g:"×", sub:"乘号", say:"乘号", strokes:[["斜线","M30 30 L70 70"],["斜线","M70 30 L30 70"]]},
-        {g:"÷", sub:"除号", say:"除号", strokes:[["点","M50 28 L50 33"],["横线","M24 50 H76"],["点","M50 67 L50 72"]]},
+        {g:"÷", sub:"除号", say:"除号", strokes:[["横线","M24 50 H76"],["点","M50 28 L50 33"],["点","M50 67 L50 72"]]},
         {g:"=", sub:"等号", say:"等号", strokes:[["上横线","M26 40 H74"],["下横线","M26 62 H74"]]}]}]}
   };
+
+  /* ---------- 汉语拼音笔顺 + 单词/音节组合描红 ----------
+     拼音依据 (sean, 2026-12-31: "语文还要增加汉语拼音的
+     发音和描红。书写顺序不要自创，要有根据")：人教版
+     一年级汉语拼音笔顺与四线三格占格。一笔 o e c s z l；
+     两笔 a n r u x b d f h i w t j p g q y；三笔 k m；
+     四笔 ü。占中格 a o e c m n r s u w x z；占上中格
+     b d f h i k l t ü；占中下格 p g q y；j 占上中下
+     三格。a 先左半圆再竖右弯，o 左上起笔一笔圆，
+     e 从里面起笔一笔，i 先竖再点，u 先竖右弯再竖，
+     ü 先写 u 再写两点，y 先右斜再左斜，w 两个斜下斜上，
+     k 竖、左斜、右斜三笔，m 竖加两个右弯竖三笔。
+     每个拼音都带发音：声母/韵母用例字读音带读
+     （b 波、爸爸的爸），整体认读音节整读。 */
+  var PINYIN_LETTER_STROKES = {
+    a:[["左半圆","M66 50 Q60 42 48 42 Q30 43 30 63 Q30 84 49 84 Q63 84 66 70"],
+       ["竖右弯","M66 44 V80 Q66 86 74 83"]],
+    o:[["圆圈","M62 50 Q54 41 44 43 Q28 46 28 63 Q28 82 46 84 Q64 86 70 70 Q74 56 62 50"]],
+    e:[["横加左半圆","M32 62 H66 Q68 44 50 43 Q31 44 31 64 Q31 84 50 84 Q62 84 68 74"]],
+    i:[["竖线","M50 44 V84"],["点","M50 26 L50 31"]],
+    u:[["竖右弯","M32 44 V68 Q32 84 49 84 Q66 84 68 72"],
+       ["竖线","M68 44 V84"]],
+    "ü":[["竖右弯","M32 44 V68 Q32 84 49 84 Q66 84 68 72"],
+       ["竖线","M68 44 V84"],["点","M38 26 L38 31"],
+       ["点","M60 26 L60 31"]],
+    b:[["竖线","M34 16 V84"],
+       ["右半圆","M34 54 Q40 42 54 43 Q70 45 70 63 Q70 82 54 84 Q40 85 34 74"]],
+    p:[["竖线","M34 44 V96"],
+       ["右半圆","M34 54 Q40 42 54 43 Q70 45 70 63 Q70 82 54 84 Q40 85 34 74"]],
+    m:[["竖线","M24 44 V84"],
+       ["右弯竖","M24 58 Q26 42 39 42 Q51 42 51 58 V84"],
+       ["右弯竖","M51 58 Q53 42 65 42 Q77 42 77 58 V84"]],
+    f:[["右弯竖","M62 24 Q58 14 48 16 Q38 18 38 34 V84"],
+       ["横线","M28 46 H56"]],
+    d:[["左半圆","M66 50 Q60 42 48 42 Q30 43 30 63 Q30 84 49 84 Q63 84 66 70"],
+       ["竖线","M66 16 V84"]],
+    t:[["竖右弯","M50 26 V74 Q50 85 62 82"],["横线","M34 46 H66"]],
+    n:[["竖线","M32 44 V84"],
+       ["右弯竖","M32 58 Q34 42 50 42 Q67 42 67 60 V84"]],
+    l:[["竖线","M50 16 V84"]],
+    g:[["左半圆","M66 50 Q60 42 48 42 Q30 43 30 63 Q30 84 49 84 Q63 84 66 70"],
+       ["竖左弯","M66 44 V82 Q66 96 48 95 Q36 94 34 84"]],
+    k:[["竖线","M32 16 V84"],["左斜","M64 44 L38 64"],
+       ["右斜","M44 58 L66 84"]],
+    h:[["竖线","M32 16 V84"],
+       ["右弯竖","M32 58 Q34 42 50 42 Q67 42 67 60 V84"]],
+    j:[["竖左弯","M58 44 V82 Q58 97 42 96 Q30 95 29 84"],
+       ["点","M58 26 L58 31"]],
+    q:[["左半圆","M66 50 Q60 42 48 42 Q30 43 30 63 Q30 84 49 84 Q63 84 66 70"],
+       ["竖线","M66 44 V94"]],
+    x:[["斜线","M30 44 L68 84"],["斜线","M68 44 L30 84"]],
+    r:[["竖线","M34 44 V84"],
+       ["右弯","M34 58 Q36 43 50 43 Q60 43 64 52"]],
+    z:[["横斜横","M32 44 H68 L32 84 H70"]],
+    c:[["弧线","M68 52 Q58 41 48 42 Q30 44 30 64 Q30 84 49 84 Q60 84 69 74"]],
+    s:[["弧线","M65 52 Q57 41 47 42 Q33 43 34 55 Q35 65 50 67 Q66 69 65 76 Q64 85 48 84 Q37 83 32 75"]],
+    y:[["右斜","M28 44 L50 68"],["左斜","M72 44 L38 96"]],
+    w:[["斜下斜上","M14 44 L27 84 L40 44"],
+       ["斜下斜上","M40 44 L53 84 L68 44"]]
+  };
+  /* [拼音, 带读字, 例词] — 发音以例字为准 */
+  var PINYIN_TRACE_GROUPS = [
+    {name:"拼音 · 声母", kind:"声母", items:[
+      ["b","波","爸爸"],["p","坡","苹果"],["m","摸","妈妈"],
+      ["f","佛","飞机"],["d","得","大象"],["t","特","兔子"],
+      ["n","讷","牛奶"],["l","勒","老虎"],["g","哥","鸽子"],
+      ["k","科","孔雀"],["h","喝","猴子"],["j","鸡","公鸡"],
+      ["q","七","气球"],["x","西","西瓜"],["zh","知","蜘蛛"],
+      ["ch","吃","喝茶"],["sh","诗","狮子"],["r","日","日出"],
+      ["z","资","写字"],["c","雌","小草"],["s","思","雨伞"],
+      ["y","衣","小鱼"],["w","乌","娃娃"]]},
+    {name:"拼音 · 单韵母", kind:"韵母", items:[
+      ["a","啊","阿姨"],["o","喔","公鸡喔喔叫"],["e","鹅","白鹅"],
+      ["i","衣","衣服"],["u","乌","乌鸦"],["ü","鱼","小鱼"]]},
+    {name:"拼音 · 复韵母", kind:"韵母", items:[
+      ["ai","爱","爱心"],["ei","诶","杯子"],["ui","威","喝水"],
+      ["ao","熬","小猫"],["ou","欧","小狗"],["iu","优","小牛"],
+      ["ie","耶","叶子"],["üe","约","月亮"],["er","耳","耳朵"]]},
+    {name:"拼音 · 鼻韵母", kind:"韵母", items:[
+      ["an","安","大山"],["en","恩","大门"],["in","音","爱心"],
+      ["un","温","春天"],["ün","军","白云"],["ang","昂","山羊"],
+      ["eng","风","台灯"],["ing","鹰","星星"],["ong","龙","小龙"]]},
+    {name:"拼音 · 整体认读音节", kind:"整体认读音节", items:[
+      ["zhi","蜘","蜘蛛"],["chi","吃","吃瓜"],["shi","狮","狮子"],
+      ["ri","日","日出"],["zi","字","写字"],["ci","词","词语"],
+      ["si","丝","蚕丝"],["yi","衣","衣服"],["wu","乌","乌鸦"],
+      ["yu","鱼","小鱼"],["ye","叶","叶子"],["yue","月","月亮"],
+      ["yuan","圆","圆圈"],["yin","音","音乐"],["yun","云","白云"],
+      ["ying","鹰","老鹰"]]}
+  ];
+  var PINYIN_TRACE_MAP = {};
+  PINYIN_TRACE_GROUPS.forEach(function(G){
+    G.items.forEach(function(it){
+      if(!PINYIN_TRACE_MAP[it[0]])
+        PINYIN_TRACE_MAP[it[0]] = {say:G.kind + " " + it[0]
+          + "，读" + it[1] + "，例词" + it[2],
+          sub:it[1] + " · " + it[2]};
+    });
+  });
+  function traceShiftPath(d, dx){
+    if(!dx) return d;
+    var toks = d.match(/[MLHVQ]|-?\d+(?:\.\d+)?/g) || [];
+    var out = [], cmd = "", pos = 0;
+    toks.forEach(function(t){
+      if(/^[MLHVQ]$/.test(t)){ cmd = t; pos = 0; out.push(t); return; }
+      var v = parseFloat(t);
+      if(cmd === "H" || ((cmd === "M" || cmd === "L"
+          || cmd === "Q") && pos % 2 === 0)) v += dx;
+      pos++;
+      out.push(String(Math.round(v * 10) / 10));
+    });
+    return out.join(" ");
+  }
+  /* compose a multi-letter glyph （单词 / 拼音音节） from the
+     verified single-letter strokes, one 100-wide cell per
+     letter, strokes in writing order across the whole word */
+  function traceComposeLetters(text, letterStrokes, opts){
+    opts = opts || {};
+    var strokes = [], chars = String(text).split("");
+    chars.forEach(function(ch, ci){
+      var ls = letterStrokes[ch];
+      if(!ls) return;
+      ls.forEach(function(st, si){
+        if(opts.skipDotAt === ci && st[0] === "点") return;
+        strokes.push([ch + " " + st[0],
+          traceShiftPath(st[1], ci * 100)]);
+      });
+    });
+    if(opts.toneStroke) strokes.push(opts.toneStroke);
+    return {g:String(text), sub:opts.sub || "", say:opts.say || "",
+      strokes:strokes, grid:"ruled",
+      boardW:Math.max(100, chars.length * 100)};
+  }
+  var TRACE_LETTER_MAP = null;
+  function traceLetterMap(){
+    if(TRACE_LETTER_MAP) return TRACE_LETTER_MAP;
+    TRACE_LETTER_MAP = {};
+    TRACE_SETS.english.groups.forEach(function(G){
+      G.glyphs.forEach(function(x){
+        if(x.g.length === 1) TRACE_LETTER_MAP[x.g] = x.strokes;
+      });
+    });
+    return TRACE_LETTER_MAP;
+  }
+  function traceWordGlyph(word, sub, say){
+    return traceComposeLetters(word, traceLetterMap(),
+      {sub:sub || "", say:say || ("单词 " + word)});
+  }
+  function tracePinyinGlyph(p, sub, say){
+    var info = PINYIN_TRACE_MAP[p] || {};
+    return traceComposeLetters(p, PINYIN_LETTER_STROKES,
+      {sub:sub || info.sub || "",
+       say:say || info.say || ("拼音 " + p)});
+  }
+  function tracePinyinKnown(p){ return !!PINYIN_TRACE_MAP[p]; }
+  /* a toned syllable （拼读/声调课： mā bà bǐ…): letters first,
+     声调 last,标在韵母上 (有 a 不放过，没 a 找 o e，
+     i u 碰头标在后，i 上标调把点抹) */
+  var TRACE_TONE_BASE = {"ā":"a1","á":"a2","ǎ":"a3","à":"a4",
+    "ō":"o1","ó":"o2","ǒ":"o3","ò":"o4","ē":"e1","é":"e2",
+    "ě":"e3","è":"e4","ī":"i1","í":"i2","ǐ":"i3","ì":"i4",
+    "ū":"u1","ú":"u2","ǔ":"u3","ù":"u4","ǖ":"ü1","ǘ":"ü2",
+    "ǚ":"ü3","ǜ":"ü4"};
+  function tracePinyinSyllableGlyph(syl, sub, say){
+    var base = "", tone = 0;
+    String(syl).split("").forEach(function(ch){
+      var m = TRACE_TONE_BASE[ch];
+      if(m){ base += m.charAt(0); tone = parseInt(m.charAt(1), 10); }
+      else base += ch;
+    });
+    if(!tone) return tracePinyinGlyph(base, sub, say);
+    var chars = base.split(""), vi = -1;
+    ["a", "e"].forEach(function(v){
+      if(vi < 0 && chars.indexOf(v) > -1) vi = chars.indexOf(v);
+    });
+    if(vi < 0 && base.indexOf("ou") > -1) vi = base.indexOf("ou");
+    if(vi < 0) chars.forEach(function(ch, i){
+      if("iouü".indexOf(ch) > -1) vi = i;
+    });
+    if(vi < 0) vi = chars.length - 1;
+    var x0 = vi * 100 + 32;
+    var tonePaths = {1:"M" + x0 + " 30 H" + (x0 + 36),
+      2:"M" + x0 + " 34 L" + (x0 + 36) + " 22",
+      3:"M" + x0 + " 24 L" + (x0 + 18) + " 36 L" + (x0 + 36) + " 22",
+      4:"M" + x0 + " 22 L" + (x0 + 36) + " 36"};
+    var toneNames = {1:"第一声", 2:"第二声", 3:"第三声", 4:"第四声"};
+    var glyph = traceComposeLetters(base, PINYIN_LETTER_STROKES, {
+      sub:sub || "", say:say || ("拼音 " + syl),
+      skipDotAt:chars[vi] === "i" ? vi : -1,
+      toneStroke:["声调" + toneNames[tone], tonePaths[tone]]});
+    glyph.g = String(syl);
+    return glyph;
+  }
+  function traceCharGlyph(ch){
+    var found = null;
+    TRACE_SETS.chinese.groups.forEach(function(G){
+      G.glyphs.forEach(function(x){ if(x.g === ch) found = x; });
+    });
+    return found;
+  }
+  function traceHasChar(ch){ return !!traceCharGlyph(ch); }
+  /* 语文描红栏目加拼音组，英语描红栏目加单词组（大小写
+     都在单词里：Cat / Apple / Sun…） */
+  PINYIN_TRACE_GROUPS.forEach(function(G){
+    TRACE_SETS.chinese.groups.push({name:G.name,
+      glyphs:G.items.map(function(it){
+        return tracePinyinGlyph(it[0]);
+      })});
+  });
+  TRACE_SETS.english.groups.push({name:"单词描红", glyphs:[
+    traceWordGlyph("Cat", "猫 🐱", "单词 Cat，猫"),
+    traceWordGlyph("dog", "狗 🐶", "单词 dog，狗"),
+    traceWordGlyph("Apple", "苹果 🍎", "单词 Apple，苹果"),
+    traceWordGlyph("book", "书 📖", "单词 book，书"),
+    traceWordGlyph("Sun", "太阳 ☀️", "单词 Sun，太阳"),
+    traceWordGlyph("moon", "月亮 🌙", "单词 moon，月亮"),
+    traceWordGlyph("Fish", "鱼 🐠", "单词 Fish，鱼"),
+    traceWordGlyph("bird", "鸟 🐦", "单词 bird，鸟")]});
   var traceDone = {chinese:{}, english:{}, math:{}};
   var traceSessionKey = "";
   function traceGlyphs(subject){
@@ -11181,6 +11415,8 @@
       G.glyphs.forEach(function(x){
         var done = traceDone[subject][x.g];
         html += '<button type="button" class="trace-cell" '
+          + (x.g.length > 3 ? 'style="font-size:25px" '
+              : x.g.length > 2 ? 'style="font-size:32px" ' : "")
           + 'data-trace-glyph="' + idx + '" aria-label="'
           + esc(set.title + " " + x.g + " " + x.sub) + '">'
           + (done ? '<span class="trace-done">✓</span>' : "")
@@ -11191,56 +11427,106 @@
       });
       html += "</div></div>";
     });
-    return html;
+    var source = subject === "chinese"
+      ? "笔顺依据：生字按《通用规范汉字笔顺规范》；拼音按人教版一年级汉语拼音笔顺和四线三格占格，点拼音先听发音。"
+      : subject === "english"
+      ? "笔顺依据：中国小学英语字母书写规则，大小写分一笔、两笔、三笔；单词按字母顺序逐个描。"
+      : "笔顺依据：一年级数学数字书写，4 和 5 两笔（5 先竖弯钩、再横），其余一笔写成。";
+    return html + '<p class="trace-source">'
+      + subjectRuby(subject, source) + "</p>";
   }
-  function traceGridSVG(kind){
+  function traceGridSVG(kind, boardW){
+    boardW = boardW || 100;
     if(kind === "ruled"){
-      /* 四线三格： cap line, x-height line, baseline, descender */
-      return '<line class="trace-ruled" x1="4" y1="15" x2="96" y2="15"/>'
-        + '<line class="trace-ruled" x1="4" y1="42" x2="96" y2="42"/>'
-        + '<line class="trace-ruled base" x1="4" y1="85" x2="96" y2="85"/>'
-        + '<line class="trace-ruled" x1="4" y1="98" x2="96" y2="98"/>';
+      /* 四线三格： cap line, x-height line, baseline, descender;
+         a wide board （单词/拼音） repeats the cell per letter */
+      var html = '<line class="trace-ruled" x1="4" y1="15" x2="'
+        + (boardW - 4) + '" y2="15"/>'
+        + '<line class="trace-ruled" x1="4" y1="42" x2="'
+        + (boardW - 4) + '" y2="42"/>'
+        + '<line class="trace-ruled base" x1="4" y1="85" x2="'
+        + (boardW - 4) + '" y2="85"/>'
+        + '<line class="trace-ruled" x1="4" y1="98" x2="'
+        + (boardW - 4) + '" y2="98"/>';
+      for(var x = 100; x < boardW; x += 100)
+        html += '<line class="trace-gridline" x1="' + x
+          + '" y1="8" x2="' + x + '" y2="98"/>';
+      return html;
     }
     /* 田字格 */
     return '<rect class="trace-frame" x="5" y="5" width="90" height="90"/>'
       + '<line class="trace-gridline" x1="50" y1="5" x2="50" y2="95"/>'
       + '<line class="trace-gridline" x1="5" y1="50" x2="95" y2="50"/>';
   }
-  function renderTrace(subject, idx){
+  /* embedded tracing inside an Easy lesson （英语指读单词
+     描红 / 语文生字、拼音描红）: same board, same demo ->
+     trace -> correct flow, but the caller keeps the lesson's
+     stars, progress and phase, and onDone continues it.
+     The child must finish tracing to move on (test-account
+     Skip still works through the caller's phase). */
+  function renderTraceEmbedded(subject, glyph, opts){
+    opts = opts || {};
+    opts.embedded = true;
+    opts.glyph = glyph;
+    renderTrace(subject, 0, opts);
+  }
+  function renderTraceSequence(subject, glyphs, opts, onDone){
+    opts = opts || {};
+    var i = 0;
+    function next(){
+      if(i >= glyphs.length){ if(onDone) onDone(); return; }
+      var o = {};
+      Object.keys(opts).forEach(function(k){ o[k] = opts[k]; });
+      o.nextLabel = i >= glyphs.length - 1
+        ? (opts.nextLabel || "继续 ➡") : "继续描 ➡";
+      o.onDone = function(){ i++; next(); };
+      renderTraceEmbedded(subject, glyphs[i], o);
+    }
+    next();
+  }
+  function renderTrace(subject, idx, opts){
+    opts = opts || {};
+    var embedded = !!opts.embedded;
     accrueLearningTime(); /* cut the previous segment first */
     var set = TRACE_SETS[subject];
-    var glyphs = traceGlyphs(subject);
-    idx = Math.max(0, Math.min(glyphs.length - 1, idx || 0));
+    var glyphs = embedded ? [opts.glyph] : traceGlyphs(subject);
+    idx = embedded ? 0
+      : Math.max(0, Math.min(glyphs.length - 1, idx || 0));
     var glyph = glyphs[idx];
-    /* tracing is Easy-only, always: entering pins the lesson
-       difficulty to easy so stars and time count as 简单 */
-    state.subject = subject;
-    state.lessonDifficulty = "easy";
-    var key = subject + ":trace";
-    if(traceSessionKey !== key){
-      traceSessionKey = key;
-      state.lessonStars = 0;
-      state.starCreditRaw = 0;
-      state.starCreditAwarded = 0;
-      state.sectionStarStart = 0;
-      /* tracing follows the same repeat diminishing as a
-         lesson (and never inherits the previous lesson's
-         multiplier): re-tracing after a reload cannot farm */
-      beginRepeatRun(key, "easy");
+    var boardW = glyph.boardW || 100;
+    var title = opts.title || set.title;
+    if(!embedded){
+      /* tracing is Easy-only, always: entering pins the lesson
+         difficulty to easy so stars and time count as 简单 */
+      state.subject = subject;
+      state.lessonDifficulty = "easy";
+      var key = subject + ":trace";
+      if(traceSessionKey !== key){
+        traceSessionKey = key;
+        state.lessonStars = 0;
+        state.starCreditRaw = 0;
+        state.starCreditAwarded = 0;
+        state.sectionStarStart = 0;
+        /* tracing follows the same repeat diminishing as a
+           lesson (and never inherits the previous lesson's
+           multiplier): re-tracing after a reload cannot farm */
+        beginRepeatRun(key, "easy");
+      }
+      state.lessonKey = key;
+      state.funStep = 0;
+      state.unitsTotal = glyphs.length;
+      state.unitsDone = Object.keys(traceDone[subject]).length;
     }
-    state.lessonKey = key;
-    state.funStep = 0;
-    state.unitsTotal = glyphs.length;
-    state.unitsDone = Object.keys(traceDone[subject]).length;
     relaxCleanup();
     clearFlow();
     cancelSpeech();
     releaseMic();
     paintSubjectChrome();
     traceLearningActive = true;
-    setPhase(subject === "english" ? "fun" : "zh");
-    var name = set.speakName(glyph);
-    setBubble("✍️ " + set.title,
+    setPhase(opts.phase
+      || (subject === "english" ? "fun" : "zh"));
+    var name = opts.name || set.speakName(glyph);
+    setBubble("✍️ " + title,
       name + "，一共 " + glyph.strokes.length
       + " 笔。先看 Sunny 写一遍，再跟着描红；"
       + "写错了，Sunny 会再纠正一遍。");
@@ -11267,9 +11553,13 @@
     main.innerHTML =
       '<section class="panel">'
       + '<div class="trace-wrap">'
-      + '<div class="trace-board" id="traceBoard">'
-      + '<svg class="trace-svg" viewBox="0 0 100 100" '
-      + 'aria-hidden="true">' + traceGridSVG(set.grid) + paths
+      + '<div class="trace-board' + (boardW > 100 ? " wide" : "")
+      + '" id="traceBoard"'
+      + (boardW > 100
+          ? ' style="aspect-ratio:' + boardW + '/100"' : "") + ">"
+      + '<svg class="trace-svg" viewBox="0 0 ' + boardW + ' 100" '
+      + 'aria-hidden="true">'
+      + traceGridSVG(glyph.grid || set.grid, boardW) + paths
       + '<g id="traceStartMark"></g>'
       + '<circle id="tracePen" class="trace-pen-dot" r="3.4"'
       + ' style="display:none"/></svg>'
@@ -11279,7 +11569,7 @@
       + '<div class="trace-glyph-name">'
       + subjectRuby(subject, esc(glyph.g)) + "</div>"
       + '<p class="trace-glyph-sub">'
-      + subjectRuby(subject, esc(glyph.sub)
+      + subjectRuby(subject, esc(opts.sub || glyph.sub || "")
           + " · 共 " + glyph.strokes.length + " 笔") + "</p>"
       + '<div class="trace-strokes">' + strokeChips + "</div>"
       + '<div class="feedback" id="traceFeedback" aria-live="polite"></div>'
@@ -11294,14 +11584,19 @@
       + subjectRuby(subject, "✏️ 写好了，检查这一笔") + "</button>"
       + "</div>"
       + '<div class="row-btns">'
-      + '<button type="button" class="ghost-btn" id="tracePrev"'
-      + (idx === 0 ? " disabled" : "") + ">"
-      + subjectRuby(subject, "⬅ 上一个") + "</button>"
-      + '<button type="button" class="big-btn" id="traceNext">'
-      + subjectRuby(subject, idx >= glyphs.length - 1
-          ? "🏠 回栏目" : "下一个 ➡") + "</button>"
-      + '<button type="button" class="ghost-btn" id="traceHome">'
-      + subjectRuby(subject, "🏠 回栏目") + "</button>"
+      + (embedded ? ""
+          : '<button type="button" class="ghost-btn" id="tracePrev"'
+            + (idx === 0 ? " disabled" : "") + ">"
+            + subjectRuby(subject, "⬅ 上一个") + "</button>")
+      + '<button type="button" class="big-btn" id="traceNext"'
+      + (embedded ? " disabled" : "") + ">"
+      + subjectRuby(subject, embedded
+          ? (opts.nextLabel || "继续 ➡")
+          : idx >= glyphs.length - 1
+            ? "🏠 回栏目" : "下一个 ➡") + "</button>"
+      + (embedded ? ""
+          : '<button type="button" class="ghost-btn" id="traceHome">'
+            + subjectRuby(subject, "🏠 回栏目") + "</button>")
       + "</div></div></div></section>";
     window.scrollTo({top:0, behavior:"smooth"});
 
@@ -11329,20 +11624,20 @@
     function redrawInk(){
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.strokeStyle = "#7c5cff";
-      ctx.lineWidth = canvas.width * 0.052;
+      ctx.lineWidth = canvas.height * 0.052;
       ctx.lineCap = "round"; ctx.lineJoin = "round";
       ink.forEach(function(seg){
         if(!seg.points.length) return;
         ctx.beginPath();
         seg.points.forEach(function(pt, i){
-          var px = pt.x / 100 * canvas.width;
+          var px = pt.x / boardW * canvas.width;
           var py = pt.y / 100 * canvas.height;
           if(i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         });
         if(seg.points.length === 1){
           var p0 = seg.points[0];
-          ctx.lineTo(p0.x / 100 * canvas.width + 0.01,
+          ctx.lineTo(p0.x / boardW * canvas.width + 0.01,
             p0.y / 100 * canvas.height + 0.01);
         }
         ctx.stroke();
@@ -11355,6 +11650,8 @@
     function paintControls(){
       var watch = $("traceWatch"), hear = $("traceHear");
       var clear = $("traceClear"), check = $("traceCheck");
+      var nextBtn = $("traceNext");
+      if(nextBtn && embedded) nextBtn.disabled = !finished;
       if(watch) watch.disabled = animating;
       if(hear) hear.disabled = animating;
       if(clear) clear.disabled = animating;
@@ -11362,7 +11659,8 @@
         check.disabled = animating
           || mode === "demo" || mode === "correct";
         check.innerHTML = subjectRuby(subject, finished
-          ? (idx >= glyphs.length - 1 ? "🏠 回栏目" : "下一个 ➡")
+          ? (embedded ? (opts.nextLabel || "继续 ➡")
+              : idx >= glyphs.length - 1 ? "🏠 回栏目" : "下一个 ➡")
           : "✏️ 写好了，检查这一笔");
       }
     }
@@ -11516,6 +11814,12 @@
       activeSegment = null;
       redrawInk();
     }
+    var embeddedDoneCalled = false;
+    function callEmbeddedDone(){
+      if(embeddedDoneCalled) return;
+      embeddedDoneCalled = true;
+      if(opts.onDone) opts.onDone();
+    }
     function finishGlyph(){
       finished = true;
       mode = "done";
@@ -11524,6 +11828,18 @@
       traceLearningActive = false;
       accrueLearningTime();
       paintStrokes();
+      if(embedded){
+        /* the caller awards the lesson's stars and continues;
+           tracing itself was the requirement just met */
+        confetti(46);
+        var praiseE = pickZhPraise(subject);
+        feedback("🎉 " + praiseE + " " + name + "描好啦！点继续。");
+        setBubble("🎉 " + praiseE,
+          name + "，笔顺全对！点“继续”接着学。");
+        if(!opts.quietFinish)
+          speakZh(praiseE + "！" + name + "描好啦！");
+        return;
+      }
       var first = !traceDone[subject][glyph.g];
       traceDone[subject][glyph.g] = true;
       state.unitsDone = Object.keys(traceDone[subject]).length;
@@ -11710,7 +12026,7 @@
     }
     function posOf(e){
       var r = canvas.getBoundingClientRect();
-      return {x:(e.clientX - r.left) / r.width * 100,
+      return {x:(e.clientX - r.left) / r.width * boardW,
         y:(e.clientY - r.top) / r.height * 100};
     }
     canvas.addEventListener("pointerdown", function(e){
@@ -11723,9 +12039,9 @@
       ink.push(activeSegment);
       attemptSegs.push(activeSegment);
       ctx.strokeStyle = "#7c5cff";
-      ctx.lineWidth = canvas.width * 0.052;
+      ctx.lineWidth = canvas.height * 0.052;
       ctx.beginPath();
-      ctx.moveTo(p.x / 100 * canvas.width,
+      ctx.moveTo(p.x / boardW * canvas.width,
         p.y / 100 * canvas.height);
       e.preventDefault();
     });
@@ -11733,7 +12049,7 @@
       if(!drawing || !activeSegment) return;
       var p = posOf(e);
       activeSegment.points.push(p);
-      ctx.lineTo(p.x / 100 * canvas.width,
+      ctx.lineTo(p.x / boardW * canvas.width,
         p.y / 100 * canvas.height);
       ctx.stroke();
       e.preventDefault();
@@ -11749,7 +12065,9 @@
     $("traceWatch").addEventListener("click", watchStrokes);
     $("traceHear").addEventListener("click", function(){
       if(animating) return;
-      speakZh(name + "，一共" + glyph.strokes.length + "笔："
+      if(opts.hearFn){ opts.hearFn(); return; }
+      /* 拼音先听发音（例字带读），再听笔画名 */
+      speakZh(name + "。一共" + glyph.strokes.length + "笔："
         + glyph.strokes.map(function(s){ return s[0]; }).join("、"));
     });
     $("traceClear").addEventListener("click", function(){
@@ -11759,6 +12077,7 @@
     });
     $("traceCheck").addEventListener("click", function(){
       if(finished){
+        if(embedded){ callEmbeddedDone(); return; }
         if(idx < glyphs.length - 1) renderTrace(subject, idx + 1);
         else{
           accrueLearningTime();
@@ -11778,10 +12097,12 @@
       }
       judgeAttempt(true);
     });
-    $("tracePrev").addEventListener("click", function(){
-      if(idx > 0) renderTrace(subject, idx - 1);
-    });
+    if($("tracePrev")) $("tracePrev").addEventListener("click",
+      function(){
+        if(idx > 0) renderTrace(subject, idx - 1);
+      });
     $("traceNext").addEventListener("click", function(){
+      if(embedded){ if(finished) callEmbeddedDone(); return; }
       if(idx < glyphs.length - 1) renderTrace(subject, idx + 1);
       else{
         accrueLearningTime();
@@ -11790,7 +12111,8 @@
         renderHome();
       }
     });
-    $("traceHome").addEventListener("click", function(){
+    if($("traceHome")) $("traceHome").addEventListener("click",
+      function(){
       accrueLearningTime();
       traceLearningActive = false;
       traceSessionKey = "";
@@ -15713,6 +16035,16 @@
     get creditZhMistake(){return creditZhMistake},set creditZhMistake(v){creditZhMistake=v},
   };
   Object.setPrototypeOf(SunnyScope, null);
+  SunnyScope.renderTraceEmbedded = renderTraceEmbedded;
+  SunnyScope.renderTraceSequence = renderTraceSequence;
+  SunnyScope.traceWordGlyph = traceWordGlyph;
+  SunnyScope.tracePinyinGlyph = tracePinyinGlyph;
+  SunnyScope.tracePinyinSyllableGlyph = tracePinyinSyllableGlyph;
+  SunnyScope.tracePinyinKnown = tracePinyinKnown;
+  SunnyScope.traceCharGlyph = traceCharGlyph;
+  SunnyScope.traceHasChar = traceHasChar;
+  SunnyScope.TRACE_SETS = TRACE_SETS;
+  SunnyScope.renderZhTraceItem = renderZhTraceItem;
   window.SunnyScope = SunnyScope;
 
   if(auth && !authExpired){
