@@ -62,6 +62,41 @@
      episode, so the first video byte is not also paying the
      connection setup. Two hints: plain for the <video> media
      fetch, crossorigin for the CORS listing/tracks fetches. */
+  /* iOS Safari is far stricter than Android Chrome about
+     video: it only plays H.264 (+AAC/MP3/AC-3) in MP4/MOV
+     or HLS. MKV and WebM (VP8/VP9/Opus) containers, and
+     DTS/TrueHD/FLAC audio inside an MP4, simply do not
+     play — those files must go through the Pi stream
+     (/api/play), which at least re-encodes audio to AAC.
+     It also refuses unmuted play() outside a user gesture,
+     so an async start (tracks lookup / token exchange /
+     auto-next episode) can be rejected with
+     NotAllowedError; the player then shows a big tap-to-
+     play button instead of a silent black box. */
+  var CARTOON_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || "")
+    || (navigator.platform === "MacIntel"
+        && navigator.maxTouchPoints > 1); /* iPadOS desktop UA */
+  function cartoonNeedsStream(name){
+    if(/\.mkv$/i.test(name)) return true;
+    if(/\.webm$/i.test(name)){
+      try{
+        var probe = document.createElement("video");
+        return !probe.canPlayType('video/webm; codecs="vp9, opus"')
+          && !probe.canPlayType('video/webm; codecs="vp8, vorbis"');
+      }catch(e){ return CARTOON_IOS; }
+    }
+    return false;
+  }
+  /* Audio codec the direct file would play, per the Pi
+     tracks list: on iOS anything but AAC/MP3/AC-3/E-AC-3/
+     ALAC (DTS, TrueHD, FLAC, Opus, Vorbis...) is silent or
+     unplayable, so route it through the Pi stream instead. */
+  function cartoonIosBadAudio(tracks, pick){
+    if(!CARTOON_IOS || !tracks.length) return false;
+    var t = tracks[pick >= 0 ? pick : 0];
+    var c = String((t && t.codec) || "").toLowerCase();
+    return !!c && !/^(aac|mp3|ac3|eac3|alac|mp4a)/.test(c);
+  }
   function cartoonPreconnect(){
     [false, true].forEach(function(cors){
       var id = cors ? "cartoonPreconnectCors" : "cartoonPreconnect";
@@ -445,6 +480,7 @@
     if(!cartoonToken()){ paintCartoonLogin(); return; }
     var directUrl = cartoonWithToken(cartoonURL(cartoonPath)
       + encodeURIComponent(entry.name));
+    var needsStream = cartoonNeedsStream(entry.name);
     var title = entry.name.replace(/\.(mp4|webm|mkv)$/i, "");
     /* Same-folder episodes in natural order (2 before 10),
        for the 下一集 button and auto-play on ended. */
@@ -499,8 +535,16 @@
          file twice. preload="metadata", not "auto": aggressive
          buffering of a huge file over the tunnel competed with
          playback itself on the tablet. */
+      + '<div class="cartoon-video-wrap">'
       + '<video class="cartoon-video" id="cartoonVideo" controls '
-      + 'playsinline preload="metadata"></video>'
+      + 'playsinline webkit-playsinline x-webkit-airplay="allow" '
+      + 'preload="metadata"></video>'
+      /* iOS blocks unmuted play() that is not inside the tap
+         (async tracks/token lookup, auto-next episode): this
+         button puts play() back inside a real gesture. */
+      + '<button type="button" class="cartoon-tap-play" '
+      + 'id="cartoonTapPlay" hidden>▶<span>点这里播放</span>'
+      + "</button></div>"
       + '<p class="cartoon-msg" id="cartoonBufferMsg" '
       + 'aria-live="polite">⏳ 正在缓冲…</p>'
       + '<p class="cartoon-msg" id="cartoonVideoMsg" hidden></p>';
@@ -529,18 +573,60 @@
       return cartoonWithToken(cartoonURL(cartoonPath)
         + encodeURIComponent(entry.name));
     }
+    var tapBtn = $("cartoonTapPlay");
+    function showTapPlay(){
+      if(!tapBtn || $("cartoonVideo") !== v || v.ended) return;
+      tapBtn.hidden = false;
+      setBuffering(false);
+    }
+    function hideTapPlay(){ if(tapBtn) tapBtn.hidden = true; }
+    /* play() with the iOS gesture rule handled: a
+       NotAllowedError (start was async, so the tap no
+       longer counts) shows the big tap-to-play button
+       instead of being swallowed into a black box. */
+    function tryPlay(){
+      var p, gen = srcGen;
+      try{ p = v.play(); }catch(e){ showTapPlay(); return; }
+      if(p && p.catch) p.catch(function(err){
+        if(err && err.name === "NotAllowedError") showTapPlay();
+      });
+      /* Older iOS play() returns no promise and fails
+         silently: still paused shortly after asking to
+         play (buffering keeps paused=false) means the
+         gesture rule blocked it. */
+      setTimeout(function(){
+        if(gen === srcGen && $("cartoonVideo") === v
+            && v.paused && !v.ended && !v.error)
+          showTapPlay();
+      }, 600);
+    }
+    if(tapBtn) tapBtn.addEventListener("click", function(){
+      hideTapPlay();
+      bufferSince = Date.now();
+      setBuffering(true);
+      tryPlay();
+    });
     function restorePosition(at, wasPaused){
       var gen = srcGen, done = false;
       function seek(){
         if(done || gen !== srcGen || $("cartoonVideo") !== v) return;
         done = true;
         if(at > 1){
-          try{ v.currentTime = at; }catch(e){}
+          /* The Pi stream is a chunked fragmented MP4 with
+             no Range support: seeking in it makes iOS stall
+             or restart anyway, so only seek when the media
+             reports a finite seekable range (direct file). */
+          var seekEnd = 0;
+          try{
+            if(v.seekable && v.seekable.length)
+              seekEnd = v.seekable.end(v.seekable.length - 1);
+          }catch(e){}
+          if(isFinite(seekEnd) && at <= seekEnd
+              && !(CARTOON_IOS && activeAudio !== null)){
+            try{ v.currentTime = at; }catch(e){}
+          }
         }
-        if(!wasPaused){
-          var p = v.play();
-          if(p && p.catch) p.catch(function(){});
-        }
+        if(!wasPaused) tryPlay();
       }
       if(v.readyState >= 1) seek();
       else v.addEventListener("loadedmetadata", seek, {once: true});
@@ -681,8 +767,7 @@
       setBuffering(true);
       srcGen++;
       v.src = url;
-      var p = v.play();
-      if(p && p.catch) p.catch(function(){ /* tap play */ });
+      tryPlay();
     }
     /* First start, once the tracks are known: stream only
        when it changes something — an .mkv container, or a
@@ -690,7 +775,8 @@
        track the direct file already plays. */
     function decideStart(tracks){
       var pick = prefPick(tracks);
-      if(/\.mkv$/i.test(entry.name) || (tracks.length && pick > 0)){
+      if(needsStream || (tracks.length && pick > 0)
+          || cartoonIosBadAudio(tracks, pick)){
         var pos = pick >= 0 ? pick : 0;
         var idx = tracks.length ? trackIndex(tracks[pos], pos) : 0;
         switching = true; /* stream error -> direct fallback */
@@ -713,8 +799,23 @@
        remembered language is a different track — never
        restart for the track already playing. */
     function maybeAutoSwitch(tracks){
-      if(activeAudio !== null || !cartoonAudioPref) return;
+      if(activeAudio !== null) return;
       var pick = prefPick(tracks);
+      /* Direct file started before the tracks landed, but
+         its audio codec cannot play on iOS (DTS etc.):
+         switch to the Pi stream, which re-encodes to AAC,
+         unless well into the episode — the stream cannot
+         seek on iOS, so a late switch would restart it. */
+      if(cartoonIosBadAudio(tracks, pick)
+          && (!everPlayed || (v.currentTime || 0) < 20)){
+        var badBtns = box.querySelectorAll("[data-audio]");
+        var badPos = pick >= 0 ? pick : 0;
+        switchTrack(trackIndex(tracks[badPos], badPos),
+          badBtns[badPos] || null, true,
+          "⏳ 这个声音格式在这个设备上播不了，正在转换…");
+        return;
+      }
+      if(!cartoonAudioPref) return;
       if(pick > 0){
         var btns = box.querySelectorAll("[data-audio]");
         switchTrack(trackIndex(tracks[pick], pick),
@@ -803,6 +904,10 @@
       setBuffering(true);
       srcGen++;
       v.src = streamUrl(idx);
+      /* Start inside the tap when there is one: waiting for
+         loadedmetadata in restorePosition loses the iOS
+         user gesture and play() gets rejected. */
+      if(!wasPaused) tryPlay();
       restorePosition(switchAt, wasPaused);
     }
     function loadTracks(){
@@ -833,16 +938,19 @@
             .filter(function(t){ return t && typeof t === "object"; });
           currentTracks = tracks;
           /* One track needs no choice, unless direct play is
-             unlikely to work (mkv) and /api/play can fix it. */
+             unlikely to work (mkv/webm on iOS, DTS audio)
+             and /api/play can fix it. */
           if(tracks.length >= 2
-              || (tracks.length === 1 && /\.mkv$/i.test(entry.name)))
+              || (tracks.length === 1
+                  && (needsStream
+                      || cartoonIosBadAudio(tracks,
+                           prefPick(tracks)))))
             paintTrackButtons(tracks);
           if(!started){
             decideStart(tracks);
           }else if(!everPlayed && activeAudio === null
-              && tracks.length
-              && /\.mkv$/i.test(entry.name)){
-            /* direct .mkv has not produced a picture: the
+              && tracks.length && needsStream){
+            /* direct file has not produced a picture: the
                container is the problem, go through the Pi
                stream instead of waiting it out */
             var pick = prefPick(tracks);
@@ -862,10 +970,11 @@
             return;
           }
           if(started) return;
-          if(/\.mkv$/i.test(entry.name)){
-            /* an .mkv direct is exactly what crashes some
-               tablet browsers: retry the tracks lookup once,
-               then say so plainly instead of hard-playing it */
+          if(needsStream){
+            /* direct play of this container is exactly what
+               fails/crashes on iOS and some tablets: retry
+               the tracks lookup once, then say so plainly
+               instead of hard-playing it */
             if(!tracksRetried){
               tracksRetried = true;
               msg.hidden = false;
@@ -891,6 +1000,7 @@
       if($("cartoonVideo") !== v) return;
       everPlayed = true;
       if(Date.now() - lastRecoveryAt > 60000) recoveries = 0;
+      hideTapPlay();
       setBuffering(false);
       if(switching || msgUntilPlay){
         switching = false; msgUntilPlay = false;
@@ -907,6 +1017,25 @@
     });
     v.addEventListener("error", function(){
       if($("cartoonVideo") !== v) return;
+      if(activeAudio !== null && switching && needsStream){
+        /* Stream failed and the direct container cannot
+           play here either (mkv/webm on iOS): falling back
+           to direct would just fail again. The usual cause
+           is the Pi copying the video codec as-is
+           (-c:v copy: HEVC/VP9 stays HEVC/VP9) instead of
+           re-encoding to H.264 for iOS. */
+        switching = false;
+        hideTapPlay();
+        setBuffering(false);
+        msg.hidden = false;
+        msg.textContent = CARTOON_IOS
+          ? "😢 这一集的格式 iPhone/iPad 播不了：iOS 只支持"
+            + " H.264 + AAC 的 MP4，MKV/WebM/HEVC 需要树莓派"
+            + "先转成 H.264。先返回列表换一集试试吧。"
+          : "😢 这一集的格式在这个设备上播不了，"
+            + "返回列表换一集试试吧。";
+        return;
+      }
       if(activeAudio !== null && switching){
         /* Track stream failed to start: fall back to direct. */
         activeAudio = null;
@@ -933,10 +1062,16 @@
         recoverPlayback();
         return;
       }
+      hideTapPlay();
       setBuffering(false);
       msg.hidden = false;
-      msg.textContent = "😢 这一集在这个设备上播不了"
-        + "（可能是格式不支持），返回列表换一集试试吧。";
+      var errCode = v.error && v.error.code;
+      msg.textContent = (CARTOON_IOS && errCode === 4)
+        ? "😢 这一集的格式 iPhone/iPad 播不了：iOS 只支持"
+          + " H.264 + AAC 的 MP4（MKV/WebM/HEVC/DTS 都不行），"
+          + "需要树莓派先转码。先返回列表换一集试试吧。"
+        : "😢 这一集在这个设备上播不了"
+          + "（可能是格式不支持），返回列表换一集试试吧。";
     });
     v.addEventListener("ended", function(){
       setBuffering(false);
@@ -962,10 +1097,9 @@
        maybeAutoSwitch handles the language when it lands. */
     cartoonPreconnect();
     paintBuffering();
-    if(cartoonAudioPref || /\.mkv$/i.test(entry.name)){
+    if(cartoonAudioPref || needsStream){
       setTimeout(function(){
-        if($("cartoonVideo") === v && !started
-            && !/\.mkv$/i.test(entry.name))
+        if($("cartoonVideo") === v && !started && !needsStream)
           startPlayback(directUrl, null);
       }, 3000);
     }else{
@@ -990,6 +1124,7 @@
     }, 18000);
     setTimeout(function(){
       if($("cartoonVideo") !== v || everPlayed) return;
+      if(tapBtn && !tapBtn.hidden) return; /* waiting for a tap */
       msg.hidden = false;
       msg.textContent = "😢 加载得有点慢，可能是家里的网络忙。"
         + "可以再等一会儿，或返回列表换一集。";
