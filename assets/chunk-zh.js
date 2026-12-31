@@ -288,9 +288,48 @@
     return null;
   };
 
+  /* 考拼音不注音 (sean, 2026-12-31): a question that tests
+     pinyin/pronunciation must not carry pinyin ruby — over
+     “音乐”的“乐” it literally printed the answer. Detected
+     from the item itself, whatever builder made it: the
+     answer/choices are pinyin (多音字/拼音是哪个/声母/韵母/
+     拼读/声调）, the stem/bigText is pinyin and the choices
+     are characters (读作哪个字/词）, 哪个字读“rì”, a 第几声
+     question, or a 生字↔拼音连线 board. Concept questions
+     about pinyin （拼音有什么用） and ordinary 识字/课文/易错
+     questions keep their ruby. While such an item is being
+     answered state.suppressRuby hides annotation screen-wide
+     (stem, choices, header, bubble, hint); it is cleared when
+     the answer is settled so the explanation is annotated. */
+  var PINYIN_LIKE = /^[a-züāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]+( [a-züāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]+)*$/i;
+  function isPinyinLike(v){
+    return typeof v === "string" && PINYIN_LIKE.test(v.trim());
+  }
+  function isPinyinTest(item){
+    if(!item) return false;
+    var text = String(item.text || item.q || "");
+    if(item.pairs)
+      return item.pairs.some(function(p){
+        return isPinyinLike(p[0]) || isPinyinLike(p[1]);
+      });
+    if(isPinyinLike(item.answer)) return true;
+    var choices = item.choices || [];
+    if(choices.length && choices.filter(isPinyinLike).length
+        >= Math.ceil(choices.length / 2)) return true;
+    if(isPinyinLike(item.bigText)) return true;
+    if(/^[a-züāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]+( [a-züāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]+)*\s*(读作|是哪个)/i
+        .test(text)) return true;
+    if(/哪个字读\s*[“"][a-züāáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜ]+[”"]/i
+        .test(text)) return true;
+    if(/第[一二三四]声/.test(String(item.answer || ""))
+        && /第几声|声调/.test(text)) return true;
+    return false;
+  }
+
   zhTextHTML = function zhTextHTML(s){
-    var chinese = state.subject === "chinese"
-      || (zhSession && zhSession.subject === "chinese");
+    var chinese = !state.suppressRuby
+      && (state.subject === "chinese"
+      || (zhSession && zhSession.subject === "chinese"));
     return (chinese ? rubyHTML(s) : esc(String(s)))
       .replace(/(\d+)\/(\d+)/g,
         '<span class="frac"><span class="frac-n">$1</span>'
@@ -554,9 +593,13 @@
   };
   renderZhMatchItem = function renderZhMatchItem(item){
     var s = zhSession;
+    /* 生字↔拼音连线： ruby over the 生字 would print its pair */
+    state.suppressRuby = s.subject === "chinese"
+      && isPinyinTest(item);
     setBubble("第" + (s.idx + 1) + "题 · 连线题", "点一点，连一连！👆");
     var render = function(t){
-      return s.subject === "chinese" ? rubyHTML(t) : esc(t);
+      return s.subject === "chinese" && !state.suppressRuby
+        ? rubyHTML(t) : esc(t);
     };
     main.innerHTML =
       '<section class="panel zh-q" aria-label="连线题">'
@@ -572,6 +615,7 @@
     bindMatchBoard(main, item.pairs, function(mistakes){
       if(s.answered || s.stage !== "item") return;
       s.answered = true;
+      state.suppressRuby = false; /* settled: annotation back */
       stopZhAwait();
       if(!mistakes && typeof creditZhMistake === "function")
         item.pairs.forEach(function(p){
@@ -837,11 +881,20 @@
      (Easy: Sunny also moves on by herself) — never any mic here */
   renderTeachSlide = function renderTeachSlide(){
     var s = zhSession;
+    state.suppressRuby = false; /* teaching keeps its annotation */
     if(!s){ renderHome(); return; }
     if(s.slideIdx >= s.slides.length){ renderZhItem(); return; }
     s.stage = "teach";
     setPhase("zh");
     var slide = s.slides[s.slideIdx];
+    /* a teach-slide mini-quiz that tests pinyin gets no ruby on
+       its question/choices; the teaching text above keeps it */
+    var quizPlain = s.subject === "chinese" && slide.quiz
+      && isPinyinTest(slide.quiz);
+    var quizRuby = function(t){
+      return quizPlain ? esc(String(t))
+        : subjectRuby(s.subject, t);
+    };
     setBubble(slide.title, "听Sunny讲一讲 👀");
     main.innerHTML =
       '<section class="panel zh-q teach" aria-label="基础说明">'
@@ -858,12 +911,12 @@
           ? easySpeakText(slide.text) : slide.text) + "</p>"
       + (slide.quiz
           ? '<div class="teach-quiz"><p class="teach-quiz-q">'
-            + "🙋 小互动：" + subjectRuby(s.subject, slide.quiz.q)
+            + "🙋 小互动：" + quizRuby(slide.quiz.q)
             + '</p><div class="teach-quiz-row">'
             + slide.quiz.choices.map(function(c, ci){
                 return '<button type="button" class="teach-quiz-btn"'
                   + ' data-teach-quiz="' + ci + '">'
-                  + subjectRuby(s.subject, String(c)) + "</button>";
+                  + quizRuby(String(c)) + "</button>";
               }).join("")
             + "</div></div>"
           : "")
@@ -911,6 +964,10 @@
               }
               setFeedback("💡 " + (slide.quiz.hint
                 || "再想一想，点另一个试试！"), "try");
+              if(quizPlain && $("feedback"))
+                $("feedback").innerHTML = esc("💡 "
+                  + (slide.quiz.hint
+                    || "再想一想，点另一个试试！"));
             }
           });
         });
@@ -984,6 +1041,7 @@
 
   renderZhItem = function renderZhItem(){
     var s = zhSession;
+    state.suppressRuby = false; /* choice/match re-set it below */
     if(!s){ renderHome(); return; }
     if(s.idx >= s.items.length){ renderZhFinish(); return; }
     var item = s.items[s.idx];
@@ -1146,6 +1204,8 @@
 
   renderZhChoiceItem = function renderZhChoiceItem(item){
     var s = zhSession;
+    state.suppressRuby = s.subject === "chinese"
+      && isPinyinTest(item);
     setBubble("第" + (s.idx + 1) + "题", easyNoMic()
         || s.subject === "chinese"
       ? "点一个答案！👆" : "点一个答案，或者点 🎤 说出答案！");
@@ -1287,6 +1347,10 @@
       return;
     }
     s.answered = true;
+    /* settled (right, or second miss): pinyin annotation comes
+       back for the praise/explanation. A first miss above keeps
+       it hidden so the hint cannot leak the answer. */
+    state.suppressRuby = false;
     stopZhAwait();
     Array.prototype.forEach.call(main.querySelectorAll("[data-choice]"),
       function(card){
