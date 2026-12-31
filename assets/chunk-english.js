@@ -29628,7 +29628,8 @@
     scared:1,proud:1,shy:1,excited:1,tired:1,surprised:1,new:1,old:1,
     good:1,kind:1,friendly:1,funny:1,sunny:1,rainy:1,windy:1,snowy:1,
     cloudy:1,round:1,straight:1,curly:1,dry:1,wet:1,hungry:1,high:1,
-    low:1,tall:1,little:1,great:1,best:1,favourite:1,favorite:1};
+    low:1,tall:1,little:1,great:1,best:1,favourite:1,favorite:1,
+    nice:1,lovely:1,wonderful:1,beautiful:1,fine:1,ready:1,sure:1};
   var PHRASE_DET = {the:1,a:1,an:1,my:1,your:1,her:1,his:1,its:1,
     this:1,that:1,these:1,those:1};
   tokNorm = function tokNorm(t){
@@ -29657,6 +29658,10 @@
     }
     if(idx < 0) return "the " + w.word;
     if(n <= 2) return raw.join(" ");
+    /* a one-word exclamation opening the example ("Splash!
+       The fish jumped…") is already a complete phrase; any
+       2-4 word window from it would cross the boundary */
+    if(idx === 0 && /[.!?]["')\]]?$/.test(raw[0])) return raw[0];
     /* "I am happy." -> "very happy" (not the fragment "am happy") */
     if(n === 3 && idx === 2 && PHRASE_ADJ[w.word]
         && (toks[1] === "am" || toks[1] === "is" || toks[1] === "are"))
@@ -29677,6 +29682,16 @@
         if(PHRASE_DET[win[0]]) score -= 1;
         if(s === idx) score -= 1;
         for(j=s;j<s+len-1;j++) if(/,$/.test(raw[j])) score += 10;
+        /* 例句截断 (checklist 2026-12-31 复跑): "Hello, Sunny!
+           Nice to meet you." gave the phrase "Hello, Sunny!
+           Nice" — a window crossing a sentence boundary and
+           stopping mid-sentence, shown on the hello tracing
+           page as a truncated example. A window may end at a
+           boundary (that is a complete phrase) but must never
+           cross one. */
+        for(j=s;j<s+len-1;j++)
+          if(/[.!?;:]["')\]]?$/.test(raw[j])) score += 30;
+        if(/[.!?]["')\]]?$/.test(raw[s+len-1])) score -= 4;
         if(win.indexOf("and") > 0 && win.indexOf("and") < len-1) score += 5;
         if(win.indexOf("every") > 0 || win.indexOf("each") > 0) score += 4;
         if(score < bestScore){
