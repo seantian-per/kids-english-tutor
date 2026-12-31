@@ -44,7 +44,7 @@
    refresh / reopen with no parameters reaches the newest
    build on its own and can never reload-loop. */
 (function(){
-  var BUILD = "20261231-29";
+  var BUILD = "20261231-30";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -1643,10 +1643,11 @@
      so nothing is clipped by overflow:hidden rows. */
   .py-ruby{display:inline-flex;flex-direction:column;
     align-items:center;vertical-align:bottom;text-align:center;
-    min-width:1em;line-height:1.12;margin:0 .05em;}
+    min-width:1em;line-height:1.1;margin:0 .05em;}
   .py-ruby .py-rt{font-size:max(10px,.4em);font-weight:800;
-    color:#7c4dff;line-height:1.15;letter-spacing:.01em;padding:0 .04em;
+    color:#7c4dff;line-height:1.08;letter-spacing:.01em;padding:0 .04em;
     white-space:nowrap;font-family:"Nunito",inherit;}
+  .py-ruby .py-ch{line-height:1.1;}
   .fold-bar .fb-name{line-height:1.62;}
   .fold-bar .fb-sub{line-height:1.95;}
   .edition-btn .e-name{line-height:1.62;}
@@ -3223,12 +3224,27 @@
      1.4, grownups 1.5, sheet sub 1.4…) that cannot fit the
      pinyin+character unit (≈1.6em at large sizes, ≈2em at
      14–16px where the 10px pinyin floor kicks in), and the
-     pinyin spilled into the line above. These rules are
+     拼音 spilled into the line above. These rules are
      deliberately last and !important: no compact in-lesson
-     rule may squeeze a pinyin unit again. Small text gets
-     2.1, large display text 1.85 (the unit ratio shrinks
-     as the font grows). */
-  .py-ruby{padding-top:.12em;}
+     rule may squeeze a pinyin unit again.
+     拼音重叠复跑2 (checklist 2026-12-31, 更多麦克风说明/
+     主页本周均衡发展标题/数学页底部说明/数学难度卡/语文
+     栏目卡仍重叠): 2.1 was still too tight at small sizes
+     — the 10px pinyin floor makes the unit ≈2.07em tall
+     at 13.5px, so a 2.1 line-height left ~0px between the
+     previous line's characters and this line's pinyin:
+     lines touched and read as overlap. The unit itself is
+     now shorter (no padding-top, tighter rt/character
+     line-heights, ≈1.9em at 13.5px) AND small text gets
+     2.25, large display text 2.0, so every line keeps a
+     visible gap. The generic direct-parent rule below
+     covers containers nobody remembered to list
+     (balance-title/row/meta, fs-sub, sheet-note, d-done,
+     r-title, board-mode buttons…): any element directly
+     holding pinyin units gets the small-text line-height,
+     and the named large-text rules after it (higher
+     specificity) still win for titles/questions. */
+  *:has(> .py-ruby){line-height:2.25 !important;}
   p:has(.py-ruby),li:has(.py-ruby),
   .grownups:has(.py-ruby),.sub:has(.py-ruby),.d-desc:has(.py-ruby),.si-sub:has(.py-ruby),.sheet-account:has(.py-ruby),.user-bar:has(.py-ruby),
   .star-note:has(.py-ruby),.s-week:has(.py-ruby),.how div:has(.py-ruby),.group-sub:has(.py-ruby),.extra-sub:has(.py-ruby),
@@ -3239,7 +3255,7 @@
   .heard-text:has(.py-ruby),.word-chip:has(.py-ruby),.stage-tag:has(.py-ruby),.q-count:has(.py-ruby),.diff-badge:has(.py-ruby),
   .trace-glyph-sub:has(.py-ruby),.trace-stroke-chip:has(.py-ruby),.mistake-row .m-meta:has(.py-ruby),
   .sheet-version:has(.py-ruby),.parent-note:has(.py-ruby),.badge-legend:has(.py-ruby){
-    line-height:2.1 !important;}
+    line-height:2.25 !important;}
   h1:has(.py-ruby),h2:has(.py-ruby),h3:has(.py-ruby),
   .bubble h1:has(.py-ruby),.group-name:has(.py-ruby),.fb-name:has(.py-ruby),.e-name:has(.py-ruby),.row-title:has(.py-ruby),
   .d-name:has(.py-ruby),.s-name:has(.py-ruby),.si-main:has(.py-ruby),.panel h2:has(.py-ruby),.teach-title:has(.py-ruby),
@@ -3247,9 +3263,11 @@
   .btn:has(.py-ruby),.big-btn:has(.py-ruby),
   .ghost-btn:has(.py-ruby),
   .subject-btn .s-name:has(.py-ruby),.trace-glyph-name:has(.py-ruby),.game-status:has(.py-ruby),
-  .teach-text:has(.py-ruby),.listen-bar:has(.py-ruby),.q-explain-title:has(.py-ruby),.q-explain-answer:has(.py-ruby){
-    line-height:1.85 !important;}
-  .bubble p:has(.py-ruby){line-height:2 !important;}
+  .teach-text:has(.py-ruby),.listen-bar:has(.py-ruby),.q-explain-title:has(.py-ruby),.q-explain-answer:has(.py-ruby),
+  .balance-title:has(.py-ruby),.fold-step:has(.py-ruby),.sheet-title:has(.py-ruby),
+  .r-title:has(.py-ruby),.game-group-head:has(.py-ruby),.relax-subhead:has(.py-ruby){
+    line-height:2 !important;}
+  .bubble p:has(.py-ruby){line-height:2.15 !important;}
 </style>
 </head>
 <body class="at-home">
@@ -3336,7 +3354,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-29</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-30</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -3348,7 +3366,7 @@
         download="Sunny完全使用说明.pdf" target="_blank" rel="noopener">
         <span class="si-ico" aria-hidden="true">📖</span>
         <span class="si-main">完全使用说明 PDF（新生成）
-          <span class="si-sub">全部功能、check list 清单（棋类人机对战、游戏记录保存、无参数旧版、象棋AI违规、棋盘裁切、拼音重叠/行距、模式高亮、例句截断、围棋白子等历史问题全表与修复说明）；每次check list后重新生成，PDF打不开时自动打开站内版说明，永不404</span></span>
+          <span class="si-sub">全部功能、check list 清单（棋类人机对战、游戏记录保存、无参数旧版、象棋AI违规、棋盘裁切、拼音重叠/行距、模式高亮、例句截断、围棋白子、切换模式清盘等历史问题全表与修复说明）；每次check list后重新生成，PDF打不开时自动打开内嵌副本，永不404</span></span>
         <span class="si-go" aria-hidden="true">›</span></a>
       <button type="button" class="sheet-item" id="sheetPasswordBtn">
         <span class="si-ico" aria-hidden="true">🔐</span>
@@ -11964,7 +11982,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-29"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-30"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -11973,7 +11991,18 @@
       deps:["zh", "books"]},
     books:{file:"assets/chunk-books.js", label:"绘本 Books"},
     games:{file:"assets/chunk-games.js", label:"游戏 Games"},
-    cartoons:{file:"assets/chunk-cartoons.js", label:"动画片 Cartoons"}
+    cartoons:{file:"assets/chunk-cartoons.js", label:"动画片 Cartoons"},
+    /* 说明书 PDF 内嵌副本 (checklist 2026-12-31 PDF404 复跑):
+       publishing to GitHub Pages kept copying only
+       chunk-*.js and dropping assets/*.pdf, so the direct
+       PDF link 404ed twice even though the file was in the
+       build. The same PDF is therefore also embedded
+       (base64) in chunk-manual.js — a chunk-*.js, which
+       publishing does copy — and the menu click falls back
+       to opening that embedded copy as a Blob. Regenerate
+       chunk-manual.js from the new PDF on EVERY manual
+       regeneration, or the embedded copy goes stale. */
+    manual:{file:"assets/chunk-manual.js", label:"说明书 Manual"}
   };
   var SUBJECT_CHUNKS = {
     english:["english"], math:["math"], chinese:["chinese"],
@@ -16646,7 +16675,7 @@
      manual below instead of a GitHub Pages 404. The in-page
      manual carries the same check list additions. */
   var MANUAL_CHECKLIST_ADDITIONS = [
-    "说明书 PDF：点 ☰ 说明书必须打开新版 PDF 或站内版说明，绝不能 404；直接打开/分享 assets/sunny-manual.pdf 直链也必须返回 200 打开 PDF（只验菜单点开不算，站内兜底会掩盖文件没发布）；发布时 assets 下全部文件（PDF、chunk-*.js、拼图图片、图标）必须一并发布——2026-12-31 复跑直链仍 404 的根因就是发布只拷了 chunk-*.js、漏了 PDF；发布后逐个核对稳定名 sunny-manual.pdf 与各时间戳旧名直链返回 200，内容一致且为新版，只看构建目录里有文件不算。",
+    "说明书 PDF：点 ☰ 说明书必须打开新版 PDF 或站内版说明，绝不能 404；直接打开/分享 assets/sunny-manual.pdf 直链也必须返回 200 打开 PDF（只验菜单点开不算，站内兜底会掩盖文件没发布）；发布时 assets 下全部文件（PDF、chunk-*.js、拼图图片、图标）必须一并发布——2026-12-31 复跑直链仍 404 的根因就是发布只拷了 chunk-*.js、漏了 PDF；发布后逐个核对稳定名 sunny-manual.pdf 与各时间戳旧名直链返回 200，内容一致且为新版，只看构建目录里有文件不算。内嵌兜底（2026-12-31 复跑直链仍 404 后新增）：同一份 PDF 还内嵌在 assets/chunk-manual.js（base64，chunk-*.js 发布时会拷），菜单点击时 assets PDF 打不开就自动打开内嵌副本，绝不能 404 或只给站内版；每次重新生成 PDF 必须同步重新生成 chunk-manual.js，核对内嵌副本与 assets PDF 内容一致、都是新版；但内嵌兜底不替代直链检查，直链 404 仍算不通过。",
     "缓存旧版：普通刷新/重开必须自动到最新版本号，不许停留在旧版等手动强制更新；旧 service worker 控制页面时自动清缓存重载。",
     "英语描红：移动端宽度下描 hello 等单词，点检查后画板、反馈和继续入口必须都在，不能消失卡住；同一笔纠正两次后放行进下一笔，不无限卡住。",
     "数学讲解：讲解步骤不许在小互动答题前自动跳步；移动端苹果图不被卡片顶部裁切，下一步按钮首屏可见。",
@@ -16656,8 +16685,9 @@
     "无参数旧版：用不带任何参数的原始链接打开/普通刷新/重开 App，必须自动到最新版本号（☰ 里核对），不许停在旧版、更不许要手动加 ?sunnyv= 参数或点强制更新才更新；旧 service worker 控制页面、缓存里是旧壳时也要自动清缓存重载到新版，且不能无限重载循环。",
     "象棋AI违规：中国象棋人机对战里 Sunny（黑棋）每一步都必须是合法棋——车/炮（炮吃子隔一子）/马（别马腿）/象（塞象眼、不过河）/士/将（不出九宫、将帅不照面）/卒（过河前只向前）全按规则，不能吃掉红帅、不能走出让自己被将军的棋、不能连走两步或替红棋走；恢复上次记录、悔棋（包括 Sunny 思考时悔棋）、切换人机/双人、重新开始之后 AI 也不能违规或卡住不走，损坏/不合法的旧记录要自动开新局而不是接着下出非法局面。开局第一步重点看：Sunny 不许一上来就炮打底线马换子（隔红炮一子虽合法，但看起来像炮跳过整条线违规），应走炮二平五等正常开局；炮任何时候吃子，状态栏要说明炮吃子隔一子。",
     "棋盘裁切：中国象棋、五子棋、围棋棋盘在手机/平板竖屏和横屏下必须完整显示在面板内，左右边缘和最下排棋子不被裁切、不横向溢出，点棋盘边缘格子位置准确；涂色画板同理不裁切。",
-    "拼音重叠：语文及各栏目汉字上的拼音不能和左右相邻汉字的拼音重叠（zhuāng/chuáng 这类长拼音、小字号标题/选项/课程列表里重点看），也不能和上一行文字重叠；绘本跟读高亮、题目选项、连线题按钮里的拼音同样不重叠、不把行高撑乱。复跑重点位置：☰ 更多菜单、教材目录折叠条（版本/年级条的标题与副标题）、Grapeseed/RAZ 副标题、气泡标题与正文——小字号副标题行高必须装得下拼音+汉字整单元，不许被裁切或压到上一行。拼音行距（2026-12-31 复跑：首页和数学页多行拼音与上一行汉字贴叠，数学难度说明最明显）：拼音在所有栏目都标注，行高规则不许只对语文栏目生效；首页（气泡、家长说明、星星条）、数学页（难度说明、课程列表、讲解/题目/反馈）与语文页同等检查，多行小字（14–16px）行距必须装得下拼音+汉字整单元、拼音不贴上一行。",
+    "拼音重叠：语文及各栏目汉字上的拼音不能和左右相邻汉字的拼音重叠（zhuāng/chuáng 这类长拼音、小字号标题/选项/课程列表里重点看），也不能和上一行文字重叠；绘本跟读高亮、题目选项、连线题按钮里的拼音同样不重叠、不把行高撑乱。复跑重点位置：☰ 更多菜单、教材目录折叠条（版本/年级条的标题与副标题）、Grapeseed/RAZ 副标题、气泡标题与正文——小字号副标题行高必须装得下拼音+汉字整单元，不许被裁切或压到上一行。拼音行距（2026-12-31 复跑：首页和数学页多行拼音与上一行汉字贴叠，数学难度说明最明显）：拼音在所有栏目都标注，行高规则不许只对语文栏目生效；首页（气泡、家长说明、星星条）、数学页（难度说明、课程列表、讲解/题目/反馈）与语文页同等检查，多行小字（14–16px）行距必须装得下拼音+汉字整单元、拼音不贴上一行。复跑2重点位置（2026-12-31 19:32 实测仍重叠）：☰ 更多弹窗麦克风说明段、主页「本周均衡发展」标题、数学页底部说明、数学难度卡 Default/Hard 说明、语文栏目卡片副标题（如「先看 Sunny 写·再描红…」）——长句/卡片里拼音与汉字、相邻行之间必须有肉眼可见的间隙，行与行贴住（上一行汉字底贴下一行拼音顶）也算重叠不通过；短标题正常不算通过，必须逐个看上面五个长句位置。",
     "模式高亮：棋类点「双人对战」后高亮和 aria-pressed 必须立刻切到双人，点回「人机对战」立刻切回；五子棋、围棋、中国象棋（画布棋盘）重点看，黑白棋、井字棋、飞行棋同样核对；切换模式、重新开始、恢复上次记录后高亮都必须和实际模式一致，规则文字也要跟着变。",
+    "切换模式清盘：棋类对局中点「双人对战/人机对战」切换模式，绝不能无提示把当前棋盘清零丢掉（2026-12-31 复跑：五子棋人机下2手已保存，点双人棋盘直接清零、切回人机也不恢复，列表还标着有上次记录）。人机和双人必须按模式分别存档：切换前自动保存当前模式局面，切到另一模式恢复它上次的局面（没有才开新局），切回来原局面完整恢复（含手数/轮次/悔棋历史）；点当前已选中的模式按钮不许清盘重开；六种棋（五子棋、黑白棋、中国象棋、围棋、井字棋、飞行棋）逐个验：人机下几手→切双人下几手→切回人机局面都在→刷新重开两边记录都还在；「重置记录」清掉两个模式的记录。",
     "例句截断：英语描红页和 Easy 短语步的短语/例句必须完整，不能跨句截取半句（如 hello 不能显示 Hello, Sunny! Nice，必须是 Hello, Sunny!）；短语不跨 . ! ? 句子边界、不以 the/is/nice 这类词半截结尾，描红页副标题长例句要完整换行显示，不许截断或溢出。短句整句显示（2026-12-31 复跑：沪教版一年级上 Unit 2 hello 例句 Hello, new friend! 只有3个词，被截成 Hello, new 还和共5笔粘连）：4个词以内的例句整句显示不截取；短语不许以形容词半截结尾（new/nice 后面等名词的不算完整短语）、不许以逗号结尾；多词词组（thank you）不许显示 the thank you 这类错短语；描红页笔画数（共X笔）单独一行，不与例句粘连。重点复查：一年级上 Unit 2 hello 描红页和 Easy 短语步必须是 Hello, new friend!。",
     "围棋白子：围棋（9路）白子必须是实心白色棋子、深色描边清楚，在浅色棋盘上一眼能认出是白子；最后一手标记只能是棋子中心的小圆点，不许用大粉色空心圈盖住白子、让白子看起来像粉色空心圈（2026-12-31 复跑发现）；黑子、白子、最后一手在人机/双人、恢复记录后都同样清楚，五子棋最后一手小圆点同理核对。"
   ];
@@ -16680,14 +16710,16 @@
       + "新注册用户赠200星，老用户不变。英语/数学/语文按实际学习时长均衡（每科25%–40%），"
       + "连续学习1小时提示休息，工作日每天最多3小时、周末4小时（按账户）。"
       + "简单模式只听和点、不录音；描红先看Sunny写一遍再描，写错纠正；"
-      + "棋类游戏可选人机对战（和Sunny下）或双人对战（同一台设备轮流下）。"
+      + "棋类游戏可选人机对战（和Sunny下）或双人对战（同一台设备轮流下），"
+      + "两种模式分别存档，切换模式不丢棋盘，切回来接着下。"
       + "游戏记录默认自动保存（按账号分开存在本机）：异常退出、"
       + "放松时间到期或每日时长到上限都不会丢，下次打开同一个"
       + "游戏接着上次玩；游戏页有「💾 保存记录」和"
       + "「🗑️ 重置记录」按钮。</p>"
       + "<p><b>check list 本次新增检查项（发现新问题就加入清单，防复发）：</b></p>"
       + "<ol>" + items + "</ol>"
-      + "<p>完整版说明 PDF 在 ☰ 菜单里；每次跑完 check list、每次修完 bug 复查后都重新生成带时间戳的 PDF，"
+      + "<p>完整版说明 PDF 在 ☰ 菜单里（assets PDF 打不开时自动打开内嵌在 chunk-manual.js 的同一份副本，永不 404）；"
+      + "每次跑完 check list、每次修完 bug 复查后都重新生成带时间戳的 PDF 并同步更新内嵌副本，"
       + "check list 有问题就继续修、复查，确认没问题才输出新版 PDF。</p></div>"
       + '<div class="action-row"><button type="button" class="btn green big"'
       + ' id="manualBackBtn">🏠 回主页</button></div></section>';
@@ -16712,25 +16744,65 @@
       + "?v=" + encodeURIComponent(window.SUNNY_BUILD || "");
     var win = null;
     try{ win = window.open("", "_blank"); }catch(e){}
-    var done = false;
+    var done = false, timer = null;
     function fallback(){
       if(done) return; done = true;
+      if(timer) clearTimeout(timer);
       if(win && !win.closed) try{ win.close(); }catch(e){}
       renderManualPage("PDF 暂时打不开，先看站内版，内容一样");
     }
+    function armTimer(ms){
+      if(timer) clearTimeout(timer);
+      timer = setTimeout(fallback, ms);
+    }
+    /* PDF404 复跑 (checklist 2026-12-31): the assets PDF
+       404ed on GitHub Pages twice because publishing copied
+       only chunk-*.js. The identical PDF is now also
+       embedded in assets/chunk-manual.js (a chunk-*.js, so
+       publishing carries it); when the assets file does not
+       answer, open the embedded copy as a Blob instead of
+       landing on a 404 or only the in-page manual. The
+       in-page manual stays the last resort. */
+    function openEmbedded(){
+      if(done) return;
+      armTimer(15000); /* chunk-manual.js is ~1.1MB, lazy */
+      loadChunk("manual", function(){
+        if(done) return;
+        try{
+          var b64 = window.SUNNY_MANUAL_PDF_B64 || "";
+          if(!b64) throw new Error("no embedded manual");
+          var bin = atob(b64), bytes = new Uint8Array(bin.length);
+          for(var i = 0; i < bin.length; i++)
+            bytes[i] = bin.charCodeAt(i);
+          var url = URL.createObjectURL(new Blob([bytes],
+            {type:"application/pdf"}));
+          done = true;
+          if(timer) clearTimeout(timer);
+          if(win && !win.closed) win.location.href = url;
+          else{
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = "Sunny完全使用说明.pdf";
+            document.body.appendChild(a); a.click();
+            a.parentNode.removeChild(a);
+          }
+        }catch(e){ fallback(); }
+      }, fallback);
+    }
+    armTimer(6000);
     if(!window.fetch || !/^https?:$/.test(window.location.protocol)){
-      fallback(); return;
+      openEmbedded(); return;
     }
     fetch(href, {method:"HEAD", cache:"no-store"})
       .then(function(r){
         if(done) return;
         if(r && r.ok){
           done = true;
+          if(timer) clearTimeout(timer);
           if(win && !win.closed) win.location.href = href;
           else window.open(href, "_blank", "noopener");
-        }else fallback();
-      }).catch(fallback);
-    setTimeout(fallback, 6000);
+        }else openEmbedded();
+      }).catch(openEmbedded);
   });
   $("sheetPasswordBtn").addEventListener("click", function(){
     ding(); closeSheet(); openChangePassword("menu", "");
