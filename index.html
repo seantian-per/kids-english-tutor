@@ -44,7 +44,7 @@
    refresh / reopen with no parameters reaches the newest
    build on its own and can never reload-loop. */
 (function(){
-  var BUILD = "20261231-30";
+  var BUILD = "20261231-31";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -3354,7 +3354,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-30</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20261231-31</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -8106,6 +8106,12 @@
                               2026-12-31: 只针对新注册用户，
                               老用户不变，给200积分）
        __welcome_done__       1 once the welcome gift is granted
+       __comp_amelia_20261230_stars__
+                              one-time 500-star compensation
+                              for Amelia for the 2026-12-30
+                              bug (sean, 2026-12-31)
+       __comp_amelia_20261230_done__
+                              1 once that compensation is granted
        __redeemed_minutes__   cumulative relax minutes redeemed
        __relax_used_seconds__ cumulative relax seconds used
      Balance = (earned by date + gift) - redeemed_minutes * 10.
@@ -8121,10 +8127,14 @@
   var STAR_WELCOME_KEY = "__welcome_stars__";
   var STAR_WELCOME_DONE_KEY = "__welcome_done__";
   var WELCOME_STARS = 200; /* new registered users only */
+  var STAR_COMP_AMELIA_KEY = "__comp_amelia_20261230_stars__";
+  var STAR_COMP_AMELIA_DONE_KEY = "__comp_amelia_20261230_done__";
+  var AMELIA_COMPENSATION_STARS = 500;
   var STAR_REDEEMED_MIN_KEY = "__redeemed_minutes__";
   var STAR_USED_SEC_KEY = "__relax_used_seconds__";
   var STAR_SPECIAL_KEYS = [STAR_GIFT_KEY, STAR_GIFT_DONE_KEY,
     STAR_WELCOME_KEY, STAR_WELCOME_DONE_KEY,
+    STAR_COMP_AMELIA_KEY, STAR_COMP_AMELIA_DONE_KEY,
     STAR_REDEEMED_MIN_KEY, STAR_USED_SEC_KEY];
   var STARS_PER_RELAX_MIN = 10;
   /* The "test" account is a regular account (sean,
@@ -8388,15 +8398,55 @@
       + ": +" + WELCOME_STARS + " (balance " + starBalance() + ")");
     return true;
   }
+  /* ---------- Amelia compensation: 500 stars, once ----------
+     sean, 2026-12-31: 因为昨天的bug，现在需要给amelia
+     补偿500 star. Amelia only; every other account is
+     untouched. Called only after the cloud record has merged
+     in loadStarsFromCloud. The grant is a fixed cumulative
+     key set to 500, never incremented, so two devices
+     granting at once still total exactly 500 under the
+     server's per-key max-merge, and the done key makes it
+     once-only forever: spending the 500 can never re-grant
+     it. It counts toward the balance and cumulative total
+     and can be redeemed like any star, but it is not
+     learning stars — today / this-week / subject totals and
+     the weekend-gift threshold are unchanged. Returns true
+     only on the first grant, so the caller can tell Amelia. */
+  function ensureAmeliaCompensationStars(){
+    if(!auth
+        || String(auth.username).trim().toLowerCase() !== "amelia")
+      return false;
+    var firstGrant = !starDays[STAR_COMP_AMELIA_DONE_KEY]
+      && (starDays[STAR_COMP_AMELIA_KEY] || 0)
+        < AMELIA_COMPENSATION_STARS;
+    var changed = !starDays[STAR_COMP_AMELIA_DONE_KEY]
+      || (starDays[STAR_COMP_AMELIA_KEY] || 0)
+        < AMELIA_COMPENSATION_STARS;
+    if(!changed) return false;
+    starDays[STAR_COMP_AMELIA_KEY] =
+      Math.max(starDays[STAR_COMP_AMELIA_KEY] || 0,
+        AMELIA_COMPENSATION_STARS);
+    starDays[STAR_COMP_AMELIA_DONE_KEY] = 1;
+    starsDirty = true;
+    writeStarCache();
+    dbgLog("Amelia compensation stars ensured: "
+      + AMELIA_COMPENSATION_STARS
+      + " (balance " + starBalance() + ")");
+    return firstGrant;
+  }
   /* stars earned by learning, summed over the date keys only */
   function earnedStars(){
     return Object.keys(starDays).reduce(function(sum, k){
       return /^\d{4}-\d{2}-\d{2}$/.test(k) ? sum + dayStars(k) : sum;
     }, 0);
   }
+  function compensationStars(){
+    return starDays[STAR_COMP_AMELIA_KEY] || 0;
+  }
   function giftStars(){
     return (starDays[STAR_GIFT_KEY] || 0)
-      + (starDays[STAR_WELCOME_KEY] || 0);
+      + (starDays[STAR_WELCOME_KEY] || 0)
+      + compensationStars();
   }
   function welcomeStars(){ return starDays[STAR_WELCOME_KEY] || 0; }
   /* 累计获得： everything ever gained (learning + one-time gift) */
@@ -8971,6 +9021,7 @@
         applyStarFix20261230();
         ensureTestInitialStars();
         var welcomeGranted = ensureWelcomeStars();
+        var compensationGranted = ensureAmeliaCompensationStars();
         var ahead =
           JSON.stringify(merged) !== JSON.stringify(cloud);
         writeStarCache();
@@ -8990,6 +9041,14 @@
             + "10 颗星星可以兑换 1 分钟放松时间哦！"
             + " Here are " + WELCOME_STARS
             + " welcome stars for you!");
+        }
+        if(compensationGranted
+            && document.body.classList.contains("at-picker")){
+          confetti(110);
+          setBubble("🎁 Amelia，补偿星星到啦！",
+            "因为昨天的 bug，Sunny 给你补偿 "
+            + AMELIA_COMPENSATION_STARS
+            + " 颗星星，已经加到你的余额里啦！");
         }
         /* balance / bank may have just arrived while the relax
            page is open: repaint it without re-greeting */
@@ -11006,7 +11065,12 @@
       + " ⭐</b>. "
       + maybeRuby("星星长期有效，不会过期；10颗星星兑换1分钟放松时间，兑换后余额相应减少。")
       + (giftStars()
-          ? " " + maybeRuby("含赠送") + " " + giftStars() + " ⭐。"
+          ? " " + maybeRuby("含赠送") + " " + giftStars() + " ⭐"
+            + (compensationStars()
+                ? "（" + maybeRuby("含补偿") + " "
+                  + compensationStars() + " ⭐）"
+                : "")
+            + "。"
           : "")
       + (total ? " Showing the last 30 days. "
           : " No stars yet — finish a lesson and they will appear here. "
@@ -11982,7 +12046,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20261231-30"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20261231-31"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
