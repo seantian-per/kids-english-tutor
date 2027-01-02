@@ -44,7 +44,7 @@
    refresh / reopen with no parameters reaches the newest
    build on its own and can never reload-loop. */
 (function(){
-  var BUILD = "20270101-1";
+  var BUILD = "20270102-1";
   window.SUNNY_BUILD = BUILD;
   function purge(){
     var jobs = [];
@@ -3354,7 +3354,7 @@
       <button type="button" class="sheet-close" id="sheetClose"
         aria-label="关闭">✕</button>
     </div>
-    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20270101-1</p>
+    <p class="sheet-version" id="sheetBuildNote">🏷️ 版本号 Version：20270102-1</p>
     <div class="sheet-account" id="sheetAccount"></div>
     <div class="sheet-menu" id="sheetActions">
       <button type="button" class="sheet-item" id="sheetParentBtn">
@@ -8734,31 +8734,123 @@
     return new Date(Date.UTC(+ymd[0], +ymd[1] - 1, +ymd[2]))
       .getUTCDay(); /* 0 Sun .. 6 Sat, Asia/Shanghai date */
   }
-  /* holiday rest days （休息日） that fall on a weekday count
-     as weekend everywhere: 4-hour daily cap, the weekend gift
-     is usable that day, and stars earned that day do not
-     count as weekday stars. sean, 2027-01-01: 今天是休息日
-     (New Year's Day, a Friday). Add future holidays here. */
-  var REST_DAYS = {"2027-01-01":true};
+  /* 2027 holiday arrangement, added in full at sean's word
+     (2027-01-02: 全年休息日和5个调休上班日一次加完), per the
+     State Council General Office notice of 2026-11-05 on the
+     2027 holidays: 29 rest days in 7 blocks （元旦1/1-1/3,
+     春节2/5-2/13, 清明4/3-4/5, 劳动节5/1-5/5, 端午6/9,
+     中秋9/15, 国庆10/1-10/7) and 5 makeup workdays
+     （调休上班： 1/31, 2/14, 5/8, 9/26, 10/9).
+     A rest day counts as weekend everywhere: 4-hour daily
+     cap, the weekend gift is usable that day, and stars
+     earned that day do not count as weekday stars. A makeup
+     workday (a Saturday/Sunday worked instead) counts as a
+     weekday everywhere: 3-hour cap, the gift is NOT usable
+     that day, and stars earned that day DO count as weekday
+     stars. The gift stays one 2-hour bucket per Mon-Sun
+     week, keyed by its Monday, exactly as before.
+     Add future years' holidays here. */
+  var REST_DAYS = {
+    "2027-01-01":true, "2027-01-02":true, "2027-01-03":true,
+    "2027-02-05":true, "2027-02-06":true, "2027-02-07":true,
+    "2027-02-08":true, "2027-02-09":true, "2027-02-10":true,
+    "2027-02-11":true, "2027-02-12":true, "2027-02-13":true,
+    "2027-04-03":true, "2027-04-04":true, "2027-04-05":true,
+    "2027-05-01":true, "2027-05-02":true, "2027-05-03":true,
+    "2027-05-04":true, "2027-05-05":true,
+    "2027-06-09":true,
+    "2027-09-15":true,
+    "2027-10-01":true, "2027-10-02":true, "2027-10-03":true,
+    "2027-10-04":true, "2027-10-05":true, "2027-10-06":true,
+    "2027-10-07":true};
+  var WORK_DAYS = {
+    "2027-01-31":true, "2027-02-14":true, "2027-05-08":true,
+    "2027-09-26":true, "2027-10-09":true};
   function isRestDay(dateKey){ return !!REST_DAYS[dateKey]; }
   function isRestDayToday(){ return isRestDay(todayKey()); }
+  function isWorkDay(dateKey){ return !!WORK_DAYS[dateKey]; }
+  function isWorkDayToday(){ return isWorkDay(todayKey()); }
   function isWeekendToday(){
+    if(isWorkDayToday()) return false;
     var dow = todayDow();
     return dow === 0 || dow === 6 || isRestDayToday();
   }
-  /* stars earned Monday..Friday of this week, excluding any
-     holiday rest day among them */
+  /* label for today's cap/gift type, so a makeup workday and
+     a weekday holiday are named as what they are */
+  function dayTypeLabelToday(){
+    if(isWorkDayToday()) return "工作日（调休上班）";
+    var dow = todayDow();
+    if(isRestDayToday() && dow >= 1 && dow <= 5)
+      return "休息日（节假日）";
+    return isWeekendToday() ? "休息日" : "工作日";
+  }
+  /* Which Mon-Sun week's 2-hour gift bucket today belongs
+     to, as that Monday's UTC base. Normally this week. Two
+     adjustments, both so a holiday behaves as one rest
+     stretch instead of resetting mid-holiday:
+     - On a rest/weekend day, walk back over the whole
+       contiguous rest stretch (weekend or holiday rest
+       days, broken by any workday incl. makeup) and use
+       the Monday of the week the stretch STARTED in. So
+       春节2/5-2/13 is one bucket earned by 1/31+2/1-2/4,
+       清明4/5 shares the 4/3-4/4 bucket, 五一5/3-5/5 the
+       5/1-5/2 bucket, 国庆10/4-10/7 the 10/1-10/3 bucket:
+       the gift stays usable through the long holiday, is
+       still 2 hours total for the stretch, and does not
+       renew on the Monday inside it.
+     - On a Sunday makeup workday, next week: its own
+       week's gift days are already past and it is worked
+       for the holiday beside it, so its stars count toward
+       next week's goal (progress moves that same day). */
+  function giftBucketMondayBase(){
+    var monday = mondayBaseOfToday();
+    if(todayDow() === 0 && isWorkDayToday())
+      return monday + 7 * 86400000;
+    if(!isWeekendToday()) return monday;
+    var cursor = monday + ((todayDow() + 6) % 7) * 86400000;
+    var todayBase = cursor;
+    while(todayBase - cursor <= 30 * 86400000){
+      var prev = cursor - 86400000;
+      var prevKey = dateKeyOf(prev);
+      var prevDow = new Date(prev).getUTCDay();
+      var prevRest = !isWorkDay(prevKey)
+        && (prevDow === 0 || prevDow === 6
+          || isRestDay(prevKey));
+      if(!prevRest) break;
+      cursor = prev;
+    }
+    var startDow = new Date(cursor).getUTCDay();
+    return cursor - ((startDow + 6) % 7) * 86400000;
+  }
+  /* weekday stars toward the current gift bucket's 150-star
+     goal: the bucket week's Monday..Friday excluding
+     holiday rest days, plus makeup workdays — the Sunday
+     before the bucket Monday (a Sunday makeup day counts
+     toward the week after it) and the bucket week's
+     Saturday if it is a makeup day (gift then usable the
+     Sunday after it). */
   function weekdayStars(){
-    var monday = mondayBaseOfToday(), sum = 0;
+    var monday = giftBucketMondayBase(), sum = 0;
+    var today = todayKey();
+    /* future-dated stars never count early (a skewed device
+       clock must not qualify the gift before the day comes) */
+    var prevSun = dateKeyOf(monday - 86400000);
+    if(isWorkDay(prevSun) && prevSun <= today)
+      sum += dayStars(prevSun);
     for(var i = 0; i < 5; i++){
       var key = dateKeyOf(monday + i * 86400000);
-      if(!isRestDay(key)) sum += dayStars(key);
+      if(!isRestDay(key) && key <= today) sum += dayStars(key);
     }
+    var sat = dateKeyOf(monday + 5 * 86400000);
+    if(isWorkDay(sat) && sat <= today) sum += dayStars(sat);
     return sum;
   }
+  function weekendGiftUsedKey(){
+    return "__wknd_gift_used_"
+      + dateKeyOf(giftBucketMondayBase()) + "__";
+  }
   function weekendGiftUsedSec(){
-    return starDays["__wknd_gift_used_"
-      + dateKeyOf(mondayBaseOfToday()) + "__"] || 0;
+    return starDays[weekendGiftUsedKey()] || 0;
   }
   function weekendGiftInfo(){
     var stars = weekdayStars();
@@ -8767,6 +8859,7 @@
     var active = qualified && isWeekendToday();
     return {stars:stars, goal:WEEKDAY_STAR_GOAL,
       qualified:qualified, weekend:isWeekendToday(),
+      restDay:isRestDayToday(), workDay:isWorkDayToday(),
       active:active, totalSec:WEEKEND_GIFT_SEC, usedSec:used,
       leftSec:active
         ? Math.max(0, WEEKEND_GIFT_SEC - used) : 0};
@@ -10176,7 +10269,7 @@
       + "家长页和切后台/锁屏都不算，精确到秒）。</p>"
       + "<p>今日App使用 <b>" + fmtStudyDuration(usedToday) + "</b> / 上限 <b>"
       + fmtHoursMin(limitToday) + "</b>（"
-      + (isWeekendToday() ? "休息日" : "工作日")
+      + dayTypeLabelToday()
       + "，按账户累计、所有设备合计，含选课和娱乐；"
       + "这是使用上限，不是学习时长），"
       + "到时锁定提示休息，次日重新计时"
@@ -12057,7 +12150,7 @@
      so chunk code uses the same bare identifiers as before.
      Bump CHUNK_VERSION whenever a chunk file changes, so tablets
      never mix a new core with a stale cached chunk. */
-  var CHUNK_VERSION = "20270101-1"; /* keep = SUNNY_BUILD in <head> */
+  var CHUNK_VERSION = "20270102-1"; /* keep = SUNNY_BUILD in <head> */
   var CHUNK_DEFS = {
     english:{file:"assets/chunk-english.js", label:"英语 English"},
     zh:{file:"assets/chunk-zh.js", label:"学习"},
@@ -16068,7 +16161,7 @@
       + 'aria-label="使用时长已到上限">'
       + '<span class="trophy" aria-hidden="true">🌙</span>'
       + "<h2>休息时间到啦</h2>"
-      + '<p class="sub">今天（' + (isWeekendToday() ? "休息日" : "工作日")
+      + '<p class="sub">今天（' + dayTypeLabelToday()
       + "）已经用了 <b>" + fmtStudyDuration(appUsedSecToday())
       + "</b>，到了每天 <b>" + limitH + " 小时</b>的上限。</p>"
       + '<p class="sub">放下平板，去活动活动、看看远处，'
@@ -16203,13 +16296,16 @@
     return relaxBankSec() + weekendGiftInfo().leftSec;
   }
   function relaxTickUsed(){
-    /* the weekend gift expires Sunday night, so spend it first;
-       the redeemed bank keeps for later */
+    /* the weekend gift expires with its rest stretch, so
+       spend it first; the redeemed bank keeps for later.
+       The used-seconds key is the gift bucket's Monday
+       (see giftBucketMondayBase), the same key
+       weekendGiftUsedSec reads — a long holiday crossing
+       Monday must keep depleting the same 2-hour bucket. */
     var gift = weekendGiftInfo();
     var key;
     if(gift.leftSec > 0){
-      key = "__wknd_gift_used_" + dateKeyOf(mondayBaseOfToday())
-        + "__";
+      key = weekendGiftUsedKey();
       starDays[key] = (starDays[key] || 0) + 1;
     }else{
       key = STAR_USED_SEC_KEY;
@@ -16485,32 +16581,66 @@
       Math.round(gift.stars / gift.goal * 100));
     var line;
     if(gift.active && gift.leftSec > 0)
-      line = "🎉 本周工作日星星已达标！"
-        + (isRestDayToday()
+      line = "🎉 工作日星星已达标！"
+        + (gift.restDay
           ? "今天是休息日，赠送的 <b>2 小时</b>放松时间"
             + "今天就可以用，还剩 <b>"
           : "周末赠送的 <b>2 小时</b>放松时间正在使用，还剩 <b>")
         + fmtStudyDuration(gift.leftSec)
-        + "</b>（"
-        + (isRestDayToday() ? "今天+周六+周日" : "周六+周日")
-        + "共2小时，周日晚过期，不累计到下周；"
-        + "先用赠送时长，再用兑换的）。";
+        + "</b>（这次休息共2小时，只在本次休息有效、"
+        + "不累计到下次；先用赠送时长，再用兑换的）。";
     else if(gift.active)
-      line = "🎁 本周赠送的 2 小时已经用完啦，"
-        + "下周工作日再攒满 150 颗星星，周末还有赠送哦！";
+      line = "🎁 这次赠送的 2 小时已经用完啦，"
+        + "下周工作日再攒满 150 颗星星，休息日还有赠送哦！";
+    else if(gift.workDay)
+      /* makeup workday: counts as a weekday, gift not usable
+         today; a Saturday's stars count toward this week
+         (gift usable tomorrow, Sunday), a Sunday's stars
+         already count toward next week (see weekdayStars) */
+      line = "📌 今天调休上班，按工作日算：赠送时长今天不能用，"
+        + "今天的星星算"
+        + (todayDow() === 6 ? "本周" : "下周")
+        + "工作日星星。"
+        + (gift.qualified
+          ? "已达标（" + gift.stars + " / " + gift.goal + "）！"
+            + (todayDow() === 6
+              ? "明天周日赠送 <b>2 小时</b>放松时间。"
+              : "下周休息日赠送 <b>2 小时</b>放松时间。")
+          : "现在已攒 <b>" + gift.stars + " / " + gift.goal
+            + "</b> 颗，还差 "
+            + Math.max(0, gift.goal - gift.stars)
+            + " 颗，攒满 150 颗"
+            + (todayDow() === 6 ? "明天周日" : "下周休息日")
+            + "赠送 <b>2 小时</b>放松时间。");
     else if(gift.qualified)
-      line = "🎉 本周工作日星星已达标（" + gift.stars + " / "
-        + gift.goal + "）！这个周六+周日赠送 <b>2 小时</b>"
-        + "放松时间，周末来玩吧（只在本周末有效）。";
-    else if(gift.weekend)
-      line = (isRestDayToday() ? "今天是休息日。" : "")
-        + "本周工作日星星 " + gift.stars + " / " + gift.goal
-        + "，还差 " + (gift.goal - gift.stars)
-        + " 颗，这次休息没有赠送时长。下周一到周五攒满 150 颗，"
-        + "周末就赠送 2 小时放松时间！";
+      line = "🎉 工作日星星已达标（" + gift.stars + " / "
+        + gift.goal + "）！休息日赠送 <b>2 小时</b>"
+        + "放松时间，休息日来玩吧（只在本次休息有效）。";
+    else if(gift.weekend){
+      /* earning days still left in this gift bucket after
+         today (e.g. Wed 端午/中秋 still has Thu-Fri to earn
+         for the weekend; a long holiday's later days and a
+         normal Sat/Sun have none left) */
+      var bucketMon = giftBucketMondayBase(), earnLeft = false;
+      for(var ei = -1; ei <= 5; ei++){
+        var eKey = dateKeyOf(bucketMon + ei * 86400000);
+        var eEarns = ei === -1 || ei === 5
+          ? isWorkDay(eKey) : !isRestDay(eKey);
+        if(eEarns && eKey > todayKey()) earnLeft = true;
+      }
+      line = (gift.restDay ? "今天是休息日。" : "")
+        + "工作日星星 " + gift.stars + " / " + gift.goal
+        + "，还差 " + (gift.goal - gift.stars) + " 颗；"
+        + (earnLeft
+          ? "接下来的工作日（含调休上班日）攒满 150 颗，"
+            + "这次休息的后面几天就赠送 2 小时放松时间。"
+          : "这次休息没有赠送时长。接下来的工作日攒满 "
+            + "150 颗，下个休息日赠送 2 小时放松时间！");
+    }
     else
-      line = "周一到周五星星累计满 <b>150</b> 颗，这个周六+周日"
-        + "就赠送 <b>2 小时</b>放松时间（共2小时，只在本周末"
+      line = "工作日星星累计满 <b>150</b> 颗（周一到周五，"
+        + "节假日休息日不算、调休上班日算），本周休息日"
+        + "就赠送 <b>2 小时</b>放松时间（共2小时，只在本周"
         + "有效，不累计到下周）。现在已攒 <b>" + gift.stars
         + " / " + gift.goal + "</b> 颗，还差 "
         + Math.max(0, gift.goal - gift.stars) + " 颗。";
@@ -16524,7 +16654,7 @@
       + '<p class="redeem-line">⏰ 今日App使用 <b>'
       + fmtStudyDuration(appUsedSecToday()) + "</b> / 上限 <b>"
       + (isWeekendToday() ? "4" : "3") + " 小时</b>（"
-      + (isWeekendToday() ? "休息日" : "工作日")
+      + dayTypeLabelToday()
       + "，按账户累计、所有设备合计），到时锁定提示休息，"
       + "明天重新计时。</p></div>";
   }
@@ -16721,8 +16851,8 @@
       + '<p class="grownups">家长看这里：星星余额长期有效、不会过期，'
       + "用余额兑换放松时长（10星=1分钟，可批量选分钟数），"
       + "兑换后余额相应减少，时长存入放松银行、没用完长期保留。"
-      + "周末赠送：周一到周五星星累计满150颗，这个周六+周日赠送2小时放松时间（共2小时，只在本周末有效、不累计到下周，赠送时长先于兑换时长使用；节假日休息日落在周五时当天就能用，当天星星不算工作日星星）；娱乐页有工作日星星进度条。"
-      + "使用时长限制：整个App前台使用时间按账户累计（同一账号所有设备合计，换账号各算各的），工作日每天最多3小时、周六周日和节假日休息日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时；今日已用时长显示在娱乐页。"
+      + "周末赠送：工作日星星累计满150颗，本周休息日赠送2小时放松时间（共2小时，只在本周有效、不累计到下周，长假跨周时整个假期共用这一桶、不在假期中间的周一重新赠送，赠送时长先于兑换时长使用）。2027年节假日已按国务院安排一次加完：休息日共29天（元旦1月1-3日、春节2月5-13日、清明4月3-5日、劳动节5月1-5日、端午6月9日、中秋9月15日、国庆10月1-7日）按周末算，赠送时长休息日当天就能用、当天星星不算工作日星星；调休上班日5天（1月31日、2月14日、5月8日、9月26日、10月9日）按工作日算，赠送时长当天不能用、当天星星算工作日星星（周六调休算本周，周日调休算下周）。娱乐页有工作日星星进度条。"
+      + "使用时长限制：整个App前台使用时间按账户累计（同一账号所有设备合计，换账号各算各的），工作日（含调休上班日）每天最多3小时、周六周日和节假日休息日每天最多4小时，最后30分钟有横幅提醒，到时锁定并提示休息、次日重新计时；今日已用时长显示在娱乐页。"
       + "顶层栏目共4项：英语、数学、语文、娱乐。每科顶部有并列入口：英语教材、RAZ分级阅读与Grapeseed教材（Unit 1–25共300节，按PDF逐页词汇顺序复述，Jennifer语音）三者并列，数学教材与基础教学并列（基础教学先有🌱零基础起步6节：数一数、认识0、分与合、认识符号、认识10、看图说故事，再接数与运算、应用题、图形与单位、二年级，每课都从小白先修讲起、讲解页有小互动答题，起步课练习只练本课内容不跳题），语文教材、基础教学与绘本阅读并列（语文基础教学17节：🌱零基础起步认识汉字与拼音、单韵母、声母、声调、拼读，识字起步天地人到小动物，词语和句子起步量词反义词标点，每课从零详细讲解带小互动）（绘本逐句播放、高亮跟随声音），娱乐里游戏（30个小游戏）与动画片（家里动画+官方动画）并列；游戏与动画片共用同一放松银行与倒计时，计时规则不变；小游戏现有30个，分五组每组6个排版：动脑想一想、手快眼快、边玩边学、轻松玩一玩、棋牌对战；新增找规律、字母找一找、形状配对、口算小火箭、时钟小达人、小钢琴、贴纸乐园，以及棋类对战的五子棋、黑白棋、中国象棋、围棋（9路）、井字棋、飞行棋（每种都有人机对战和双人对战两种模式：人机是和Sunny下、Sunny自动走棋，双人是同一台设备两个人轮流下，棋类带悔棋）。"
       + "累计获得、已兑换时长与已用秒数都随账号同步到云端，换设备不丢失。"
       + "玩内置游戏、看家里动画时倒计时运行，切到后台暂停，"
@@ -16862,6 +16992,7 @@
     "模式高亮：棋类点「双人对战」后高亮和 aria-pressed 必须立刻切到双人，点回「人机对战」立刻切回；五子棋、围棋、中国象棋（画布棋盘）重点看，黑白棋、井字棋、飞行棋同样核对；切换模式、重新开始、恢复上次记录后高亮都必须和实际模式一致，规则文字也要跟着变。",
     "切换模式清盘：棋类对局中点「双人对战/人机对战」切换模式，绝不能无提示把当前棋盘清零丢掉（2026-12-31 复跑：五子棋人机下2手已保存，点双人棋盘直接清零、切回人机也不恢复，列表还标着有上次记录）。人机和双人必须按模式分别存档：切换前自动保存当前模式局面，切到另一模式恢复它上次的局面（没有才开新局），切回来原局面完整恢复（含手数/轮次/悔棋历史）；点当前已选中的模式按钮不许清盘重开；六种棋（五子棋、黑白棋、中国象棋、围棋、井字棋、飞行棋）逐个验：人机下几手→切双人下几手→切回人机局面都在→刷新重开两边记录都还在；「重置记录」清掉两个模式的记录。",
     "例句截断：英语描红页和 Easy 短语步的短语/例句必须完整，不能跨句截取半句（如 hello 不能显示 Hello, Sunny! Nice，必须是 Hello, Sunny!）；短语不跨 . ! ? 句子边界、不以 the/is/nice 这类词半截结尾，描红页副标题长例句要完整换行显示，不许截断或溢出。短句整句显示（2026-12-31 复跑：沪教版一年级上 Unit 2 hello 例句 Hello, new friend! 只有3个词，被截成 Hello, new 还和共5笔粘连）：4个词以内的例句整句显示不截取；短语不许以形容词半截结尾（new/nice 后面等名词的不算完整短语）、不许以逗号结尾；多词词组（thank you）不许显示 the thank you 这类错短语；描红页笔画数（共X笔）单独一行，不与例句粘连。重点复查：一年级上 Unit 2 hello 描红页和 Easy 短语步必须是 Hello, new friend!。",
+    "2027节假日与调休（2027-01-02 新增，全年一次加完）：休息日29天（元旦1/1-1/3、春节2/5-2/13、清明4/3-4/5、劳动节5/1-5/5、端午6/9、中秋9/15、国庆10/1-10/7）按周末算——每天上限4小时、周末赠送2小时当天可用、当天星星不算工作日星星；调休上班5天（1/31、2/14、5/8、9/26、10/9）按工作日算——每天上限3小时、赠送时长当天不可用、当天星星算工作日星星（周六调休算本周、周日调休算下周，进度条当天就要动）；娱乐页、家长后台、到时锁定页的日类型标注必须写清「休息日（节假日）/工作日（调休上班）」且与上限小时数一致；普通周末仍4小时、普通工作日仍3小时，赠送仍是每周一桶2小时只在本周有效，长假跨周（春节2/8-2/13、清明4/5、五一5/3-5/5、国庆10/4-10/7）整个假期共用假前工作日挣的那一桶、假期中间的周一不重新赠送也不消失，赠送消耗在长假后半段也要正常扣减。逐个日期核对分类，不许漏加、错加或把调休日当休息日。",
     "围棋白子：围棋（9路）白子必须是实心白色棋子、深色描边清楚，在浅色棋盘上一眼能认出是白子；最后一手标记只能是棋子中心的小圆点，不许用大粉色空心圈盖住白子、让白子看起来像粉色空心圈（2026-12-31 复跑发现）；黑子、白子、最后一手在人机/双人、恢复记录后都同样清楚，五子棋最后一手小圆点同理核对。"
   ];
   function renderManualPage(note){
@@ -16881,7 +17012,7 @@
       + "语文（教材/基础教学/绘本）、娱乐（30个游戏/动画片）。"
       + "星星长期有效，10星兑换1分钟放松时间，兑换后立即同步云端；"
       + "新注册用户赠200星，老用户不变。英语/数学/语文按实际学习时长均衡（每科25%–40%），"
-      + "连续学习1小时提示休息，工作日每天最多3小时、周末和节假日休息日4小时（按账户）。"
+      + "连续学习1小时提示休息，工作日（含调休上班日）每天最多3小时、周末和节假日休息日4小时（按账户）；2027年休息日29天、调休上班5天已一次加完。"
       + "简单模式只听和点、不录音；描红先看Sunny写一遍再描，写错纠正；"
       + "棋类游戏可选人机对战（和Sunny下）或双人对战（同一台设备轮流下），"
       + "两种模式分别存档，切换模式不丢棋盘，切回来接着下。"
@@ -17493,6 +17624,13 @@
     get isStandaloneApp(){return isStandaloneApp},set isStandaloneApp(v){isStandaloneApp=v},
     get isTestAccount(){return isTestAccount},set isTestAccount(v){isTestAccount=v},
     get isWeekendToday(){return isWeekendToday},set isWeekendToday(v){isWeekendToday=v},
+    get isRestDay(){return isRestDay},set isRestDay(v){isRestDay=v},
+    get isRestDayToday(){return isRestDayToday},set isRestDayToday(v){isRestDayToday=v},
+    get isWorkDay(){return isWorkDay},set isWorkDay(v){isWorkDay=v},
+    get isWorkDayToday(){return isWorkDayToday},set isWorkDayToday(v){isWorkDayToday=v},
+    get dayTypeLabelToday(){return dayTypeLabelToday},set dayTypeLabelToday(v){dayTypeLabelToday=v},
+    get REST_DAYS(){return REST_DAYS},set REST_DAYS(v){REST_DAYS=v},
+    get WORK_DAYS(){return WORK_DAYS},set WORK_DAYS(v){WORK_DAYS=v},
     get itemCfg(){return itemCfg},set itemCfg(v){itemCfg=v},
     get keysOf(){return keysOf},set keysOf(v){keysOf=v},
     get koujue(){return koujue},set koujue(v){koujue=v},
@@ -17885,6 +18023,8 @@
     get weekendGiftBoxHTML(){return weekendGiftBoxHTML},set weekendGiftBoxHTML(v){weekendGiftBoxHTML=v},
     get weekendGiftInfo(){return weekendGiftInfo},set weekendGiftInfo(v){weekendGiftInfo=v},
     get weekendGiftUsedSec(){return weekendGiftUsedSec},set weekendGiftUsedSec(v){weekendGiftUsedSec=v},
+    get giftBucketMondayBase(){return giftBucketMondayBase},set giftBucketMondayBase(v){giftBucketMondayBase=v},
+    get weekendGiftUsedKey(){return weekendGiftUsedKey},set weekendGiftUsedKey(v){weekendGiftUsedKey=v},
     get wireModelButton(){return wireModelButton},set wireModelButton(v){wireModelButton=v},
     get wordHTML(){return wordHTML},set wordHTML(v){wordHTML=v},
     get wordStripHTML(){return wordStripHTML},set wordStripHTML(v){wordStripHTML=v},
